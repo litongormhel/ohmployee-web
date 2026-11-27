@@ -324,6 +324,7 @@ export function DocumentPreviewModal({
           ) : isPdf && (blobUrl || signedUrl) ? (
             <iframe
               src={blobUrl || signedUrl || ""}
+              sandbox={blobUrl ? "allow-same-origin" : ""}
               className="h-full w-full rounded-lg border border-border-subtle bg-white shadow-xs"
               title={currentDoc.file_name}
             />
