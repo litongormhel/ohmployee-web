@@ -2367,8 +2367,7 @@ export async function POST(req: Request) {
   if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
     return new Response(
       JSON.stringify({
-        error:
-          "Missing GOOGLE_GENERATIVE_AI_API_KEY in .env.local — please add your Gemini API key and restart npm run dev.",
+        error: "AI service is not configured.",
       }),
       {
         status: 500,
@@ -2463,17 +2462,23 @@ export async function POST(req: Request) {
   }
 
   try {
-    const body = await req.json();
-    const { messages, stream: isStreamRequested = true, activeContext } = body ?? {};
-    if (!Array.isArray(messages)) {
+    const rawBody = await req.json();
+    const OhmniRequestSchema = z.object({
+      messages: z.array(z.record(z.string(), z.unknown())).min(1),
+      stream: z.boolean().optional().default(true),
+      activeContext: z.record(z.string(), z.unknown()).optional(),
+    });
+    const parsedBody = OhmniRequestSchema.safeParse(rawBody);
+    if (!parsedBody.success) {
       return new Response(
-        JSON.stringify({ error: "Invalid messages payload: expected an array." }),
+        JSON.stringify({ error: "Invalid request payload." }),
         {
           status: 400,
           headers: { "Content-Type": "application/json" },
         }
       );
     }
+    const { messages, stream: isStreamRequested, activeContext } = parsedBody.data;
 
     // 2. Chat History Truncation (Context Window Token Guard)
     // Retain at most the last 10 messages (5 turns) to prevent prompt token bloat
