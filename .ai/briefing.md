@@ -5,6 +5,7 @@
 - **Data Team**: Administrative data management roles comprising `SA` (Super Admin), `HA` (Head Admin), and `Encoder` (Data Encoder).
 
 ## Mandatory Workflow Rules (apply to EVERY prompt, even if the prompt body does not mention them)
+- **Read `.ai/shared_rules.md` on EVERY prompt** alongside `.ai/briefing.md` (mandatory cross-repo governance).
 
 ### Pre-Execution Model Tier Gate (Check First Before Any Implementation)
 Before executing ANY approved plan, migration, or code change, **immediately check the active model against the 3-Tier Routing Rule**:
