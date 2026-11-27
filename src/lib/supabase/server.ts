@@ -24,8 +24,9 @@ export async function createScopedServerClient(
     return { supabase: null, user: null };
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || STAGING_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() || STAGING_ANON_KEY;
+  const isProd = process.env.NODE_ENV === "production";
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || (isProd ? "" : STAGING_URL);
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() || (isProd ? "" : STAGING_ANON_KEY);
 
   if (!url || !anonKey) {
     console.error(

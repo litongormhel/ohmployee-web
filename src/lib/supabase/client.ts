@@ -24,8 +24,9 @@ function isValidHttpUrl(candidate?: string | null): boolean {
  * or whether the default staging fallback is active.
  */
 export function isSupabaseConfigured(): boolean {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || STAGING_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() || STAGING_ANON_KEY;
+  const isProd = process.env.NODE_ENV === "production";
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || (isProd ? "" : STAGING_URL);
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() || (isProd ? "" : STAGING_ANON_KEY);
   return Boolean(url && key && isValidHttpUrl(url));
 }
 
@@ -43,6 +44,11 @@ export function createClient(): SupabaseClient {
   let finalKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
   if (!finalUrl || !finalKey || !isValidHttpUrl(finalUrl)) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "[supabase] Missing or invalid NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY in production."
+      );
+    }
     console.warn(
       `[supabase] No explicit environment credentials found; applying default STAGING connection (${STAGING_URL}).`
     );
