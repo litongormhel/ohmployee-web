@@ -6,6 +6,7 @@ import {
   convertToModelMessages,
   createUIMessageStream,
   createUIMessageStreamResponse,
+  type UIMessage,
 } from "ai";
 import { google } from "@ai-sdk/google";
 import { z } from "zod";
@@ -2464,7 +2465,17 @@ export async function POST(req: Request) {
   try {
     const rawBody = await req.json();
     const OhmniRequestSchema = z.object({
-      messages: z.array(z.record(z.string(), z.unknown())).min(1),
+      messages: z
+        .array(
+          z
+            .object({
+              role: z.enum(["system", "user", "assistant"]),
+              parts: z.array(z.record(z.string(), z.unknown())).optional(),
+              content: z.string().optional(),
+            })
+            .passthrough()
+        )
+        .min(1),
       stream: z.boolean().optional().default(true),
       activeContext: z.record(z.string(), z.unknown()).optional(),
     });
@@ -2563,7 +2574,16 @@ INSTRUCTIONS FOR ACTIVE SCREEN CONTEXT:
 3. If Current Account is specified, resolve queries in the scope of that account.`;
     }
 
-    const modelMessages = await convertToModelMessages(cappedMessages);
+    const normalizedMessages = cappedMessages.map((m) => ({
+      ...m,
+      parts:
+        m.parts ??
+        (typeof m.content === "string"
+          ? [{ type: "text" as const, text: m.content }]
+          : []),
+    })) as unknown as Array<Omit<UIMessage, "id">>;
+
+    const modelMessages = await convertToModelMessages(normalizedMessages);
 
     const tools = {
       getPlantillaSummary: tool({

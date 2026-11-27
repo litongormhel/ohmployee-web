@@ -1,5 +1,17 @@
 # AI Handoff
 
+## Execution Report — Disable Production Browser Source Maps & Fix `/api/ohmni` Zod `UIMessage` Typing (ohm#security-audit-phase4)
+**Date:** 2026-11-28 | **Branch:** `main` | **Status:** Verified Clean (`npm run lint` 0 errors, `npm test` 276/276 passing, `npm run build` passing)
+
+### ADR Basis
+- `docs/architecture/_mirror/adr/00_core_invariants.md` (`7ed2e40`, `ADR_MIRROR_STATUS: FRESH`)
+
+### What Was Done
+1. **Next.js Build Config Hardening (`next.config.ts`)**: Added `productionBrowserSourceMaps: false` explicitly to `nextConfig`.
+2. **Dependency Audit Check (`npm audit fix --omit=dev`)**: Confirmed the 2 remaining moderate advisories (`uuid <11.1.1` transitive inside `exceljs >=3.5.0`, `GHSA-w5hq-g745-h8pq`) have no non-breaking update (`npm audit fix --force` would downgrade to `exceljs@3.4.0`, breaking `.xlsx` import/export). Left `package.json` / `package-lock.json` unchanged and restored `node_modules` cleanly with `npm ci`.
+3. **Fix `/api/ohmni` TypeScript Build Failure (`src/app/api/ohmni/route.ts`)**: Resolved pre-existing `TS2345` introduced in `8ebba60` (`ohm#security-audit-phase1`) where `OhmniRequestSchema` typed `messages` as `z.array(z.record(z.string(), z.unknown())).min(1)`. Updated `OhmniRequestSchema` to validate `role: z.enum(["system", "user", "assistant"])`, optional `parts`/`content` with `.passthrough()`, and normalized `parts` before passing `Array<Omit<UIMessage, "id">>` to `convertToModelMessages`.
+4. **Verification**: `npm run check:adr` (`FRESH`), `npm run check:secrets` (0 leaks), `npm run check:sql` (`SQL_CONTRACTS_OK`), `npm run lint` (0 errors, 9 pre-existing warnings), `npm test` (276/276 passing), and `npm run build` (clean Next.js 16.4.6 Turbopack + TypeScript build).
+
 ## Execution Report — Verify & Commit Mirrored Security Remediation Migrations (ohm#cross-repo-security-migration-parity)
 **Date:** 2026-11-28 | **Branch:** `main` | **Status:** Verified Clean, Parity Confirmed, Live on Staging (`qqiiznmqxfoamqytjica`)
 
@@ -325,6 +337,18 @@
 ---
 
 # AI Handoff
+
+## Execution Report — Disable Production Browser Source Maps & Fix `/api/ohmni` Zod `UIMessage` Typing (ohm#security-audit-phase4)
+**Date:** 2026-11-28 | **Branch:** `main` | **Status:** Verified Clean (`npm run lint` 0 errors, `npm test` 276/276 passing, `npm run build` passing)
+
+### ADR Basis
+- `docs/architecture/_mirror/adr/00_core_invariants.md` (`7ed2e40`, `ADR_MIRROR_STATUS: FRESH`)
+
+### What Was Done
+1. **Next.js Build Config Hardening (`next.config.ts`)**: Added `productionBrowserSourceMaps: false` explicitly to `nextConfig`.
+2. **Dependency Audit Check (`npm audit fix --omit=dev`)**: Confirmed the 2 remaining moderate advisories (`uuid <11.1.1` transitive inside `exceljs >=3.5.0`, `GHSA-w5hq-g745-h8pq`) have no non-breaking update (`npm audit fix --force` would downgrade to `exceljs@3.4.0`, breaking `.xlsx` import/export). Left `package.json` / `package-lock.json` unchanged and restored `node_modules` cleanly with `npm ci`.
+3. **Fix `/api/ohmni` TypeScript Build Failure (`src/app/api/ohmni/route.ts`)**: Resolved pre-existing `TS2345` introduced in `8ebba60` (`ohm#security-audit-phase1`) where `OhmniRequestSchema` typed `messages` as `z.array(z.record(z.string(), z.unknown())).min(1)`. Updated `OhmniRequestSchema` to validate `role: z.enum(["system", "user", "assistant"])`, optional `parts`/`content` with `.passthrough()`, and normalized `parts` before passing `Array<Omit<UIMessage, "id">>` to `convertToModelMessages`.
+4. **Verification**: `npm run check:adr` (`FRESH`), `npm run check:secrets` (0 leaks), `npm run check:sql` (`SQL_CONTRACTS_OK`), `npm run lint` (0 errors, 9 pre-existing warnings), `npm test` (276/276 passing), and `npm run build` (clean Next.js 16.4.6 Turbopack + TypeScript build).
 
 ## Execution Report — Verify & Commit Mirrored Security Remediation Migrations (ohm#cross-repo-security-migration-parity)
 **Date:** 2026-11-28 | **Branch:** `main` | **Status:** Verified Clean, Parity Confirmed, Live on Staging (`qqiiznmqxfoamqytjica`)

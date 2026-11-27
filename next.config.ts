@@ -19,6 +19,7 @@ if (isProd && (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC
 }
 
 const nextConfig: NextConfig = {
+  productionBrowserSourceMaps: false,
   env: {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL || (isProd ? "" : STAGING_URL),
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || (isProd ? "" : STAGING_ANON_KEY),
