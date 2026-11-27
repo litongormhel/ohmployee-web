@@ -1,5 +1,14 @@
 # AI Handoff
 
+## Execution Report — Verify & Commit Mirrored Security Remediation Migrations (ohm#cross-repo-security-migration-parity)
+**Date:** 2026-11-28 | **Branch:** `main` | **Status:** Verified Clean, Parity Confirmed, Live on Staging (`qqiiznmqxfoamqytjica`)
+
+### What Was Done
+1. **Cross-Repo Migration Parity**: Verified exact SHA-256 parity between `ohmployee-web/supabase/migrations/` and `OHMployee/supabase/migrations/` for:
+   - `20262701000001_seed_staging_demo_accounts.sql` (`7943BD2BFF2B2AD9D101DE69208C1CB70CEAC4A9196A74B8AD99D6D81BD7CF02`)
+   - `20262701000010_security_audit_rls_and_rpc_hardening.sql` (`E588BDFE20942DFEB60CF992447C059E880E1B2D343591C6E6040C7817902367`)
+2. **Verification**: `npm run check:adr` (`ADR_MIRROR_STATUS: FRESH`), `npm run check:sql` (`SQL_CONTRACTS_OK`), `npm run check:secrets` (0 leaks), and `npx supabase db push --dry-run --linked` (Staging `qqiiznmqxfoamqytjica` up to date).
+
 ## Execution Report — Fix Existing Store Additional HC Quota Drop, Trigger Double-Slot Race & `vacancy_requirements` Parity (ohm#fix-hc-request-existing-store-quota-and-slot-sync)
 **Date:** 2026-11-27 | **Branch:** `main` | **Status:** Verified Clean, Live on Staging (`qqiiznmqxfoamqytjica`), Synced to Mobile
 
@@ -316,6 +325,15 @@
 ---
 
 # AI Handoff
+
+## Execution Report — Verify & Commit Mirrored Security Remediation Migrations (ohm#cross-repo-security-migration-parity)
+**Date:** 2026-11-28 | **Branch:** `main` | **Status:** Verified Clean, Parity Confirmed, Live on Staging (`qqiiznmqxfoamqytjica`)
+
+### What Was Done
+1. **Cross-Repo Migration Parity**: Verified exact SHA-256 parity between `ohmployee-web/supabase/migrations/` and `OHMployee/supabase/migrations/` for:
+   - `20262701000001_seed_staging_demo_accounts.sql` (`7943BD2BFF2B2AD9D101DE69208C1CB70CEAC4A9196A74B8AD99D6D81BD7CF02`)
+   - `20262701000010_security_audit_rls_and_rpc_hardening.sql` (`E588BDFE20942DFEB60CF992447C059E880E1B2D343591C6E6040C7817902367`)
+2. **Verification**: `npm run check:adr` (`ADR_MIRROR_STATUS: FRESH`), `npm run check:sql` (`SQL_CONTRACTS_OK`), `npm run check:secrets` (0 leaks), and `npx supabase db push --dry-run --linked` (Staging `qqiiznmqxfoamqytjica` up to date).
 
 ## Execution Report — Fix Existing Store Additional HC Quota Drop, Trigger Double-Slot Race & `vacancy_requirements` Parity (ohm#fix-hc-request-existing-store-quota-and-slot-sync)
 **Date:** 2026-11-27 | **Branch:** `main` | **Status:** Verified Clean, Live on Staging (`qqiiznmqxfoamqytjica`), Synced to Mobile
