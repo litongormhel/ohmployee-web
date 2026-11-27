@@ -56,6 +56,12 @@ Whenever there are migrations to be pushed or applied to Production (`rwxelulyap
 ### Auto-Numbered Migration Generation Rule
 Never guess or manually concoct migration timestamps. Always generate new migrations using `npm run db:new <migration_name>` (`scripts/new-migration.mjs`), which automatically increments the highest numeric version prefix across Web and Mobile, guaranteeing zero duplicate version prefix collisions.
 
+### Cross-Repo Migration & ADR Parity (Web ↔ Mobile)
+Because `ohmployee-web` (Web) and `OHMployee` (Mobile) share the same Supabase database and system architecture, any migration or ADR update created/modified in either repo MUST be mirrored to the sibling repo (`D:\Projects\OHMployee\supabase\migrations\` and `D:\Projects\OHMployee\docs\architecture\adr\`) before finishing the prompt.
+
+### Conclude Turn Sign-off (Migration Status)
+Conclude every response with an explicit **Next Steps** section, a **Migration Status (Staging vs Prod)** summary (e.g., `Staging & Prod: 0 pending migrations; both environments are in sync.` or exact pending counts), and a `> [!TIP]` callout.
+
 ### Uncertainty, Clarification & Recommendation Standard
 Whenever requirements, design decisions, edge cases, or scope boundaries are uncertain, ambiguous, or open to interpretation:
 1. Do not assume or silently pick an arbitrary path.
