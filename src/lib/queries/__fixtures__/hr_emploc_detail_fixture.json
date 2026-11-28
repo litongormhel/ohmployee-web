@@ -109,7 +109,6 @@
     "can_approve_deletion": false,
     "can_assign_employee_no": false,
     "can_edit_emploc": false,
-    "can_move_to_plantilla": false,
     "can_reject_deletion": false,
     "can_request_deletion": true,
     "can_revert_correction": true,
