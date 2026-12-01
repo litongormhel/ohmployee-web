@@ -72,19 +72,19 @@ BEGIN
     END IF;
   END LOOP;
 
-  -- Cleanse duplicate accounts.name
+  -- Cleanse duplicate accounts.account_name
   FOR v_rec IN
-    SELECT id, name,
+    SELECT id, account_name,
            ROW_NUMBER() OVER (
-             PARTITION BY lower(regexp_replace(trim(name), '\s+', ' ', 'g'))
+             PARTITION BY lower(regexp_replace(trim(account_name), '\s+', ' ', 'g'))
              ORDER BY created_at ASC NULLS LAST, id ASC
            ) AS rn
     FROM public.accounts
-    WHERE name IS NOT NULL
+    WHERE account_name IS NOT NULL
   LOOP
     IF v_rec.rn > 1 THEN
       UPDATE public.accounts
-      SET name = trim(v_rec.name) || ' (DUP-' || substr(v_rec.id::text, 1, 6) || ')'
+      SET account_name = trim(v_rec.account_name) || ' (DUP-' || substr(v_rec.id::text, 1, 6) || ')'
       WHERE id = v_rec.id;
     END IF;
   END LOOP;
@@ -95,7 +95,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_positions_title_normalized
   ON public.positions (lower(regexp_replace(trim(position_name), '\s+', ' ', 'g')));
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_accounts_name_normalized
-  ON public.accounts (lower(regexp_replace(trim(name), '\s+', ' ', 'g')));
+  ON public.accounts (lower(regexp_replace(trim(account_name), '\s+', ' ', 'g')));
 
 -- 1.5 Atomic RPC: resolve_proposed_master_data (Data Team only)
 CREATE OR REPLACE FUNCTION public.resolve_proposed_master_data(
@@ -185,11 +185,11 @@ BEGIN
 
     SELECT id INTO v_resolved_id
     FROM public.accounts
-    WHERE lower(regexp_replace(trim(name), '\s+', ' ', 'g')) = lower(v_normalized_name)
+    WHERE lower(regexp_replace(trim(account_name), '\s+', ' ', 'g')) = lower(v_normalized_name)
     LIMIT 1;
 
     IF v_resolved_id IS NULL THEN
-      INSERT INTO public.accounts (name)
+      INSERT INTO public.accounts (account_name)
       VALUES (v_normalized_name)
       RETURNING id INTO v_resolved_id;
     END IF;
