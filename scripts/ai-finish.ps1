@@ -30,4 +30,17 @@ if ($FinishExit -ne 0) {
     exit $FinishExit
 }
 
+# Auto-mirror missing *.sql migrations to sibling OHMployee repo
+$SiblingMigrations = "D:\Projects\OHMployee\supabase\migrations"
+$LocalMigrations = Join-Path $ROOT "supabase\migrations"
+if ((Test-Path $SiblingMigrations) -and (Test-Path $LocalMigrations)) {
+    Get-ChildItem -Path $LocalMigrations -Filter "*.sql" | ForEach-Object {
+        $dest = Join-Path $SiblingMigrations $_.Name
+        if (-not (Test-Path $dest)) {
+            Copy-Item $_.FullName $dest
+            Write-Host "  [mirror] Copied $($_.Name) -> OHMployee"
+        }
+    }
+}
+
 exit 0
