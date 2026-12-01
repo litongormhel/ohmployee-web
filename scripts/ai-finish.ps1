@@ -30,14 +30,17 @@ if ($FinishExit -ne 0) {
     exit $FinishExit
 }
 
-# Auto-mirror missing *.sql migrations to sibling OHMployee repo
+# Auto-mirror missing *.sql migrations to sibling OHMployee repo (skip if version prefix already exists)
 $SiblingMigrations = "D:\Projects\OHMployee\supabase\migrations"
 $LocalMigrations = Join-Path $ROOT "supabase\migrations"
 if ((Test-Path $SiblingMigrations) -and (Test-Path $LocalMigrations)) {
+    $existingPrefixes = @{}
+    Get-ChildItem -Path $SiblingMigrations -Filter "*.sql" | ForEach-Object {
+        if ($_.Name -match "^(\d+)_") { $existingPrefixes[$Matches[1]] = $true }
+    }
     Get-ChildItem -Path $LocalMigrations -Filter "*.sql" | ForEach-Object {
-        $dest = Join-Path $SiblingMigrations $_.Name
-        if (-not (Test-Path $dest)) {
-            Copy-Item $_.FullName $dest
+        if ($_.Name -match "^(\d+)_" -and -not $existingPrefixes.ContainsKey($Matches[1])) {
+            Copy-Item $_.FullName (Join-Path $SiblingMigrations $_.Name)
             Write-Host "  [mirror] Copied $($_.Name) -> OHMployee"
         }
     }
