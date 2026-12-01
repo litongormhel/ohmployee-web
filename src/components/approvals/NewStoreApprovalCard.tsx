@@ -193,7 +193,11 @@ export function NewStoreApprovalCard({ request }: NewStoreApprovalCardProps) {
                 <button
                   type="button"
                   onClick={handleOpenApprove}
-                  disabled={isBusy}
+                  disabled={
+                    isBusy ||
+                    (!(request as unknown as Record<string, unknown>).account_id &&
+                      Boolean((request as unknown as Record<string, unknown>).proposed_mother_account_name))
+                  }
                   className="inline-flex h-8 items-center gap-1.5 rounded-md border border-brand-500 bg-brand-500 hover:bg-brand-600 px-3 text-xs font-medium text-white shadow-2xs disabled:opacity-50 transition cursor-pointer"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
