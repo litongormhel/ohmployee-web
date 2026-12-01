@@ -19,6 +19,7 @@ import {
   type HeadcountRequestItem,
 } from "@/lib/queries/requests";
 import { formatPosition } from "@/lib/utils/displayText";
+import { MasterDataResolutionPanel } from "@/components/feature-plan/FeaturePlanComponents";
 
 interface HeadcountStandardApprovalCardProps {
   request: HeadcountRequestItem;
@@ -224,7 +225,12 @@ export function HeadcountStandardApprovalCard({
           <button
             type="button"
             onClick={handleOpenApprove}
-            disabled={rejectMutation.isPending || approveMutation.isPending}
+            disabled={
+              rejectMutation.isPending ||
+              approveMutation.isPending ||
+              (!(request as unknown as Record<string, unknown>).position_id &&
+                Boolean((request as unknown as Record<string, unknown>).proposed_position_title))
+            }
             className="inline-flex h-8 items-center gap-1.5 rounded-md border border-brand-500 bg-brand-500 hover:bg-brand-600 px-3.5 text-xs font-semibold text-white shadow-2xs transition disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
