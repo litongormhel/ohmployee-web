@@ -3,7 +3,6 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchVacancyPenalties, VacancyPenaltyRow } from '@/lib/queries/vacancyPenalties';
-import { PenaltyConfigurationForm, PdcaPenaltyDashboard } from '@/components/feature-plan/FeaturePlanComponents';
 
 interface VacancyPenaltyReportTableProps {
   accountId?: string | null;

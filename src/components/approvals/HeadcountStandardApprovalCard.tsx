@@ -19,7 +19,6 @@ import {
   type HeadcountRequestItem,
 } from "@/lib/queries/requests";
 import { formatPosition } from "@/lib/utils/displayText";
-import { MasterDataResolutionPanel } from "@/components/feature-plan/FeaturePlanComponents";
 
 interface HeadcountStandardApprovalCardProps {
   request: HeadcountRequestItem;
