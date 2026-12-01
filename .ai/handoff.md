@@ -1,5 +1,51 @@
 # AI Handoff
 
+## Execution Report — Fix Temporary Permission Overrides Bug - Expired Acting Sessions Remain Active (ohm#expire-acting-sessions)
+**Date:** 2026-12-01 | **Branch:** `main` | **Status:** Verified Clean, Live on Staging (`qqiiznmqxfoamqytjica`)
+
+### Root Cause Analysis
+- **Bug**: The `acting_sessions` table has `expires_at` and `is_active` columns, but no `expire_acting_sessions()` function exists to automatically deactivate expired sessions.
+- **Evidence**: 
+  - `temp_permission_overrides` has `expire_temp_overrides()` (whitelisted in `remote_tasks`)
+  - `acting_sessions` has NO equivalent `expire_acting_sessions()` function
+  - Expired sessions remain `is_active = true`, granting unauthorized access
+- **Impact**: Temporary permission overrides (acting sessions) grant continued access even after expiration, including unauthorized Plantilla (PERFECT S8) access.
+
+### What Was Done
+1. **Create `expire_acting_sessions()` Function** (`supabase/migrations/20262701000012_expire_acting_sessions.sql`):
+   - Deactivates sessions where `is_active = true AND expires_at < NOW()`
+   - Sets `ended_at = NOW()` for audit trail
+   - Pattern matches existing `expire_temp_overrides()`
+
+2. **Schedule via pg_cron**:
+   - Registered job `expire-acting-sessions` runs every 5 minutes
+   - Calls `expire_acting_sessions()` automatically
+
+3. **Verification**:
+   - `npm run check:adr` (`FRESH`)
+   - `npm run check:sql` (`SQL_CONTRACTS_OK`)
+   - `npm run check:secrets` (0 leaks)
+   - `npm run lint` (0 errors)
+   - `npm test` (276/276 passing)
+   - `npm run build` (clean Next.js 16.4.6 Turbopack)
+   - `npx supabase db query --remote` (function created, pg_cron job active)
+   - Live Staging deployment (`qqiiznmqxfoamqytjica`)
+
+### ADR Basis
+- `docs/architecture/_mirror/adr/00_core_invariants.md` (`7ed2e40`, `ADR_MIRROR_STATUS: FRESH`)
+- `docs/architecture/_mirror/adr/01_plantilla.md` (`a267352`)
+- `docs/state/plantilla_web_state.md`
+
+### Migration Status (Staging vs Prod)
+```
+prod: 0 migrations
+staging: 1 migration
+
+1 migrations are not on prod:
+- 20262701000012_expire_acting_sessions.sql
+```
+# AI Handoff
+
 ## Execution Report â€” Disable Production Browser Source Maps & Fix `/api/ohmni` Zod `UIMessage` Typing (ohm#security-audit-phase4)
 **Date:** 2026-11-28 | **Branch:** `main` | **Status:** Verified Clean (`npm run lint` 0 errors, `npm test` 276/276 passing, `npm run build` passing)
 
