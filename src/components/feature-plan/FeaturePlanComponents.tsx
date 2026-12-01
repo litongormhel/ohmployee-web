@@ -265,37 +265,51 @@ export function PdcaPenaltyDashboard({ accounts }: { accounts: { id: string; nam
   const supabase = createClient();
   const [accountFilter, setAccountFilter] = useState('');
   const [targetDate, setTargetDate] = useState(new Date().toISOString().slice(0, 10));
-  const [rows, setRows] = useState<any[]>([]);
+  const [rows, setRows] = useState<
+    {
+      id: string;
+      vcode: string;
+      store_name: string;
+      account_id: string;
+      has_reliever: boolean | null;
+      accountName: string;
+      penaltyCharge: number;
+      penaltyTag: string;
+    }[]
+  >([]);
 
   const accountMap = useMemo(() => new Map(accounts.map((a) => [a.id, a.name])), [accounts]);
 
-  async function loadDashboard() {
-    let query = supabase.from('vacancies').select('id, vcode, store_name, account_id, has_reliever').eq('status', 'Open');
-    if (accountFilter) query = query.eq('account_id', accountFilter);
-    const { data: vacancies } = await query;
-
-    const evaluated = await Promise.all(
-      (vacancies ?? []).map(async (v) => {
-        const { data } = await supabase.rpc('calculate_vacancy_daily_penalty', {
-          p_vacancy_id: v.id,
-          p_target_date: targetDate,
-          p_reliever_deployed: Boolean(v.has_reliever),
-        });
-        const p = data?.[0];
-        return {
-          ...v,
-          accountName: accountMap.get(v.account_id) ?? 'Unassigned',
-          penaltyCharge: Number(p?.penalty_charge ?? 0),
-          penaltyTag: p?.penalty_tag ?? 'No Active Penalty Rate',
-        };
-      })
-    );
-    setRows(evaluated);
-  }
-
   useEffect(() => {
-    loadDashboard();
-  }, [accountFilter, targetDate]);
+    let cancelled = false;
+    async function run() {
+      let query = supabase.from('vacancies').select('id, vcode, store_name, account_id, has_reliever').eq('status', 'Open');
+      if (accountFilter) query = query.eq('account_id', accountFilter);
+      const { data: vacancies } = await query;
+
+      const evaluated = await Promise.all(
+        (vacancies ?? []).map(async (v) => {
+          const { data } = await supabase.rpc('calculate_vacancy_daily_penalty', {
+            p_vacancy_id: v.id,
+            p_target_date: targetDate,
+            p_reliever_deployed: Boolean(v.has_reliever),
+          });
+          const p = data?.[0];
+          return {
+            ...v,
+            accountName: accountMap.get(v.account_id) ?? 'Unassigned',
+            penaltyCharge: Number(p?.penalty_charge ?? 0),
+            penaltyTag: p?.penalty_tag ?? 'No Active Penalty Rate',
+          };
+        })
+      );
+      if (!cancelled) setRows(evaluated);
+    }
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [accountFilter, targetDate, accountMap, supabase]);
 
   const summaryByAccount = useMemo(() => {
     const map = new Map<string, { accountName: string; openCount: number; relieverCount: number; totalPenalty: number }>();
@@ -393,29 +407,36 @@ export function RateBreakdownAndAllowanceCard({
   const [typeInput, setTypeInput] = useState('transpo');
   const [amountInput, setAmountInput] = useState('');
 
-  async function loadRates() {
-    const today = new Date().toISOString().slice(0, 10);
-    const [baseRes, allowRes] = await Promise.all([
-      supabase
-        .from('regional_base_rates')
-        .select('daily_base_rate')
-        .eq('region_name', regionName)
-        .lte('effective_date', today)
-        .order('effective_date', { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-      supabase
-        .from('account_allowances')
-        .select('allowance_type, allowance_amount')
-        .eq('mother_account_id', motherAccountId),
-    ]);
-    setBaseRate(Number(baseRes.data?.daily_base_rate ?? 0));
-    setAllowances(allowRes.data ?? []);
-  }
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
-    loadRates();
-  }, [regionName, motherAccountId]);
+    let cancelled = false;
+    async function run() {
+      const today = new Date().toISOString().slice(0, 10);
+      const [baseRes, allowRes] = await Promise.all([
+        supabase
+          .from('regional_base_rates')
+          .select('daily_base_rate')
+          .eq('region_name', regionName)
+          .lte('effective_date', today)
+          .order('effective_date', { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        supabase
+          .from('account_allowances')
+          .select('allowance_type, allowance_amount')
+          .eq('mother_account_id', motherAccountId),
+      ]);
+      if (!cancelled) {
+        setBaseRate(Number(baseRes.data?.daily_base_rate ?? 0));
+        setAllowances(allowRes.data ?? []);
+      }
+    }
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [regionName, motherAccountId, reloadTick, supabase]);
 
   const totalAllowance = allowances.reduce((s, a) => s + Number(a.allowance_amount), 0);
   const totalDailyRate = baseRate + totalAllowance;
@@ -433,7 +454,7 @@ export function RateBreakdownAndAllowanceCard({
     );
     if (!error) {
       setAmountInput('');
-      loadRates();
+      setReloadTick((t) => t + 1);
     }
   }
 
