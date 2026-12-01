@@ -6,10 +6,10 @@
 - Read `.ai/briefing.md` first. Follow its "Mandatory Workflow Rules" section on EVERY prompt.
 - Auto Context Loading (EVERY prompt, no Context block needed):
   1. `.ai/briefing.md`
-  2. `.ai/current_state.md` → "Routing Index" section only
+  2. `.ai/current_state.md` â†’ "Routing Index" section only
   3. Infer the module(s) from the prompt (route, component, RPC, or module name). Load each
      module's web state file(s) and its specific modular ADR file from the Routing Index table.
-  4. ADR mirror → `docs/architecture/_mirror/adr/00_core_invariants.md` + `docs/architecture/_mirror/adr/<module_file>.md` (Token-Optimized Hub-and-Spoke Loading: NEVER load unrelated module ADR files).
+  4. ADR mirror â†’ `docs/architecture/_mirror/adr/00_core_invariants.md` + `docs/architecture/_mirror/adr/<module_file>.md` (Token-Optimized Hub-and-Spoke Loading: NEVER load unrelated module ADR files).
   If the module is ambiguous, ask before loading. Start every report with
   "Context loaded: <files + ADR sections>". Fail loudly: if any file is missing, STOP and report
   the missing path. Never proceed silently. All paths are relative to THIS web repo.
@@ -17,17 +17,17 @@
 - ADR Mirrors: Hub-and-Spoke modular ADRs are read from `docs/architecture/_mirror/adr/`
   (read-only copies; source of truth is mobile repo `docs/architecture/adr/`). At the start of EVERY prompt run
   `npm run check:adr` and act on `ADR_MIRROR_STATUS`:
-  `FRESH` → proceed. `STALE` / `MIRROR_MISSING` / `MIRROR_EDITED` → run `npm run sync:adr`
+  `FRESH` â†’ proceed. `STALE` / `MIRROR_MISSING` / `MIRROR_EDITED` â†’ run `npm run sync:adr`
   (exempt from the Approval Gate: copy only, no code/logic), then include the mirror file(s) in the
-  prompt's local commit and report "ADR mirror synced: <old> → <new>". `NOT_VERIFIED` → use the
+  prompt's local commit and report "ADR mirror synced: <old> â†’ <new>". `NOT_VERIFIED` â†’ use the
   mirrors and write "ADR freshness: NOT VERIFIED" in the report. Never edit mirrors by hand.
 - The post-prompt documentation update is mandatory on EVERY prompt, even if the prompt body
-  does not mention it. Checklist: `.ai/briefing.md` § After Every Completed Prompt.
+  does not mention it. Checklist: `.ai/briefing.md` Â§ After Every Completed Prompt.
 - Autonomous Single-Turn Execution Rule (Default Mode):
   - **Single-Turn by Default**: The agent automatically executes and verifies tasks end-to-end in a **single turn** (Plan -> Implement -> Verify -> Test/Lint -> Commit -> Staging Auto-Push) without requiring the user to type "Direct" or "Proceed".
   - **When to STOP and WAIT (Approval / Clarification Gate)**: The agent pauses and waits for user input ONLY if:
     (1) The user explicitly says "Plan only", "Plan muna", or asks for review/options first, OR uses diagnostic inspection keywords ("Check", "Investigate", "Audit", "Inspect", "Suriin", "Alamin"), OR sends an **image-only prompt** without explicit execution instructions (treat image-only prompts as **Read-Only Audit / Diagnostic** by default; if intent is unclear, ask what the user wants to do),
-    (2) There is genuine ambiguity or uncertainty in business requirements (present 1–3 concrete recommendations and ask),
+    (2) There is genuine ambiguity or uncertainty in business requirements (present 1â€“3 concrete recommendations and ask),
     (3) The task involves **database migrations (`supabase/migrations/`), SQL RPC/view/trigger changes, or Tier 2/Tier 3 changes** (always present blueprint + Regression Risk Assessment and wait for approval),
     (4) The change directly conflicts with an ADR architecture lock or contract invariant (triggers the ADR-First Hard Lockout: requires ADR revision in mobile repo + sync before implementation), OR
     (5) Irreversible destructive actions are involved (e.g. dropping production tables or deleting production assets).
@@ -35,7 +35,7 @@
   Whenever the user prompt uses diagnostic or investigative phrasing (e.g. **"Check"**, **"Investigate"**, **"Audit"**, **"Inspect"**, **"Suriin"**, **"Alamin"**):
   1. **Strict Read-Only Execution**: The agent is strictly forbidden from writing or modifying code, creating or applying migrations, editing files, or making commits. The turn MUST remain read-only.
   2. **Forensic Root Cause Analysis**: Focus the entire turn on code tracing, schema verification, log analysis, and evidence gathering.
-  3. **Present Root Cause & Recommended Plan**: Clearly explain the root cause and provide 1–3 concrete, actionable recommendations with trade-offs.
+  3. **Present Root Cause & Recommended Plan**: Clearly explain the root cause and provide 1â€“3 concrete, actionable recommendations with trade-offs.
   4. **Approval Gate Required**: STOP and wait for the user to review the findings and explicitly approve the recommended plan before modifying any code.
 - Non-Breaking View & RPC Parity Rule (Mobile Protection Lock):
   The Supabase database serves BOTH Web and Mobile (`OHMployee`).
@@ -49,7 +49,7 @@
   - Never guess or manually concoct migration timestamps. Always generate new migrations using `npm run db:new <migration_name>` (`scripts/new-migration.mjs`), which automatically increments the highest numeric version prefix across Web and Mobile, guaranteeing zero duplicate version prefix collisions.
 - Uncertainty & Clarification Gate: If requirements, user intent, edge cases, or scope boundaries
   are unclear or ambiguous, NEVER make assumptions or proceed blindly. Always STOP, ask clarifying
-  questions, and explicitly provide 1–3 concrete recommendations with rationale.
+  questions, and explicitly provide 1â€“3 concrete recommendations with rationale.
 - ADR-First Hard Lockout (Anti-Regression & Anti-Bypass Gate):
   The agent is STRUCTURALLY FORBIDDEN from violating or overwriting any architectural lock codified across
   ADR-001 (Plantilla Baseline & Slot Authority), ADR-002 (Store Identity & Vacancy Capacity Matrix),
@@ -87,7 +87,7 @@
   in the handoff entry; Ohm verifies (`npm run lint` / `npm run build` / manual test), merges
   to `main`, and deletes it.
 - After items 1-3 of the checklist, make a LOCAL commit of only the files this prompt changed
-  (explicit paths, never `git add .`). NEVER push. Rules: `.ai/briefing.md` § Local Commit Rule.
+  (explicit paths, never `git add .`). NEVER push. Rules: `.ai/briefing.md` Â§ Local Commit Rule.
 - Environment Safety Guard: If the workspace or Supabase CLI is detected pointing to Production (`rwxelulyapjgaarlwkus` in `.env` or `supabase/.temp/project-ref`), immediately switch back to Staging (`qqiiznmqxfoamqytjica` via `.env.staging` / `npx supabase link --project-ref qqiiznmqxfoamqytjica`) before executing tasks.
 - Staging Migration Pre-Push Validation & Prod Delta Reporting Rule:
   1. **Pre-Push Error Gate**: Before pushing any migration to Staging (`qqiiznmqxfoamqytjica`), always validate that the migration has zero errors (`npm run check:sql` and `npx supabase db push --dry-run --linked` via `npm run db:push:staging`). If any error occurs (syntax, constraint, prefix collision, or contract error), fix the migration first and re-validate until it passes with 0 errors before pushing to Staging.
@@ -120,7 +120,7 @@
 <!-- BEGIN:nextjs-agent-rules -->
 # This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+This version has breaking changes â€” APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
 
 
@@ -143,3 +143,16 @@ This version has breaking changes — APIs, conventions, and file structure may 
   2. Call `t3_thread_configure` to switch the active thread's `instanceId` to the next available instance in the pool.
   3. If all high-tier instances hit limits, switch `model` to `gemini-3.8-flash`.
   4. Notify user with a 1-line note and immediately resume task execution.
+
+### 3. Free-Tier Audit Routing Override (Takes Precedence Over Auto-Escalation)
+- **Pre-Flight Quota Check & Paid-to-Free Auto-Downgrade:** Before executing any read-only audit or Scout pass—even if the user starts on a Paid/OAuth model (`Gemini 4 Neon`, `Carbon`, `Argon`, or `OH`/`BB`/`PM` OAuth instances)—check `C:\Users\Ohm\.t3-quota-state.json` against the current system date/time. If any model in the Free-Tier priority chain (`gemini-4-hydrogen` -> `gemini-3.8-flash` -> `gemini-3.7-flash` -> `gemini-3.6-flash` -> Tier B free providers) has `reset_at == null` or `current_time >= reset_at`, call `t3_thread_configure` to switch to the highest-priority available free model first.
+- **Cooldown Lock on 429 (Zero Retry Loops):** Whenever a free model hits `429 RESOURCE_EXHAUSTED`, immediately record its `reset_at` ISO timestamp in `C:\Users\Ohm\.t3-quota-state.json` (use `retryDelay` if provided; otherwise `+2 minutes` for per-minute RPM/TPM limits, or next `16:00 Asia/Manila` / `00:00 UTC-8` for daily RPD limits). If a `kiro/*` model returns a monthly credit exhaustion error, set its `reset_at` to the 1st of next month (`00:00 UTC`) across all `kiro/*` entries. Never select or retry any model whose `reset_at` is still in the future; immediately switch via `t3_thread_configure` to the next available free model in the chain.
+- **Manual Recovery Sync & Pre-Emptive Rotation:** Whenever the user manually switches to a fallback model after an uncaught `429` error, immediately record the previous model's `reset_at` in `C:\Users\Ohm\.t3-quota-state.json` before starting the task so future threads skip it automatically. Additionally, after every 15 turns or when Turn Telemetry shows high token usage (>180k TPM) on the current free model, proactively call `t3_thread_configure` to rotate to the next available free model in `C:\Users\Ohm\.t3-quota-state.json` BEFORE hitting a hard `429`.
+- **Paid Fallback Gate:** Only remain on or fall back to Paid/OAuth models when ALL free-tier models in `C:\Users\Ohm\.t3-quota-state.json` have active future `reset_at` timestamps, and note which free models are cooling down in the Turn Telemetry.
+- **Strict Read-Only, Privacy & Token Guard:** Keep audits strictly read-only (zero file edits/commits without explicit post-audit approval on a primary Builder/Reviewer instance), never read/quote/transmit `.env*`, API keys, Supabase tokens, SQL dumps, or employee PII, scope audits to one module directory per prompt, and output compact `file:line` findings only (zero full-file code dumps).
+
+## CLI Token Optimization (RTK)
+- Use tk prefix for verbose read-only/check commands: tk git status, tk git diff, tk git log, tk flutter analyze, tk flutter test, tk npm run build, tk npm run lint.
+- **NEVER** wrap pwsh scripts/ai-finish.ps1, supabase db push, 
+px supabase ..., or 
+pm run check:sql with tk — preserve verbatim output and exit codes.

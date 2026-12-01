@@ -13,3 +13,10 @@ pnpm-lock.yaml
 pubspec.lock
 *.log
 .env*
+*.sql
+*.dump
+*.pem
+*.key
+credentials*.json
+*service-role*
+*secret*
