@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client';
 import {
   HeadcountPositionField,
   MasterDataResolutionPanel,
+  RateBreakdownAndAllowanceCard,
   PenaltyConfigurationForm,
   PdcaPenaltyDashboard,
 } from '@/components/feature-plan/FeaturePlanComponents';
@@ -52,6 +53,17 @@ export default function FeaturePlanPage() {
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">3. PDCA Vacancy Penalty Dashboard</h2>
         <PdcaPenaltyDashboard accounts={accounts} />
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-lg font-semibold">4. Decoupled Rates &amp; Allowances</h2>
+        {accounts[0] && (
+          <RateBreakdownAndAllowanceCard
+            regionName="NCR"
+            motherAccountId={accounts[0].id}
+            canEditAllowance={true}
+          />
+        )}
       </section>
     </div>
   );

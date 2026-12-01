@@ -377,3 +377,86 @@ export function PdcaPenaltyDashboard({ accounts }: { accounts: { id: string; nam
     </div>
   );
 }
+
+export function RateBreakdownAndAllowanceCard({
+  regionName,
+  motherAccountId,
+  canEditAllowance,
+}: {
+  regionName: string;
+  motherAccountId: string;
+  canEditAllowance: boolean;
+}) {
+  const supabase = createClient();
+  const [baseRate, setBaseRate] = useState(0);
+  const [allowances, setAllowances] = useState<{ allowance_type: string; allowance_amount: number }[]>([]);
+  const [typeInput, setTypeInput] = useState('transpo');
+  const [amountInput, setAmountInput] = useState('');
+
+  async function loadRates() {
+    const today = new Date().toISOString().slice(0, 10);
+    const [baseRes, allowRes] = await Promise.all([
+      supabase
+        .from('regional_base_rates')
+        .select('daily_base_rate')
+        .eq('region_name', regionName)
+        .lte('effective_date', today)
+        .order('effective_date', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from('account_allowances')
+        .select('allowance_type, allowance_amount')
+        .eq('mother_account_id', motherAccountId),
+    ]);
+    setBaseRate(Number(baseRes.data?.daily_base_rate ?? 0));
+    setAllowances(allowRes.data ?? []);
+  }
+
+  useEffect(() => {
+    loadRates();
+  }, [regionName, motherAccountId]);
+
+  const totalAllowance = allowances.reduce((s, a) => s + Number(a.allowance_amount), 0);
+  const totalDailyRate = baseRate + totalAllowance;
+
+  async function handleUpsertAllowance(e: React.FormEvent) {
+    e.preventDefault();
+    const { error } = await supabase.from('account_allowances').upsert(
+      {
+        mother_account_id: motherAccountId,
+        allowance_type: typeInput.trim().toLowerCase(),
+        allowance_amount: Number(amountInput),
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'mother_account_id,allowance_type' }
+    );
+    if (!error) {
+      setAmountInput('');
+      loadRates();
+    }
+  }
+
+  return (
+    <div className="space-y-4 rounded border p-4">
+      <div className="text-sm font-semibold">
+        Base (₱{baseRate.toFixed(2)}) + Allowance (₱{totalAllowance.toFixed(2)}) ={' '}
+        <span className="text-blue-700">Total (₱{totalDailyRate.toFixed(2)})</span>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {allowances.map((a) => (
+          <span key={a.allowance_type} className="rounded bg-slate-100 px-2 py-1 text-xs">
+            {a.allowance_type}: ₱{Number(a.allowance_amount).toFixed(2)}
+          </span>
+        ))}
+      </div>
+      {canEditAllowance && (
+        <form onSubmit={handleUpsertAllowance} className="flex gap-2">
+          <input value={typeInput} onChange={(e) => setTypeInput(e.target.value)} placeholder="Type (transpo, meal)" className="rounded border px-2 py-1 text-sm" required />
+          <input type="number" min="0" step="0.01" value={amountInput} onChange={(e) => setAmountInput(e.target.value)} placeholder="Amount" className="w-28 rounded border px-2 py-1 text-sm" required />
+          <button type="submit" className="rounded bg-blue-600 px-3 py-1 text-sm text-white">Save</button>
+        </form>
+      )}
+    </div>
+  );
+}
