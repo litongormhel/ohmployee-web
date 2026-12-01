@@ -1,0 +1,2 @@
+-- placeholder: run `npm run drift:check` to regenerate this file
+-- (schema-only dump of STAGING via `supabase db dump --schema-only`)
