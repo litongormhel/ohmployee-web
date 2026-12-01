@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   Laptop,
   Smartphone,
@@ -41,6 +42,7 @@ function formatRelativeTime(isoString: string, nowMs: number) {
 }
 
 export function SecurityTab() {
+  const router = useRouter();
   const {
     data: sessions = [],
     isLoading: isLoadingSessions,
@@ -83,7 +85,7 @@ export function SecurityTab() {
         }
       } catch (err: unknown) {
         if ((err as Error)?.message === "SESSION_REVOKED") {
-          window.location.href = "/login";
+          router.push("/login");
         }
       }
     }
@@ -93,7 +95,7 @@ export function SecurityTab() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [router]);
 
   const handleRevokeSingle = async () => {
     if (!selectedSessionForRevoke) return;

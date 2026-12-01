@@ -16,7 +16,6 @@ import {
   Clock3,
   Edit3,
   FileText,
-  Lock,
   MapPin,
   Phone,
   RefreshCw,
@@ -405,14 +404,6 @@ export function VacancyDetailDrawer({
   );
 
   const isClosureBlockedByApplicants = hasActiveApplicants;
-
-  const statusLabel = isPendingClosure
-    ? "Pending Clearance"
-    : detail?.derivedStatus ?? detail?.vacancyStatus ?? "--";
-
-  const statusBadgeStyle = isPendingClosure
-    ? "border-[#FECACA] bg-[#FEF2F2] text-[#991B1B] font-semibold"
-    : "border-border-default bg-surface-muted text-text-secondary";
 
   const urgencyVariant =
     detail?.urgencyLevel === "High"

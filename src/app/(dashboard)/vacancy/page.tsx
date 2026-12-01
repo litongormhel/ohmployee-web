@@ -57,7 +57,7 @@ import {
 } from "@/lib/queries/vacancy";
 import { getWebFreezeModeStatus } from "@/lib/queries/freeze";
 import { isVacancyExportRole, useCurrentUser } from "@/lib/auth";
-import { canReviewVacancyClosures, canExportVacancyDataset } from "@/lib/rbac";
+import { canExportVacancyDataset } from "@/lib/rbac";
 import { createClient } from "@/lib/supabase/client";
 
 const statusTabs: Array<{

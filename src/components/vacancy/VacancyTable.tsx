@@ -3,7 +3,6 @@
 
 import {
   Calendar,
-  Check,
   CheckCircle2,
   ClipboardList,
   LockKeyhole,
@@ -12,7 +11,6 @@ import {
   RotateCcw,
   TrendingUp,
   UserPlus,
-  X,
 } from "lucide-react";
 import { StatusBadge, type BadgeVariant } from "@/components/ui/StatusBadge";
 import { TablePagination } from "@/components/shared/TablePagination";
@@ -33,7 +31,6 @@ import { useCurrentUser } from "@/lib/auth";
 import {
   canAddApplicant,
   canManageApplicantPipeline,
-  canReviewVacancyClosures,
   isOpsTeam,
 } from "@/lib/rbac";
 
@@ -285,7 +282,6 @@ export function VacancyTable({
   onAddApplicant,
   onAdvancePipeline,
   onMarkHired,
-  onReviewClosure,
   onWithdrawClosure,
   onRetry,
   onPageChange,
@@ -294,7 +290,6 @@ export function VacancyTable({
   const currentUser = useCurrentUser();
   const userCanAddApplicant = canAddApplicant(currentUser);
   const userCanManagePipeline = canManageApplicantPipeline(currentUser);
-  const userCanReviewClosures = canReviewVacancyClosures(currentUser);
   const userIsOps = isOpsTeam(currentUser);
   const canSeeClosureActions =
     status === "closure" && (userIsOps || currentUser?.roleKey === "super_admin");
