@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Plantilla. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/01_plantilla.md
-source_commit: a267352 2026-11-27T17:29:27+08:00
-source_sha256: 656a4e4f9ec622b5b779a7972c75d1f732a313ecd6e217d8110a1676dedbd1d3
-synced_at: 2026-11-27T09:29:31.380Z
+source_commit: a267352 2026-11-27T17:29:27+08:00 +uncommitted-changes
+source_sha256: 9d93909ee592db05f0a31a737acc7fd9c9796bfc4c4aaf3f17067ff2b4f045c1
+synced_at: 2026-12-01T09:27:39.873Z
 -->
 # Plantilla Module Architecture & Headcount Governance
 
@@ -209,7 +209,11 @@ The Plantilla module operates under **Dual Views** driven by a segmented view to
    - **Days 1–2 Past EDR (Lapsed)**: Renders amber badge (`Lapsed ({d}d) • HRCO Notified`) and dispatches notification to the assigned HR Coordinator to verify status or execute return.
    - **Day 3+ Past EDR (Breached)**: Renders critical red badge (`Breached ({d}d) • OM Escalated`) and escalates to the Operations Manager as an operational SLA breach.
 2. **Moses HQ Reliever Integration**: Temporary store coverage is fulfilled by assigning available pool employees (`availability_status = 'Available'`) via `workforce_assignments` linking `covered_plantilla_id`.
-3. **Reliever Auto-Release**: When the regular employee returns to duty (`Return to Active`), the database trigger / mutation automatically terminates the temporary reliever assignment, returning the reliever to available pool status without leaving orphaned assignments.
+3. **MOSES HQ Ops Visibility & Reliever Pool Scoping**:
+   - **Ops Default Visibility**: `MOSES HQ` (`is_pool_account = true`) is visible by default to **Ops** (`OM`, `TL`, `ATL`, `HRCO`) so they can request relievers for store coverage.
+   - **Global vs. Account-Exclusive Relievers**: Global relievers (not tagged to a specific account) are visible and requestable by all accounts. Account-exclusive relievers (tagged to a specific `account_id`) are visible **only** to Ops users whose `accountScope` includes that tagged account, and **hidden** otherwise.
+   - **Reliever Request Eligibility**: A reliever may **only** be requested for: (a) **Vacant Stores with no applicant selected** (open slot/vacancy without an endorsed/selected applicant), or (b) **On-Leave employees**.
+4. **Reliever Auto-Release**: When the regular employee returns to duty (`Return to Active`), the database trigger / mutation automatically terminates the temporary reliever assignment, returning the reliever to available pool status without leaving orphaned assignments.
 
 ### Multi-Slot & Multi-Position Granularity Invariant (`ohm#multi-slot-multi-position-granularity` — 2026-11-24)
 

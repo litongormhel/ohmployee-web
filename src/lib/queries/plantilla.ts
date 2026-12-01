@@ -1090,13 +1090,26 @@ export async function fetchPlantillaScopedAccounts(
     .eq("is_active", true);
 
   if (!hasAllScope) {
-    if (groupMode === "scoped") {
-      if (groupIds.length === 0) return [];
-      query = query.in("group_id", groupIds);
-    }
+    const isOpsRole = ["OM", "TL", "ATL", "HRCO"].includes((currentUser.roleKey ?? "").toUpperCase());
+    if (groupMode === "scoped" && groupIds.length === 0) return [];
 
-    if (accountMode === "scoped" && accountIds.length > 0) {
-      query = query.in("id", accountIds);
+    if (isOpsRole) {
+      if (groupMode === "scoped" && accountMode === "scoped" && accountIds.length > 0) {
+        query = query.or(
+          `is_pool_account.eq.true,and(group_id.in.(${groupIds.join(",")}),id.in.(${accountIds.join(",")}))`,
+        );
+      } else if (groupMode === "scoped") {
+        query = query.or(`is_pool_account.eq.true,group_id.in.(${groupIds.join(",")})`);
+      } else if (accountMode === "scoped" && accountIds.length > 0) {
+        query = query.or(`is_pool_account.eq.true,id.in.(${accountIds.join(",")})`);
+      }
+    } else {
+      if (groupMode === "scoped") {
+        query = query.in("group_id", groupIds);
+      }
+      if (accountMode === "scoped" && accountIds.length > 0) {
+        query = query.in("id", accountIds);
+      }
     }
   }
 
