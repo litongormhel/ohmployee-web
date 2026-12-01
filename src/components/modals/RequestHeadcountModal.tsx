@@ -238,8 +238,10 @@ function RequestHeadcountModalDialog({
 
   // Form Fields - Position & Quota
   const [customPositionId, setCustomPositionId] = useState<string>("");
+  const [proposedPositionTitle, setProposedPositionTitle] = useState<string>("");
   const selectedPositionId =
     customPositionId || (positions.length > 0 ? positions[0].id : "");
+  const isProposingNewPosition = selectedPositionId === "__OTHER__";
   const setSelectedPositionId = setCustomPositionId;
 
   const [requestType, setRequestType] = useState<RequestType>("Additional Headcount");
@@ -486,8 +488,11 @@ function RequestHeadcountModalDialog({
     const payload: SubmitHeadcountRequestInput = {
       account_id: selectedAccountId,
       account_name: selectedAccountName || undefined,
-      position_id: selectedPositionId,
-      position_name: selectedPosition?.position_name || undefined,
+      position_id: isProposingNewPosition ? null : selectedPositionId,
+      proposed_position_title: isProposingNewPosition ? proposedPositionTitle.trim() : null,
+      position_name: isProposingNewPosition
+        ? proposedPositionTitle.trim()
+        : selectedPosition?.position_name || undefined,
       workforce_type: workforceType,
       employment_type: employmentTypeFormatted,
       request_type: requestType,
@@ -1032,7 +1037,10 @@ function RequestHeadcountModalDialog({
                     </label>
                     <select
                       value={selectedPositionId}
-                      onChange={(e) => setSelectedPositionId(e.target.value)}
+                      onChange={(e) => {
+                        setSelectedPositionId(e.target.value);
+                        if (e.target.value !== "__OTHER__") setProposedPositionTitle("");
+                      }}
                       className="w-full rounded-md border border-border-default bg-surface-base px-3 py-2 text-sm text-text-primary outline-none focus:border-brand-500 shadow-xs"
                     >
                       {positions.map((pos) => (
@@ -1040,7 +1048,19 @@ function RequestHeadcountModalDialog({
                           {formatPosition(pos.position_name)}
                         </option>
                       ))}
+                      <option value="__OTHER__">Others / Request New</option>
                     </select>
+                    {isProposingNewPosition && (
+                      <input
+                        type="text"
+                        value={proposedPositionTitle}
+                        onChange={(e) => setProposedPositionTitle(e.target.value)}
+                        placeholder="Proposed Position Title (min 3 chars)"
+                        minLength={3}
+                        required
+                        className="mt-2 w-full rounded-md border border-border-default bg-surface-base px-3 py-2 text-sm text-text-primary outline-none focus:border-brand-500 shadow-xs"
+                      />
+                    )}
                   </div>
 
                   <div>

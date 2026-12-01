@@ -800,9 +800,11 @@ export interface HeadcountStoreInput {
 }
 
 export interface SubmitHeadcountRequestInput {
-  account_id: string;
+  account_id: string | null;
+  proposed_mother_account_name?: string | null;
   account_name?: string;
-  position_id: string;
+  position_id: string | null;
+  proposed_position_title?: string | null;
   position_name?: string;
   workforce_type: "stationary" | "roving" | "floating";
   employment_type: "Stationary" | "Roving" | "Floating";
@@ -1791,7 +1793,8 @@ export interface SubmitNewStoreRequestInput {
   store_name: string;
   province: string;
   city: string;
-  account_id: string;
+  account_id: string | null;
+  proposed_mother_account_name?: string | null;
   account_name: string;
   reason: string;
   position?: string | null;

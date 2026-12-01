@@ -133,6 +133,7 @@ function NewStoreRequestModalDialog({
   const [mode, setMode] = useState<NewStoreMode>("stationary");
   const [customAccountId, setCustomAccountId] = useState("");
   const [customAccountName, setCustomAccountName] = useState("");
+  const [proposedMotherAccountName, setProposedMotherAccountName] = useState("");
 
   const { data: accountsData = [] } = useAvailableHeadcountAccounts({
     enabled: !initialAccountId,
@@ -142,19 +143,21 @@ function NewStoreRequestModalDialog({
     initialAccountId ||
     customAccountId ||
     (accountsData.length > 0 ? accountsData[0].id : "");
+  const isProposingNewAccount = resolvedAccountId === "__OTHER__";
 
-  const resolvedAccountName =
-    initialAccountName ||
-    customAccountName ||
-    (accountsData.find((a) => a.id === resolvedAccountId)?.name ?? "Scoped Account");
+  const resolvedAccountName = isProposingNewAccount
+    ? proposedMotherAccountName.trim() || "Proposed New Account"
+    : initialAccountName ||
+      customAccountName ||
+      (accountsData.find((a) => a.id === resolvedAccountId)?.name ?? "Scoped Account");
 
   const { data: fetchedAccountGroupId } = useAccountGroupId(resolvedAccountId, {
-    enabled: !initialGroupId && Boolean(resolvedAccountId),
+    enabled: !initialGroupId && Boolean(resolvedAccountId) && !isProposingNewAccount,
   });
   const resolvedGroupId = initialGroupId || fetchedAccountGroupId || null;
 
   const { data: masterData } = useHeadcountModalMasterData(resolvedAccountId, {
-    enabled: Boolean(resolvedAccountId),
+    enabled: Boolean(resolvedAccountId) && !isProposingNewAccount,
   });
 
   const masterStores = useMemo(() => masterData?.stores ?? [], [masterData?.stores]);
@@ -431,7 +434,10 @@ function NewStoreRequestModalDialog({
           store_name: trimmedStore,
           province: trimmedProv,
           city: trimmedCity,
-          account_id: resolvedAccountId,
+          account_id: (isProposingNewAccount ? null : resolvedAccountId) as string,
+          proposed_mother_account_name: isProposingNewAccount
+            ? proposedMotherAccountName.trim()
+            : null,
           account_name: resolvedAccountName,
           group_id: resolvedGroupId,
           reason: cleanReason,
@@ -489,7 +495,10 @@ function NewStoreRequestModalDialog({
 
     submitRovingMutation.mutate(
       {
-        account_id: resolvedAccountId,
+        account_id: (isProposingNewAccount ? null : resolvedAccountId) as string,
+        proposed_mother_account_name: isProposingNewAccount
+          ? proposedMotherAccountName.trim()
+          : null,
         account_name: resolvedAccountName,
         position_id: selectedPosition.id,
         position_name: selectedPosition.position_name,
@@ -658,23 +667,42 @@ function NewStoreRequestModalDialog({
                   {resolvedAccountName}
                 </span>
               ) : (
-                <select
-                  value={resolvedAccountId}
-                  onChange={(e) => {
-                    const id = e.target.value;
-                    setCustomAccountId(id);
-                    const acct = accountsData.find((a) => a.id === id);
-                    setCustomAccountName(acct?.name || "");
-                    setRovingDoors([]);
-                  }}
-                  className="rounded-md border border-border-default bg-surface-base px-2.5 py-1 text-xs font-semibold text-text-primary outline-none focus:border-brand-500"
-                >
-                  {accountsData.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex flex-col items-end gap-2">
+                  <select
+                    value={resolvedAccountId}
+                    onChange={(e) => {
+                      const id = e.target.value;
+                      setCustomAccountId(id);
+                      if (id !== "__OTHER__") {
+                        setProposedMotherAccountName("");
+                        const acct = accountsData.find((a) => a.id === id);
+                        setCustomAccountName(acct?.name || "");
+                      } else {
+                        setCustomAccountName("");
+                      }
+                      setRovingDoors([]);
+                    }}
+                    className="rounded-md border border-border-default bg-surface-base px-2.5 py-1 text-xs font-semibold text-text-primary outline-none focus:border-brand-500"
+                  >
+                    {accountsData.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name}
+                      </option>
+                    ))}
+                    <option value="__OTHER__">Others / Request New</option>
+                  </select>
+                  {isProposingNewAccount && (
+                    <input
+                      type="text"
+                      value={proposedMotherAccountName}
+                      onChange={(e) => setProposedMotherAccountName(e.target.value)}
+                      placeholder="Proposed Mother Account (min 3 chars)"
+                      minLength={3}
+                      required
+                      className="w-56 rounded-md border border-border-default bg-surface-base px-2.5 py-1 text-xs text-text-primary outline-none focus:border-brand-500"
+                    />
+                  )}
+                </div>
               )}
             </div>
 

@@ -26,6 +26,7 @@ import {
   formatStoreName,
 } from "@/lib/utils/displayText";
 import { getInitials } from "@/components/plantilla/directory/types";
+import { RateBreakdownAndAllowanceCard } from "@/components/feature-plan/FeaturePlanComponents";
 
 export interface StoreDetailsModalProps {
   isOpen: boolean;
@@ -685,6 +686,14 @@ export function StoreDetailsModal({
               ))
             )}
           </div>
+        )}
+
+        {accountName && (
+          <RateBreakdownAndAllowanceCard
+            regionName={store.province || "NCR"}
+            motherAccountId={accountName}
+            canEditAllowance={false}
+          />
         )}
       </div>
     </Modal>
