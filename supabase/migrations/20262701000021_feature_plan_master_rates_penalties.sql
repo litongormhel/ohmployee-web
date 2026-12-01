@@ -55,19 +55,19 @@ DO $$
 DECLARE
   v_rec record;
 BEGIN
-  -- Cleanse duplicate positions.title
+  -- Cleanse duplicate positions.position_name
   FOR v_rec IN
-    SELECT id, title,
+    SELECT id, position_name,
            ROW_NUMBER() OVER (
-             PARTITION BY lower(regexp_replace(trim(title), '\s+', ' ', 'g'))
+             PARTITION BY lower(regexp_replace(trim(position_name), '\s+', ' ', 'g'))
              ORDER BY created_at ASC NULLS LAST, id ASC
            ) AS rn
     FROM public.positions
-    WHERE title IS NOT NULL
+    WHERE position_name IS NOT NULL
   LOOP
     IF v_rec.rn > 1 THEN
       UPDATE public.positions
-      SET title = trim(v_rec.title) || ' (DUP-' || substr(v_rec.id::text, 1, 6) || ')'
+      SET position_name = trim(v_rec.position_name) || ' (DUP-' || substr(v_rec.id::text, 1, 6) || ')'
       WHERE id = v_rec.id;
     END IF;
   END LOOP;
@@ -92,7 +92,7 @@ END $$;
 
 -- 1.4 Case-insensitive, whitespace-normalized UNIQUE indexes
 CREATE UNIQUE INDEX IF NOT EXISTS uq_positions_title_normalized
-  ON public.positions (lower(regexp_replace(trim(title), '\s+', ' ', 'g')));
+  ON public.positions (lower(regexp_replace(trim(position_name), '\s+', ' ', 'g')));
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_accounts_name_normalized
   ON public.accounts (lower(regexp_replace(trim(name), '\s+', ' ', 'g')));
@@ -151,11 +151,11 @@ BEGIN
 
     SELECT id INTO v_resolved_id
     FROM public.positions
-    WHERE lower(regexp_replace(trim(title), '\s+', ' ', 'g')) = lower(v_normalized_name)
+    WHERE lower(regexp_replace(trim(position_name), '\s+', ' ', 'g')) = lower(v_normalized_name)
     LIMIT 1;
 
     IF v_resolved_id IS NULL THEN
-      INSERT INTO public.positions (title)
+      INSERT INTO public.positions (position_name)
       VALUES (v_normalized_name)
       RETURNING id INTO v_resolved_id;
     END IF;
