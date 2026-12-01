@@ -571,7 +571,6 @@ export const DRAWER_ACTION_RULES: Record<DrawerActionItem, number[]> = {
   // Vacancy
   "Edit Applicant Profile (Once)": [100, 70, 45, 42, 41, 20],
   "Edit Hired Date": [100, 70, 45, 42, 41],
-  "Reopen Vacancy Slot": [100, 70, 45, 42, 41, 30],
   "Request Applicant Movement": [100, 70, 45, 42, 41, 20],
   "Export Full Vacancy Dataset": [100, 90, 30],
 
@@ -674,8 +673,6 @@ export function canPerformDrawerAction(
 // Vacancy
 export const canEditHiredDate = (u?: RoleIdentifiable | string | null) =>
   canPerformDrawerAction("Edit Hired Date", u);
-export const canReopenVacancySlot = (u?: RoleIdentifiable | string | null) =>
-  canPerformDrawerAction("Reopen Vacancy Slot", u);
 export const canRequestApplicantMovement = (u?: RoleIdentifiable | string | null) =>
   canPerformDrawerAction("Request Applicant Movement", u);
 export const canExportVacancyDataset = (u?: RoleIdentifiable | string | null) =>

@@ -39,7 +39,7 @@ import {
 } from "./vacancyHelpers";
 
 export function normalizeListRow(row: VacancyRpcRow): VacancyListItem | null {
-  const id = asString(row.vacancy_id ?? row.id);
+  const id = asString(row.vacancy_id ?? row.id ?? row.vcode ?? row.applicant_id);
 
   if (!id) {
     return null;
@@ -776,7 +776,9 @@ export async function listVacancies(params: VacancyListParams) {
         .eq("is_archived", false)
         .order("created_at", { ascending: false });
 
-      if (!appsError && Array.isArray(pipelineApplicants)) {
+      if (appsError) {
+        console.error("[PostgREST Schema Error] listVacancies pipeline applicants:", appsError);
+      } else if (Array.isArray(pipelineApplicants)) {
         const activeCandidates = pipelineApplicants.filter((a) => {
           const normStatus = (asString(a.status) || "").toLowerCase().trim().replace(/[\s-]+/g, "_");
           return !TERMINAL_STATUSES.some((t) => t.replace(/[\s-]+/g, "_") === normStatus);

@@ -21,7 +21,6 @@ export type DrawerActionItem =
   // Vacancy
   | "Edit Applicant Profile (Once)"
   | "Edit Hired Date"
-  | "Reopen Vacancy Slot"
   | "Request Applicant Movement"
   | "Export Full Vacancy Dataset"
   // HR Emploc

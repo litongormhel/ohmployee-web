@@ -54,7 +54,6 @@ import {
   canAddApplicant,
   canEditApplicantProfile,
   canEditHiredDate,
-  canReopenVacancySlot,
   canManageApplicantPipeline,
   canReviewVacancyClosures,
   canRequestVacancyClosure,
@@ -308,7 +307,7 @@ export function VacancyDetailDrawer({
   const userIsOps = isOpsTeam(currentUser);
   const userCanAddApplicant = canAddApplicant(currentUser);
   const userCanManagePipeline = canManageApplicantPipeline(currentUser);
-  const userCanReopenSlot = canReopenVacancySlot(currentUser);
+  const userCanReopenSlot = canManageApplicantPipeline(currentUser);
   const userCanEditHiredDate = canEditHiredDate(currentUser);
   const userCanReviewClosures = canReviewVacancyClosures(currentUser);
   const userCanRequestClosure = canRequestVacancyClosure(currentUser);
