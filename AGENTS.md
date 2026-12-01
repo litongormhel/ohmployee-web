@@ -14,6 +14,9 @@
   "Context loaded: <files + ADR sections>". Fail loudly: if any file is missing, STOP and report
   the missing path. Never proceed silently. All paths are relative to THIS web repo.
   A Context block in the prompt is optional: it overrides or extends this default.
+- **Bounded File Inspection**:
+  - Ban full-file reads on files exceeding 200 lines (e.g., `types.ts`, large route handlers, or multi-step screens).
+  - Require `rg` / `Select-String` first to locate exact symbols/lines, followed by bounded line slices (`StartLine` to `EndLine`, max 150 lines per read).
 - ADR Mirrors: Hub-and-Spoke modular ADRs are read from `docs/architecture/_mirror/adr/`
   (read-only copies; source of truth is mobile repo `docs/architecture/adr/`). At the start of EVERY prompt run
   `npm run check:adr` and act on `ADR_MIRROR_STATUS`:
@@ -41,6 +44,12 @@
   The Supabase database serves BOTH Web and Mobile (`OHMployee`).
   1. **Views (Append-Only)**: In `CREATE OR REPLACE VIEW`, any new column MUST be appended to the very end of the column list. Never reorder, rename, or drop existing columns in views.
   2. **RPC Functions (Default-Safe)**: Any new parameter added to existing RPC functions MUST specify `DEFAULT NULL` (or provide a backward-compatible wrapper overload) so Mobile app calls without the new parameter never fail.
+- **Cross-Repo Contract & Enum Parity (`ohmployee-web` <-> `OHMployee`)**:
+  - Ban hardcoded divergent status strings, role keys, or separation/vacancy state labels between Next.js and Flutter; enforce shared DB enums or documented ADR constants.
+  - Require a mandatory `[Flutter Sync Required]` or `[Web Sync Required]` action item in `## Next Steps` whenever any Supabase table column, RPC signature, status enum, or RLS policy is modified.
+- **Pre-Commit Static Verification Gate**:
+  - For `ohmployee-web`: Require `npx tsc --noEmit` alongside `npm run lint` on modified `.ts`/`.tsx` files before running `scripts/ai-finish.ps1` or committing.
+  - For `OHMployee` (Flutter): Require `flutter analyze` on touched `.dart` paths before running `scripts/ai-finish.ps1` or committing.
 - No Silent Catch & PostgREST Column Guard (`src/lib/queries/*.ts`):
   - Never use empty or unlogged `catch {}` blocks around Supabase queries.
   - Always log PostgREST errors via `console.error('[PostgREST Schema Error]', error)` with the query context.

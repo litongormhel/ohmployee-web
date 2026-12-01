@@ -145,6 +145,9 @@ verifies, merges to `main`, and deletes it.
 1. `.ai/briefing.md` — prepend PROMPT ID + title to "Last Completed Tasks" (keep only 5)
 2. `.ai/handoff.md` — prepend full handoff entry
 3. `docs/state/<module>_state.md` — surgical update if behavior changed
+4. **Rolling Archive Policy for `.ai/current_state.md`**:
+   - Cap `## Recent Updates` strictly at the **5 most recent entries** (or max ~80 lines).
+   - Whenever Tier 1 appends a 6th entry during post-task wrap-up, move the oldest entry to `.ai/archive/current_state_YYYY-MM.md`.
 4. Local commit (see "Local Commit Rule" below)
 5. Branch close-out — if a branch exists, Ohm verifies (`npm run lint` / `npm run build` /
    manual test), merges into `main`, then deletes the branch. AI only reports the branch.
