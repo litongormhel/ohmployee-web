@@ -42,7 +42,7 @@ export function TempPermissionModal({
   // Grant Form States
   const [selectedUserId, setSelectedUserId] = useState<string>("");
   const [selectedGroups, setSelectedGroups] = useState<string[]>([]);
-  const [expiryDays, setExpiryDays] = useState<number>(3);
+  const [expiryMinutes, setExpiryMinutes] = useState<number>(4320);
   const [reason, setReason] = useState<string>("");
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -70,7 +70,7 @@ export function TempPermissionModal({
 
     try {
       setFormError(null);
-      const expiresAt = new Date(Date.now() + expiryDays * 24 * 60 * 60 * 1000).toISOString();
+      const expiresAt = new Date(Date.now() + expiryMinutes * 60 * 1000).toISOString();
       await grantMutation.mutateAsync({
         userId: selectedUserId,
         additionalGroups: selectedGroups,
@@ -267,15 +267,17 @@ export function TempPermissionModal({
                     Duration Window *
                   </label>
                   <select
-                    value={expiryDays}
-                    onChange={(e) => setExpiryDays(Number(e.target.value))}
+                    value={expiryMinutes}
+                    onChange={(e) => setExpiryMinutes(Number(e.target.value))}
                     className="w-full text-xs px-3 py-2 border border-border-default rounded-xl bg-surface-primary text-text-primary focus:outline-hidden focus:border-brand-primary"
                   >
-                    <option value={1}>1 Day (24 hours)</option>
-                    <option value={3}>3 Days</option>
-                    <option value={7}>7 Days (1 Week)</option>
-                    <option value={14}>14 Days (2 Weeks)</option>
-                    <option value={30}>30 Days (1 Month)</option>
+                    <option value={30}>30 Minutes</option>
+                    <option value={60}>1 Hour</option>
+                    <option value={1440}>1 Day (24 hours)</option>
+                    <option value={4320}>3 Days</option>
+                    <option value={10080}>7 Days (1 Week)</option>
+                    <option value={20160}>14 Days (2 Weeks)</option>
+                    <option value={43200}>30 Days (1 Month)</option>
                   </select>
                 </div>
                 <div>

@@ -1,4 +1,7 @@
 "use client";
+import { DoleWageOrdersMatrix } from "@/components/more/DoleWageOrdersMatrix";
+import { VacancyPenaltyRatesMatrix } from "@/components/more/VacancyPenaltyRatesMatrix";
+import { Modal } from "@/components/shared/Modal";
 
 import { Suspense, useCallback, useMemo, useState, type ComponentType } from "react";
 import Link from "next/link";
@@ -166,6 +169,10 @@ function MorePageContent() {
     () => targetModal === "account_positions" || targetModal === "positions"
   );
   const [payrollReviewCenterOpen, setPayrollReviewCenterOpen] = useState(false);
+  const [doleWageOrdersOpen, setDoleWageOrdersOpen] = useState(false);
+  const [vacancyPenaltyRatesOpen, setVacancyPenaltyRatesOpen] = useState(
+    () => targetModal === "vacancy_penalty_rates" || targetModal === "penalty_rates"
+  );
   const [ohmsSafespaceOpen, setOhmsSafespaceOpen] = useState(
     () => targetModal === "ohms_safespace"
   );
@@ -229,7 +236,7 @@ function MorePageContent() {
         case "audit":
           return isSuperAdmin;
         case "data_control":
-          return isHeadAdmin || isEncoder || isOperationsManager || roleLevel >= 40;
+          return true;
         default:
           return false;
       }
@@ -654,6 +661,24 @@ function MorePageContent() {
         badgeLabel: "BIOMETRIC",
         badgeVariant: "rose",
       },
+      {
+        id: "dole_wage_orders",
+        title: "DOLE Wage Orders & Rates",
+        description: "Manage regional minimum wage orders and allowances for Plantilla & Vacancy reference",
+        icon: FileText,
+        onClick: () => setDoleWageOrdersOpen(true),
+        badgeLabel: "DOLE",
+        badgeVariant: "purple",
+      },
+      {
+        id: "vacancy_penalty_rates",
+        title: "Vacancy Penalty Rates",
+        description: "Configure daily vacancy penalty rates & grace periods by Account and Mother Account",
+        icon: Sliders,
+        onClick: () => setVacancyPenaltyRatesOpen(true),
+        badgeLabel: "PENALTY",
+        badgeVariant: "rose",
+      },
     ],
     []
   );
@@ -729,6 +754,9 @@ function MorePageContent() {
       }
       if (tile.id === "ghost_detection") {
         return isHeadAdmin || isEncoder || isOperationsManager || roleLevel >= 40;
+      }
+      if (tile.id === "dole_wage_orders" || tile.id === "vacancy_penalty_rates") {
+        return true;
       }
       if (tile.id === "roving_coverage_groups") {
         return isHeadAdmin || isEncoder;
@@ -1178,6 +1206,36 @@ function MorePageContent() {
         isOpen={payrollReviewCenterOpen}
         onClose={() => setPayrollReviewCenterOpen(false)}
       />
+
+      {doleWageOrdersOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="relative max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-white p-4 shadow-xl">
+            <div className="mb-3 flex items-center justify-end">
+              <button
+                type="button"
+                onClick={() => setDoleWageOrdersOpen(false)}
+                className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+              >
+                Close
+              </button>
+            </div>
+            <DoleWageOrdersMatrix canEdit={isSuperAdmin || isHeadAdmin || isEncoder} />
+          </div>
+        </div>
+      )}
+
+      <Modal
+        isOpen={vacancyPenaltyRatesOpen}
+        onClose={() => setVacancyPenaltyRatesOpen(false)}
+        title="Vacancy Penalty Rates"
+        subtitle="Configure effective-dated daily penalty rates & grace periods by Account and Mother Account."
+        icon={Sliders}
+        maxWidthClass="max-w-5xl"
+      >
+        <VacancyPenaltyRatesMatrix
+          canEdit={isSuperAdmin || isHeadAdmin || isEncoder}
+        />
+      </Modal>
 
       <OhmsSafespaceModal
         isOpen={ohmsSafespaceOpen}

@@ -546,6 +546,50 @@ const RPC_INVARIANT_CONTRACTS = [
       },
     ],
   },
+  {
+    funcName: "get_vacancy_penalties",
+    module: "Vacancy Penalty Report via Mother Account (ADR-001/002)",
+    requiredPatterns: [
+      {
+        pattern: /account_name/i,
+        description: "Uses canonical public.accounts.account_name column",
+      },
+      {
+        pattern: /store_name/i,
+        description: "Uses canonical public.stores.store_name column",
+      },
+      {
+        pattern: /get_my_allowed_account_ids/i,
+        description: "Enforces caller RBAC account scoping via get_my_allowed_account_ids()",
+      },
+      {
+        pattern: /plantilla_slots/i,
+        description: "Derives vacancy accrual at physical slot granularity (ADR-001/002)",
+      },
+      {
+        pattern: /vacancy_penalty_rates/i,
+        description: "Resolves effective-dated rates from public.vacancy_penalty_rates",
+      },
+      {
+        pattern: /hc_share/i,
+        description: "Pro-rates roving coverage groups using canonical hc_share",
+      },
+    ],
+    forbiddenPatterns: [
+      {
+        pattern: /\ba\.name\b/i,
+        description: "Non-existent column accounts.name (must use account_name)",
+      },
+      {
+        pattern: /\bs\.name\b/i,
+        description: "Non-existent column stores.name (must use store_name)",
+      },
+      {
+        pattern: /v\.status\s*=\s*'Open'/i,
+        description: "Legacy vacancies.status = 'Open' filter (must derive from plantilla_slots)",
+      },
+    ],
+  },
 ];
 
 // Core tables whose DML columns are strictly enforced across all latest RPCs
@@ -578,6 +622,7 @@ const ENFORCED_DML_TABLES = new Set([
   "groups",
   "audit_logs",
   "slot_history",
+  "vacancy_penalty_rates",
 ]);
 
 function main() {

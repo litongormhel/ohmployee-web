@@ -1,4 +1,6 @@
 "use client";
+import { EditWorkTermsModal } from "@/components/plantilla/EditWorkTermsModal";
+import { fetchPlantillaCompensation } from "@/lib/queries/plantillaWorkTerms";
 
 import { useState, useMemo, Suspense } from "react";
 import { useParams, useSearchParams } from "next/navigation";
@@ -334,6 +336,7 @@ function PlantillaEmployeeDetailContent() {
   const [isDeactivationModalOpen, setIsDeactivationModalOpen] = useState(false);
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
+  const [isWorkTermsModalOpen, setIsWorkTermsModalOpen] = useState(false);
   const [isReassignModalOpen, setIsReassignModalOpen] = useState(false);
 
   // Return query preservation: pass back current context
@@ -348,6 +351,12 @@ function PlantillaEmployeeDetailContent() {
     queryFn: () => getWebPlantillaDetail(plantillaId),
     enabled: Boolean(plantillaId),
     retry: false,
+  });
+
+  const compensationQuery = useQuery({
+    queryKey: ["plantilla-compensation", plantillaId],
+    queryFn: () => fetchPlantillaCompensation(plantillaId),
+    enabled: Boolean(plantillaId),
   });
 
   const syncMutation = useMutation({
@@ -1048,47 +1057,91 @@ function PlantillaEmployeeDetailContent() {
             {/* TAB 2: SCHEDULE & STORE COVERAGE */}
             {activeTab === "schedule_stores" && (
               <div className="space-y-6">
-                {/* Top Summary Bar: Global Employee Terms */}
+                {/* Top Summary Bar: Compensation & Coordinator */}
                 <div className="bg-surface rounded-2xl border border-border-default p-5 shadow-xs">
-                  <div className="mb-4 pb-4 border-b border-border-subtle">
-                    <h3 className="text-sm font-bold text-text-primary flex items-center gap-2">
-                      <span>Global Work Terms & Rate</span>
-                    </h3>
-                    <p className="text-xs text-text-secondary mt-0.5">
-                      Base remuneration rate, designated mandatory weekly rest day, and HR management assignment.
-                    </p>
+                  <div className="mb-4 pb-4 border-b border-border-subtle flex items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-bold text-text-primary flex items-center gap-2">
+                        <span>Compensation & Coordinator</span>
+                      </h3>
+                      <p className="text-xs text-text-secondary mt-0.5">
+                        Daily base wage, account/store allowance, and assigned coordinator.
+                      </p>
+                    </div>
+                    {isAuthorized && (
+                      <button
+                        type="button"
+                        onClick={() => setIsWorkTermsModalOpen(true)}
+                        disabled={isDeactivated || isInactive}
+                        className="p-2 rounded-lg bg-brand-primary hover:bg-brand-secondary text-white transition shadow-xs cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-text-muted disabled:border disabled:border-border-default"
+                        title={
+                          isDeactivated
+                            ? "Cannot edit work terms for a deactivated employee."
+                            : isInactive
+                            ? "Cannot edit work terms for an inactive employee."
+                            : "Edit Daily Wage, Allowance & Coordinator"
+                        }
+                        aria-label="Edit Daily Wage, Allowance & Coordinator"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                    )}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                    <div className="p-4 rounded-xl bg-surface-muted/50 border border-border-subtle">
-                      <span className="text-text-secondary font-medium">Daily Wage / Base Rate</span>
-                      <p className="font-bold text-text-primary text-base mt-1 font-mono">
-                        {data.dailyRate || data.maskedFields?.baseRateMasked || "—"}
-                      </p>
-                      <span className="text-[11px] text-text-muted mt-1 block">Standard daily statutory rate</span>
-                    </div>
+                  {(() => {
+                    const liveRate =
+                      compensationQuery.data?.daily_rate ??
+                      compensationQuery.data?.rate ??
+                      null;
+                    const liveAllowance = compensationQuery.data?.allowance ?? 0;
+                    const formattedRate =
+                      liveRate != null && liveRate > 0
+                        ? `₱${liveRate.toFixed(2)}`
+                        : data.dailyRate || data.maskedFields?.baseRateMasked || "—";
+                    const totalDaily =
+                      liveRate != null && liveRate > 0 ? liveRate + liveAllowance : null;
+                    const liveCoordinator =
+                      compensationQuery.data?.coordinator ||
+                      data.coordinator ||
+                      data.hrcoName ||
+                      "Unassigned Coordinator";
 
-                    <div className="p-4 rounded-xl bg-surface-muted/50 border border-border-subtle">
-                      <span className="text-text-secondary font-medium">Designated Rest Days</span>
-                      <p className="font-bold text-text-primary text-base mt-1 flex flex-wrap items-center gap-2">
-                        <span>{data.dayoff || "Sunday"}</span>
-                        <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-surface border border-border-default text-text-secondary">
-                          {(data.dayoff || "").includes(",")
-                            ? `${(data.dayoff || "").split(",").length} Rest Days / Wk`
-                            : "1 Rest Day / Wk"}
-                        </span>
-                      </p>
-                      <span className="text-[11px] text-text-muted mt-1 block">Designated weekly rest schedule</span>
-                    </div>
+                    return (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                        <div className="p-4 rounded-xl bg-surface-muted/50 border border-border-subtle">
+                          <span className="text-text-secondary font-medium">Daily Wage / Base Rate</span>
+                          <p className="font-bold text-text-primary text-base mt-1 font-mono">
+                            {formattedRate}
+                          </p>
+                          <span className="text-[11px] text-text-muted mt-1 block">
+                            Standard daily statutory / base rate
+                          </span>
+                        </div>
 
-                    <div className="p-4 rounded-xl bg-surface-muted/50 border border-border-subtle">
-                      <span className="text-text-secondary font-medium">Assigned HR Coordinator</span>
-                      <p className="font-bold text-text-primary text-base mt-1 truncate">
-                        {data.coordinator || data.hrcoName || "Unassigned Coordinator"}
-                      </p>
-                      <span className="text-[11px] text-text-muted mt-1 block">Operations Supervisor</span>
-                    </div>
-                  </div>
+                        <div className="p-4 rounded-xl bg-surface-muted/50 border border-border-subtle">
+                          <span className="text-text-secondary font-medium">Daily Allowance</span>
+                          <p className="font-bold text-text-primary text-base mt-1 font-mono">
+                            ₱{Number(liveAllowance).toFixed(2)}
+                          </p>
+                          <span className="text-[11px] text-text-muted mt-1 block">
+                            {totalDaily != null
+                              ? `Total Daily (Base + Allowance): ₱${totalDaily.toFixed(2)}`
+                              : "Account / Position / Area allowance"}
+                          </span>
+                        </div>
+
+                        <div className="p-4 rounded-xl bg-surface-muted/50 border border-border-subtle">
+                          <span className="text-text-secondary font-medium">Assigned Coordinator</span>
+                          <p className="font-bold text-text-primary text-base mt-1 truncate">
+                            {liveCoordinator}
+                          </p>
+                          <span className="text-[11px] text-text-muted mt-1 block">
+                            Coordinator (Plantilla / coordinator_db)
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {/* Store Schedule & Headcount Allocation Matrix */}
@@ -1100,11 +1153,24 @@ function PlantillaEmployeeDetailContent() {
                         <span>Store Schedule & Headcount Allocation Matrix</span>
                       </h3>
                       <p className="text-xs text-text-secondary mt-0.5">
-                        Breakdown of per-store duty days, shift times, and headcount (HC) share distribution.
+                        Breakdown of per-store duty days, shift times, rest days, and headcount (HC) share distribution.
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-3 self-start sm:self-auto shrink-0">
+                    <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto shrink-0">
+                      {/* Designated Rest Days (Read-only here; edited via Schedule modal) */}
+                      <div className="flex items-center gap-2 bg-surface-muted px-3 py-1.5 rounded-lg border border-border-default shrink-0">
+                        <span className="text-xs text-text-secondary font-medium">Rest Day:</span>
+                        <span className="font-bold text-xs text-text-primary">
+                          {data.dayoff || "Sunday"}
+                        </span>
+                        <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-surface border border-border-default text-text-secondary">
+                          {(data.dayoff || "").includes(",")
+                            ? `${(data.dayoff || "").split(",").length} / Wk`
+                            : "1 / Wk"}
+                        </span>
+                      </div>
+
                       {/* Total HC Meter */}
                       <div className="flex items-center gap-2 bg-surface-muted px-3 py-1.5 rounded-lg border border-border-default shrink-0">
                         <span className="text-xs text-text-secondary font-medium">Total Allocation:</span>
@@ -1647,6 +1713,32 @@ function PlantillaEmployeeDetailContent() {
               type: "success",
               message: `Successfully reassigned HR Coordinator to ${newHrcoName}.`,
             });
+            detailQuery.refetch();
+          }}
+        />
+      )}
+
+      {data && isWorkTermsModalOpen && (
+        <EditWorkTermsModal
+          isOpen={isWorkTermsModalOpen}
+          onClose={() => setIsWorkTermsModalOpen(false)}
+          plantillaId={data.id}
+          employeeName={displayName}
+          initialDailyRate={
+            compensationQuery.data?.daily_rate ??
+            compensationQuery.data?.rate ??
+            null
+          }
+          initialAllowance={compensationQuery.data?.allowance ?? 0}
+          initialCoordinator={
+            compensationQuery.data?.coordinator ?? data.coordinator ?? ""
+          }
+          onSaved={() => {
+            setActionFeedback({
+              type: "success",
+              message: "Successfully updated daily wage, allowance, and coordinator.",
+            });
+            compensationQuery.refetch();
             detailQuery.refetch();
           }}
         />

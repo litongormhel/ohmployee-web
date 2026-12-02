@@ -11,6 +11,55 @@ export interface DoleWageOrder {
   created_at: string;
 }
 
+export const PH_DOLE_REGIONS = [
+  'NCR',
+  'CAR',
+  'Region I',
+  'Region II',
+  'Region III',
+  'Region IV-A',
+  'Region IV-B',
+  'Region V',
+  'Region VI',
+  'Region VII',
+  'Region VIII',
+  'Region IX',
+  'Region X',
+  'Region XI',
+  'Region XII',
+  'Region XIII',
+  'BARMM',
+] as const;
+
+export interface ResolvedDoleWageOrder {
+  id: string;
+  region: string;
+  wage_order_number: string;
+  base_rate: number;
+  standard_allowance: number;
+  combined_rate: number;
+  effective_date: string;
+}
+
+export async function resolveDoleWageOrderForArea(
+  areaProvince?: string | null,
+  areaCity?: string | null
+): Promise<ResolvedDoleWageOrder | null> {
+  const supabase = createClient();
+  const { data, error } = await supabase.rpc('fn_resolve_dole_wage_order', {
+    p_area_province: areaProvince ?? null,
+    p_area_city: areaCity ?? null,
+  });
+
+  if (error) {
+    console.error('[PostgREST Schema Error] fn_resolve_dole_wage_order:', error);
+    return null;
+  }
+
+  const rows = (data ?? []) as ResolvedDoleWageOrder[];
+  return rows[0] ?? null;
+}
+
 export async function fetchDoleWageOrders(activeOnly = false): Promise<DoleWageOrder[]> {
   const supabase = createClient();
   let query = supabase
@@ -41,18 +90,34 @@ export async function upsertDoleWageOrder(payload: {
   is_active?: boolean;
 }): Promise<DoleWageOrder> {
   const supabase = createClient();
+  const rowPayload = {
+    region: payload.region.trim(),
+    wage_order_number: payload.wage_order_number.trim(),
+    base_rate: payload.base_rate,
+    standard_allowance: payload.standard_allowance,
+    effective_date: payload.effective_date,
+    is_active: payload.is_active ?? true,
+    updated_at: new Date().toISOString(),
+  };
+
+  if (payload.id) {
+    const { data, error } = await supabase
+      .from('dole_wage_orders')
+      .update(rowPayload)
+      .eq('id', payload.id)
+      .select()
+      .single();
+
+    if (error) {
+      console.error('[PostgREST Schema Error] updateDoleWageOrder:', error);
+      throw error;
+    }
+    return data as DoleWageOrder;
+  }
+
   const { data, error } = await supabase
     .from('dole_wage_orders')
-    .upsert({
-      ...(payload.id ? { id: payload.id } : {}),
-      region: payload.region.trim(),
-      wage_order_number: payload.wage_order_number.trim(),
-      base_rate: payload.base_rate,
-      standard_allowance: payload.standard_allowance,
-      effective_date: payload.effective_date,
-      is_active: payload.is_active ?? true,
-      updated_at: new Date().toISOString(),
-    })
+    .upsert(rowPayload, { onConflict: 'region,wage_order_number' })
     .select()
     .single();
 

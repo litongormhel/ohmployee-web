@@ -57,8 +57,15 @@ import {
 } from "@/lib/queries/vacancy";
 import { getWebFreezeModeStatus } from "@/lib/queries/freeze";
 import { isVacancyExportRole, useCurrentUser } from "@/lib/auth";
-import { canExportVacancyDataset } from "@/lib/rbac";
+import {
+  AppRole,
+  canExportVacancyDataset,
+  getRoleLevel,
+  isOwner,
+  normalizeRole,
+} from "@/lib/rbac";
 import { createClient } from "@/lib/supabase/client";
+import { VacancyPenaltyReportTable } from "@/components/vacancy/VacancyPenaltyReportTable";
 
 const statusTabs: Array<{
   value: VacancyStatus;
@@ -213,6 +220,7 @@ function VacancyPageContent() {
 
   const [isExporting, setIsExporting] = useState(false);
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
+  const [showPenaltyReport, setShowPenaltyReport] = useState(false);
   const exportDropdownRef = useRef<HTMLDivElement>(null);
 
   const { savedViews, saveView, updateView, deleteView } = useVacancySavedViews();
@@ -365,6 +373,13 @@ function VacancyPageContent() {
   const currentUser = useCurrentUser();
   const canExport = useMemo(() => {
     return canExportVacancyDataset(currentUser) || isVacancyExportRole(currentUser?.roleKey || currentUser?.roleName);
+  }, [currentUser]);
+  const canEditPenaltyRates = useMemo(() => {
+    if (!currentUser) return false;
+    const roleName = currentUser.roleName ?? currentUser.roleKey ?? "Viewer";
+    const role = normalizeRole(roleName);
+    const roleLevel = getRoleLevel(currentUser);
+    return roleLevel >= 90 || isOwner(currentUser) || role === AppRole.ENCODER;
   }, [currentUser]);
 
   const accountsQuery = useQuery({
@@ -936,6 +951,17 @@ function VacancyPageContent() {
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setShowPenaltyReport((prev) => !prev)}
+            className={`group inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+              showPenaltyReport
+                ? "border-rose-300 bg-rose-50 text-rose-700 shadow-2xs"
+                : "border-transparent bg-transparent text-text-secondary hover:border-border-default hover:bg-surface-hover hover:text-text-primary"
+            }`}
+          >
+            <span>Penalty Report</span>
+          </button>
         </div>
 
         {canExport && (
@@ -1013,6 +1039,16 @@ function VacancyPageContent() {
           </div>
         )}
       </div>
+
+      {showPenaltyReport && (
+        <div className="mt-4">
+          <VacancyPenaltyReportTable
+            accountId={accountId || null}
+            canEditRates={canEditPenaltyRates}
+            canExport={canExport}
+          />
+        </div>
+      )}
 
 
       {/* Filter Toolbar */}

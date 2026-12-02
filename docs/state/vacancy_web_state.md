@@ -596,6 +596,17 @@ Standardized all job positions across vacancies, applicants, and requisitions ([
 
 ---
 
+## Vacancy Penalty Report via Mother Account (`ohm#vacancy-penalty-rates-mother-account`)
+
+1. **Database Contract (`public.vacancy_penalty_rates` & `public.get_vacancy_penalties`)** ([20262701000047_vacancy_penalty_rates_and_report.sql](file:///D:/Projects/ohmployee-web/supabase/migrations/20262701000047_vacancy_penalty_rates_and_report.sql)):
+   - `public.vacancy_penalty_rates` stores effective-dated daily penalty rules keyed by `(account_id, mother_account, effective_date)` (`''` = Account-wide fallback), with `grace_period_days`, `is_active`, `fn_audit_log()` (`AFTER INSERT OR UPDATE`), and Data Team RLS (`Super Admin`, `Head Admin`, `Encoder`). Writing a rate automatically syncs `public.stores.with_penalty` for matching active stores.
+   - `public.get_vacancy_penalties(p_account_id uuid DEFAULT NULL, p_month text DEFAULT NULL, p_include_unconfigured boolean DEFAULT false)` uses canonical `accounts.account_name` and `stores.store_name`, enforces `public.get_my_allowed_account_ids()`, evaluates physical slots (`public.plantilla_slots` + `public.slot_history`) across `open`, `pipeline`, `hr_processing`, and mid-month `occupied`/`closed`/`hc_reduced` transitions, pro-rates roving slots by `coverage_group_stores.hc_share`, and excludes grace days and Active/Approved MOSES HQ Relievers (`public.workforce_assignments`).
+   - `public.list_vacancy_penalty_rate_targets()` returns caller-scoped active accounts and distinct `stores.mother_account` targets with live active store counts.
+2. **UI & Export Contract (`VacancyPenaltyReportTable.tsx` & `vacancy/page.tsx`)**:
+   - Displays Account → Mother Account → Slot/Store hierarchy with subtotals, month selector, `Include Unconfigured (₱0)` toggle (default `false`), CSV/XLSX exports (`src/lib/queries/vacancyPenalties.ts`), and a Data Team-only `Manage Penalty Rates` button opening the shared `VacancyPenaltyRatesMatrix` modal.
+
+---
+
 > [!NOTE]
 > **Historical Assessment & Implementation Phases Archive:**
 > Historical pre-implementation assessments and phase checklists have been archived to [`docs/state/archive/vacancy_web_state_historical.md`](archive/vacancy_web_state_historical.md) to keep this live specification token-optimized.

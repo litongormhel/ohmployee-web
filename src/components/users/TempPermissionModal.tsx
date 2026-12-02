@@ -138,7 +138,7 @@ export function TempPermissionModal({
   const [selectedGroupNames, setSelectedGroupNames] = useState<string[]>([]);
   const [selectedAccountIds, setSelectedAccountIds] = useState<string[]>([]);
   const [selectedModuleIds, setSelectedModuleIds] = useState<string[]>([]);
-  const [presetDurationDays, setPresetDurationDays] = useState<number>(3);
+  const [presetDurationMinutes, setPresetDurationMinutes] = useState<number>(4320);
   const [customExpiryDate, setCustomExpiryDate] = useState<string>(() => {
     const d = new Date();
     d.setDate(d.getDate() + 3);
@@ -200,11 +200,15 @@ export function TempPermissionModal({
   const selectedUserObj = allUsers.find((u) => u.id === selectedTargetUserId);
 
   // Handle Preset Duration Click
-  const handleSelectPresetDuration = (days: number) => {
-    setPresetDurationDays(days);
+  const handleSelectPresetDuration = (minutes: number) => {
+    setPresetDurationMinutes(minutes);
     const d = new Date();
-    d.setDate(d.getDate() + days);
-    d.setHours(23, 59, 0, 0);
+    if (minutes < 1440) {
+      d.setMinutes(d.getMinutes() + minutes);
+    } else {
+      d.setDate(d.getDate() + minutes / 1440);
+      d.setHours(23, 59, 0, 0);
+    }
     const pad = (n: number) => String(n).padStart(2, "0");
     const formatted = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(
       d.getDate(),
@@ -1089,18 +1093,20 @@ export function TempPermissionModal({
 
                 <div className="flex flex-wrap gap-2">
                   {[
-                    { label: "24 Hours (1 Day)", days: 1 },
-                    { label: "3 Days", days: 3 },
-                    { label: "7 Days (1 Week)", days: 7 },
-                    { label: "14 Days (2 Weeks)", days: 14 },
-                    { label: "30 Days (Maximum)", days: 30 },
+                    { label: "30 Minutes", minutes: 30 },
+                    { label: "1 Hour", minutes: 60 },
+                    { label: "24 Hours (1 Day)", minutes: 1440 },
+                    { label: "3 Days", minutes: 4320 },
+                    { label: "7 Days (1 Week)", minutes: 10080 },
+                    { label: "14 Days (2 Weeks)", minutes: 20160 },
+                    { label: "30 Days (Maximum)", minutes: 43200 },
                   ].map((preset) => (
                     <button
-                      key={preset.days}
+                      key={preset.minutes}
                       type="button"
-                      onClick={() => handleSelectPresetDuration(preset.days)}
+                      onClick={() => handleSelectPresetDuration(preset.minutes)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
-                        presetDurationDays === preset.days
+                        presetDurationMinutes === preset.minutes
                           ? "bg-brand-500 text-white border-brand-500"
                           : "bg-surface-base text-text-secondary border-border-default hover:bg-surface-subtle"
                       }`}
@@ -1121,7 +1127,7 @@ export function TempPermissionModal({
                       value={customExpiryDate}
                       onChange={(e) => {
                         setCustomExpiryDate(e.target.value);
-                        setPresetDurationDays(0);
+                        setPresetDurationMinutes(0);
                       }}
                       className="w-full pl-9 pr-3 py-2 border border-border-default rounded-lg text-xs font-semibold text-text-primary focus:outline-none focus:border-brand-500"
                     />

@@ -7,7 +7,7 @@
 - **Data Team**: Administrative data management roles comprising `SA` (Super Admin), `HA` (Head Admin), and `Encoder` (Data Encoder).
 
 ## Shared Cross-Repo Rules
-- **Pre-Execution Model Tier Gate:** Tier 3 (`gemini-4-neon`, `high`) for migrations/SQL/RLS/architecture; Tier 2 (`gemini-4-hydrogen`, `medium`) for CRUD/forms/bug fixes; Tier 1 (`gemini-4-hydrogen`, `low`) for UI/copy/single-file minor edits.
+- **Pre-Execution Model Tier Gate:** Tier 3 (`gemini-4-neon`, `high`) for migrations/SQL/RLS/architecture; Tier 2 (`gemini-4-hydrogen`, `medium`) for CRUD/forms/bug fixes; Tier 1 (`opencode/deepseek-v4.1-flash-free`, fallback: `opencode/nemotron-3.5-super-vl-free`) for UI/copy/single-file minor edits.
 - **Diagnostic & Inspection Gate (Read-Only Mode):** Prompts with "Check", "Investigate", "Audit", "Inspect", "Suriin", "Alamin" are strictly read-only.
 - **SQL Function Surgical-Diff & Contract Gate:** Never rewrite SQL functions from memory; diff from the latest migration and run `npm run check:sql`.
 - **Cross-Repo Migration & ADR Parity (Web ↔ Mobile):** Any migration or ADR update in either repo MUST be mirrored to the sibling repo (`supabase/migrations/` and `docs/architecture/adr/`).

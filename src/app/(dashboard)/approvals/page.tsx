@@ -1,4 +1,5 @@
 "use client";
+import { PositionRequestsDataTable } from "@/components/approvals/PositionRequestsDataTable";
 
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -48,6 +49,7 @@ function ApprovalsPageContent() {
     allowedCategories[0] ?? "new_stores";
 
   const paramTab = searchParams.get("tab") || searchParams.get("category");
+  const [showPositionRequests, setShowPositionRequests] = useState(false);
   const urlCategory =
     paramTab &&
     VALID_CATEGORIES.has(paramTab) &&
@@ -144,26 +146,44 @@ function ApprovalsPageContent() {
       />
 
       {/* Top Horizontal Navigation Tab Strip */}
-      <div className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-base)] p-2">
+      <div className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-base)] p-2 flex flex-wrap items-center justify-between gap-2">
         <RequestCategoryNavigation
           selectedCategory={selectedCategory}
-          onSelectCategory={handleSelectCategory}
+          onSelectCategory={(cat) => {
+            setShowPositionRequests(false);
+            handleSelectCategory(cat);
+          }}
           counts={counts}
           acknowledgedCategories={acknowledgedCategories}
           isLoadingCounts={isLoadingCounts}
           allowedCategories={allowedCategories}
         />
+        <button
+          type="button"
+          onClick={() => setShowPositionRequests((prev) => !prev)}
+          className={`shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+            showPositionRequests
+              ? "border-brand-500 bg-brand-50 text-brand-700"
+              : "border-border-default bg-surface text-text-secondary hover:bg-surface-hover"
+          }`}
+        >
+          Position Requests
+        </button>
       </div>
 
       {/* Active Queue Review Pane - 100% Full Width */}
       <div className="w-full min-w-0 rounded-xl border border-[var(--line)] bg-[var(--surface-base)] p-4 sm:p-5 lg:p-6">
-        <ActiveQueueReviewPane
-          key={selectedCategory}
-          selectedCategory={selectedCategory}
-          onSelectCategory={handleSelectCategory}
-          counts={counts}
-          allowedCategories={allowedCategories}
-        />
+        {showPositionRequests ? (
+          <PositionRequestsDataTable />
+        ) : (
+          <ActiveQueueReviewPane
+            key={selectedCategory}
+            selectedCategory={selectedCategory}
+            onSelectCategory={handleSelectCategory}
+            counts={counts}
+            allowedCategories={allowedCategories}
+          />
+        )}
       </div>
     </div>
   );
