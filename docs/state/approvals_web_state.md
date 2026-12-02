@@ -1,7 +1,7 @@
 # Approvals Module (Web) State
 
 ## 1. Overview & Architecture
-The Approvals Module (`/approvals`) serves as the administrative hub and request review center for operational requests across 11 functional categories:
+The Approvals Module (`/approvals`) serves as the administrative hub and request review center for operational requests across 12 functional categories:
 1. `new_stores` — New Store Requests & Roving Door Expansion Requisitions (Option 1)
 2. `headcount` — Headcount Quota Amendments & Standard Requisitions
 3. `account_requests` — Account Sign-Ups & Provisioning
@@ -13,6 +13,7 @@ The Approvals Module (`/approvals`) serves as the administrative hub and request
 9. `relievers` — Reliever Coverage Endorsements
 10. `account_archives` — Billing Account Retirement and Archive Approval Queue (Super Admin only)
 11. `rollbacks` — Import Batch Rollbacks & Reversal Queue (Super Admin & Head Admin)
+12. `position_requests` — Account-Specific Unlisted Position Master-Data Requests (Data Team: Super Admin, Head Admin, Encoder)
 
 *(Note: "All Requests" unified master tab and "Account Group Transfers" approval queue have been removed from `/approvals`. Account Group Transfers are now directly executed by Head Admin and Super Admin within Plantilla with full audit trail logging).*
 
@@ -37,7 +38,7 @@ The Approvals Module (`/approvals`) serves as the administrative hub and request
 ## 3. UI Layout & Navigation
 - **Header**: `AdminPageHeader` with title, subtitle, refresh button, and module category tag.
 - **Top Tab Strip**: `RequestCategoryNavigation` rendering pill tabs in responsive wrapping layout (`flex-wrap gap-2`) with live counts and acknowledgment badges for authorized categories (`canViewApprovalsHub`, `getAllowedApprovalCategories`), guaranteeing that all 13 tabs remain 100% visible and accessible without requiring browser zoom-out or horizontal scroll hunting.
-- **Main Review Pane**: `ActiveQueueReviewPane` rendered with `key={selectedCategory}` for immediate state isolation and clean tab remounting. Container padding optimized (`p-4 sm:p-5 lg:p-6`) to give maximum horizontal real estate to tables.
+   - **Main Review Pane**: `ActiveQueueReviewPane` rendered with `key={selectedCategory}` for immediate state isolation and clean tab remounting. Container padding optimized (`p-4 sm:p-5 lg:p-6`) to give maximum horizontal real estate to tables. All 12 queues, including `position_requests`, render through this pane with the shared `QueueToolbar`, `ApprovalsDataState`, and `TablePagination` (no standalone toggle buttons).
   - **Inline Toolbar (`QueueToolbar`)**: A single horizontal row containing:
     - Left side: Search input alongside status filter tabs (`Pending`, `Approved`, `Rejected` / `Deactivated`) with live count badges.
     - Right side: `Refresh` button.
@@ -230,6 +231,16 @@ When pagination parameters are provided, queries apply `.range((page - 1) * limi
   - `public.approve_headcount_request(uuid, text)` blocks approval with `{ ok: false, error: 'position_unresolved' }` whenever `position_id IS NULL`.
   - `public.resolve_proposed_master_data(text, uuid, text)` resolves caller identity via `public.get_current_profile_id()` / `auth_user_id = auth.uid()`, authorizes `'Super Admin'`, `'Head Admin'`, and `'Encoder'` (plus `'SA'`/`'HA'`), creates or reactivates the official `public.positions` record, syncs `headcount_requests.position_id` + `position_name_snapshot`, and resolves `accounts.group_id` via `new_store_requests.group_id` -> `'Global HQ'` -> first non-archived group for `new_store_request`.
   - `HeadcountDataTable.tsx` (`MasterDataResolutionPanel` backed by `useResolveProposedMasterData` and `useActivePositions`) flags unresolved rows with `Proposed — Needs Standardization`, lets Data Team create or link an official position inside the Approve modal before `Confirm Approval` unlocks, and blocks bulk approval on unresolved rows.
+
+---
+
+## 16. Position Requests Queue Parity (`ohm#position-requests-12th-queue`)
+- **Canonical Queue Integration**: `position_requests` is now the 12th functional review queue (ADR-Approvals amended to "Twelve Functional Review Queues"). It is a first-class member of `RequestCategoryKey`, `REQUEST_CATEGORIES`, `fetchRequestCategoryCounts`, and `getAllowedApprovalCategories`. The legacy standalone toggle in `approvals/page.tsx` was removed.
+- **Data Source**: `public.account_position_requests` (statuses stored as `Pending` / `Approved` / `Rejected`, normalized to `pending` / `approved` / `rejected` at the query layer). Liked via `process_position_request` (`create_and_link` / `link_existing` / `reject`).
+- **Query Layer (`src/lib/queries/positionRequests.ts`)**: `fetchPositionRequests(tab, params)` joins `accounts(account_name)` (fixes the former non-existent `accounts(name)` PostgREST error) and supports range pagination; `fetchPositionRequestCounts()` returns `{ pending, approved, rejected }`; `usePositionRequests` / `usePositionRequestCounts` are gated with `{ enabled: selectedCategory === "position_requests" }`.
+- **RBAC**: Visible to Super Admin, Head Admin, and Encoder via `getAllowedApprovalCategories`. `rbac_sanity.test.mjs` updated to 12 / 10 / 7 category counts.
+- **UI**: `PositionRequestsDataTable` now receives queue props (`requests`, `tab`, page/pageSize/totalCount, handlers), uses design tokens, `TablePagination`, and a rejection `Modal` (replacing `window.prompt`). Rendered through `ActiveQueueReviewPane` with shared search + status tabs + empty/error/loading states.
+- **Anti-Regression**: `scripts/check-sql-contracts.mjs` now fails if `positionRequests.ts` references `accounts(name)` instead of `accounts.account_name`.
 
 
 

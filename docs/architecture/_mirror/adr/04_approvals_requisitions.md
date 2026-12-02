@@ -1,14 +1,14 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Approvals. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/04_approvals_requisitions.md
-source_commit: c6d3eb2 2026-11-27T13:04:20+08:00
-source_sha256: 9a57b9f08c99c99bad34c386b7bb01c081bf7907903ac602bba96fc748678e99
-synced_at: 2026-12-01T09:27:40.471Z
+source_commit: c6d3eb2 2026-11-27T13:04:20+08:00 +uncommitted-changes
+source_sha256: 202f758ac2466818e53f78bd9de8dcdb3078cdaf5719fe77d1b744c020a8e65a
+synced_at: 2026-12-02T09:07:17.362Z
 -->
 # Approvals & Headcount Requisitions Architecture
 
 - **Status:** ACCEPTED & LOCKED
-- **Scope:** Stationary vs. Roving Semantics, Eleven Functional Review Queues, Option 1 Requisition Routing, Unified Roving with Atomic Store Provisioning (ADR-003), Account Group Transfers, and /my-requests.
+- **Scope:** Stationary vs. Roving Semantics, Twelve Functional Review Queues, Option 1 Requisition Routing, Unified Roving with Atomic Store Provisioning (ADR-003), Account Group Transfers, and /my-requests.
 
 ---
 
@@ -150,12 +150,12 @@ Hard architecture lock enforced across all Coverage Change actions and all other
   - **Open-slot fallback:** `plantilla_slots.position` (text) matched by name against `positions.position_name` (text) to resolve `positions.id`.
   - If neither resolves, `position_id` remains NULL. This never blocks Coverage Group creation.
 
-### Approvals Clearinghouse Architecture (Eleven Functional Review Queues)
+### Approvals Clearinghouse Architecture (Twelve Functional Review Queues)
 
 **Status: ACCEPTED.** Codifies the centralized request clearinghouse (`/approvals`) across Web and Mobile:
 
-1. **Eleven Dedicated Functional Queues**:
-   Review operations are partitioned into 11 strictly separated functional queues:
+1. **Twelve Dedicated Functional Queues**:
+   Review operations are partitioned into 12 strictly separated functional queues:
    - `new_stores`: New Store Requests & Roving Door Expansion Requisitions (Option 1).
    - `headcount`: Standard Headcount Quota Amendments & Requisitions for existing stores.
    - `account_requests`: User Account Sign-Ups & Profile Provisioning.
@@ -167,10 +167,11 @@ Hard architecture lock enforced across all Coverage Change actions and all other
    - `relievers`: Workforce Pool Reliever Coverage Endorsements (`v_workforce_assignment_request_queue`).
    - `account_archives`: Billing Account Retirement Approval Queue (Super Admin only).
    - `rollbacks`: Spreadsheet Import Batch Rollbacks & Reversal Queue (Super Admin & Head Admin).
+   - `position_requests`: Account-specific unlisted Position master-data requests (Data Team: Super Admin, Head Admin, Encoder). Backed by `public.account_position_requests`; reviewed via `process_position_request` (link existing or create-and-link new `public.positions`). Canonical stored statuses are `Pending` / `Approved` / `Rejected`, normalized to `pending` / `approved` / `rejected` at the query layer for queue parity.
 2. **Access Control & Universal Super Admin Bypass**:
-   - **Super Admin (`role_level >= 100` / `isOwner`)**: Holds universal bypass authority across all 11 review queues.
+   - **Super Admin (`role_level >= 100` / `isOwner`)**: Holds universal bypass authority across all 12 review queues.
    - **Head Admin (`role_level >= 90`)**: Access to all operational request queues, user provisioning, and import rollbacks.
-   - **Encoder (`role_level === 30`)**: Scoped access to operational queues (`headcount`, `new_stores`, `hr_emploc_deletions`, `deactivations`).
+   - **Encoder (`role_level === 30`)**: Scoped access to operational queues (`headcount`, `new_stores`, `hr_emploc_deletions`, `deactivations`) plus `position_requests`.
    - **Operations Manager (OM) & Field Roles**: Strictly blocked from administrative clearinghouse queues unless specifically granted approval authority over their direct team endorsements.
 
 ### Option 1 Requisition Queue Routing (New Doors vs. Headcount Quota)

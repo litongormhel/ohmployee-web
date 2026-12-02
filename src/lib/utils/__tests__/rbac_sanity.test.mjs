@@ -445,31 +445,34 @@ test("Sanity 6: Specialized vacancy, applicant, and quota RBAC functions", () =>
 });
 
 test("Sanity 7: getAllowedApprovalCategories strictly scopes review queues", () => {
-  // Super Admin: 11 categories (all_requests & account_group_transfers removed)
+  // Super Admin: 12 categories (all_requests & account_group_transfers removed, position_requests added)
   const saCats = getAllowedApprovalCategories("Super Admin");
-  assert.equal(saCats.length, 11);
+  assert.equal(saCats.length, 12);
   assert.ok(!saCats.includes("all_requests"));
   assert.ok(!saCats.includes("account_group_transfers"));
   assert.ok(saCats.includes("account_archives"));
+  assert.ok(saCats.includes("position_requests"));
 
-  // Head Admin: 9 categories (no account_archives, no all_requests, no account_group_transfers)
+  // Head Admin: 10 categories (no account_archives, no all_requests, no account_group_transfers)
   const haCats = getAllowedApprovalCategories("Head Admin");
-  assert.equal(haCats.length, 9);
+  assert.equal(haCats.length, 10);
   assert.ok(!haCats.includes("account_archives"));
   assert.ok(!haCats.includes("all_requests"));
   assert.ok(!haCats.includes("account_group_transfers"));
+  assert.ok(haCats.includes("position_requests"));
 
-  // Encoder: 6 operational categories
+  // Encoder: 7 operational categories
   const encCats = getAllowedApprovalCategories("Encoder");
   assert.deepEqual(encCats.sort(), [
     "applicant_movements",
     "coverage",
     "headcount",
     "hr_emploc_deletions",
+    "position_requests",
     "relievers",
     "vacancy_closures",
   ].filter(c => encCats.includes(c)).sort());
-  assert.equal(encCats.length, 6);
+  assert.equal(encCats.length, 7);
 
   // Backoffice Personnel: 1 category (deactivations)
   const boCats = getAllowedApprovalCategories("Backoffice Personnel");

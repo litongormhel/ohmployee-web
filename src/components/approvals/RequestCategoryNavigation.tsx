@@ -2,6 +2,7 @@ import { useEffect, useRef, type ComponentType } from "react";
 import {
   Archive,
   ArrowLeftRight,
+  Briefcase,
   MapPin,
   RotateCcw,
   Store,
@@ -29,6 +30,7 @@ const CATEGORY_ICONS: Record<RequestCategoryKey, ComponentType<{ className?: str
   applicant_movements: ArrowLeftRight,
   relievers: UserCheck,
   rollbacks: RotateCcw,
+  position_requests: Briefcase,
 };
 
 interface RequestCategoryNavigationProps {

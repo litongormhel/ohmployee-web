@@ -1310,8 +1310,9 @@ export type NewStoreRequestItem = {
   storeName: string;
   province: string;
   city: string;
-  accountId: string;
+  accountId: string | null;
   accountName: string;
+  proposedMotherAccountName?: string | null;
   groupId: string | null;
   groupName: string | null;
   position: string | null;
@@ -1459,6 +1460,7 @@ export async function fetchNewStoreRequests(
       city,
       account_id,
       account_name,
+      proposed_mother_account_name,
       group_id,
       position,
       requested_hc,
@@ -1589,8 +1591,9 @@ export async function fetchNewStoreRequests(
       storeName: row.store_name,
       province: row.province,
       city: row.city,
-      accountId: row.account_id,
+      accountId: row.account_id ?? null,
       accountName: row.account_name,
+      proposedMotherAccountName: row.proposed_mother_account_name ?? null,
       groupId: resolvedGroupId,
       groupName: resolvedGroupName,
       position: row.position ?? null,
@@ -3325,8 +3328,9 @@ export interface AccountGroupTransferSimulationSnapshot {
 export interface AccountGroupTransferItem {
   id: string;
   requestNumber: string;
-  accountId: string;
+  accountId: string | null;
   accountName: string;
+  proposedMotherAccountName?: string | null;
   fromGroupId: string;
   fromGroupName: string;
   fromGroupCode: string;
@@ -4387,8 +4391,9 @@ export function useRejectPlantillaRequest() {
 
 export interface AccountArchiveItem {
   id: string;
-  accountId: string;
+  accountId: string | null;
   accountName: string;
+  proposedMotherAccountName?: string | null;
   accountCode: string | null;
   groupName: string | null;
   remarks: string;

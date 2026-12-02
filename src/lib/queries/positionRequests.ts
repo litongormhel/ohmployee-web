@@ -1,4 +1,6 @@
+import { useQuery } from '@tanstack/react-query';
 import { createClient } from '@/lib/supabase/client';
+import type { ApprovalStatusTab, RequestPaginationParams } from '@/lib/queries/requests';
 
 export interface AccountPositionRequest {
   id: string;
@@ -12,20 +14,38 @@ export interface AccountPositionRequest {
   processed_at: string | null;
   rejection_reason: string | null;
   created_at: string;
-  accounts?: { name: string } | null;
+  accounts?: { account_name: string } | null;
 }
 
+export interface PositionRequestCounts {
+  pending: number;
+  approved: number;
+  rejected: number;
+}
+
+const STATUS_BY_TAB: Record<ApprovalStatusTab, AccountPositionRequest['status']> = {
+  pending: 'Pending',
+  approved: 'Approved',
+  rejected: 'Rejected',
+};
+
 export async function fetchPositionRequests(
-  status?: 'Pending' | 'Approved' | 'Rejected'
+  tab?: ApprovalStatusTab,
+  params?: RequestPaginationParams
 ): Promise<AccountPositionRequest[]> {
   const supabase = createClient();
   let query = supabase
     .from('account_position_requests')
-    .select('*, accounts(name)')
+    .select('*, accounts(account_name)')
     .order('created_at', { ascending: false });
 
-  if (status) {
-    query = query.eq('status', status);
+  if (tab) {
+    query = query.eq('status', STATUS_BY_TAB[tab]);
+  }
+
+  if (params?.page && params?.limit) {
+    const from = (params.page - 1) * params.limit;
+    query = query.range(from, from + params.limit - 1);
   }
 
   const { data, error } = await query;
@@ -34,6 +54,30 @@ export async function fetchPositionRequests(
     throw error;
   }
   return (data ?? []) as AccountPositionRequest[];
+}
+
+export async function fetchPositionRequestCounts(): Promise<PositionRequestCounts> {
+  const supabase = createClient();
+  const buckets: Array<[keyof PositionRequestCounts, AccountPositionRequest['status']]> = [
+    ['pending', 'Pending'],
+    ['approved', 'Approved'],
+    ['rejected', 'Rejected'],
+  ];
+
+  const entries = await Promise.all(
+    buckets.map(async ([key, status]) => {
+      const { count, error } = await supabase
+        .from('account_position_requests')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', status);
+      if (error) {
+        console.error('[PostgREST Schema Error] fetchPositionRequestCounts:', error);
+      }
+      return [key, count ?? 0] as const;
+    })
+  );
+
+  return Object.fromEntries(entries) as unknown as PositionRequestCounts;
 }
 
 export async function submitPositionRequest(
@@ -74,4 +118,24 @@ export async function processPositionRequest(params: {
     throw error;
   }
   return (data as string | null) ?? null;
+}
+
+export function usePositionRequests(
+  tab: ApprovalStatusTab,
+  params?: RequestPaginationParams,
+  options?: { enabled?: boolean }
+) {
+  return useQuery({
+    queryKey: ['position-requests', tab, params?.page ?? null, params?.limit ?? null],
+    queryFn: () => fetchPositionRequests(tab, params),
+    enabled: options?.enabled,
+  });
+}
+
+export function usePositionRequestCounts(options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: ['position-requests', 'counts'],
+    queryFn: fetchPositionRequestCounts,
+    enabled: options?.enabled,
+  });
 }

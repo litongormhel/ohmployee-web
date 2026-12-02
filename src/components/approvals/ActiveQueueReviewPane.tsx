@@ -21,6 +21,11 @@ import { NewStoreDataTable } from "@/components/approvals/NewStoreDataTable";
 import { RelieverDataTable } from "@/components/approvals/RelieverDataTable";
 import { VacancyClosureDataTable } from "@/components/approvals/VacancyClosureDataTable";
 import { RollbackDataTable } from "@/components/approvals/RollbackDataTable";
+import { PositionRequestsDataTable } from "@/components/approvals/PositionRequestsDataTable";
+import {
+  usePositionRequests,
+  usePositionRequestCounts,
+} from "@/lib/queries/positionRequests";
 import {
   REQUEST_CATEGORIES,
   useHeadcountRequests,
@@ -230,6 +235,7 @@ export function ActiveQueueReviewPane({
   const [accountTab, setAccountTab] = useState<AccountRequestStatus>("pending");
   const [archiveTab, setArchiveTab] = useState<ApprovalStatusTab>("pending");
   const [rollbackTab, setRollbackTab] = useState<ApprovalStatusTab>("pending");
+  const [positionTab, setPositionTab] = useState<ApprovalStatusTab>("pending");
 
   // Search queries per queue
   const [searchQuery, setSearchQuery] = useState("");
@@ -243,6 +249,7 @@ export function ActiveQueueReviewPane({
   const [accountSearchQuery, setAccountSearchQuery] = useState("");
   const [archiveSearchQuery, setArchiveSearchQuery] = useState("");
   const [rollbackSearchQuery, setRollbackSearchQuery] = useState("");
+  const [positionSearchQuery, setPositionSearchQuery] = useState("");
 
   // ── Unified Pagination State (Vacancy Parity) ───────────────────────────
   const [page, setPage] = useState(1);
@@ -478,6 +485,26 @@ export function ActiveQueueReviewPane({
   const rollbackRequests = useMemo(() => rollbackData?.data ?? [], [rollbackData?.data]);
   const rollbackTotalCount = rollbackData?.totalCount ?? rollbackRequests.length;
 
+  // 12. Position Requests
+  const {
+    data: positionRequests = [],
+    isLoading: isPositionLoading,
+    isError: isPositionError,
+    refetch: refetchPositions,
+    isRefetching: isPositionRefetching,
+  } = usePositionRequests(positionTab, undefined, {
+    enabled: selectedCategory === "position_requests",
+  });
+
+  const {
+    data: positionCounts,
+    isLoading: isPositionCountsLoading,
+    isError: isPositionCountsError,
+    refetch: refetchPositionCounts,
+  } = usePositionRequestCounts({
+    enabled: selectedCategory === "position_requests",
+  });
+
   const currentCategoryConfig = useMemo(() => {
     return (
       REQUEST_CATEGORIES.find((c) => c.key === selectedCategory) ??
@@ -688,6 +715,18 @@ export function ActiveQueueReviewPane({
       );
     });
   }, [rollbackRequests, rollbackSearchQuery]);
+
+  const filteredPositionRequests = useMemo(() => {
+    if (!positionSearchQuery.trim()) return positionRequests;
+    const q = positionSearchQuery.toLowerCase();
+    return positionRequests.filter(
+      (req) =>
+        (req.accounts?.account_name?.toLowerCase().includes(q) ?? false) ||
+        req.requested_position_name.toLowerCase().includes(q) ||
+        req.justification.toLowerCase().includes(q) ||
+        (req.rejection_reason?.toLowerCase().includes(q) ?? false)
+    );
+  }, [positionRequests, positionSearchQuery]);
 
   // ── 0. Account Archives Queue (SA Only) ──────────────────────────────────
   if (selectedCategory === "account_archives") {
@@ -1611,6 +1650,90 @@ export function ActiveQueueReviewPane({
               page={page}
               pageSize={pageSize}
               totalCount={filteredRelieverRequests.length}
+              onPageChange={setPage}
+              onPageSizeChange={(newSize) => {
+                setPageSize(newSize);
+                setPage(1);
+              }}
+            />
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // ── 12. Position Requests Queue (Data Team Standardization) ──────────────
+  if (selectedCategory === "position_requests") {
+    const handleRefresh = () => {
+      refetchPositions();
+      refetchPositionCounts();
+    };
+
+    return (
+      <div className="flex h-full flex-col">
+        <QueueToolbar
+          searchQuery={positionSearchQuery}
+          onSearchChange={(val) => {
+            setPositionSearchQuery(val);
+            setPage(1);
+          }}
+          searchPlaceholder="Search account, position, justification..."
+          currentTab={positionTab}
+          onTabChange={(tab) => {
+            setPositionTab(tab);
+            setPage(1);
+          }}
+          counts={positionCounts}
+          isCountsLoading={isPositionCountsLoading}
+          isCountsError={isPositionCountsError}
+          onRefresh={handleRefresh}
+          isRefreshing={isPositionRefetching}
+          isLoading={isPositionLoading}
+        />
+
+        <div className="mt-4 flex-1 min-h-0 flex flex-col">
+          {isPositionLoading ? (
+            <ApprovalsDataState
+              kind="loading"
+              title="Loading Position Requests"
+              description="Fetching unlisted position requests..."
+            />
+          ) : isPositionError ? (
+            <ApprovalsDataState
+              kind="error"
+              title="Failed to Load Queue"
+              description="An error occurred while fetching position requests."
+              onRetry={handleRefresh}
+            />
+          ) : filteredPositionRequests.length === 0 ? (
+            <ApprovalsDataState
+              kind="empty"
+              title={
+                positionSearchQuery
+                  ? "No Matching Requests"
+                  : positionTab === "pending"
+                  ? "No Pending Position Requests"
+                  : positionTab === "approved"
+                  ? "No Approved Position Requests"
+                  : "No Rejected Position Requests"
+              }
+              description={
+                positionSearchQuery
+                  ? `No requests match "${positionSearchQuery}". Clear your search query to see all items.`
+                  : positionTab === "pending"
+                  ? "All position requests have been reviewed and standardized."
+                  : positionTab === "approved"
+                  ? "No approved position requests found in this queue."
+                  : "No rejected position requests found in this queue."
+              }
+            />
+          ) : (
+            <PositionRequestsDataTable
+              requests={filteredPositionRequests}
+              tab={positionTab}
+              page={page}
+              pageSize={pageSize}
+              totalCount={filteredPositionRequests.length}
               onPageChange={setPage}
               onPageSizeChange={(newSize) => {
                 setPageSize(newSize);

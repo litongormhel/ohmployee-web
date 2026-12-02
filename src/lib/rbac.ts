@@ -448,6 +448,7 @@ export function getAllowedApprovalCategories(
       "relievers",
       "account_archives",
       "rollbacks",
+      "position_requests",
     ];
   }
 
@@ -465,6 +466,7 @@ export function getAllowedApprovalCategories(
       "applicant_movements",
       "relievers",
       "rollbacks",
+      "position_requests",
     ];
   }
 
@@ -476,6 +478,7 @@ export function getAllowedApprovalCategories(
       "relievers",
       "vacancy_closures",
       "hr_emploc_deletions",
+      "position_requests",
     ];
   }
 

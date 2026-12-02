@@ -637,6 +637,26 @@ const RPC_INVARIANT_CONTRACTS = [
     ],
   },
   {
+    funcName: "submit_new_store_request",
+    module: "Approvals — New Store Request Submission & Proposed Mother Account",
+    requiredPatterns: [
+      {
+        pattern: /insert\s+into\s+public\.new_store_requests\s*\([\s\S]*\bproposed_mother_account_name\b/i,
+        description: "Persists proposed_mother_account_name when inserting new_store_requests rows",
+      },
+    ],
+  },
+  {
+    funcName: "approve_new_store_request",
+    module: "Approvals — New Store Approval Mother Account Guard",
+    requiredPatterns: [
+      {
+        pattern: /account_id\s+is\s+null/i,
+        description: "Guards against approving unresolved proposed mother accounts",
+      },
+    ],
+  },
+  {
     funcName: "resolve_proposed_master_data",
     module: "Approvals — Master Data Standardization RPC",
     requiredPatterns: [
