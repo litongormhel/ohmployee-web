@@ -26,6 +26,8 @@ export interface AssignStoreModalProps extends ActionModalProps {
     hcTotal?: number;
     openSlots?: number;
     isRovingBlocked?: boolean;
+    coverageGroupId?: string;
+    isCoverageGroup?: boolean;
     rovingConflictReason?: string | null;
   }[];
   vacantStoreIds?: Set<string>;
@@ -89,10 +91,11 @@ export function AssignStoreModal({
 
       return assignFloatingEmployeeToStore({
         plantillaId: employee.id,
-        storeId: targetStore.id,
+        storeId: targetStore.isCoverageGroup ? null : targetStore.id,
+        coverageGroupId: targetStore.coverageGroupId ?? null,
         storeName: targetStore.name,
         area: targetStore.province || targetStore.city || null,
-        assignmentType: "Stationary",
+        assignmentType: targetStore.isCoverageGroup ? "Roving" : "Stationary",
         vcode: targetStore.code || null,
       });
     },

@@ -1985,22 +1985,68 @@ function PlantillaPageContent() {
       }
     });
 
-    return rawStores
+    // Group open Roving Coverage Groups from allVacancies so they appear as 1 combined option
+    const cgOptionMap = new Map<string, {
+      id: string;
+      name: string;
+      city: string | null;
+      province: string | null;
+      code: string | null;
+      hcFilled: number;
+      hcTotal: number;
+      openSlots: number;
+      isRovingBlocked: boolean;
+      rovingConflictReason: string | null;
+      coverageGroupId: string;
+      isCoverageGroup: boolean;
+    }>();
+
+    allVacancies.forEach((v) => {
+      const isRoving = Boolean(
+        v.employmentType?.toLowerCase() === "roving" ||
+        v.cgCode ||
+        v.vcode?.startsWith("CG-")
+      );
+      const cgLabel = v.cgCode || (v.vcode?.startsWith("CG-") ? v.vcode : null);
+      if (!isRoving || !cgLabel) return;
+      if (v.applicantName) return;
+
+      const existing = cgOptionMap.get(cgLabel);
+      if (existing) {
+        existing.openSlots += 1;
+        existing.hcTotal += 1;
+        return;
+      }
+
+      const storeNames = v.assignedStoreDetails?.map((s) => s.storeName).filter(Boolean)
+        ?? v.assignedStores?.filter(Boolean)
+        ?? [v.storeName];
+      const uniqueNames = Array.from(new Set(storeNames));
+      cgOptionMap.set(cgLabel, {
+        id: `cg:${cgLabel}`,
+        name: `${cgLabel} • ${uniqueNames.join(", ")} (Roving • ${uniqueNames.length} stores)`,
+        city: null,
+        province: null,
+        code: cgLabel,
+        hcFilled: 0,
+        hcTotal: 1,
+        openSlots: 1,
+        isRovingBlocked: false,
+        rovingConflictReason: null,
+        coverageGroupId: cgLabel,
+        isCoverageGroup: true,
+      });
+    });
+
+    const stationaryStores = rawStores
       .map((st) => {
-        const cap = capacityMap.get(st.id) || capacityMap.get(st.name.toLowerCase().trim());
         const vac = vacancySlotMap.get(st.id) || vacancySlotMap.get(st.name.toLowerCase().trim());
 
-        let openSlots = cap ? cap.openVacancy : 0;
-        let hcTotal = cap ? cap.plantillaRequired : 1;
-        let hcFilled = cap ? cap.activeDeployed : 0;
+        const openSlots = vac ? vac.remaining : 0;
+        const hcTotal = vac ? vac.total : 1;
+        const hcFilled = Math.max(0, hcTotal - openSlots);
 
-        if (vac && vac.remaining > 0) {
-          openSlots = Math.max(openSlots, vac.remaining);
-          hcTotal = vac.total;
-          hcFilled = Math.max(0, hcTotal - openSlots);
-        }
-
-        const isCgCode = Boolean(st.code?.toUpperCase().includes("CG")) || Boolean(st.code?.toUpperCase().startsWith("VCAG"));
+        const isCgCode = Boolean(st.code?.toUpperCase().startsWith("CG-"));
         const isInCoverageGroup = cgStoreIds.has(st.id) || cgStoreIds.has(st.name.toLowerCase().trim());
         const hasFractionalAlloc = fractionalRovingStoreMap.has(st.id) || fractionalRovingStoreMap.has(st.name.toLowerCase().trim()) || (hcFilled > 0 && hcFilled < 1.0);
 
@@ -2022,7 +2068,9 @@ function PlantillaPageContent() {
           rovingConflictReason,
         };
       })
-      .filter((st) => st.openSlots > 0 || st.hcFilled < st.hcTotal);
+      .filter((st) => st.openSlots > 0);
+
+    return [...stationaryStores, ...Array.from(cgOptionMap.values())];
   }, [storesUnderAccountQuery.data, storeCapacityRows, allVacancies, coverageGroupStoresQuery.data, storeAllocationsQuery.data]);
 
   // Derived counts for KPI cards and badges

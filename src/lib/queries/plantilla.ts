@@ -4617,10 +4617,12 @@ export async function assignRelieverCoverage({
 export async function assignFloatingEmployeeToStore({
   plantillaId,
   storeId,
+  coverageGroupId,
   assignmentType = "Stationary",
 }: {
   plantillaId: string;
-  storeId: string;
+  storeId?: string | null;
+  coverageGroupId?: string | null;
   storeName?: string;
   area?: string | null;
   assignmentType?: "Stationary" | "Roving";
@@ -4629,8 +4631,10 @@ export async function assignFloatingEmployeeToStore({
   const supabase = createClient();
   const { data, error } = await supabase.rpc("assign_floating_employee_to_store", {
     p_plantilla_id: plantillaId,
-    p_target_store_id: storeId,
-    p_assignment_type: assignmentType || "Stationary",
+    p_target_store_id: storeId || null,
+    p_assignment_type: coverageGroupId ? "Roving" : (assignmentType || "Stationary"),
+    p_coverage_group_id: null,
+    p_cg_code: coverageGroupId || null,
   });
 
   if (error) {
