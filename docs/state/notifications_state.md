@@ -17,7 +17,9 @@ This document tracks the OHMployee Web Notifications module architecture, taxono
   - Monospace code pill (`.mono-pill`) for entity codes (`VCYG1_0001`, `CPSAJV31`, `AMR-1234`, `AGT-2026-0001`) with copy-to-clipboard shortcut
   - Requester / actor name
   - Relative timestamp with absolute locale timestamp on hover
-  - Primary inline CTA (e.g. `Inspect Vacancy →`, `View in Approvals →`) that automatically marks the item as read on click
+  - Whole-row clickable deep-link navigation: clicking anywhere on the card marks an unread item as read and routes to the sanitized `p.deepLink.route` via `useRouter().push`; accessible via `role="button"` plus `Enter`/`Space`
+  - Trailing `ChevronRight` affordance signaling tappability (rendered only when a deep link resolves)
+  - Interactive children (selection checkbox, entity-code copy pill, quick read/unread toggle) isolated via `stopPropagation()`
   - Secondary quick toggle button (Mark as read / unread)
 - **Consecutive Burst Collapsing**: Implemented in `src/components/notifications/NotificationBurstRow.tsx`. Consecutive same-type notifications within a date group collapse into a single expandable summary card (e.g. "3 Events: Approved") with count pill, burst selection checkbox, and "Mark all read" quick action.
 - **Date Grouping**: Notifications are grouped into sticky chronological headers: `Today`, `Yesterday`, `This Week`, and `Earlier`.
@@ -86,7 +88,7 @@ Pure TypeScript engine with zero React dependencies (enabling native Node.js ESM
 ### 3-Tier Safe Fallback Protocol
 1. **Tier 1 (Whitelisted App Router Routes)**: Preserves valid App Router routes (`/approvals?tab=...`, `/plantilla/[id]`, `/hr-emploc/import`) and complex query parameters.
 2. **Tier 2 (Module Semantic Fallback)**: Unmapped routes with known `fallbackModule` map to module root (`/approvals`, `/vacancy`, `/plantilla`, `/hr-emploc`, `/cencom`, `/notifications`).
-3. **Tier 3 (Safe Null Termination)**: Completely unmapped routes terminate at `null`. `NotificationRow.tsx` conditionally renders `{p.deepLink ? <Link ...> : null}`, completely eliminating 404 links from rendering in the UI.
+3. **Tier 3 (Safe Null Termination)**: Completely unmapped routes terminate at `null`. `NotificationRow.tsx` only enables whole-row click navigation when `p.deepLink` resolves, so unmapped notifications stay non-clickable — completely eliminating 404 links from rendering in the UI.
 
 ## Database & RLS Invariants
 - Zero DDL schema table alterations (functions & triggers only).

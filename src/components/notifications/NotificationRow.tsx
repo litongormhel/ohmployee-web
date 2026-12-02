@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { Check, Mail, ExternalLink, Copy } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Check, Mail, ChevronRight, Copy } from "lucide-react";
 import type { NotificationItem } from "@/lib/queries/notifications";
 import { formatRelativeTime } from "@/components/notifications/NotificationCard";
 import {
@@ -29,6 +29,7 @@ export function NotificationRow({
   isToggling = false,
 }: NotificationRowProps) {
   const [copied, setCopied] = useState(false);
+  const router = useRouter();
   const p: NotificationPresentation = resolveNotificationPresentation(notification);
   const Icon = p.icon;
   const relativeTime = formatRelativeTime(notification.created_at);
@@ -47,19 +48,39 @@ export function NotificationRow({
     setTimeout(() => setCopied(false), 1500);
   };
 
-  const handleCtaClick = () => {
+  const isNavigable = Boolean(onNavigate) || Boolean(p.deepLink?.route);
+
+  const handleRowNavigate = () => {
+    if (!isNavigable) return;
     if (!notification.is_read) {
       onToggleRead(notification);
     }
     if (onNavigate) {
       onNavigate(notification);
+    } else if (p.deepLink?.route) {
+      router.push(p.deepLink.route);
+    }
+  };
+
+  const handleRowKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      handleRowNavigate();
     }
   };
 
   return (
     <div
-      role="row"
+      role={isNavigable ? "button" : "row"}
+      tabIndex={isNavigable ? 0 : undefined}
+      aria-label={isNavigable ? `Open: ${notification.title}` : undefined}
+      onClick={isNavigable ? handleRowNavigate : undefined}
+      onKeyDown={isNavigable ? handleRowKeyDown : undefined}
       className={`group relative flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg border transition-all text-xs ${
+        isNavigable
+          ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+          : ""
+      } ${
         !notification.is_read
           ? "border-border-default bg-brand-50/25 dark:bg-brand-950/15 shadow-2xs"
           : "border-border-subtle/80 bg-surface-base hover:border-border-default hover:bg-surface-hover/70"
@@ -157,7 +178,7 @@ export function NotificationRow({
         </div>
       </div>
 
-      {/* Right Controls: Timestamp + Inline CTA + Mark Read Button */}
+      {/* Right Controls: Timestamp + Mark Read Button + Navigate Affordance */}
       <div className="flex items-center gap-2.5 shrink-0">
         {/* Timestamp with Absolute Datetime on Hover */}
         <time
@@ -168,22 +189,13 @@ export function NotificationRow({
           {relativeTime}
         </time>
 
-        {/* Primary Inline CTA */}
-        {p.deepLink ? (
-          <Link
-            href={p.deepLink.route}
-            onClick={handleCtaClick}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600 hover:text-brand-700 hover:underline px-2 py-1 rounded bg-brand-50/50 dark:bg-brand-950/20 hover:bg-brand-100/50 transition whitespace-nowrap"
-          >
-            <span>{p.deepLink.label}</span>
-            <ExternalLink className="h-3 w-3" />
-          </Link>
-        ) : null}
-
         {/* Quick Read/Unread Action Button */}
         <button
           type="button"
-          onClick={() => onToggleRead(notification)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleRead(notification);
+          }}
           disabled={isToggling}
           title={notification.is_read ? "Mark as unread" : "Mark as read"}
           className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border-default bg-surface-base text-text-secondary hover:border-border-strong hover:bg-surface-hover hover:text-text-primary transition cursor-pointer disabled:opacity-50"
@@ -194,6 +206,14 @@ export function NotificationRow({
             <Check className="h-3.5 w-3.5 text-emerald-600" />
           )}
         </button>
+
+        {/* Navigate Affordance */}
+        {isNavigable ? (
+          <ChevronRight
+            className="h-4 w-4 shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        ) : null}
       </div>
     </div>
   );
