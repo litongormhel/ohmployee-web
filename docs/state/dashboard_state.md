@@ -30,6 +30,10 @@ Both RPCs are `SECURITY DEFINER` and derive caller identity from `auth.uid()` on
 - `fetchDashboardStoreAging(accountNames, limit)` / `useDashboardStoreAging(...)` — queries `v_dashboard_store_aging` (`store, days_open`, in-DB `ORDER BY days_open DESC`)
 - `fetchDashboardAgingVacancies(accountNames)` / `useDashboardAgingVacancies(...)` — queries `v_dashboard_aging_vacancies` (`vcode, status, account_name, hrco_name, days_open`, Rule 4 & Rule 5 DB-ordered)
 - `fetchDashboardWorkforceDynamics(accountNames)` / `useDashboardWorkforceDynamics(...)` — runs parallel `vw_attrition_rate` + `v_plantilla_safe` `head: true` count queries (`On-Leave`, `For Deactivation`)
+- `fetchDashboardHrcoBreakdown()` / `useDashboardHrcoBreakdown(enabled)` — queries `v_dashboard_hrco_breakdown` (`hrco, vacant, active, required, mfr`; `security_invoker = true`, `'Unassigned'` pinned last in-DB)
+- `fetchDashboardAccountMfrBreakdown(accountNames)` / `useDashboardAccountMfrBreakdown(accountNames, enabled)` — queries `v_dashboard_account_mfr_breakdown` (`account, active, pipeline, vacancies, required, mfr`; `security_invoker = true`, ordered `mfr ASC` in-DB)
+- `fetchDashboardApplicantFunnel()` / `useDashboardApplicantFunnel(enabled)` — runs 5 parallel `applicants` `{ count: 'exact', head: true }` count queries (`New`, `For Interview`, `Endorsed to Ops`, `Confirmed Onboard`, `Backout`) filtering `is_archived = false` & `suppressed_by_batch_id IS NULL`
+- `useDashboardHrEmplocSummary(params, enabled)` — thin TanStack wrapper over `getWebHrEmplocSummary` (`hr_emploc.ts`) gated by `canViewHrEmploc`
 - `DashboardDataError` — error class with `access_denied` / `retryable` kind discriminator
 - `DashboardMetrics` type
 - `DashboardOperationalAnalytics` type
@@ -191,3 +195,21 @@ Decomposed `src/app/(dashboard)/dashboard/page.tsx` from a 945-line single-role 
 
 4. **Bug Fix (`RecentActivityFeed.tsx`):**
    - Fixed SA `"View all"` link from `/more?tab=audit_logs` to `/more?tab=audit&open=audit_logs`.
+
+---
+
+## 11. Web Operations & Recruitment Dashboard Refactor Phase 2 (`ohm#web-ops-recruitment-dashboard-refactor` — 2026-12-02)
+
+**Status: COMPLETE — WEB FRONTEND ONLY, ZERO MIGRATIONS.**
+
+Extended role routing in `src/app/(dashboard)/dashboard/page.tsx` via `isOpsTeam` (`OM`, `TL`, `ATL`, `HRCO`) and `AppRole.RECRUITMENT`, leaving Phase 1 Data Team views untouched and keeping `LegacyCommandCenterView` as fallback for Phase 3 (`Backoffice`, `HR Personnel`, `Viewer`):
+
+1. **Operations Command Center (`src/components/dashboard/operations/` — `OM`, `TL`, `ATL`, `HRCO`):**
+   - `OperationsDashboardView.tsx`: Dynamic role badge (`OPS MANAGER`, `TEAM LEAD`, `ASST TEAM LEAD` teal vs `HR COORDINATOR` info pill), assigned account count scope indicator, conditional `ScopeDropdown` (hidden for `HRCO` or non-CENCOM roles), 3-tab `SegmentedTabs`, 4 shared `Modal` drill-downs (single HRCO details, All HRCOs, All SLA Aging Stores, Stores Below Staffing Target `< 100%`), and scoped `RecentActivityFeed`.
+   - `OperationsTriageDeck.tsx`: Dynamic header (`Field Operations Triage` vs `HRCO Action Deck`), healthy-state collapse banner, and 4 action tiles: **Correction Reviews** (`/hr-emploc?queue=correction`), **Endorsed Candidates** (`/vacancy?tab=pipeline`), **Unassigned Store Vacancies** (*OM/TL/ATL only — hidden for HRCO*, jumps to Tab 1 `Unassigned`), and **Aging Store Vacancies (`30+d`)** (jumps to Tab 2 `SLA Aging`).
+   - `OperationsHeroCard.tsx`: Navy MFR hero (`tabular-nums`, Zero-Quota Standby Guard `N/A / No Required HC`, Option A thresholds `>= 100%` `Healthy`, `95–99.9%` `At Risk`, `< 95%` `Critical`), clickable 7-day SVG sparkline (`7-Day Trend →`), 3-segment fill bar, 4-pillar strip, and 4 interactive Coverage Risk Pills (`Critical Stores <95%`, `Open Vacancies`, `SLA Risk >30d`, `On Leave` → `/plantilla?status=on_leave`).
+   - `OperationsHrcoMatrixTab.tsx`, `OperationsSlaAgingTab.tsx`, `OperationsTrendTab.tsx`: `HRCO Matrix` / `My Requisition Queue` (`All / At Risk / Unassigned` filters, red Unassigned highlight row, `PercentageBar scale="mfr"`), `SLA Aging (Top 5 Stores)` (with `/cencom?tab=target_deployment` link strictly gated to `canViewCencom`), and inline SVG `MFR Trend (This Week)` + 2×2 Coverage Risk Definitions.
+
+2. **Recruitment Pipeline Cockpit (`src/components/dashboard/recruitment/RecruitmentDashboardView.tsx` — `Recruitment`):**
+   - Strict RBAC isolation: executes only applicant funnel counts (`useDashboardApplicantFunnel`), metrics, and `v_dashboard_aging_vacancies`; renders zero `/plantilla`, `/hr-emploc`, `/cencom`, `/approvals`, `/reports`, or `/more` links — all navigation routes cleanly to `/vacancy` tabs (`?tab=open`, `?tab=pipeline`, `?tab=hired`, `?tab=failed_backout`, `?search=<vcode>`).
+   - Displays 4 Pipeline Stage cards (`New Applicants to Screen`, `Scheduled for Interview`, `Endorsed to Operations`, `Retention Dropouts`), 4 `KpiCard` totals (`Active Pipeline`, `Interviews`, `Endorsed`, `Backouts`), **Funnel Velocity & Sourcing Health** (`Conversion Rate`, `Open Store Demand`, `Confirmed Hires`), **Open Sourcing Demand & 30+d Aging Watch**, **Recruitment SLA Health** (`Source to Interview SLA`, `Interview to Endorsement SLA`, `Backout Control`), and scoped `RecentActivityFeed`.

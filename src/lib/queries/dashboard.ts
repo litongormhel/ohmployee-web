@@ -1,6 +1,7 @@
 import type { PostgrestError } from "@supabase/supabase-js";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { getWebHrEmplocSummary, type HrEmplocSummary } from "@/lib/queries/hr_emploc";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -574,6 +575,208 @@ export function useDashboardWorkforceDynamics(accountNames?: string[] | null) {
     queryKey: ["dashboard", "workforce-dynamics", accountNames ?? null],
     queryFn: () => fetchDashboardWorkforceDynamics(accountNames),
     staleTime: 60000,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Phase 2 Queries: Operations (OM, TL, ATL, HRCO) & Recruitment
+// ---------------------------------------------------------------------------
+
+export interface DashboardHrcoBreakdownItem {
+  hrco: string;
+  vacant: number;
+  active: number;
+  required: number;
+  mfr: number;
+  mfrPct: number;
+}
+
+export async function fetchDashboardHrcoBreakdown(): Promise<DashboardHrcoBreakdownItem[]> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("v_dashboard_hrco_breakdown")
+    .select("hrco, vacant, active, required, mfr");
+
+  if (error) {
+    console.error("[PostgREST Schema Error] fetchDashboardHrcoBreakdown:", error);
+    return [];
+  }
+
+  return (data ?? []).map((row) => {
+    const active = asCount(row.active);
+    const vacant = asCount(row.vacant);
+    const required = asCount(row.required);
+    const rawMfr = asNumber(row.mfr);
+    const mfr = rawMfr ?? (required > 0 ? active / required : 1.0);
+    const clampedMfr = Math.min(1, Math.max(0, mfr));
+    const mfrPct = Math.round(clampedMfr * 1000) / 10;
+
+    return {
+      hrco: String(row.hrco ?? "Unassigned").trim() || "Unassigned",
+      vacant,
+      active,
+      required,
+      mfr: clampedMfr,
+      mfrPct,
+    };
+  });
+}
+
+export function useDashboardHrcoBreakdown(enabled = true) {
+  return useQuery({
+    queryKey: ["dashboard", "hrco-breakdown"],
+    queryFn: fetchDashboardHrcoBreakdown,
+    staleTime: 30000,
+    enabled,
+  });
+}
+
+export interface DashboardAccountMfrItem {
+  account: string;
+  active: number;
+  pipeline: number;
+  vacancies: number;
+  required: number;
+  mfr: number;
+  mfrPct: number;
+}
+
+export async function fetchDashboardAccountMfrBreakdown(
+  accountNames?: string[] | null
+): Promise<DashboardAccountMfrItem[]> {
+  if (Array.isArray(accountNames) && accountNames.length === 0) {
+    return [];
+  }
+
+  const supabase = createClient();
+  let query = supabase
+    .from("v_dashboard_account_mfr_breakdown")
+    .select("account, active, pipeline, vacancies, required, mfr");
+
+  if (accountNames && accountNames.length > 0) {
+    query = query.in("account", accountNames);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    console.error("[PostgREST Schema Error] fetchDashboardAccountMfrBreakdown:", error);
+    return [];
+  }
+
+  return (data ?? []).map((row) => {
+    const active = asCount(row.active);
+    const pipeline = asCount(row.pipeline);
+    const vacancies = asCount(row.vacancies);
+    const required = asCount(row.required);
+    const rawMfr = asNumber(row.mfr);
+    const mfr = rawMfr ?? (required > 0 ? (active + pipeline) / required : 1.0);
+    const clampedMfr = Math.min(1, Math.max(0, mfr));
+    const mfrPct = Math.round(clampedMfr * 1000) / 10;
+
+    return {
+      account: String(row.account ?? "Unknown").trim() || "Unknown",
+      active,
+      pipeline,
+      vacancies,
+      required,
+      mfr: clampedMfr,
+      mfrPct,
+    };
+  });
+}
+
+export function useDashboardAccountMfrBreakdown(
+  accountNames?: string[] | null,
+  enabled = true
+) {
+  return useQuery({
+    queryKey: ["dashboard", "account-mfr-breakdown", accountNames ?? null],
+    queryFn: () => fetchDashboardAccountMfrBreakdown(accountNames),
+    staleTime: 30000,
+    enabled,
+  });
+}
+
+export interface DashboardApplicantFunnel {
+  newApplicants: number;
+  forInterview: number;
+  endorsedToOps: number;
+  confirmedOnboard: number;
+  backoutApplicants: number;
+}
+
+export async function fetchDashboardApplicantFunnel(): Promise<DashboardApplicantFunnel> {
+  const supabase = createClient();
+
+  const buildBase = () =>
+    supabase
+      .from("applicants")
+      .select("id", { count: "exact", head: true })
+      .eq("is_archived", false)
+      .is("suppressed_by_batch_id", null);
+
+  const [newRes, interviewRes, endorsedRes, onboardRes, backoutRes] =
+    await Promise.all([
+      buildBase().eq("status", "New"),
+      buildBase().eq("status", "For Interview"),
+      buildBase().in("status", ["Endorsed to Ops", "Endorsed"]),
+      buildBase().in("status", ["Confirmed Onboard", "Hired"]),
+      buildBase().eq("status", "Backout"),
+    ]);
+
+  if (newRes.error) {
+    console.error("[PostgREST Schema Error] fetchDashboardApplicantFunnel(New):", newRes.error);
+  }
+  if (interviewRes.error) {
+    console.error("[PostgREST Schema Error] fetchDashboardApplicantFunnel(For Interview):", interviewRes.error);
+  }
+  if (endorsedRes.error) {
+    console.error("[PostgREST Schema Error] fetchDashboardApplicantFunnel(Endorsed to Ops):", endorsedRes.error);
+  }
+  if (onboardRes.error) {
+    console.error("[PostgREST Schema Error] fetchDashboardApplicantFunnel(Confirmed Onboard):", onboardRes.error);
+  }
+  if (backoutRes.error) {
+    console.error("[PostgREST Schema Error] fetchDashboardApplicantFunnel(Backout):", backoutRes.error);
+  }
+
+  return {
+    newApplicants: newRes.count ?? 0,
+    forInterview: interviewRes.count ?? 0,
+    endorsedToOps: endorsedRes.count ?? 0,
+    confirmedOnboard: onboardRes.count ?? 0,
+    backoutApplicants: backoutRes.count ?? 0,
+  };
+}
+
+export function useDashboardApplicantFunnel(enabled = true) {
+  return useQuery({
+    queryKey: ["dashboard", "applicant-funnel"],
+    queryFn: fetchDashboardApplicantFunnel,
+    staleTime: 30000,
+    enabled,
+  });
+}
+
+export function useDashboardHrEmplocSummary(
+  params?: { groupId?: string | null; accountId?: string | null },
+  enabled = true
+): UseQueryResult<HrEmplocSummary, Error> {
+  return useQuery({
+    queryKey: [
+      "dashboard",
+      "hr-emploc-summary",
+      params?.groupId ?? null,
+      params?.accountId ?? null,
+    ],
+    queryFn: () =>
+      getWebHrEmplocSummary({
+        groupId: params?.groupId ?? undefined,
+        accountId: params?.accountId ?? undefined,
+      }),
+    staleTime: 30000,
+    enabled,
   });
 }
 

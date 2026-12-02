@@ -1,3 +1,20 @@
+## ohm#web-ops-recruitment-dashboard-refactor — 2026-12-02
+- **Branch & ADR Basis:** `main` | ADR basis: `00_core_invariants.md` (`7ed2e40`) + `06_dashboard_cencom.md` (`0eb4407`) (`ADR_MIRROR_STATUS: FRESH`).
+- **Scope:** Implement Web Dashboard Phase 2 for Operations (`OM`, `TL`, `ATL`, `HRCO`) and `Recruitment` roles matching the Mobile Phase 2 spec with Option A (ADR-001 Web/CENCOM) MFR thresholds and strict RBAC boundary isolation.
+- **Files Changed:**
+  - `src/lib/queries/dashboard.ts` (added `useDashboardHrcoBreakdown`, `useDashboardAccountMfrBreakdown`, `useDashboardApplicantFunnel`, `useDashboardHrEmplocSummary`)
+  - `src/components/dashboard/operations/OperationsTriageDeck.tsx`
+  - `src/components/dashboard/operations/OperationsHeroCard.tsx`
+  - `src/components/dashboard/operations/OperationsHrcoMatrixTab.tsx`
+  - `src/components/dashboard/operations/OperationsSlaAgingTab.tsx`
+  - `src/components/dashboard/operations/OperationsTrendTab.tsx`
+  - `src/components/dashboard/operations/OperationsDashboardView.tsx`
+  - `src/components/dashboard/recruitment/RecruitmentDashboardView.tsx`
+  - `src/app/(dashboard)/dashboard/page.tsx` (added `isOpsTeam` & `AppRole.RECRUITMENT` role routing)
+  - `.ai/briefing.md`, `.ai/handoff.md`, `.ai/current_state.md`, `.ai/archive/current_state_2026-12.md`, `docs/state/dashboard_state.md`
+- **Verification:** `npx tsc --noEmit` (0 errors), `npm run lint` (0 errors; 2 pre-existing warnings in `more/page.tsx` & `vacancy/page.tsx`; `ADR_MIRROR_STATUS: FRESH`; `SQL_CONTRACTS_OK` across 29 tables & 26 RPC contracts / 792 migrations; `0` secret leaks), `npm run build` (Next.js 16.4.6 Turbopack clean, 25/25 static pages). Zero DB migrations.
+- **Follow-ups:** Web Dashboard Phase 3 (`Backoffice`, `HR Personnel`, `Executive Viewer`) queued next.
+
 ## ohm#web-data-team-dashboard-refactor — 2026-12-02
 - **Branch & ADR Basis:** `main` | ADR basis: `00_core_invariants.md` (`7ed2e40`) + `06_dashboard_cencom.md` (`0eb4407`) (`ADR_MIRROR_STATUS: FRESH`).
 - **Scope:** Implement Web Dashboard Phase 1 for Data Team roles (`Super Admin`, `Head Admin`, `Encoder`) matching the Mobile Data Team dashboard spec while fixing Group 2 false-red MFR highlight (Option A ADR-001 Web/CENCOM scale) and broken `/more?tab=audit_logs` deep-links.

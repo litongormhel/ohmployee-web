@@ -18,12 +18,22 @@ import type { ScopeOption } from "@/components/shared/ScopeDropdown";
 import { Toast } from "@/components/shared/Toast";
 import { DataState } from "@/components/shared/DataState";
 import { useCurrentUser } from "@/lib/auth";
-import { canViewApprovalsHub, hasFullAccess, isEncoder, isOwner } from "@/lib/rbac";
+import {
+  AppRole,
+  canViewApprovalsHub,
+  hasFullAccess,
+  isEncoder,
+  isOpsTeam,
+  isOwner,
+  normalizeRole,
+} from "@/lib/rbac";
 import { AnnouncementBannerStrip } from "@/components/dashboard/AnnouncementBannerStrip";
 import { UrgentAnnouncementModal } from "@/components/dashboard/UrgentAnnouncementModal";
 import { LegacyCommandCenterView } from "@/components/dashboard/LegacyCommandCenterView";
 import { DataTeamExecutiveDashboard } from "@/components/dashboard/data_team/DataTeamExecutiveDashboard";
 import { EncoderDashboardView } from "@/components/dashboard/data_team/EncoderDashboardView";
+import { OperationsDashboardView } from "@/components/dashboard/operations/OperationsDashboardView";
+import { RecruitmentDashboardView } from "@/components/dashboard/recruitment/RecruitmentDashboardView";
 import {
   evaluateGroupMfrStatus,
   type GroupWorkforceRow,
@@ -313,6 +323,15 @@ export default function DashboardPage() {
     }
     if (isEncoder(currentUser)) {
       return <EncoderDashboardView {...sharedProps} />;
+    }
+    if (isOpsTeam(currentUser)) {
+      return <OperationsDashboardView {...sharedProps} />;
+    }
+    const normalizedRole = normalizeRole(
+      currentUser?.roleKey ?? currentUser?.roleName
+    );
+    if (normalizedRole === AppRole.RECRUITMENT) {
+      return <RecruitmentDashboardView {...sharedProps} />;
     }
     return <LegacyCommandCenterView {...sharedProps} />;
   };
