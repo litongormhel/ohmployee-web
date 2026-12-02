@@ -332,7 +332,8 @@ function VacancyPageContent() {
     if (
       status === "open" &&
       listQuery.data &&
-      listQuery.data.data.length === listQuery.data.totalCount
+      page === 1 &&
+      listQuery.data.data.length < pageSize
     ) {
       openCount = listQuery.data.data.reduce(
         (sum, item) =>
