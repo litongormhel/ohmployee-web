@@ -17,6 +17,7 @@ import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useCurrentUser, isOpsAmendmentRole, isHeadOrSuperAdmin } from "@/lib/auth";
 import { isDataTeam, canSubmitNewStoreRequest, canSubmitStoreReactivationRequest } from "@/lib/rbac";
 import { usePendingStoreReactivations } from "@/lib/queries/requests";
+import { computeAnchorHcShare } from "@/lib/utils/headcountFormatting";
 import { createClient } from "@/lib/supabase/client";
 import { AdminPageHeader } from "@/components/shared/AdminPageHeader";
 import { DataState } from "@/components/shared/DataState";
@@ -1667,9 +1668,17 @@ function PlantillaPageContent() {
           v.cgCode ||
           v.vcode?.startsWith("CG-")
         );
-        const assignedCount = v.assignedStoreDetails?.length || v.assignedStores?.length || 0;
-        const rovingShare =
-          v.slotShare ?? (isRoving && assignedCount > 1 ? 1 / assignedCount : 1);
+        const assignedDetails = v.assignedStoreDetails ?? [];
+        const assignedCount = assignedDetails.length || v.assignedStores?.length || 0;
+        let rovingShare = 1;
+        if (v.slotShare != null) {
+          rovingShare = v.slotShare;
+        } else if (isRoving && assignedCount > 1) {
+          const storeIdx = assignedDetails.findIndex(
+            (d) => (d.storeName || "").toLowerCase().trim() === key
+          );
+          rovingShare = computeAnchorHcShare(storeIdx >= 0 ? storeIdx + 1 : 1, assignedCount);
+        }
         recordDeploymentType(key, isRoving ? "Roving" : "Stationary");
         storeVacancyCountMap.set(
           key,
@@ -2588,6 +2597,7 @@ function PlantillaPageContent() {
                 ) : (
                   <StoreCapacityTable
                     rows={paginatedStoreRows}
+                    totalRows={filteredStoreCapacityRows}
                     canRequestHeadcount={canRequestAdjustment}
                     canRequestReactivation={canRequestReactivation}
                     onRequestHeadcount={(store) =>

@@ -21,6 +21,7 @@ import {
   formatPosition,
   formatStoreName,
 } from "@/lib/utils/displayText";
+import { formatHeadcountValue } from "@/lib/utils/headcountFormatting";
 import {
   getInitials,
   formatDate,
@@ -1163,13 +1164,12 @@ export function EmployeeInactiveTable({
 // ---------------------------------------------------------------------------
 
 function formatCapacityCount(val: number): string {
-  if (!val || val === 0) return "0";
-  if (Number.isInteger(val)) return val.toString();
-  return Number(val.toFixed(2)).toString();
+  return formatHeadcountValue(val);
 }
 
 export function StoreCapacityTable({
   rows,
+  totalRows,
   canRequestHeadcount = false,
   canRequestReactivation = false,
   onRequestHeadcount,
@@ -1179,6 +1179,7 @@ export function StoreCapacityTable({
   onSelectStore,
 }: {
   rows: StoreCapacityRow[];
+  totalRows?: StoreCapacityRow[];
   canRequestHeadcount?: boolean;
   canRequestReactivation?: boolean;
   onRequestHeadcount?: (store: StoreCapacityRow) => void;
@@ -1192,13 +1193,15 @@ export function StoreCapacityTable({
     (canRequestReactivation && (onRequestReactivate || onWithdrawReactivate))
   );
 
+  const summaryRows = totalRows ?? rows;
+
   const totals = React.useMemo(() => {
     let req = 0;
     let act = 0;
     let pipe = 0;
     let leave = 0;
     let vac = 0;
-    rows.forEach((r) => {
+    summaryRows.forEach((r) => {
       // Exclude archived stores from operational totals
       if (r.isArchived) return;
       req += r.plantillaRequired;
@@ -1207,18 +1210,14 @@ export function StoreCapacityTable({
       leave += r.onLeave;
       vac += r.openVacancy;
     });
-    const format = (n: number) => {
-      const rounded = Math.round(n * 100) / 100;
-      return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
-    };
     return {
-      required: format(req),
-      actual: format(act),
-      pipeline: format(pipe),
-      onLeave: format(leave),
-      vacancy: format(vac),
+      required: formatHeadcountValue(req),
+      actual: formatHeadcountValue(act),
+      pipeline: formatHeadcountValue(pipe),
+      onLeave: formatHeadcountValue(leave),
+      vacancy: formatHeadcountValue(vac),
     };
-  }, [rows]);
+  }, [summaryRows]);
 
   return (
     <div className="overflow-hidden rounded-xl border border-border-default bg-surface-base shadow-xs flex-1 min-h-0 flex flex-col">

@@ -378,6 +378,10 @@ const RPC_INVARIANT_CONTRACTS = [
         pattern: /insert\s+into\s+public\.employee_store_allocations\s*\([^)]*\baccount_id\b/i,
         description: "Must stamp canonical account_id when inserting fresh employee_store_allocations rows so Store View account-scoped queries do not drop roving stores",
       },
+      {
+        pattern: /fn_compute_anchor_hc_share/i,
+        description: "Anchor-first 2-decimal Largest Remainder normalization for roving HC shares (0.34/0.33/0.33 = 1.00)",
+      },
     ],
   },
   {
