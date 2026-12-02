@@ -21,7 +21,8 @@ export type RequestCategoryKey =
   | "applicant_movements"
   | "relievers"
   | "account_archives"
-  | "rollbacks";
+  | "rollbacks"
+  | "position_requests";
 
 export interface RequestCategoryConfig {
   key: RequestCategoryKey;
@@ -78,6 +79,12 @@ export const REQUEST_CATEGORIES: RequestCategoryConfig[] = [
     label: "New Stores",
     description: "Store registry additions and branch onboarding requests",
     tableName: "new_store_requests",
+  },
+  {
+    key: "position_requests",
+    label: "Position Requests",
+    description: "Account-specific unlisted position master-data requests and standardization",
+    tableName: "account_position_requests",
   },
   {
     key: "relievers",
@@ -194,6 +201,7 @@ export async function fetchRequestCategoryCounts(): Promise<RequestCategoryCount
     relievers: 0,
     account_archives: 0,
     rollbacks: 0,
+    position_requests: 0,
   };
 
   const { data: sessionData } = await supabase.auth.getSession();
@@ -298,6 +306,15 @@ export async function fetchRequestCategoryCounts(): Promise<RequestCategoryCount
         .select("id", { count: "exact", head: true })
         .eq("event_type", "account_archive_request")
         .eq("is_archived", false)
+    ),
+
+    // 12. Position Requests (Data Team standardization queue)
+    countItem(
+      "position_requests",
+      supabase
+        .from("account_position_requests")
+        .select("id", { count: "exact", head: true })
+        .ilike("status", "pending")
     ),
 
     // 11. Rollbacks
@@ -701,7 +718,7 @@ export function useRequestCategoryCounts(options?: { enabled?: boolean }) {
     queryKey: ["request-category-counts"],
     queryFn: () => fetchRequestCategoryCounts(),
     enabled: options?.enabled ?? true,
-    refetchInterval: 30000, // 30s polling
+    refetchInterval: 120000, // 2m polling
   });
 }
 
@@ -4691,7 +4708,7 @@ export function useAccountArchiveCounts(options?: { enabled?: boolean }) {
     queryKey: ["account-archive-counts"],
     queryFn: () => fetchAccountArchiveCounts(),
     enabled: options?.enabled ?? true,
-    refetchInterval: 30000,
+    refetchInterval: 120000,
   });
 }
 

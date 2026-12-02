@@ -217,7 +217,7 @@ export function useAccountApprovalQueue(
     queryKey: ["account-approval-queue", status, pagination],
     queryFn: () => fetchApprovalQueue(status, pagination),
     enabled: options?.enabled ?? true,
-    refetchInterval: 30000,
+    refetchInterval: 120000,
   });
 }
 

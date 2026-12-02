@@ -578,7 +578,7 @@ export function useEditLockStatus() {
   return useQuery({
     queryKey: ["vacancy-edit-lock-status"],
     queryFn: () => fetchEditLockStatus(),
-    refetchInterval: 30000,
+    refetchInterval: 120000,
   });
 }
 
@@ -1508,7 +1508,7 @@ export function useActiveActingSession() {
   return useQuery({
     queryKey: ["active-acting-session"],
     queryFn: fetchActiveActingSession,
-    refetchInterval: 30000,
+    refetchInterval: 120000,
   });
 }
 
