@@ -527,6 +527,20 @@ const RPC_INVARIANT_CONTRACTS = [
     ],
   },
   {
+    funcName: "expire_temp_overrides",
+    module: "RBAC — Temporary Permission Override Expiry Cleanup",
+    requiredPatterns: [
+      {
+        pattern: /fn_cleanup_temp_override_user_scopes/i,
+        description: "Expiry must purge temp-added user_scopes rows (prevents expired overrides from leaking account access)",
+      },
+      {
+        pattern: /user_scopes/i,
+        description: "Cleanup targets public.user_scopes so get_my_allowed_account_ids no longer resolves expired accounts",
+      },
+    ],
+  },
+  {
     funcName: "upsert_user_profile_and_scopes",
     module: "User Management & HRCO Scope Sync",
     requiredPatterns: [
@@ -791,6 +805,19 @@ function main() {
       }
       if (insertIdx !== -1 && !/INSERT INTO public\.employee_store_allocations[^;]*\bemployee_no\b/i.test(sql)) {
         violations.push(`[assign_floating_employee_to_store] ${latestAssignMig} must include NOT NULL column "employee_no" in employee_store_allocations INSERT.`);
+      }
+    }
+  }
+
+  // 5. Enforce account_position_requests PostgREST column guard (accounts.account_name, not accounts.name)
+  {
+    const positionQueryFile = path.join(ROOT, "src", "lib", "queries", "positionRequests.ts");
+    if (fs.existsSync(positionQueryFile)) {
+      const src = fs.readFileSync(positionQueryFile, "utf8");
+      if (/accounts\s*\(\s*name\s*\)/i.test(src) || /accounts\?\.\s*name\b/i.test(src)) {
+        violations.push(
+          "[positionRequests] references non-existent column accounts.name; use accounts.account_name."
+        );
       }
     }
   }
