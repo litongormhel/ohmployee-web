@@ -590,6 +590,70 @@ const RPC_INVARIANT_CONTRACTS = [
       },
     ],
   },
+  {
+    funcName: "submit_headcount_request",
+    module: "Approvals — Headcount Request Submission & Proposed Position",
+    requiredPatterns: [
+      {
+        pattern: /insert\s+into\s+public\.headcount_requests\s*\([\s\S]*\bproposed_position_title\b/i,
+        description: "Persists proposed_position_title when inserting headcount_requests rows",
+      },
+      {
+        pattern: /hc_request_stores/i,
+        description: "Preserves ADR-003 roving hc_request_stores polymorphic store ingestion",
+      },
+      {
+        pattern: /fn_derive_island_group/i,
+        description: "Preserves canonical fn_derive_island_group island group resolution",
+      },
+    ],
+  },
+  {
+    funcName: "approve_headcount_request",
+    module: "Approvals — Headcount Approval Position Guard",
+    requiredPatterns: [
+      {
+        pattern: /position_id\s+is\s+null/i,
+        description: "Guards against approving unresolved proposed positions (position_unresolved)",
+      },
+      {
+        pattern: /approved_pending_vcode/i,
+        description: "Transitions approved headcount requests to approved_pending_vcode",
+      },
+    ],
+  },
+  {
+    funcName: "resolve_proposed_master_data",
+    module: "Approvals — Master Data Standardization RPC",
+    requiredPatterns: [
+      {
+        pattern: /(?:auth_user_id|get_current_profile_id)/i,
+        description: "Resolves caller profile via auth_user_id / get_current_profile_id()",
+      },
+      {
+        pattern: /'Super Admin'/i,
+        description: "Authorizes canonical Super Admin role",
+      },
+      {
+        pattern: /'Head Admin'/i,
+        description: "Authorizes canonical Head Admin role",
+      },
+      {
+        pattern: /'Encoder'/i,
+        description: "Authorizes canonical Encoder role",
+      },
+      {
+        pattern: /position_name_snapshot/i,
+        description: "Syncs headcount_requests.position_name_snapshot upon standardization",
+      },
+    ],
+    forbiddenPatterns: [
+      {
+        pattern: /r\.role_name\s+IN\s*\(\s*'SA'\s*,\s*'HA'\s*,\s*'Encoder'\s*\)/i,
+        description: "Legacy shorthand-only role check ('SA', 'HA', 'Encoder') missing canonical 'Super Admin'/'Head Admin'",
+      },
+    ],
+  },
 ];
 
 // Core tables whose DML columns are strictly enforced across all latest RPCs

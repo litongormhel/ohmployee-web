@@ -227,8 +227,7 @@ export function HeadcountStandardApprovalCard({
             disabled={
               rejectMutation.isPending ||
               approveMutation.isPending ||
-              (!(request as unknown as Record<string, unknown>).position_id &&
-                Boolean((request as unknown as Record<string, unknown>).proposed_position_title))
+              (!request.positionId && Boolean(request.proposedPositionTitle))
             }
             className="inline-flex h-8 items-center gap-1.5 rounded-md border border-brand-500 bg-brand-500 hover:bg-brand-600 px-3.5 text-xs font-semibold text-white shadow-2xs transition disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >

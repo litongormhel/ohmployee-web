@@ -219,6 +219,19 @@ When pagination parameters are provided, queries apply `.range((page - 1) * limi
   - `approve_new_store_request` guards `plantilla_slots` inserts against `fn_trg_auto_create_vacancy_slot` so `uq_plantilla_slots_legacy_vcode_ordinal` never collides.
   - `fetchHeadcountModalMasterData` (`src/lib/queries/requests.ts`) enforces strict 3-way active-store filtering (`is_active = true`, `status = 'active'`, `is_archived IS NULL OR false`).
 
+---
+
+## 15. Proposed Position Standardization Flow (`ohm#fix-hc-proposed-position-master-data`)
+- **Submission Contract (`RequestHeadcountModal.tsx` & `submit_headcount_request`)**:
+  - Selecting `Others / Request New` (`__OTHER__`) submits `position_id: null` with `proposed_position_title` (minimum 3 chars).
+  - `public.headcount_requests.position_id` is nullable while pending standardization (`chk_hc_req_position_or_proposed` enforces either `position_id` or `proposed_position_title >= 3` chars; `chk_hc_req_approved_requires_position` enforces `position_id IS NOT NULL` when `status IN ('approved_pending_vcode', 'completed')`).
+  - `public.submit_headcount_request(jsonb)` persists `proposed_position_title` and performs case/whitespace-normalized auto-matching against active `public.positions` rows so exact catalog titles (e.g., `"Cashier"`) immediately bind `position_id` without requiring manual standardization.
+- **Data Team Standardization & Approval Guard**:
+  - `public.approve_headcount_request(uuid, text)` blocks approval with `{ ok: false, error: 'position_unresolved' }` whenever `position_id IS NULL`.
+  - `public.resolve_proposed_master_data(text, uuid, text)` resolves caller identity via `public.get_current_profile_id()` / `auth_user_id = auth.uid()`, authorizes `'Super Admin'`, `'Head Admin'`, and `'Encoder'` (plus `'SA'`/`'HA'`), creates or reactivates the official `public.positions` record, syncs `headcount_requests.position_id` + `position_name_snapshot`, and resolves `accounts.group_id` via `new_store_requests.group_id` -> `'Global HQ'` -> first non-archived group for `new_store_request`.
+  - `HeadcountDataTable.tsx` (`MasterDataResolutionPanel` backed by `useResolveProposedMasterData` and `useActivePositions`) flags unresolved rows with `Proposed — Needs Standardization`, lets Data Team create or link an official position inside the Approve modal before `Confirm Approval` unlocks, and blocks bulk approval on unresolved rows.
+
+
 
 
 

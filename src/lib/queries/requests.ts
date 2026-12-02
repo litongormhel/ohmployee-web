@@ -144,6 +144,7 @@ export type HeadcountRequestItem = {
   accountId: string | null;
   storeId: string | null;
   positionId: string | null;
+  proposedPositionTitle: string | null;
   storeName: string | null;
   accountName: string | null;
   positionName: string | null;
@@ -358,6 +359,7 @@ export async function fetchHeadcountRequests(
       account_id,
       store_id,
       position_id,
+      proposed_position_title,
       account_name_snapshot,
       store_name_snapshot,
       position_name_snapshot,
@@ -471,6 +473,7 @@ export async function fetchHeadcountRequests(
       accountId: row.account_id ?? null,
       storeId: row.store_id ?? null,
       positionId: row.position_id ?? null,
+      proposedPositionTitle: row.proposed_position_title ?? null,
       storeName: row.store_name_snapshot || existingStores || null,
       accountName: row.account_name_snapshot ?? null,
       positionName: row.position_name_snapshot ?? null,
@@ -595,9 +598,10 @@ export async function approveHeadcountRequest({
   }
 
   if (phase1Data && typeof phase1Data === "object" && (phase1Data as { ok?: boolean }).ok === false) {
+    const errPayload = phase1Data as { message?: string; error?: string };
     throw new RequestDataError(
       "generic",
-      (phase1Data as { error?: string }).error || "Failed to approve headcount request",
+      errPayload.message || errPayload.error || "Failed to approve headcount request",
     );
   }
 
@@ -896,6 +900,103 @@ export function useSubmitHeadcountRequest() {
       queryClient.invalidateQueries({ queryKey: ["store-staffing"] });
       queryClient.invalidateQueries({ queryKey: ["vacancies"] });
       queryClient.invalidateQueries({ queryKey: ["store-vacancies"] });
+    },
+  });
+}
+
+export interface ActivePositionOption {
+  id: string;
+  name: string;
+}
+
+export async function fetchActivePositions(): Promise<ActivePositionOption[]> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("positions")
+    .select("id, position_name")
+    .eq("is_active", true)
+    .order("position_name", { ascending: true });
+
+  if (error) {
+    console.error("[PostgREST Schema Error] fetchActivePositions failed:", error);
+    throw new RequestDataError("generic", error.message);
+  }
+
+  return (data ?? []).map((p) => ({
+    id: p.id,
+    name: formatPosition(p.position_name),
+  }));
+}
+
+export function useActivePositions(options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: ["active-positions"],
+    queryFn: fetchActivePositions,
+    staleTime: 1000 * 60 * 5,
+    enabled: options?.enabled ?? true,
+  });
+}
+
+export interface ResolveProposedMasterDataInput {
+  requestType: "headcount_request" | "new_store_request";
+  requestId: string;
+  officialName: string;
+}
+
+export interface ResolveProposedMasterDataResult {
+  request_type: "headcount_request" | "new_store_request";
+  request_id: string;
+  resolved_id: string;
+  resolved_name: string;
+}
+
+export async function resolveProposedMasterData({
+  requestType,
+  requestId,
+  officialName,
+}: ResolveProposedMasterDataInput): Promise<ResolveProposedMasterDataResult> {
+  const supabase = createClient();
+  const { data, error } = await supabase.rpc("resolve_proposed_master_data", {
+    p_request_type: requestType,
+    p_request_id: requestId,
+    p_official_name: officialName,
+  });
+
+  if (error) {
+    console.error("[PostgREST Schema Error] resolve_proposed_master_data failed:", error);
+    if (error.code === "42501") {
+      throw new RequestDataError("unauthorized", error.message);
+    }
+    if (error.code === "22023") {
+      throw new RequestDataError("validation", error.message);
+    }
+    if (error.code === "P0002") {
+      throw new RequestDataError("not_found", error.message);
+    }
+    throw new RequestDataError("generic", error.message);
+  }
+
+  return data as ResolveProposedMasterDataResult;
+}
+
+export function useResolveProposedMasterData() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: ResolveProposedMasterDataInput) =>
+      resolveProposedMasterData(input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["headcount-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["pending-headcount-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["headcount-counts"] });
+      queryClient.invalidateQueries({ queryKey: ["new-store-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["pending-new-store-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["new-store-counts"] });
+      queryClient.invalidateQueries({ queryKey: ["request-category-counts"] });
+      queryClient.invalidateQueries({ queryKey: ["my-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["active-positions"] });
+      queryClient.invalidateQueries({ queryKey: ["headcount-modal-master-data"] });
+      queryClient.invalidateQueries({ queryKey: ["requests", "headcount-master-data"] });
     },
   });
 }

@@ -2,8 +2,21 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { useResolveProposedMasterData } from '@/lib/queries/requests';
 
-const DATA_TEAM_ROLES = new Set(['SA', 'HA', 'Encoder']);
+const DATA_TEAM_ROLE_KEYS = new Set([
+  'super_admin',
+  'head_admin',
+  'encoder',
+  'sa',
+  'ha',
+]);
+
+function isDataTeamRole(role?: string | null): boolean {
+  if (!role) return false;
+  const normalized = role.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  return DATA_TEAM_ROLE_KEYS.has(normalized);
+}
 
 export function MasterDataResolutionPanel({
   requestId,
@@ -22,29 +35,34 @@ export function MasterDataResolutionPanel({
   proposedName: string | null;
   existingOptions: { id: string; name: string }[];
   userRole: string;
-  onResolved: () => void;
+  onResolved: (result?: { resolved_id: string; resolved_name: string }) => void;
 }) {
-  const supabase = createClient();
+  const resolveMutation = useResolveProposedMasterData();
   const [mode, setMode] = useState<'create' | 'link'>('create');
   const [customName, setCustomName] = useState(proposedName ?? '');
   const [selectedExistingName, setSelectedExistingName] = useState('');
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (officialId) {
     return (
-      <div className="rounded border bg-slate-50 p-3">
-        <p className="font-medium text-slate-900">{officialName ?? 'Standardized Record'}</p>
-        {proposedName && <p className="text-xs text-slate-500">Originally proposed: &ldquo;{proposedName}&rdquo;</p>}
+      <div className="rounded-lg border border-border-default bg-surface-subtle p-3 text-xs">
+        <p className="font-semibold text-text-primary">{officialName ?? 'Standardized Record'}</p>
+        {proposedName && (
+          <p className="mt-0.5 text-text-muted">
+            Originally proposed: &ldquo;{proposedName}&rdquo;
+          </p>
+        )}
       </div>
     );
   }
 
-  if (!DATA_TEAM_ROLES.has(userRole)) {
+  if (!isDataTeamRole(userRole)) {
     return (
-      <div className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-        <span className="font-medium">{proposedName ?? 'Unassigned'}</span>
-        <span className="ml-2 rounded bg-amber-200 px-2 py-0.5 text-xs">Pending Data Team standardization</span>
+      <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
+        <span className="font-semibold">{proposedName ?? 'Unassigned'}</span>
+        <span className="ml-2 inline-block rounded border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium">
+          Pending Data Team standardization
+        </span>
       </div>
     );
   }
@@ -56,44 +74,88 @@ export function MasterDataResolutionPanel({
       setError('Official name must be at least 3 characters.');
       return;
     }
-    setLoading(true);
-    const { error: rpcError } = await supabase.rpc('resolve_proposed_master_data', {
-      p_request_type: requestType,
-      p_request_id: requestId,
-      p_official_name: targetName,
-    });
-    setLoading(false);
-    if (rpcError) {
-      setError(rpcError.message);
-      return;
+    try {
+      const result = await resolveMutation.mutateAsync({
+        requestType,
+        requestId,
+        officialName: targetName,
+      });
+      onResolved({
+        resolved_id: result.resolved_id,
+        resolved_name: result.resolved_name,
+      });
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error ? err.message : 'Failed to standardize proposed master data.'
+      );
     }
-    onResolved();
   }
 
   return (
-    <div className="space-y-3 rounded border border-blue-200 bg-blue-50 p-4">
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-blue-900">Unresolved: &ldquo;{proposedName}&rdquo;</span>
-        <div className="flex gap-2 text-xs">
-          <button type="button" onClick={() => setMode('create')} className={`rounded px-2 py-1 ${mode === 'create' ? 'bg-blue-600 text-white' : 'bg-white'}`}>
+    <div className="space-y-3 rounded-lg border border-border-brand/40 bg-surface-subtle p-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-semibold text-text-primary">
+          Unresolved Proposal: &ldquo;{proposedName}&rdquo;
+        </span>
+        <div className="flex gap-1.5 text-xs">
+          <button
+            type="button"
+            onClick={() => setMode('create')}
+            className={`rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${
+              mode === 'create'
+                ? 'bg-brand-500 text-white'
+                : 'border border-border-default bg-surface text-text-secondary hover:bg-surface-hover'
+            }`}
+          >
             Create &amp; Standardize
           </button>
-          <button type="button" onClick={() => setMode('link')} className={`rounded px-2 py-1 ${mode === 'link' ? 'bg-blue-600 text-white' : 'bg-white'}`}>
+          <button
+            type="button"
+            onClick={() => setMode('link')}
+            className={`rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${
+              mode === 'link'
+                ? 'bg-brand-500 text-white'
+                : 'border border-border-default bg-surface text-text-secondary hover:bg-surface-hover'
+            }`}
+          >
             Link Existing
           </button>
         </div>
       </div>
       {mode === 'create' ? (
-        <input type="text" value={customName} onChange={(e) => setCustomName(e.target.value)} className="w-full rounded border bg-white px-3 py-2 text-sm" />
+        <input
+          type="text"
+          value={customName}
+          onChange={(e) => setCustomName(e.target.value)}
+          placeholder="Official standardized title..."
+          className="w-full rounded-md border border-border-default bg-surface px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-border-brand focus:outline-hidden"
+        />
       ) : (
-        <select value={selectedExistingName} onChange={(e) => setSelectedExistingName(e.target.value)} className="w-full rounded border bg-white px-3 py-2 text-sm">
+        <select
+          value={selectedExistingName}
+          onChange={(e) => setSelectedExistingName(e.target.value)}
+          className="w-full rounded-md border border-border-default bg-surface px-3 py-2 text-xs text-text-primary focus:border-border-brand focus:outline-hidden"
+        >
           <option value="">Select existing official record...</option>
-          {existingOptions.map((opt) => <option key={opt.id} value={opt.name}>{opt.name}</option>)}
+          {existingOptions.map((opt) => (
+            <option key={opt.id} value={opt.name}>
+              {opt.name}
+            </option>
+          ))}
         </select>
       )}
-      {error && <p className="text-xs text-red-600">{error}</p>}
-      <button type="button" disabled={loading} onClick={handleResolve} className="rounded bg-blue-600 px-3 py-1.5 text-sm text-white">
-        {loading ? 'Resolving...' : 'Standardize & Link'}
+      {error && (
+        <p className="rounded-md border border-border-danger bg-danger-subtle px-2.5 py-1.5 text-xs text-text-danger">
+          {error}
+        </p>
+      )}
+      <button
+        type="button"
+        disabled={resolveMutation.isPending}
+        onClick={handleResolve}
+        className="inline-flex h-8 items-center rounded-md bg-brand-500 px-3 text-xs font-semibold text-white shadow-2xs transition hover:bg-brand-600 disabled:opacity-50 cursor-pointer"
+      >
+        {resolveMutation.isPending ? 'Resolving...' : 'Standardize & Link'}
       </button>
     </div>
   );

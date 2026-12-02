@@ -16,7 +16,10 @@ import {
 } from "lucide-react";
 import { Modal } from "@/components/shared/Modal";
 import { TablePagination } from "@/components/shared/TablePagination";
+import { MasterDataResolutionPanel } from "@/components/feature-plan/FeaturePlanComponents";
+import { useCurrentUser } from "@/lib/auth";
 import {
+  useActivePositions,
   useApproveHeadcountRequest,
   useRejectHeadcountRequest,
   useGenerateVcodeFromHeadcountRequest,
@@ -87,6 +90,27 @@ export function HeadcountDataTable({
     message: string;
   } | null>(null);
 
+  const currentUser = useCurrentUser();
+  const userRole = currentUser?.roleName || currentUser?.roleKey || "";
+
+  const activeApproveRequest = useMemo(() => {
+    if (!selectedApproveRequest) return null;
+    return (
+      requests.find((r) => r.id === selectedApproveRequest.id) ??
+      selectedApproveRequest
+    );
+  }, [requests, selectedApproveRequest]);
+
+  const needsPositionResolution = Boolean(
+    activeApproveRequest &&
+      !activeApproveRequest.positionId &&
+      activeApproveRequest.proposedPositionTitle
+  );
+
+  const { data: activePositionOptions = [] } = useActivePositions({
+    enabled: needsPositionResolution,
+  });
+
   const approveMutation = useApproveHeadcountRequest();
   const rejectMutation = useRejectHeadcountRequest();
   const generateVcodeMutation = useGenerateVcodeFromHeadcountRequest();
@@ -155,13 +179,19 @@ export function HeadcountDataTable({
   };
 
   const handleConfirmApprove = async () => {
-    if (!selectedApproveRequest) return;
+    if (!activeApproveRequest) return;
+    if (!activeApproveRequest.positionId && activeApproveRequest.proposedPositionTitle) {
+      setActionError(
+        "Proposed position must be standardized and linked by Data Team before approval."
+      );
+      return;
+    }
     setActionError(null);
     try {
       await approveMutation.mutateAsync({
-        requestId: selectedApproveRequest.id,
+        requestId: activeApproveRequest.id,
         remarks: remarks.trim() || undefined,
-        isQuotaAmendment: selectedApproveRequest.isQuotaAmendment,
+        isQuotaAmendment: activeApproveRequest.isQuotaAmendment,
       });
       setSelectedApproveRequest(null);
     } catch (err: unknown) {
@@ -216,6 +246,12 @@ export function HeadcountDataTable({
     const errors: string[] = [];
 
     for (const req of targetRequests) {
+      if (!req.positionId && req.proposedPositionTitle) {
+        errors.push(
+          `${req.storeName || "Request"}: Proposed position '${req.proposedPositionTitle}' must be standardized before approval`
+        );
+        continue;
+      }
       try {
         await approveMutation.mutateAsync({
           requestId: req.id,
@@ -490,8 +526,13 @@ export function HeadcountDataTable({
                     <td className="px-4 py-3.5 whitespace-nowrap align-middle">
                       <div className="flex flex-col">
                         <span className="text-sm text-text-primary">
-                          {request.positionName || "—"}
+                          {request.positionName || request.proposedPositionTitle || "—"}
                         </span>
+                        {!request.positionId && request.proposedPositionTitle && (
+                          <span className="mt-0.5 inline-flex w-fit items-center rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                            Proposed — Needs Standardization
+                          </span>
+                        )}
                         {(request.createdVcode || (request.createdVcodes && request.createdVcodes.length > 0 ? request.createdVcodes.join(", ") : null) || request.targetVcode) && (
                           <span className="font-mono text-xs text-text-secondary">
                             {request.createdVcode || (request.createdVcodes && request.createdVcodes.length > 0 ? request.createdVcodes.join(", ") : null) || request.targetVcode}
@@ -652,13 +693,13 @@ export function HeadcountDataTable({
       </div>
 
       {/* Single Approve Modal */}
-      {selectedApproveRequest && (
+      {activeApproveRequest && (
         <Modal
-          isOpen={!!selectedApproveRequest}
+          isOpen={!!activeApproveRequest}
           onClose={() => setSelectedApproveRequest(null)}
           title="Approve Headcount Request"
           subtitle={
-            selectedApproveRequest.isQuotaAmendment
+            activeApproveRequest.isQuotaAmendment
               ? "Authorize quota amendment and sync target capacities"
               : "Confirm standard headcount expansion"
           }
@@ -673,31 +714,60 @@ export function HeadcountDataTable({
               <div className="flex justify-between">
                 <span className="text-text-secondary">Store:</span>
                 <span className="font-semibold text-text-primary">
-                  {selectedApproveRequest.storeName || "—"}
+                  {activeApproveRequest.storeName || "—"}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-text-secondary">Position:</span>
                 <span className="font-medium text-text-primary">
-                  {selectedApproveRequest.positionName || "—"}
+                  {activeApproveRequest.positionName ||
+                    activeApproveRequest.proposedPositionTitle ||
+                    "—"}
                 </span>
               </div>
-              {selectedApproveRequest.isQuotaAmendment ? (
+              {activeApproveRequest.isQuotaAmendment ? (
                 <div className="flex justify-between">
                   <span className="text-text-secondary">Target Change:</span>
                   <span className="font-bold text-text-brand-bold">
-                    {selectedApproveRequest.previousTarget ?? 0} → {selectedApproveRequest.proposedTarget ?? 0}
+                    {activeApproveRequest.previousTarget ?? 0} → {activeApproveRequest.proposedTarget ?? 0}
                   </span>
                 </div>
               ) : (
                 <div className="flex justify-between">
                   <span className="text-text-secondary">Quota Needed:</span>
                   <span className="font-bold text-text-brand-bold">
-                    +{selectedApproveRequest.headcountNeeded}
+                    +{activeApproveRequest.headcountNeeded}
                   </span>
                 </div>
               )}
             </div>
+
+            {(needsPositionResolution || Boolean(activeApproveRequest.proposedPositionTitle)) && (
+              <MasterDataResolutionPanel
+                key={activeApproveRequest.id}
+                requestId={activeApproveRequest.id}
+                requestType="headcount_request"
+                officialId={activeApproveRequest.positionId}
+                officialName={activeApproveRequest.positionName}
+                proposedName={activeApproveRequest.proposedPositionTitle}
+                existingOptions={activePositionOptions}
+                userRole={userRole}
+                onResolved={(result) => {
+                  setActionError(null);
+                  if (result) {
+                    setSelectedApproveRequest((prev) =>
+                      prev && prev.id === activeApproveRequest.id
+                        ? {
+                            ...prev,
+                            positionId: result.resolved_id,
+                            positionName: result.resolved_name,
+                          }
+                        : prev
+                    );
+                  }
+                }}
+              />
+            )}
 
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-text-primary">
@@ -731,7 +801,7 @@ export function HeadcountDataTable({
               <button
                 type="button"
                 onClick={handleConfirmApprove}
-                disabled={isBusy}
+                disabled={isBusy || needsPositionResolution}
                 className="inline-flex h-8 items-center gap-1.5 rounded-md bg-brand-500 hover:bg-brand-600 px-3.5 text-xs font-semibold text-white shadow-2xs disabled:opacity-50 cursor-pointer"
               >
                 {approveMutation.isPending && (
