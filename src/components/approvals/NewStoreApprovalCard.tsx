@@ -153,8 +153,13 @@ export function NewStoreApprovalCard({ request }: NewStoreApprovalCardProps) {
               New Store
             </span>
             <span className="inline-flex items-center gap-1 rounded-md border border-border-default bg-surface-subtle px-2 py-0.5 text-xs font-medium text-text-secondary">
-              {request.accountName || "Unassigned Account"}
+              {request.accountName || request.proposedMotherAccountName || "Unassigned Account"}
             </span>
+            {!request.accountId && request.proposedMotherAccountName && (
+              <span className="inline-flex items-center rounded-md bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 text-xs font-medium">
+                Proposed Mother Account (Needs Standardization)
+              </span>
+            )}
             {request.status === "pending_super_admin" ? (
               <span className="inline-flex items-center rounded-md bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 text-xs font-semibold">
                 Pending Super Admin Sign-off
@@ -195,8 +200,7 @@ export function NewStoreApprovalCard({ request }: NewStoreApprovalCardProps) {
                   onClick={handleOpenApprove}
                   disabled={
                     isBusy ||
-                    (!(request as unknown as Record<string, unknown>).account_id &&
-                      Boolean((request as unknown as Record<string, unknown>).proposed_mother_account_name))
+                    (!request.accountId && Boolean(request.proposedMotherAccountName))
                   }
                   className="inline-flex h-8 items-center gap-1.5 rounded-md border border-brand-500 bg-brand-500 hover:bg-brand-600 px-3 text-xs font-medium text-white shadow-2xs disabled:opacity-50 transition cursor-pointer"
                 >

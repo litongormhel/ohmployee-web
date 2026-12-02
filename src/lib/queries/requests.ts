@@ -1405,8 +1405,9 @@ interface NewStoreDbRow {
   store_name: string;
   province: string;
   city: string;
-  account_id: string;
+  account_id: string | null;
   account_name: string;
+  proposed_mother_account_name?: string | null;
   group_id: string | null;
   position: string | null;
   requested_hc: number | null;

@@ -69,7 +69,7 @@ export function AccountArchiveDataTable({
     try {
       await approveMutation.mutateAsync({
         notificationId: selectedApproveItem.id,
-        accountId: selectedApproveItem.accountId,
+        accountId: selectedApproveItem.accountId ?? "",
         accountName: selectedApproveItem.accountName,
       });
       setSelectedApproveItem(null);
@@ -88,7 +88,7 @@ export function AccountArchiveDataTable({
     try {
       await rejectMutation.mutateAsync({
         notificationId: selectedRejectItem.id,
-        accountId: selectedRejectItem.accountId,
+        accountId: selectedRejectItem.accountId ?? "",
         accountName: selectedRejectItem.accountName,
         remarks: rejectRemarks.trim(),
       });
