@@ -34,6 +34,9 @@ import { DataTeamExecutiveDashboard } from "@/components/dashboard/data_team/Dat
 import { EncoderDashboardView } from "@/components/dashboard/data_team/EncoderDashboardView";
 import { OperationsDashboardView } from "@/components/dashboard/operations/OperationsDashboardView";
 import { RecruitmentDashboardView } from "@/components/dashboard/recruitment/RecruitmentDashboardView";
+import { BackofficeDashboardView } from "@/components/dashboard/backoffice/BackofficeDashboardView";
+import { HrPersonnelDashboardView } from "@/components/dashboard/hr_personnel/HrPersonnelDashboardView";
+import { ViewerDashboardView } from "@/components/dashboard/viewer/ViewerDashboardView";
 import {
   evaluateGroupMfrStatus,
   type GroupWorkforceRow,
@@ -332,6 +335,15 @@ export default function DashboardPage() {
     );
     if (normalizedRole === AppRole.RECRUITMENT) {
       return <RecruitmentDashboardView {...sharedProps} />;
+    }
+    if (normalizedRole === AppRole.BACKOFFICE_PERSONNEL) {
+      return <BackofficeDashboardView {...sharedProps} />;
+    }
+    if (normalizedRole === AppRole.HR_PERSONNEL) {
+      return <HrPersonnelDashboardView {...sharedProps} />;
+    }
+    if (normalizedRole === AppRole.VIEWER) {
+      return <ViewerDashboardView {...sharedProps} />;
     }
     return <LegacyCommandCenterView {...sharedProps} />;
   };

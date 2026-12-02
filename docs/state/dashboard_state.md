@@ -29,7 +29,7 @@ Both RPCs are `SECURITY DEFINER` and derive caller identity from `auth.uid()` on
 - `fetchPoolAccountId()` / `usePoolAccountId()` — resolves MOSES HQ pool account ID & exact account name from `accounts` (extracted from UI)
 - `fetchDashboardStoreAging(accountNames, limit)` / `useDashboardStoreAging(...)` — queries `v_dashboard_store_aging` (`store, days_open`, in-DB `ORDER BY days_open DESC`)
 - `fetchDashboardAgingVacancies(accountNames)` / `useDashboardAgingVacancies(...)` — queries `v_dashboard_aging_vacancies` (`vcode, status, account_name, hrco_name, days_open`, Rule 4 & Rule 5 DB-ordered)
-- `fetchDashboardWorkforceDynamics(accountNames)` / `useDashboardWorkforceDynamics(...)` — runs parallel `vw_attrition_rate` + `v_plantilla_safe` `head: true` count queries (`On-Leave`, `For Deactivation`)
+- `fetchDashboardWorkforceDynamics(accountNames)` / `useDashboardWorkforceDynamics(...)` — runs parallel `vw_attrition_rate` + `v_plantilla_safe` `head: true` count queries (`On-Leave`, `For Deactivation`, `Resigned`)
 - `fetchDashboardHrcoBreakdown()` / `useDashboardHrcoBreakdown(enabled)` — queries `v_dashboard_hrco_breakdown` (`hrco, vacant, active, required, mfr`; `security_invoker = true`, `'Unassigned'` pinned last in-DB)
 - `fetchDashboardAccountMfrBreakdown(accountNames)` / `useDashboardAccountMfrBreakdown(accountNames, enabled)` — queries `v_dashboard_account_mfr_breakdown` (`account, active, pipeline, vacancies, required, mfr`; `security_invoker = true`, ordered `mfr ASC` in-DB)
 - `fetchDashboardApplicantFunnel()` / `useDashboardApplicantFunnel(enabled)` — runs 5 parallel `applicants` `{ count: 'exact', head: true }` count queries (`New`, `For Interview`, `Endorsed to Ops`, `Confirmed Onboard`, `Backout`) filtering `is_archived = false` & `suppressed_by_batch_id IS NULL`
@@ -213,3 +213,23 @@ Extended role routing in `src/app/(dashboard)/dashboard/page.tsx` via `isOpsTeam
 2. **Recruitment Pipeline Cockpit (`src/components/dashboard/recruitment/RecruitmentDashboardView.tsx` — `Recruitment`):**
    - Strict RBAC isolation: executes only applicant funnel counts (`useDashboardApplicantFunnel`), metrics, and `v_dashboard_aging_vacancies`; renders zero `/plantilla`, `/hr-emploc`, `/cencom`, `/approvals`, `/reports`, or `/more` links — all navigation routes cleanly to `/vacancy` tabs (`?tab=open`, `?tab=pipeline`, `?tab=hired`, `?tab=failed_backout`, `?search=<vcode>`).
    - Displays 4 Pipeline Stage cards (`New Applicants to Screen`, `Scheduled for Interview`, `Endorsed to Operations`, `Retention Dropouts`), 4 `KpiCard` totals (`Active Pipeline`, `Interviews`, `Endorsed`, `Backouts`), **Funnel Velocity & Sourcing Health** (`Conversion Rate`, `Open Store Demand`, `Confirmed Hires`), **Open Sourcing Demand & 30+d Aging Watch**, **Recruitment SLA Health** (`Source to Interview SLA`, `Interview to Endorsement SLA`, `Backout Control`), and scoped `RecentActivityFeed`.
+
+---
+
+## 12. Web Backoffice, HR Personnel & Executive Viewer Dashboard Refactor Phase 3 (`ohm#web-backoffice-hr-viewer-dashboard-refactor` — 2026-12-02)
+
+**Status: COMPLETE — WEB FRONTEND ONLY, ZERO MIGRATIONS. 11/11 ROLE PARITY COMPLETE.**
+
+Completed role routing in `src/app/(dashboard)/dashboard/page.tsx` for `AppRole.BACKOFFICE_PERSONNEL`, `AppRole.HR_PERSONNEL`, and `AppRole.VIEWER` (preserving `LegacyCommandCenterView` as defensive fallback):
+
+1. **Backoffice Separation Cockpit (`src/components/dashboard/backoffice/BackofficeDashboardView.tsx` — `BACKOFFICE_PERSONNEL`):**
+   - Strictly routes to `/approvals?tab=deactivations` (zero `/plantilla`, `/cencom`, or `/reports` links per RBAC).
+   - Displays 3 Deactivation Queue cards (`Pending Deactivations`, `Tagged for Deactivation`, `Batch Separation Operations`), 4 KPIs (`Pending Deac`, `For Deac`, `Resigned` via `useDashboardWorkforceDynamics().resignedCount`, `Attrition Rate`), **Separation & Turnover Health** (`Active Plantilla`, `On Leave`, `Deac Pressure`), **Offboarding SLA**, and scoped `RecentActivityFeed`.
+
+2. **HR Personnel Onboarding Workspace (`src/components/dashboard/hr_personnel/HrPersonnelDashboardView.tsx` — `HR_PERSONNEL`):**
+   - Strictly routes into `/hr-emploc?queue=<pending|for_emploc|correction|review|deployed>` (zero `/plantilla`, `/approvals`, `/cencom`, or `/reports` links per RBAC).
+   - Displays 3 Intake Action cards (`Pending Assignments`, `Ready for Baseline`, `Deficiencies Flagged`), 4 KPIs (`Pending`, `Ready / For Emploc`, informational `Active Baseline`, `Flagged`), **Processing Throughput & Queue Breakdown**, **Onboarding SLA** (`HR Emploc Processing SLA`, `Handoff Readiness Rate`), and scoped `RecentActivityFeed`.
+
+3. **Executive Viewer Observation Deck (`src/components/dashboard/viewer/ViewerDashboardView.tsx` — `VIEWER`):**
+   - Pure **READ-ONLY** observation deck with zero task/action cards, zero write actions, and zero `/hr-emploc`, `/approvals`, `/more`, `/users`, or `/rbac` links.
+   - Displays read-only `ScopeDropdown`, 4 KPI cards (`Global MFR` with `Standby (N/A)` zero-quota guard, `Active Workforce`, `Open Staffing`, `Pipeline`), **Group 1 – 5 Operations Matrix & MFR** table (`GROUP`, `ACT`, `VAC`, `HR`, `REQ`, `MFR`, Option A `StatusBadge`), **Workforce Stability** (`Attrition Rate`, `Visible Accounts`, `Coverage`, plus read-only `/cencom` & `/reports` links), and **Operational SLA Summary** (`Vacancy Fulfillment`, `Applicant Movement`, `Plantilla Stability`).

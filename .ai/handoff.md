@@ -1,3 +1,16 @@
+## ohm#web-backoffice-hr-viewer-dashboard-refactor — 2026-12-02
+- **Branch & ADR Basis:** `main` | ADR basis: `00_core_invariants.md` (`7ed2e40`) + `06_dashboard_cencom.md` (`0eb4407`) (`ADR_MIRROR_STATUS: FRESH`).
+- **Scope:** Implement Web Dashboard Phase 3 (`Backoffice Personnel`, `HR Personnel`, `Executive Viewer`) completing 11/11 role parity with Mobile while enforcing Web RBAC module boundaries and Option A (ADR-001 Web/CENCOM) MFR thresholds.
+- **Files Changed:**
+  - `src/lib/queries/dashboard.ts` (added `resignedCount` `head: true` count on `v_plantilla_safe` to `DashboardWorkforceDynamics`)
+  - `src/components/dashboard/backoffice/BackofficeDashboardView.tsx`
+  - `src/components/dashboard/hr_personnel/HrPersonnelDashboardView.tsx`
+  - `src/components/dashboard/viewer/ViewerDashboardView.tsx`
+  - `src/app/(dashboard)/dashboard/page.tsx` (wired `BACKOFFICE_PERSONNEL`, `HR_PERSONNEL`, and `VIEWER` routing)
+  - `.ai/briefing.md`, `.ai/handoff.md`, `.ai/current_state.md`, `.ai/archive/current_state_2026-12.md`, `docs/state/dashboard_state.md`
+- **Verification:** `npx tsc --noEmit` (0 errors), `npm run lint` (0 errors; 2 pre-existing warnings in `more/page.tsx` & `vacancy/page.tsx`; `ADR_MIRROR_STATUS: FRESH`; `SQL_CONTRACTS_OK` across 29 tables & 26 RPC contracts / 792 migrations; `0` secret leaks), `npm run build` (Next.js 16.4.6 Turbopack clean, 25/25 static pages). Zero DB migrations.
+- **Follow-ups:** All 3 Web Dashboard role phases (`Data Team`, `Ops & Recruitment`, `Backoffice / HR Personnel / Viewer`) are complete; smoke-test role switching on Staging via `/more?tab=admin_tools`.
+
 ## ohm#web-ops-recruitment-dashboard-refactor — 2026-12-02
 - **Branch & ADR Basis:** `main` | ADR basis: `00_core_invariants.md` (`7ed2e40`) + `06_dashboard_cencom.md` (`0eb4407`) (`ADR_MIRROR_STATUS: FRESH`).
 - **Scope:** Implement Web Dashboard Phase 2 for Operations (`OM`, `TL`, `ATL`, `HRCO`) and `Recruitment` roles matching the Mobile Phase 2 spec with Option A (ADR-001 Web/CENCOM) MFR thresholds and strict RBAC boundary isolation.

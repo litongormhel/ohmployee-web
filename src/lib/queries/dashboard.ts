@@ -508,13 +508,19 @@ export interface DashboardWorkforceDynamics {
   attritionRatePct: number;
   onLeaveCount: number;
   forDeactivationCount: number;
+  resignedCount: number;
 }
 
 export async function fetchDashboardWorkforceDynamics(
   accountNames?: string[] | null
 ): Promise<DashboardWorkforceDynamics> {
   if (Array.isArray(accountNames) && accountNames.length === 0) {
-    return { attritionRatePct: 0, onLeaveCount: 0, forDeactivationCount: 0 };
+    return {
+      attritionRatePct: 0,
+      onLeaveCount: 0,
+      forDeactivationCount: 0,
+      resignedCount: 0,
+    };
   }
 
   const supabase = createClient();
@@ -529,15 +535,22 @@ export async function fetchDashboardWorkforceDynamics(
     .select("id", { count: "exact", head: true })
     .eq("status", "For Deactivation");
 
+  let resignedQuery = supabase
+    .from("v_plantilla_safe")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "Resigned");
+
   if (accountNames && accountNames.length > 0) {
     onLeaveQuery = onLeaveQuery.in("account", accountNames);
     forDeacQuery = forDeacQuery.in("account", accountNames);
+    resignedQuery = resignedQuery.in("account", accountNames);
   }
 
-  const [attritionRes, onLeaveRes, forDeacRes] = await Promise.all([
+  const [attritionRes, onLeaveRes, forDeacRes, resignedRes] = await Promise.all([
     supabase.from("vw_attrition_rate").select("*").maybeSingle(),
     onLeaveQuery,
     forDeacQuery,
+    resignedQuery,
   ]);
 
   if (attritionRes.error) {
@@ -548,6 +561,9 @@ export async function fetchDashboardWorkforceDynamics(
   }
   if (forDeacRes.error) {
     console.error("[PostgREST Schema Error] fetchDashboardWorkforceDynamics(forDeactivation):", forDeacRes.error);
+  }
+  if (resignedRes.error) {
+    console.error("[PostgREST Schema Error] fetchDashboardWorkforceDynamics(resigned):", resignedRes.error);
   }
 
   let attritionRatePct = 0;
@@ -567,6 +583,7 @@ export async function fetchDashboardWorkforceDynamics(
     attritionRatePct,
     onLeaveCount: onLeaveRes.count ?? 0,
     forDeactivationCount: forDeacRes.count ?? 0,
+    resignedCount: resignedRes.count ?? 0,
   };
 }
 
