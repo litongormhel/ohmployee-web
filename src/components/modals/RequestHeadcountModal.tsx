@@ -471,11 +471,6 @@ function RequestHeadcountModalDialog({
       return;
     }
 
-    setCurrentStep("review");
-  };
-
-  // Submit Handler
-  const handleFinalSubmit = () => {
     setSubmissionError(null);
 
     const employmentTypeFormatted =
@@ -1383,7 +1378,7 @@ function RequestHeadcountModalDialog({
               </button>
               <button
                 type="button"
-                onClick={handleFinalSubmit}
+                onClick={handleProceedToReview}
                 disabled={submitMutation.isPending}
                 className="inline-flex items-center gap-2 rounded-md bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-700 transition-colors shadow-xs disabled:opacity-50"
               >
