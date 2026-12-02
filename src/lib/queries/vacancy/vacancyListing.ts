@@ -1613,6 +1613,8 @@ export async function listVacancies(params: VacancyListParams) {
           "Failed", "failed",
           "Did Not Report", "did not report",
           "Rejected by Ops", "rejected by ops",
+          "Rejected by HR", "rejected by hr",
+          "Withdrew", "withdrew",
         ])
         .order("created_at", { ascending: false });
 
