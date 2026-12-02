@@ -649,6 +649,35 @@ function main() {
     }
   }
 
+  // 4. Enforce assign_floating_employee_to_store latest-migration invariants (anti-regression)
+  if (fs.existsSync(MIGRATIONS_DIR)) {
+    const assignMigFiles = fs
+      .readdirSync(MIGRATIONS_DIR)
+      .filter((f) => f.endsWith(".sql"))
+      .sort()
+      .filter((f) =>
+        fs.readFileSync(path.join(MIGRATIONS_DIR, f), "utf8").includes("FUNCTION public.assign_floating_employee_to_store")
+      );
+    const latestAssignMig = assignMigFiles.at(-1);
+    if (latestAssignMig) {
+      const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, latestAssignMig), "utf8");
+      if (/\bslot_number\b/i.test(sql)) {
+        violations.push(`[assign_floating_employee_to_store] ${latestAssignMig} references non-existent "slot_number"; use "slot_ordinal".`);
+      }
+      if (/WHERE\s+user_id\s*=\s*auth\.uid\(\)/i.test(sql)) {
+        violations.push(`[assign_floating_employee_to_store] ${latestAssignMig} references non-existent "users_profile.user_id"; use "auth_user_id".`);
+      }
+      const updateIdx = sql.indexOf("UPDATE public.plantilla");
+      const insertIdx = sql.indexOf("INSERT INTO public.employee_store_allocations");
+      if (insertIdx !== -1 && (updateIdx === -1 || updateIdx > insertIdx)) {
+        violations.push(`[assign_floating_employee_to_store] ${latestAssignMig} must UPDATE public.plantilla BEFORE INSERT INTO public.employee_store_allocations so plantilla triggers do not deactivate new roving allocations.`);
+      }
+      if (insertIdx !== -1 && !/INSERT INTO public\.employee_store_allocations[^;]*\bemployee_no\b/i.test(sql)) {
+        violations.push(`[assign_floating_employee_to_store] ${latestAssignMig} must include NOT NULL column "employee_no" in employee_store_allocations INSERT.`);
+      }
+    }
+  }
+
   if (violations.length > 0) {
     console.error("\n======================================================================");
     console.error("  [SQL CONTRACT & ANTI-REGRESSION GATE FAILED]");
