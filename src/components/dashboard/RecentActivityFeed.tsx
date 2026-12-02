@@ -121,7 +121,7 @@ export const RecentActivityFeed = memo(function RecentActivityFeed({
       {isSuperAdmin && (
         <div className="mt-3 pt-3 border-t border-border-subtle flex justify-end">
           <Link
-            href="/more?tab=audit_logs"
+            href="/more?tab=audit&open=audit_logs"
             className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700 transition-colors"
           >
             <span>View all</span>

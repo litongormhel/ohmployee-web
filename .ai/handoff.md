@@ -1,3 +1,22 @@
+## ohm#web-data-team-dashboard-refactor — 2026-12-02
+- **Branch & ADR Basis:** `main` | ADR basis: `00_core_invariants.md` (`7ed2e40`) + `06_dashboard_cencom.md` (`0eb4407`) (`ADR_MIRROR_STATUS: FRESH`).
+- **Scope:** Implement Web Dashboard Phase 1 for Data Team roles (`Super Admin`, `Head Admin`, `Encoder`) matching the Mobile Data Team dashboard spec while fixing Group 2 false-red MFR highlight (Option A ADR-001 Web/CENCOM scale) and broken `/more?tab=audit_logs` deep-links.
+- **Files Changed:**
+  - `src/lib/queries/dashboard.ts` (added `usePoolAccountId`, `useDashboardStoreAging`, `useDashboardAgingVacancies`, `useDashboardWorkforceDynamics`)
+  - `src/components/dashboard/RecentActivityFeed.tsx` (fixed SA "View all" link to `/more?tab=audit&open=audit_logs`)
+  - `src/components/dashboard/LegacyCommandCenterView.tsx` (extracted untouched fallback for non-Data-Team roles with Option A MFR status badges & fixed audit footer link)
+  - `src/components/dashboard/data_team/types.ts` (`GroupWorkforceRow`, `evaluateGroupMfrStatus`, `DataTeamSharedProps`)
+  - `src/components/dashboard/data_team/ExecutiveTriageDeck.tsx`
+  - `src/components/dashboard/data_team/ExecutiveHeroCard.tsx`
+  - `src/components/dashboard/data_team/ExecutiveOverviewTab.tsx`
+  - `src/components/dashboard/data_team/ExecutiveGovernanceTab.tsx`
+  - `src/components/dashboard/data_team/DataTeamExecutiveDashboard.tsx`
+  - `src/components/dashboard/data_team/EncoderDashboardView.tsx`
+  - `src/app/(dashboard)/dashboard/page.tsx` (thin role-routed orchestrator)
+  - `.ai/briefing.md`, `.ai/handoff.md`, `.ai/current_state.md`, `.ai/archive/current_state_2026-12.md`, `docs/state/dashboard_state.md`
+- **Verification:** `npm run check:adr` (FRESH), `npm run check:sql` (SQL_CONTRACTS_OK — 29 tables & 26 RPC contracts across 792 migrations), `npm run check:secrets` (0 leaks), `npx tsc --noEmit` (0 errors), `npm run lint` (0 errors; 2 pre-existing warnings in `more/page.tsx` & `vacancy/page.tsx`), `npm run build` (Next.js 16.4.6 Turbopack clean, 25/25 static pages). Zero DB migrations.
+- **Follow-ups:** Web Dashboard Phases 2 (Operations & Recruitment) and 3 (Backoffice, HR Personnel & Executive Viewer) remain queued next.
+
 ## ohm#position-requests-12th-queue — 2026-12-02
 - **Branch & ADR Basis:** `main` | ADR basis: `00_core_invariants.md` (`7ed2e40`) + `04_approvals_requisitions.md` (amended to "Twelve Functional Review Queues"; mobile working-tree change, mirror synced) (`ADR_MIRROR_STATUS: FRESH`).
 - **Scope:** Promote Position Requests from a detached toggle/table into the canonical 12th `/approvals` review queue with full RBAC, counts, shared toolbar/pagination/empty states, and fix the `accounts(name)` PostgREST error.

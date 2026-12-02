@@ -26,6 +26,10 @@ Both RPCs are `SECURITY DEFINER` and derive caller identity from `auth.uid()` on
 - `getDashboardOperationalAnalytics()` — calls `fn_dashboard_operational_analytics()`
 - `useDashboardSlaBreaches()` — queries live vacancies with SLA breach markers
 - `useDashboardUnderstaffedStores()` — aggregates live open vacancies per store to identify stores with headcount shortages
+- `fetchPoolAccountId()` / `usePoolAccountId()` — resolves MOSES HQ pool account ID & exact account name from `accounts` (extracted from UI)
+- `fetchDashboardStoreAging(accountNames, limit)` / `useDashboardStoreAging(...)` — queries `v_dashboard_store_aging` (`store, days_open`, in-DB `ORDER BY days_open DESC`)
+- `fetchDashboardAgingVacancies(accountNames)` / `useDashboardAgingVacancies(...)` — queries `v_dashboard_aging_vacancies` (`vcode, status, account_name, hrco_name, days_open`, Rule 4 & Rule 5 DB-ordered)
+- `fetchDashboardWorkforceDynamics(accountNames)` / `useDashboardWorkforceDynamics(...)` — runs parallel `vw_attrition_rate` + `v_plantilla_safe` `head: true` count queries (`On-Leave`, `For Deactivation`)
 - `DashboardDataError` — error class with `access_denied` / `retryable` kind discriminator
 - `DashboardMetrics` type
 - `DashboardOperationalAnalytics` type
@@ -162,3 +166,28 @@ Rendered in a 4-column responsive grid consuming shared `KpiCard` (`@/components
 ## 9. Ecosystem Dashboard View Parity & Cascade Recovery (`ohm#fix-migration-127-dashboard-views` — 2026-11-20)
 - **Context**: When migration `20262606000096` executed `DROP VIEW IF EXISTS public.v_plantilla_safe CASCADE;`, PostgreSQL automatically cascaded the drop to all dependent views (`v_dashboard_account_breakdown`, `v_dashboard_account_mfr_breakdown`, and `v_dashboard_hrco_breakdown`).
 - **Remediation**: In `supabase/migrations/20262606000127_security_hardening_rls_rpcs_views.sql`, Section 4 now explicitly recreates all 3 dashboard views `WITH (security_invoker = true)` before altering view parameters. This permanently prevents relation missing errors (`SQLSTATE 42P01`) on remote production deployments and guarantees full mobile/web operational telemetry continuity.
+
+---
+
+## 10. Web Data Team Dashboard Refactor Phase 1 (`ohm#web-data-team-dashboard-refactor` — 2026-12-02)
+
+**Status: COMPLETE — WEB FRONTEND ONLY, ZERO MIGRATIONS.**
+
+Decomposed `src/app/(dashboard)/dashboard/page.tsx` from a 945-line single-role monolith into a thin role-routed orchestrator (`isOwner`, `hasFullAccess`, `isEncoder` via `src/lib/rbac.ts`), keeping `AnnouncementBannerStrip` (Realtime) and mandatory `UrgentAnnouncementModal` mounted at the shell top across all roles:
+
+1. **Super Admin (`variant="super_admin"`) & Head Admin (`variant="head_admin"`) Unified Executive Cockpit (`src/components/dashboard/data_team/`):**
+   - `DataTeamExecutiveDashboard.tsx`: 2-tab executive cockpit (`Enterprise Overview` and `Governance & Security` for SA / `Executive Approvals` for HA), scoped `ScopeDropdown` (fixing real UUID `groupId`/`accountId` pass-through to `fn_dashboard_metrics` & `fn_dashboard_operational_analytics`), full-width `RecentActivityFeed`, and repaired `/more?tab=audit&open=audit_logs` footer link (SA-only).
+   - `ExecutiveTriageDeck.tsx`: Elevated fire-alarm triage alert cards (`min-h-12`) for Ghost Employee Cases, Pending Approvals (with sign-up count), and Active SLA Breaches (or healthy collapse banner when zero issues).
+   - `ExecutiveHeroCard.tsx`: Navy MFR hero card (`tabular-nums`) with Zero-Quota Standby Guard (`N/A` + `Standby / No Active Quota`), 3-segment fill bar, 4-pillar module strip, and compressed workforce pressure pills (`90+d SLA Risk`, `Attrition`, `On Leave`, `For Deac`).
+   - `ExecutiveOverviewTab.tsx`: Group Allocation Matrix (Group 1–5 + pinned `MOSES HQ` as `Standby`, `Active Groups / All` toggle, **Option A ADR-001 Web/CENCOM MFR Scale** via `evaluateGroupMfrStatus`: `>= 100%` `Healthy`, `95%–99.9%` `At Risk`, `< 95%` `Critical` — resolving Group 2's false-red highlight at `98.8%`), plus inline `SLA Breaches` & `Under-Staffed Stores` tabs, **Critical Store Deficits (Top 5)** (`v_dashboard_store_aging`), and **Workforce Dynamics & Pressure** 2×2 grid.
+   - `ExecutiveGovernanceTab.tsx`: SA-only `"Sync MIKA"` card (`/more?tab=data_control&subtab=batch_imports&import=mika`) & SA-only Security/Audit + RBAC shortcuts, alongside shared Executive Request Center (`/approvals` + quick queue pills), Account Access Approvals (`/approvals?tab=account_requests` + `/users`), and Ghost Employee Hygiene (`/more?tab=data_control&subtab=operations&tool=ghost_detection`).
+
+2. **Encoder Data Operations Workspace (`EncoderDashboardView.tsx`):**
+   - Focused on `Active Plantilla`, `Open Vacancies`, `Headcount Quota`, and `90+d Aging Vacancies` KPIs, Data Team Workload cards (`VCODE Minting & New Stores` → `/approvals?tab=new_stores`, `Plantilla Slot Management` → `/plantilla`, `Master-Data & Positions` → `/approvals?tab=position_requests` + Account Positions catalog), **Vacancy Fulfillment SLA & Aging Watch** (`v_dashboard_aging_vacancies` + Under-Staffed Stores), Data Hygiene & Batch Ingestion shortcuts, and Data Hygiene Summary.
+   - Explicitly purged tactical Move-to-Plantilla, Backoffice Deactivation, Ops HR Emploc Correction Review, and SA-only MIKA/Audit/RBAC panels.
+
+3. **Non-Data-Team Roles Preserved (`LegacyCommandCenterView.tsx`):**
+   - `OM`, `TL`, `ATL`, `HRCO`, `Recruitment`, `HR Personnel`, `Backoffice`, and `Viewer` continue rendering the existing Command Center untouched (with Option A Group Matrix badges and repaired `/more?tab=audit&open=audit_logs` footer link) pending Web Phases 2–3.
+
+4. **Bug Fix (`RecentActivityFeed.tsx`):**
+   - Fixed SA `"View all"` link from `/more?tab=audit_logs` to `/more?tab=audit&open=audit_logs`.

@@ -374,3 +374,206 @@ export function useDashboardUnderstaffedStores() {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Data Team Executive & Encoder Queries (Phase 1 Web Parity)
+// ---------------------------------------------------------------------------
+
+export async function fetchPoolAccountId(): Promise<{
+  id: string;
+  accountName: string | null;
+} | null> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("accounts")
+    .select("id, account_name")
+    .or("is_pool_account.eq.true,account_name.ilike.%moses hq%")
+    .eq("is_active", true)
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error("[PostgREST Schema Error] fetchPoolAccountId:", error);
+    return null;
+  }
+
+  return data && typeof data.id === "string"
+    ? {
+        id: data.id,
+        accountName: typeof data.account_name === "string" ? data.account_name : null,
+      }
+    : null;
+}
+
+export function usePoolAccountId() {
+  return useQuery({
+    queryKey: ["dashboard", "pool-account-id"],
+    queryFn: fetchPoolAccountId,
+    staleTime: 1000 * 60 * 30,
+  });
+}
+
+export interface DashboardStoreAgingItem {
+  store: string;
+  daysOpen: number;
+}
+
+export async function fetchDashboardStoreAging(
+  accountNames?: string[] | null,
+  limit = 5
+): Promise<DashboardStoreAgingItem[]> {
+  if (Array.isArray(accountNames) && accountNames.length === 0) {
+    return [];
+  }
+
+  const supabase = createClient();
+  let query = supabase
+    .from("v_dashboard_store_aging")
+    .select("store, days_open");
+
+  if (accountNames && accountNames.length > 0) {
+    query = query.in("store", accountNames);
+  }
+
+  const { data, error } = await query.limit(limit);
+
+  if (error) {
+    console.error("[PostgREST Schema Error] fetchDashboardStoreAging:", error);
+    return [];
+  }
+
+  return (data ?? []).map((row) => ({
+    store: String(row.store ?? "Unknown").trim() || "Unknown",
+    daysOpen: asCount(row.days_open),
+  }));
+}
+
+export function useDashboardStoreAging(accountNames?: string[] | null, limit = 5) {
+  return useQuery({
+    queryKey: ["dashboard", "store-aging", accountNames ?? null, limit],
+    queryFn: () => fetchDashboardStoreAging(accountNames, limit),
+    staleTime: 30000,
+  });
+}
+
+export interface DashboardAgingVacancyItem {
+  vcode: string;
+  status: string;
+  accountName: string;
+  hrcoName: string;
+  daysOpen: number;
+}
+
+export async function fetchDashboardAgingVacancies(
+  accountNames?: string[] | null
+): Promise<DashboardAgingVacancyItem[]> {
+  if (Array.isArray(accountNames) && accountNames.length === 0) {
+    return [];
+  }
+
+  const supabase = createClient();
+  let query = supabase
+    .from("v_dashboard_aging_vacancies")
+    .select("vcode, status, account_name, hrco_name, days_open");
+
+  if (accountNames && accountNames.length > 0) {
+    query = query.in("account_name", accountNames);
+  }
+
+  const { data, error } = await query.limit(100);
+
+  if (error) {
+    console.error("[PostgREST Schema Error] fetchDashboardAgingVacancies:", error);
+    return [];
+  }
+
+  return (data ?? []).map((row) => ({
+    vcode: String(row.vcode ?? "").trim(),
+    status: String(row.status ?? "Open").trim() || "Open",
+    accountName: String(row.account_name ?? "Unknown").trim() || "Unknown",
+    hrcoName: String(row.hrco_name ?? "").trim() || "Unassigned",
+    daysOpen: asCount(row.days_open),
+  }));
+}
+
+export function useDashboardAgingVacancies(accountNames?: string[] | null) {
+  return useQuery({
+    queryKey: ["dashboard", "aging-vacancies", accountNames ?? null],
+    queryFn: () => fetchDashboardAgingVacancies(accountNames),
+    staleTime: 30000,
+  });
+}
+
+export interface DashboardWorkforceDynamics {
+  attritionRatePct: number;
+  onLeaveCount: number;
+  forDeactivationCount: number;
+}
+
+export async function fetchDashboardWorkforceDynamics(
+  accountNames?: string[] | null
+): Promise<DashboardWorkforceDynamics> {
+  if (Array.isArray(accountNames) && accountNames.length === 0) {
+    return { attritionRatePct: 0, onLeaveCount: 0, forDeactivationCount: 0 };
+  }
+
+  const supabase = createClient();
+
+  let onLeaveQuery = supabase
+    .from("v_plantilla_safe")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "On-Leave");
+
+  let forDeacQuery = supabase
+    .from("v_plantilla_safe")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "For Deactivation");
+
+  if (accountNames && accountNames.length > 0) {
+    onLeaveQuery = onLeaveQuery.in("account", accountNames);
+    forDeacQuery = forDeacQuery.in("account", accountNames);
+  }
+
+  const [attritionRes, onLeaveRes, forDeacRes] = await Promise.all([
+    supabase.from("vw_attrition_rate").select("*").maybeSingle(),
+    onLeaveQuery,
+    forDeacQuery,
+  ]);
+
+  if (attritionRes.error) {
+    console.error("[PostgREST Schema Error] fetchDashboardWorkforceDynamics(vw_attrition_rate):", attritionRes.error);
+  }
+  if (onLeaveRes.error) {
+    console.error("[PostgREST Schema Error] fetchDashboardWorkforceDynamics(onLeave):", onLeaveRes.error);
+  }
+  if (forDeacRes.error) {
+    console.error("[PostgREST Schema Error] fetchDashboardWorkforceDynamics(forDeactivation):", forDeacRes.error);
+  }
+
+  let attritionRatePct = 0;
+  if (attritionRes.data && typeof attritionRes.data === "object") {
+    const row = attritionRes.data as Record<string, unknown>;
+    const candidate =
+      asNumber(row.attrition_rate) ??
+      asNumber(row.rate) ??
+      Object.values(row).map(asNumber).find((v) => v !== null) ??
+      null;
+    if (candidate !== null) {
+      attritionRatePct = Math.max(0, candidate);
+    }
+  }
+
+  return {
+    attritionRatePct,
+    onLeaveCount: onLeaveRes.count ?? 0,
+    forDeactivationCount: forDeacRes.count ?? 0,
+  };
+}
+
+export function useDashboardWorkforceDynamics(accountNames?: string[] | null) {
+  return useQuery({
+    queryKey: ["dashboard", "workforce-dynamics", accountNames ?? null],
+    queryFn: () => fetchDashboardWorkforceDynamics(accountNames),
+    staleTime: 60000,
+  });
+}
+
