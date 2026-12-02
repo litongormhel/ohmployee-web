@@ -1,6 +1,17 @@
+## ohm#fix-actiserve-store-view-required-zero-and-orphans â€” 2026-12-02
+- **Scope:** Plantilla Store View Required = 0, On-Leave/Pipeline capacity math, cross-account store leak (Super 8 Dau from TWO), update_plantilla_schedule NULL ccount_id on employee_store_allocations, and ACTISERVE QA-reset orphan stores (Rule #20).
+- **Files Changed:**
+  - supabase/migrations/20262701000042_fix_actiserve_store_view_esa_account_and_qa_orphans.sql (mirrored to D:\Projects\OHMployee\supabase\migrations\)
+  - src/app/(dashboard)/plantilla/page.tsx
+  - scripts/check-sql-contracts.mjs
+  - .ai/briefing.md, .ai/current_state.md, .ai/handoff.md, docs/state/plantilla_web_state.md
+- **Verification:** 
+pm run db:push:staging (applied cleanly on qqiiznmqxfoamqytjica), live Staging query confirmed 9 active ACTISERVE stores, 0 global NULL-account active ESAs, SM Manda slots all closed, update_plantilla_schedule live function verified, 
+pm run check:sql (SQL_CONTRACTS_OK), 
+px tsc --noEmit (0 errors).
 # AI Handoff
 
-## Execution Report — Fix Temporary Permission Overrides Bug - Expired Acting Sessions Remain Active (ohm#expire-acting-sessions)
+## Execution Report ï¿½ Fix Temporary Permission Overrides Bug - Expired Acting Sessions Remain Active (ohm#expire-acting-sessions)
 **Date:** 2026-12-01 | **Branch:** `main` | **Status:** Verified Clean, Live on Staging (`qqiiznmqxfoamqytjica`)
 
 ### Root Cause Analysis

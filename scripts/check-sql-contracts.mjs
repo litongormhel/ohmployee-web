@@ -374,6 +374,10 @@ const RPC_INVARIANT_CONTRACTS = [
         pattern: /employee_store_allocations/i,
         description: "Store-level duty day and shift window persistence on employee_store_allocations",
       },
+      {
+        pattern: /insert\s+into\s+public\.employee_store_allocations\s*\([^)]*\baccount_id\b/i,
+        description: "Must stamp canonical account_id when inserting fresh employee_store_allocations rows so Store View account-scoped queries do not drop roving stores",
+      },
     ],
   },
   {

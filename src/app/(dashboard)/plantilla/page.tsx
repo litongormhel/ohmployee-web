@@ -1493,11 +1493,19 @@ function PlantillaPageContent() {
     });
   }, [allVacancies, vacancySubFilter, search, areaCityFilter, assignmentType, storeLookupMap]);
 
-  // Discover stores deployed to employees or vacancies not directly under account_id in stores table
+  // Discover stores deployed to active/on-leave employees or open vacancies not yet in storesUnderAccountQuery
   const unmappedStoreNames = useMemo(() => {
     const knownKeys = new Set((storesUnderAccountQuery.data ?? []).map((s) => s.name.toLowerCase().trim()));
     const missing = new Set<string>();
     allEmployees.forEach((emp) => {
+      const s = (emp.plantillaStatus || "").toLowerCase();
+      const isDeployed =
+        (s === "active" && !isDeactivationRecord(emp) && !isFloatingRecord(emp)) ||
+        s === "on leave" ||
+        s === "on_leave" ||
+        s === "on-leave" ||
+        isOnLeaveRecord(emp);
+      if (!isDeployed) return;
       const name = emp.primaryStoreName?.trim();
       if (name && !knownKeys.has(name.toLowerCase())) {
         missing.add(name);
@@ -1513,19 +1521,20 @@ function PlantillaPageContent() {
   }, [storesUnderAccountQuery.data, allEmployees, allVacancies]);
 
   const unmappedStoresQuery = useQuery({
-    queryKey: ["plantilla", "unmapped-stores", unmappedStoreNames.sort().join(",")],
+    queryKey: ["plantilla", "unmapped-stores", accountId, unmappedStoreNames.sort().join(",")],
     queryFn: async () => {
-      if (unmappedStoreNames.length === 0) return [];
+      if (!accountId || unmappedStoreNames.length === 0) return [];
       const supabase = createClient();
       const { data, error } = await supabase
         .from("stores")
         .select("id, store_name, vcode, area_city, area_province, province")
+        .eq("account_id", accountId)
         .in("store_name", unmappedStoreNames)
         .eq("is_active", true)
         .eq("is_archived", false)
         .limit(50);
       if (error) {
-        console.warn("Could not fetch unmapped stores metadata:", error);
+        console.error("[PostgREST Schema Error] unmappedStoresQuery failed:", error);
         return [];
       }
       return (data ?? []).map((s) => ({
@@ -1536,7 +1545,7 @@ function PlantillaPageContent() {
         province: ((s.area_province ?? s.province) as string | null) ?? null,
       }));
     },
-    enabled: unmappedStoreNames.length > 0,
+    enabled: Boolean(accountId) && unmappedStoreNames.length > 0,
     staleTime: 60000,
   });
 
@@ -1735,6 +1744,15 @@ function PlantillaPageContent() {
     });
 
     allEmployees.forEach((emp) => {
+      const s = (emp.plantillaStatus || "").toLowerCase();
+      const isDeployed =
+        (s === "active" && !isDeactivationRecord(emp) && !isFloatingRecord(emp)) ||
+        s === "on leave" ||
+        s === "on_leave" ||
+        s === "on-leave" ||
+        isOnLeaveRecord(emp);
+      if (!isDeployed) return;
+
       const rawName = emp.primaryStoreName?.trim();
       if (rawName) {
         const key = rawName.toLowerCase();
@@ -1818,30 +1836,25 @@ function PlantillaPageContent() {
 
       const activeDeployed = Math.round(rawActive * 100) / 100;
       const onLeave = Math.round(rawOnLeave * 100) / 100;
+      const openVacancy = Math.round(rawVacancy * 100) / 100;
+      const pipelineCount = Math.round(rawPipeline * 100) / 100;
 
-      // If a vacancy has active candidates in pipeline recruitment, ensure openVacancy covers that demand
-      const effectiveVacancy = Math.max(
-        rawVacancy,
-        rawPipeline > 0 && activeDeployed === 0 ? rawPipeline : rawVacancy
-      );
-      const openVacancy = Math.round(effectiveVacancy * 100) / 100;
-      const pipelineCount = rawPipeline;
-
-      // ADR-001: Required headcount = occupied (activeDeployed) + open (openVacancy) + pipeline (pipelineCount)
-      const derivedRequired = Math.round((activeDeployed + openVacancy + pipelineCount) * 100) / 100;
+      // ADR-001 & Rule #30: Required headcount = occupied (activeDeployed + onLeave) + open (openVacancy) + pipeline (pipelineCount)
+      const derivedRequired = Math.round((activeDeployed + onLeave + openVacancy + pipelineCount) * 100) / 100;
       const staffing = staffingMap.get(storeObj.id);
       const plantillaRequired = derivedRequired > 0
         ? derivedRequired
         : (staffing?.requiredHeadcount ?? derivedRequired);
 
+      const totalFilledOrOnLeave = activeDeployed + onLeave;
       let statusBadge: StoreFulfillmentStatus;
       if (isArchivedStore) {
         statusBadge = "Archived";
-      } else if (plantillaRequired === 0 && activeDeployed === 0) {
+      } else if (plantillaRequired === 0 && totalFilledOrOnLeave === 0) {
         statusBadge = "Standby";
-      } else if (activeDeployed >= plantillaRequired - 0.01 && openVacancy === 0) {
+      } else if (totalFilledOrOnLeave >= plantillaRequired - 0.01 && openVacancy === 0 && pipelineCount === 0) {
         statusBadge = "100% Fulfilled";
-      } else if (pipelineCount > 0 && (activeDeployed + pipelineCount) >= plantillaRequired) {
+      } else if (pipelineCount > 0 && (totalFilledOrOnLeave + pipelineCount) >= plantillaRequired - 0.01) {
         statusBadge = "In Pipeline";
       } else {
         statusBadge = "Understaffed";
