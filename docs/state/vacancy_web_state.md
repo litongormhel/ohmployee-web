@@ -585,6 +585,17 @@ Standardized all job positions across vacancies, applicants, and requisitions ([
 
 ---
 
+## Vacancy Tab Badge & Table Parity (`ohm#vacancy-tab-badge-parity`)
+
+1. **`Failed / Backout` All-Time Default & Terminal Status Parity**:
+   - Switching to `failed_backout` in [page.tsx](file:///D:/Projects/ohmployee-web/src/app/(dashboard)/vacancy/page.tsx) must NOT auto-inject a hidden current-month `vacantFrom`/`vacantTo` filter; it defaults to All Time unless the user explicitly sets a date filter.
+   - `listVacancies("failed_backout")` in [vacancyListing.ts](file:///D:/Projects/ohmployee-web/src/lib/queries/vacancy/vacancyListing.ts) must include all terminal statuses (`Backout`, `Rejected`, `Failed`, `Did Not Report`, `Rejected by Ops`, `Rejected by HR`, `Withdrew`) matching `public.get_web_vacancy_summary`.
+2. **`Open` Tab Badge `SUM(Avail)` Parity**:
+   - `public.get_web_vacancy_summary` ([20262701000035_fix_vacancy_summary_active_cg_status.sql](file:///D:/Projects/ohmployee-web/supabase/migrations/20262701000035_fix_vacancy_summary_active_cg_status.sql)) excludes stationary stores in `active`/`approved` coverage groups.
+   - When `status === "open"` and all open rows fit on page 1 (`page === 1 && listQuery.data.data.length < pageSize`), `tabCounts.open` in [page.tsx](file:///D:/Projects/ohmployee-web/src/app/(dashboard)/vacancy/page.tsx) computes `SUM(Math.max(0, hcTotal - hcFilled - activeApplicantCount))` directly from the visible rows so the badge always matches the table.
+
+---
+
 > [!NOTE]
 > **Historical Assessment & Implementation Phases Archive:**
 > Historical pre-implementation assessments and phase checklists have been archived to [`docs/state/archive/vacancy_web_state_historical.md`](archive/vacancy_web_state_historical.md) to keep this live specification token-optimized.
