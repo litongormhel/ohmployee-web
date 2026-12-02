@@ -3,7 +3,7 @@ ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Vacancy. Edit in mobile repo, the
 source: OHMployee/docs/architecture/adr/02_vacancy.md
 source_commit: 27b917a 2026-11-27T18:00:36+08:00
 source_sha256: f094c4876f2e20f353a0887544929dddc8b1869d24d610252733b5cd1c671507
-synced_at: 2026-12-01T09:27:40.161Z
+synced_at: 2026-12-02T09:07:17.033Z
 -->
 # Vacancy Module Architecture
 
