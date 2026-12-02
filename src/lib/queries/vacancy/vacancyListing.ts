@@ -619,7 +619,7 @@ export async function getVacancySummary(
     summaryRpcParams,
   );
 
-  // Hired tab count: query fn_get_hired_applicants matching mobile service
+  // Hired tab count: query fn_get_hired_applicants and apply active filters
   const hiredPromise = (async () => {
     try {
       const { data, error } = await supabase.rpc("fn_get_hired_applicants");
@@ -627,7 +627,62 @@ export async function getVacancySummary(
         console.warn("getVacancySummary fn_get_hired_applicants error:", error.message);
         return 0;
       }
-      return Array.isArray(data) ? data.length : 0;
+      if (!Array.isArray(data) || data.length === 0) return 0;
+
+      const needsVacancyLookup = Boolean(params.accountId || params.groupId || params.search);
+      const vacMap = new Map<string, { account_id?: string | null; group_id?: string | null; store_name?: string | null; store_branch?: string | null; account?: string | null }>();
+      if (needsVacancyLookup) {
+        const vcodes = Array.from(new Set(data.map((h: Record<string, unknown>) => asString(h.vacancy_vcode)).filter(Boolean))) as string[];
+        if (vcodes.length > 0) {
+          const { data: vacsData } = await supabase
+            .from("vw_vacancy_list")
+            .select("vcode, account_id, group_id, store_name, store_branch, account")
+            .in("vcode", vcodes);
+          for (const v of vacsData ?? []) {
+            if (v.vcode) vacMap.set(v.vcode, v);
+          }
+        }
+      }
+
+      const searchLower = params.search ? params.search.trim().toLowerCase() : "";
+      const fromDate = asDateFilter(params.vacantFrom);
+      const toDate = asDateFilter(params.vacantTo);
+
+      return data.filter((h: Record<string, unknown>) => {
+        const vcode = asString(h.vacancy_vcode) ?? "";
+        const vac = vacMap.get(vcode);
+        const accId = vac?.account_id ?? asString(h.account_id);
+        const grpId = vac?.group_id ?? asString(h.group_id);
+
+        if (params.accountId && accId !== params.accountId) return false;
+        if (params.groupId && grpId !== params.groupId) return false;
+
+        if (fromDate || toDate) {
+          const rawHired = asString(h.hired_date ?? h.hired_at);
+          const hiredDay = rawHired ? rawHired.substring(0, 10) : null;
+          if (!hiredDay) return false;
+          if (fromDate && hiredDay < fromDate) return false;
+          if (toDate && hiredDay > toDate) return false;
+        }
+
+        if (searchLower) {
+          const fullName = formatPersonName(asString(h.first_name), asString(h.last_name), asString(h.middle_name), asString(h.full_name) || "").toLowerCase();
+          const pos = (asString(h.position_name ?? h.position) ?? "").toLowerCase();
+          const acc = (asString(h.account) ?? vac?.account ?? "").toLowerCase();
+          const store = (vac?.store_name ?? vac?.store_branch ?? "").toLowerCase();
+          if (
+            !vcode.toLowerCase().includes(searchLower) &&
+            !fullName.includes(searchLower) &&
+            !pos.includes(searchLower) &&
+            !acc.includes(searchLower) &&
+            !store.includes(searchLower)
+          ) {
+            return false;
+          }
+        }
+
+        return true;
+      }).length;
     } catch {
       return 0;
     }
@@ -1281,6 +1336,17 @@ export async function listVacancies(params: VacancyListParams) {
         if (params.groupId) {
           filteredHired = filteredHired.filter((r) => r.groupId === params.groupId);
         }
+        if (params.vacantFrom || params.vacantTo) {
+          const fromDate = asDateFilter(params.vacantFrom);
+          const toDate = asDateFilter(params.vacantTo);
+          filteredHired = filteredHired.filter((r) => {
+            const d = r.hiredDate ? r.hiredDate.substring(0, 10) : null;
+            if (!d) return false;
+            if (fromDate && d < fromDate) return false;
+            if (toDate && d > toDate) return false;
+            return true;
+          });
+        }
         if (params.search) {
           const q = params.search.toLowerCase();
           filteredHired = filteredHired.filter(
@@ -1684,6 +1750,17 @@ export async function listVacancies(params: VacancyListParams) {
         }
         if (params.groupId) {
           filteredFailed = filteredFailed.filter((r) => r.groupId === params.groupId);
+        }
+        if (params.vacantFrom || params.vacantTo) {
+          const fromDate = asDateFilter(params.vacantFrom);
+          const toDate = asDateFilter(params.vacantTo);
+          filteredFailed = filteredFailed.filter((r) => {
+            const d = r.dropoutDate ? r.dropoutDate.substring(0, 10) : null;
+            if (!d) return false;
+            if (fromDate && d < fromDate) return false;
+            if (toDate && d > toDate) return false;
+            return true;
+          });
         }
         if (params.search) {
           const q = params.search.toLowerCase();

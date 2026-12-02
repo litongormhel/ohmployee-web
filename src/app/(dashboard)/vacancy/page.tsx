@@ -417,7 +417,27 @@ function VacancyPageContent() {
     return accounts.filter((a) => a.groupId === groupId);
   }, [accounts, groupId]);
 
+  function getCurrentMonthRange(): { from: string; to: string } {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const lastDay = String(new Date(y, now.getMonth() + 1, 0).getDate()).padStart(2, "0");
+    return { from: `${y}-${m}-01`, to: `${y}-${m}-${lastDay}` };
+  }
+
   function updateStatus(nextStatus: VacancyStatus) {
+    const currentMonth = getCurrentMonthRange();
+    if (nextStatus === "failed_backout" && !vacantFrom && !vacantTo) {
+      setVacantFrom(currentMonth.from);
+      setVacantTo(currentMonth.to);
+    } else if (
+      nextStatus !== "failed_backout" &&
+      vacantFrom === currentMonth.from &&
+      vacantTo === currentMonth.to
+    ) {
+      setVacantFrom("");
+      setVacantTo("");
+    }
     setStatus(nextStatus);
     setPage(1);
     setSelectedVacancyId(null);
