@@ -2372,7 +2372,7 @@ export async function getWebPlantillaDetail(plantillaId: string): Promise<Planti
 
     const { data: allocRows } = await allocQuery;
     const activeAllocRows = allocRows?.filter((r) => r.is_active) ?? [];
-    const effectiveAllocRows = activeAllocRows.length > 0 ? activeAllocRows : (allocRows ?? []);
+    const effectiveAllocRows = activeAllocRows;
 
     if (effectiveAllocRows && effectiveAllocRows.length > 0) {
       normalized.coveredStores = effectiveAllocRows.map((al, idx) => ({
