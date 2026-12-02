@@ -842,6 +842,31 @@ function main() {
     }
   }
 
+  // 6. Auto-fix bare auth.uid() / auth.role() in new RLS policies (> 20262701000050) for initPlan caching
+  {
+    const localFiles = fs.existsSync(MIGRATIONS_DIR)
+      ? fs.readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith(".sql") && f > "20262701000050_")
+      : [];
+    for (const file of localFiles) {
+      const fullPath = path.join(MIGRATIONS_DIR, file);
+      const original = fs.readFileSync(fullPath, "utf8");
+      let updated = original.replace(
+        /CREATE\s+POLICY\b[\s\S]*?;/gi,
+        (policyBlock) => {
+          let fixed = policyBlock.replace(/\(\s*SELECT\s+auth\.uid\(\)\s*\)/gi, "auth.uid()");
+          fixed = fixed.replace(/\bauth\.uid\(\)/gi, "(SELECT auth.uid())");
+          fixed = fixed.replace(/\(\s*SELECT\s+auth\.role\(\)\s*\)/gi, "auth.role()");
+          fixed = fixed.replace(/\bauth\.role\(\)/gi, "(SELECT auth.role())");
+          return fixed;
+        }
+      );
+      if (updated !== original) {
+        fs.writeFileSync(fullPath, updated, "utf8");
+        console.log(`[sql-guard] Auto-wrapped bare auth.uid()/auth.role() in ${file} for RLS initPlan.`);
+      }
+    }
+  }
+
   if (violations.length > 0) {
     console.error("\n======================================================================");
     console.error("  [SQL CONTRACT & ANTI-REGRESSION GATE FAILED]");
