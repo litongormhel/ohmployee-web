@@ -328,8 +328,26 @@ function VacancyPageContent() {
 
   const tabCounts: Record<VacancyStatus, number> = useMemo(() => {
     const summary = summaryQuery.data;
+    let openCount = summary?.open ?? 0;
+    if (
+      status === "open" &&
+      listQuery.data &&
+      listQuery.data.data.length === listQuery.data.totalCount
+    ) {
+      openCount = listQuery.data.data.reduce(
+        (sum, item) =>
+          sum +
+          Math.max(
+            0,
+            (item.hcTotal ?? 1) -
+              (item.hcFilled ?? 0) -
+              (item.activeApplicantCount ?? 0),
+          ),
+        0,
+      );
+    }
     return {
-      open: summary?.open ?? 0,
+      open: openCount,
       pipeline: summary?.pipeline ?? 0,
       hired: summary?.hired ?? 0,
       closure: summary?.closure ?? 0,
@@ -338,7 +356,7 @@ function VacancyPageContent() {
       rejected: summary?.rejected ?? 0,
       backout: summary?.backout ?? 0,
     };
-  }, [summaryQuery.data]);
+  }, [listQuery.data, status, summaryQuery.data]);
 
   const activeTabLabel =
     statusTabs.find((tab) => tab.value === status)?.label ?? "Open";
