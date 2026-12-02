@@ -2075,7 +2075,7 @@ function PlantillaPageContent() {
 
   // Derived counts for KPI cards and badges
   const summaryData = summaryQuery.data;
-  const activeCount = activeEmployees.length > 0 ? activeEmployees.length : (summaryData?.actual ?? 0);
+  const activeCount = activeEmployees.length;
   const onLeaveCount = onLeaveEmployees.length;
   const floatingCount = floatingEmployees.length;
   const deactivationCount = deactivationEmployees.length;
