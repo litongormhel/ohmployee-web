@@ -84,6 +84,9 @@
      to verify that all `INSERT`/`UPDATE` table columns exist in the physical schema and that no
      cross-module RPC invariants (e.g., `plantilla_slots`, `plantilla_store_links`, rollback snapshots,
      `row_capabilities`, `user_scopes`) were dropped.
+- Automatic `BUG` Anti-Regression Guardrail: Whenever a user prompt reports a `BUG` (or after fixing
+  any SQL, RPC, constraint, or UI regression), automatically add a matching anti-regression check to
+  `scripts/check-sql-contracts.mjs` (for SQL/RPC bugs) or `.ai/` rules before finishing the turn.
 - Task Decomposition & Subagent Delegation Gate: When a prompt or task is heavy, multi-surface, or
   architecturally complex (e.g., spans multiple modules, involves large refactoring, requires deep
   codebase or RPC tracing, or carries high regression risk), the agent MUST decompose the problem.
