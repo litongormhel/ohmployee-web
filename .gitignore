@@ -53,3 +53,7 @@ graphify-out/
 
 .kiro/
 .vercel
+
+
+# security audit reports
+docs/security/
