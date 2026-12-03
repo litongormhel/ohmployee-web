@@ -209,15 +209,12 @@ export function Sidebar({
                 <button
                   type="button"
                   onClick={onOpenOhmni}
-                  title="Ask OHMni AI Co-Pilot (⌘J)"
+                  title="Talk to OHMni"
                   className="flex items-center justify-between rounded-[10px] px-2.5 py-2 text-[13.5px] transition outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 text-[var(--accent)] hover:bg-[var(--soft)] font-medium group cursor-pointer"
                 >
                   <span className="flex items-center gap-2 truncate">
                     <Sparkles size={14} className="text-amber-500 group-hover:rotate-12 transition-transform" />
-                    <span>OHMni Co-Pilot</span>
-                  </span>
-                  <span className="rounded bg-brand-500/10 px-1.5 py-0.5 text-[10px] font-mono text-[var(--accent)] font-semibold">
-                    ⌘J
+                    <span>Talk to OHMni</span>
                   </span>
                 </button>
               )}
