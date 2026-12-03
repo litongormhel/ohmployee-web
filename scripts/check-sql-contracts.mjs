@@ -1592,6 +1592,38 @@ function main() {
         violations.push(`[15k Scale] ${rpcName}(jsonb) must revoke from PUBLIC, anon and grant to authenticated.`);
       }
     }
+
+    // [QA Phantom Slots] 20262701000061 must close (never reopen) archived-Active
+    // plantilla slots and retire separated-staff plantilla_store_links.
+    const qaCleanup = migrationEntries.find(
+      (m) => m.file === "20262701000061_clean_qa_phantom_slots.sql"
+    );
+    if (!qaCleanup) {
+      violations.push(
+        "[QA Phantom Slots] Missing migration 20262701000061_clean_qa_phantom_slots.sql."
+      );
+    } else {
+      const qaSql = fs.readFileSync(qaCleanup.fullPath, "utf8");
+      const qaRules = [
+        [/UPDATE\s+public\.plantilla_slots[\s\S]*?slot_status\s*=\s*'closed'/i, "must close phantom slots"],
+        [/closure_reason_code\s*=\s*'QA_RESET'/i, "must stamp closure_reason_code = 'QA_RESET'"],
+        [/p\.is_archived\s*=\s*true/i, "must scope to is_archived plantilla"],
+        [/p\.status\s*=\s*'Active'/i, "must scope to archived-but-Active plantilla"],
+        [/s\.slot_status\s*=\s*'occupied'/i, "must scope to occupied slots"],
+        [/UPDATE\s+public\.plantilla_store_links[\s\S]*?status\s*=\s*'Resigned'/i, "must retire stale links as Resigned"],
+        [/p\.separation_status\s+IN\s*\(\s*'Resigned'\s*,\s*'Endo'\s*,\s*'AWOL'\s*\)/i, "must scope links to genuine separations"],
+      ];
+      for (const [re, desc] of qaRules) {
+        if (!re.test(qaSql)) {
+          violations.push(`[QA Phantom Slots] Migration 20262701000061 ${desc}.`);
+        }
+      }
+      if (/slot_status\s*=\s*'open'/i.test(qaSql)) {
+        violations.push(
+          "[QA Phantom Slots] Migration 20262701000061 must not reopen slots (use QA_RESET close, not 'open')."
+        );
+      }
+    }
   }
 
   if (violations.length > 0) {
