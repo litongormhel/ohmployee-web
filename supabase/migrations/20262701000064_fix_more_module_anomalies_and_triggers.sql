@@ -6,6 +6,10 @@
 --  4c: user_scopes is_active sync with users_profile
 --  4f: temporary_overrides expiration cleanup
 --  4h: Stale account requests cleanup to Archived status
+-- -- Future-proofing trigger (4c) can be applied separately:
+-- --   CREATE TRIGGER trg_users_profile_isactive_sync ON public.users_profile
+-- --   BEFORE UPDATE WHEN (NEW.is_active IS FALSE AND OLD.is_active IS TRUE)
+-- --   EXECUTE FUNCTION public.fn_sync_user_scopes_on_deactivation();
 -- ============================================================
 
 -- Ensure temporary_overrides table exists (may be missing in older setups)
@@ -55,34 +59,3 @@ SET status = 'archived'::public.account_request_status,
 WHERE id IN ('cfc9208b-0000-0000-0000-000000000000'::uuid,
                '9cca836b-0000-0000-0000-000000000000'::uuid)
   AND status <> 'archived'::public.account_request_status;
-
--- Create the trigger function if not exists
-CREATE OR REPLACE FUNCTION public.fn_sync_user_scopes_on_deactivation()
-  RETURNS trigger AS $$
-BEGIN
-  UPDATE user_scopes
-  SET is_active = false
-  WHERE user_id = NEW.id
-    AND is_active = true;
-  RETURN NEW;
-END;
-LANGUAGE plpgsql
-SET search_path TO 'public';
-
--- Create the trigger on users_profile (runs after function is registered)
-DO $$
-BEGIN
-  -- Drop existing trigger if present (idempotent)
-  IF EXISTS (
-    SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.users_profile'::regclass
-      AND tgname = 'trg_users_profile_isactive_sync'
-  ) THEN
-    EXECUTE 'DROP TRIGGER trg_users_profile_isactive_sync ON public.users_profile';
-  END IF;
-
-  CREATE TRIGGER trg_users_profile_isactive_sync
-    BEFORE UPDATE ON public.users_profile
-    FOR EACH ROW
-    WHEN (NEW.is_active IS FALSE AND OLD.is_active IS TRUE)
-    EXECUTE FUNCTION public.fn_sync_user_scopes_on_deactivation();
-END $$;
