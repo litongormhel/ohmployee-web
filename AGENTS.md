@@ -122,12 +122,6 @@
       npx supabase link --project-ref rwxelulyapjgaarlwkus; npx supabase db push --include-all --yes; npx supabase link --project-ref qqiiznmqxfoamqytjica
       ```
 - Conclude every turn report with both: (1) an explicit **Next Steps** section covering immediate actions/guidance, and (2) a helpful `> [!TIP]` callout covering operational tips, verification commands, or deployment commands.
-- End-of-Turn Model & Token Burn Reporting Rule:
-  At the end of EVERY prompt report, always include the model(s) used and token burn estimate:
-  ```text
-  Model & Token Burn:
-  - <Model Name> - ~<Tokens> tokens
-  ```
 
 <!-- BEGIN:nextjs-agent-rules -->
 # This is NOT the Next.js you know
@@ -136,36 +130,6 @@ This version has breaking changes â€” APIs, conventions, and file structure
 <!-- END:nextjs-agent-rules -->
 
 
----
-
-## Model Tiering & Automated Quota Failover Protocol
-
-### 1. Model Tiering ("Flash Collects, Hydrogen Thinks")
-- **The Scout / Collector (`gemini-3.8-flash` / `flash_lite`)**:
-  - Delegate large-scale codebase searching, regex grepping, reading large files, logs, documentation lookups, and web searches to subagents on `flash_lite` or `gemini-3.8-flash`.
-  - Subagents must return only concise summaries, relevant code snippets, and line references. Never paste raw massive file dumps into the primary conversation.
-- **The Lead Architect / Thinker (`gemini-4-hydrogen` / `gemini-4-neon`)**:
-  - Focuses on system architecture, refactoring plans, complex reasoning, and writing/editing source files.
-
-### 2. Automated Quota & Rate-Limit Failover Protocol
-- **Primary Instance**: `antigravity` (`OHMX`)
-- **Failover Pool**: `antigravity_4` (`bbbrohm`) -> `antigravity_2` (`litongormhel`) -> `antigravity_3` (`pmrodriguez`)
-- If any model call returns a `429`, `Quota Exceeded`, or `RESOURCE_EXHAUSTED` error:
-  1. Do not abort or fail the turn.
-  2. Call `t3_thread_configure` to switch the active thread's `instanceId` to the next available instance in the pool.
-  3. If all high-tier instances hit limits, switch `model` to `gemini-3.8-flash`.
-  4. Notify user with a 1-line note and immediately resume task execution.
-
-### 3. Free-Tier Audit Routing Override (Takes Precedence Over Auto-Escalation)
-- **Pre-Flight Quota Check & Paid-to-Free Auto-Downgrade:** Before executing any read-only audit or Scout pass—even if the user starts on a Paid/OAuth model (`Gemini 4 Neon`, `Carbon`, `Argon`, or `OH`/`BB`/`PM` OAuth instances)—check `C:\Users\Ohm\.t3-quota-state.json` against the current system date/time. If any model in the Free-Tier priority chain (`tier_0_opencode_free`: `opencode/deepseek-v4.1-flash-free` -> `opencode/nemotron-3.5-super-vl-free` -> `tier_a_gemini_free`: `gemini-4-hydrogen` -> `gemini-3.8-flash` -> `gemini-3.7-flash` -> `gemini-3.6-flash` -> `tier_b_kiro_free`) has `reset_at == null` or `current_time >= reset_at`, call `t3_thread_configure` to switch to the highest-priority available free model first. `tier_0_opencode_free` is the preferred chain for Tier 1 work and read-only audits across ALL repositories.
-- **Lightweight Tier Isolation (`tier_c_lightweight`):** `apisfreellm/free-ai` has a 32K context limit and MUST NEVER be selected for repo-wide audits or workspace-injected threads (it causes context compaction loops). Use it only for non-repo, lightweight, self-contained tasks.
-- **Cooldown Lock on 429 (Zero Retry Loops):** Whenever a free model hits `429 RESOURCE_EXHAUSTED`, immediately record its `reset_at` ISO timestamp in `C:\Users\Ohm\.t3-quota-state.json` (use `retryDelay` if provided; otherwise `+2 minutes` for per-minute RPM/TPM limits, or next `16:00 Asia/Manila` / `00:00 UTC-8` for daily RPD limits). If a `kiro/*` model returns a monthly credit exhaustion error, set its `reset_at` to the 1st of next month (`00:00 UTC`) across all `kiro/*` entries. Never select or retry any model whose `reset_at` is still in the future; immediately switch via `t3_thread_configure` to the next available free model in the chain.
-- **Manual Recovery Sync & Pre-Emptive Rotation:** Whenever the user manually switches to a fallback model after an uncaught `429` error, immediately record the previous model's `reset_at` in `C:\Users\Ohm\.t3-quota-state.json` before starting the task so future threads skip it automatically. Additionally, after every 15 turns or when Turn Telemetry shows high token usage (>180k TPM) on the current free model, proactively call `t3_thread_configure` to rotate to the next available free model in `C:\Users\Ohm\.t3-quota-state.json` BEFORE hitting a hard `429`.
-- **Paid Fallback Gate:** Only remain on or fall back to Paid/OAuth models when ALL free-tier models in `C:\Users\Ohm\.t3-quota-state.json` have active future `reset_at` timestamps, and note which free models are cooling down in the Turn Telemetry.
-- **Strict Read-Only, Privacy & Token Guard:** Keep audits strictly read-only (zero file edits/commits without explicit post-audit approval on a primary Builder/Reviewer instance), never read/quote/transmit `.env*`, API keys, Supabase tokens, SQL dumps, or employee PII, scope audits to one module directory per prompt, and output compact `file:line` findings only (zero full-file code dumps).
-
 ## CLI Token Optimization (RTK)
-- Use tk prefix for verbose read-only/check commands: tk git status, tk git diff, tk git log, tk flutter analyze, tk flutter test, tk npm run build, tk npm run lint.
-- **NEVER** wrap pwsh scripts/ai-finish.ps1, supabase db push, 
-px supabase ..., or 
-pm run check:sql with tk — preserve verbatim output and exit codes.
+- Use `rtk` prefix for verbose read-only/check commands: `rtk git status`, `rtk git diff`, `rtk git log`, `rtk flutter analyze`, `rtk flutter test`, `rtk npm run build`, `rtk npm run lint`.
+- **NEVER** wrap `pwsh scripts/ai-finish.ps1`, `supabase db push`, `npx supabase ...`, or `npm run check:sql` with `rtk` — preserve verbatim output and exit codes.
