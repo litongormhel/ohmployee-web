@@ -1318,6 +1318,7 @@ function main() {
       "process_storage_cleanup_queue",
       "_rnw_notify_roles",
       "fn_can_review_coverage_request",
+      "fn_sync_slot_to_open",
     ]);
     const AUTH_ONLY_RPCS = new Set([
       "submit_headcount_amendment_request",
@@ -1346,6 +1347,7 @@ function main() {
       "rollback_mika_import",
       "reject_mika_import",
       "absorb_employees",
+      "plantilla_update_separation",
     ]);
     const DROPPED_RPCS = new Set(["resign_plantilla_employee"]);
     const PUBLIC_SECURITY_DEFINER_ALLOWLIST = new Set([
@@ -1361,6 +1363,8 @@ function main() {
       ["create_deactivation_request", 2],
       ["fn_can_review_coverage_request", 1],
       ["grant_temp_permission_override", 7],
+      ["fn_sync_slot_to_open", 5],
+      ["plantilla_update_separation", 5],
     ]);
 
     const countArgArity = (argStr) => {
