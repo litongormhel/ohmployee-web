@@ -44,7 +44,12 @@ export const RecentActivityFeed = memo(function RecentActivityFeed({
   accountId,
   isSuperAdmin = false,
 }: RecentActivityFeedProps) {
-  const { data: activities = [], isLoading, isError } = useRecentActivity({
+  const {
+    data: activities = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useRecentActivity({
     groupId,
     accountId,
     limit: 8,
@@ -82,8 +87,19 @@ export const RecentActivityFeed = memo(function RecentActivityFeed({
             Loading activity feed...
           </div>
         ) : isError ? (
-          <div className="py-6 text-center text-xs text-rose-600">
-            Failed to load recent activity.
+          <div className="py-6 text-center space-y-2">
+            <p className="text-xs text-rose-600">
+              Failed to load recent activity.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                void refetch();
+              }}
+              className="inline-flex items-center rounded-lg border border-border-default bg-surface-card px-2.5 py-1 text-xs font-medium text-text-primary hover:bg-surface-hover transition-colors cursor-pointer"
+            >
+              Retry
+            </button>
           </div>
         ) : activities.length === 0 ? (
           <div className="py-6 text-center">

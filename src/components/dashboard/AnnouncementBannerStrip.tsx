@@ -23,10 +23,14 @@ import type { WebCurrentUserContext } from "@/lib/auth";
 
 interface AnnouncementBannerStripProps {
   currentUser: WebCurrentUserContext | null;
+  leadingControl?: React.ReactNode;
 }
 
-export function AnnouncementBannerStrip({ currentUser }: AnnouncementBannerStripProps) {
-  const { data: announcements = [], isLoading, refetch } = useAnnouncements();
+export function AnnouncementBannerStrip({
+  currentUser,
+  leadingControl,
+}: AnnouncementBannerStripProps) {
+  const { data: announcements = [], refetch } = useAnnouncements();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [archivingId, setArchivingId] = useState<string | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
@@ -56,15 +60,45 @@ export function AnnouncementBannerStrip({ currentUser }: AnnouncementBannerStrip
     }
   };
 
-  // If no announcements and not admin, collapse cleanly
-  if (!isLoading && announcements.length === 0 && !isAdmin) {
-    return null;
+  // Compact empty state: hide left title, loading box, and dashed empty-state card
+  if (announcements.length === 0) {
+    if (!isAdmin && !leadingControl) {
+      return null;
+    }
+
+    return (
+      <div className="w-full">
+        <div className="flex flex-wrap items-center justify-end gap-2.5">
+          {leadingControl}
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => setIsCreateOpen(true)}
+              className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 transition-colors cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              New Announcement
+            </button>
+          )}
+        </div>
+
+        {/* Admin Creation Modal */}
+        {isAdmin && profileId && (
+          <CreateAnnouncementModal
+            isOpen={isCreateOpen}
+            onClose={() => setIsCreateOpen(false)}
+            profileId={profileId}
+            onSuccess={() => refetch()}
+          />
+        )}
+      </div>
+    );
   }
 
   return (
     <div className="w-full space-y-3">
       {/* Header Strip with Title and Admin Action */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/10 text-blue-500">
             <Megaphone className="h-4 w-4" />
@@ -72,43 +106,32 @@ export function AnnouncementBannerStrip({ currentUser }: AnnouncementBannerStrip
           <div>
             <h2 className="text-sm font-bold tracking-tight text-[var(--foreground)] flex items-center gap-2">
               Announcements
-              {announcements.length > 0 && (
-                <span className="inline-flex items-center justify-center rounded-full bg-blue-500/10 px-2 py-0.5 text-[11px] font-semibold text-blue-500">
-                  {announcements.length}
-                </span>
-              )}
+              <span className="inline-flex items-center justify-center rounded-full bg-blue-500/10 px-2 py-0.5 text-[11px] font-semibold text-blue-500">
+                {announcements.length}
+              </span>
             </h2>
           </div>
         </div>
 
-        {isAdmin && (
-          <button
-            type="button"
-            onClick={() => setIsCreateOpen(true)}
-            className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 transition-colors"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            New Announcement
-          </button>
+        {(leadingControl || isAdmin) && (
+          <div className="flex flex-wrap items-center gap-2.5">
+            {leadingControl}
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => setIsCreateOpen(true)}
+                className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 transition-colors cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                New Announcement
+              </button>
+            )}
+          </div>
         )}
       </div>
 
       {/* Announcements List */}
-      {isLoading ? (
-        <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-base)] p-4 text-center text-xs text-[var(--text-muted)] animate-pulse">
-          Loading operational announcements...
-        </div>
-      ) : announcements.length === 0 ? (
-        isAdmin && (
-          <div className="rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface-base)] p-6 text-center space-y-2">
-            <Megaphone className="h-6 w-6 text-[var(--text-muted)] mx-auto opacity-50" />
-            <p className="text-xs text-[var(--text-muted)]">
-              No active announcements. Click <strong>New Announcement</strong> above to broadcast updates to staff and workforce teams.
-            </p>
-          </div>
-        )
-      ) : (
-        <div className="grid grid-cols-1 gap-2.5">
+      <div className="grid grid-cols-1 gap-2.5">
           {announcements.map((item) => {
             const isExpanded = expandedIds.has(item.id);
             const isLong = item.content.length > 160;
@@ -239,8 +262,7 @@ export function AnnouncementBannerStrip({ currentUser }: AnnouncementBannerStrip
               </div>
             );
           })}
-        </div>
-      )}
+      </div>
 
       {/* Admin Creation Modal */}
       {isAdmin && profileId && (

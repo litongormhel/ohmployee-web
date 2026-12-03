@@ -3,9 +3,7 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { ScopeDropdown } from "@/components/shared/ScopeDropdown";
 import { SegmentedTabs, type TabItem } from "@/components/shared/SegmentedTabs";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { RecentActivityFeed } from "@/components/dashboard/RecentActivityFeed";
 import {
   useDashboardAgingVacancies,
@@ -26,10 +24,6 @@ export interface DataTeamExecutiveDashboardProps extends DataTeamSharedProps {
 
 export function DataTeamExecutiveDashboard({
   variant,
-  currentUser,
-  selectedGroupScope,
-  scopeOptions,
-  onScopeChange,
   activeActivityScope,
   selectedGroupAccountNames,
   metrics,
@@ -103,37 +97,6 @@ export function DataTeamExecutiveDashboard({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Executive Header Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border-default bg-surface-card p-4 sm:p-5 shadow-2xs">
-        <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-text-muted">
-            <span>{currentUser?.displayName ?? "Executive Workspace"}</span>
-            <span>•</span>
-            <span className="text-brand-500">
-              {isSuperAdmin ? "Global Access" : "Data Team Governance"}
-            </span>
-          </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-text-primary">
-              Command Center
-            </h1>
-            <StatusBadge
-              variant={isSuperAdmin ? "info" : "neutral"}
-              text={isSuperAdmin ? "SUPER ADMIN" : "HEAD ADMIN"}
-            />
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <ScopeDropdown
-            label="Scope:"
-            value={selectedGroupScope}
-            options={scopeOptions}
-            onChange={onScopeChange}
-          />
-        </div>
-      </header>
-
       {/* Priority Triage Deck */}
       <ExecutiveTriageDeck
         ghostEmployeeCount={ghostEmployeeCount}

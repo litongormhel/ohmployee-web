@@ -14,7 +14,10 @@ import {
 import { useRequestCategoryCounts } from "@/lib/queries/requests";
 import { useCencomGroupKpi } from "@/lib/queries/cencom";
 import { fetchUnacknowledgedUrgentAnnouncement } from "@/lib/queries/announcements";
-import type { ScopeOption } from "@/components/shared/ScopeDropdown";
+import {
+  ScopeDropdown,
+  type ScopeOption,
+} from "@/components/shared/ScopeDropdown";
 import { Toast } from "@/components/shared/Toast";
 import { DataState } from "@/components/shared/DataState";
 import { useCurrentUser } from "@/lib/auth";
@@ -49,6 +52,9 @@ export default function DashboardPage() {
   const currentUser = useCurrentUser();
   const canViewApprovals = Boolean(
     currentUser && (hasFullAccess(currentUser) || canViewApprovalsHub(currentUser))
+  );
+  const isDataTeamExecutive = Boolean(
+    currentUser && (isOwner(currentUser) || hasFullAccess(currentUser))
   );
 
   // Live Group KPI from CENCOM view (used for scope matching + Group Matrix)
@@ -359,7 +365,19 @@ export default function DashboardPage() {
       )}
 
       {/* Announcements Strip & Mandatory Urgent Acknowledgement */}
-      <AnnouncementBannerStrip currentUser={currentUser} />
+      <AnnouncementBannerStrip
+        currentUser={currentUser}
+        leadingControl={
+          isDataTeamExecutive ? (
+            <ScopeDropdown
+              label="Scope:"
+              value={selectedGroupScope}
+              options={scopeOptions}
+              onChange={handleScopeChange}
+            />
+          ) : undefined
+        }
+      />
       <UrgentAnnouncementModal
         announcement={unacknowledgedUrgent ?? null}
         profileId={currentUser?.profileId}

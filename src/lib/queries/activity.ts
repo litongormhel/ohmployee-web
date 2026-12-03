@@ -83,8 +83,8 @@ export async function fetchRecentActivity(
   });
 
   if (error) {
-    console.error("[fetchRecentActivity] Error fetching recent activity:", error);
-    return [];
+    console.error("[PostgREST Schema Error] fn_get_recent_activity:", error);
+    throw error;
   }
 
   const raw = (data ?? []) as Array<{
@@ -125,5 +125,6 @@ export function useRecentActivity(params?: FetchRecentActivityParams) {
     queryFn: () => fetchRecentActivity(params),
     staleTime: 60 * 1000, // 60s per specification
     refetchOnWindowFocus: false,
+    retry: 2,
   });
 }

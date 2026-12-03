@@ -1,3 +1,18 @@
+## ohm#web-dashboard-activity-header-polish — 2026-12-03
+- **Branch & ADR Basis:** `main` | ADR basis: `00_core_invariants.md` (`7ed2e40`) + `06_dashboard_cencom.md` (`0eb4407`) (`ADR_MIRROR_STATUS: FRESH`).
+- **Scope:** Root-cause & fix missing Recent Activity on Dashboard, collapse empty AnnouncementBannerStrip state to `+ New Announcement` only, and remove redundant SA/HA Command Center `<header>` card while preserving `ScopeDropdown`.
+- **Root Cause (Recent Activity):** Staging had 14,072 30-day `audit_logs` rows, but `fn_get_recent_activity` ran `ROW_NUMBER()` across all 30 days before `LIMIT`, scanning 86,870 shared TOAST buffers in `4,218.784 ms` (peaking `7,121.2 ms` in `pg_stat_statements`) against `authenticated` `statement_timeout = 8s`, while `fetchRecentActivity()` silently swallowed errors as `[]`.
+- **Files Changed:**
+  - `supabase/migrations/20262701000052_optimize_fn_get_recent_activity_early_stop.sql` (immutable partial index `idx_audit_logs_recent_activity_feed` + early-stop `ORDER BY ... LIMIT` pushdowns; mirrored verbatim to `D:\Projects\OHMployee\supabase\migrations\20262701000052_optimize_fn_get_recent_activity_early_stop.sql`)
+  - `src/lib/queries/activity.ts` (throw & log `[PostgREST Schema Error]`, `retry: 2`)
+  - `src/components/dashboard/RecentActivityFeed.tsx` (inline `Retry` action on error)
+  - `src/components/dashboard/AnnouncementBannerStrip.tsx` (compact empty state + `leadingControl` slot)
+  - `src/components/dashboard/data_team/DataTeamExecutiveDashboard.tsx` (removed SA/HA header card)
+  - `src/app/(dashboard)/dashboard/page.tsx` (wired SA/HA `ScopeDropdown` into `AnnouncementBannerStrip`)
+  - `.ai/briefing.md`, `.ai/handoff.md`, `.ai/current_state.md`, `.ai/archive/current_state_2026-12.md`, `docs/state/dashboard_state.md`
+- **Verification:** `npm run db:push:staging` succeeded on Staging (`qqiiznmqxfoamqytjica`, pushed `20262701000051` + `20262701000052`); live `pg_get_functiondef` body parity = `EXACT_BODY_MATCH=true`; post-index Staging `EXPLAIN (ANALYZE, BUFFERS)` using `idx_audit_logs_recent_activity_feed` = `76.618 ms` / `388` buffers (down from `4,218.784 ms` / `86,870` buffers). `npm run check:adr` (`FRESH`), `npm run check:sql` (`SQL_CONTRACTS_OK`, 793 migrations), `npm run check:secrets` (`OK`), `npx tsc --noEmit` (0 errors), `npm run lint` (0 errors; 4 pre-existing unrelated warnings), targeted `npx eslint` on touched files (0 errors, 0 warnings), `npm run build` (Next.js 16.4.6 Turbopack clean, 25/25 routes).
+- **Follow-ups:** Push pending Staging migrations (`20262701000049`–`20262701000052`) to Production via Web Prod push command when ready for release; zero Flutter Dart changes needed since `fn_get_recent_activity` signature and return schema are unchanged.
+
 ## ohm#web-backoffice-hr-viewer-dashboard-refactor — 2026-12-02
 - **Branch & ADR Basis:** `main` | ADR basis: `00_core_invariants.md` (`7ed2e40`) + `06_dashboard_cencom.md` (`0eb4407`) (`ADR_MIRROR_STATUS: FRESH`).
 - **Scope:** Implement Web Dashboard Phase 3 (`Backoffice Personnel`, `HR Personnel`, `Executive Viewer`) completing 11/11 role parity with Mobile while enforcing Web RBAC module boundaries and Option A (ADR-001 Web/CENCOM) MFR thresholds.

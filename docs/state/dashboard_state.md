@@ -233,3 +233,18 @@ Completed role routing in `src/app/(dashboard)/dashboard/page.tsx` for `AppRole.
 3. **Executive Viewer Observation Deck (`src/components/dashboard/viewer/ViewerDashboardView.tsx` — `VIEWER`):**
    - Pure **READ-ONLY** observation deck with zero task/action cards, zero write actions, and zero `/hr-emploc`, `/approvals`, `/more`, `/users`, or `/rbac` links.
    - Displays read-only `ScopeDropdown`, 4 KPI cards (`Global MFR` with `Standby (N/A)` zero-quota guard, `Active Workforce`, `Open Staffing`, `Pipeline`), **Group 1 – 5 Operations Matrix & MFR** table (`GROUP`, `ACT`, `VAC`, `HR`, `REQ`, `MFR`, Option A `StatusBadge`), **Workforce Stability** (`Attrition Rate`, `Visible Accounts`, `Coverage`, plus read-only `/cencom` & `/reports` links), and **Operational SLA Summary** (`Vacancy Fulfillment`, `Applicant Movement`, `Plantilla Stability`).
+
+---
+
+## 13. Recent Activity RPC Early-Stop & SA/HA Dashboard Top Bar Polish (`ohm#web-dashboard-activity-header-polish` — 2026-12-03)
+
+**Status: COMPLETE — PUSHED TO STAGING (`qqiiznmqxfoamqytjica`), MIRRORED TO MOBILE.**
+
+1. **`fn_get_recent_activity` Early-Stop Optimization (`20262701000052_optimize_fn_get_recent_activity_early_stop.sql`):**
+   - Added immutable partial index `idx_audit_logs_recent_activity_feed` on `public.audit_logs ("timestamp" DESC, id DESC)` covering allow-listed modules/actions and meaningful `status`/`hr_status` `UPDATE` transitions.
+   - Surgically updated `public.fn_get_recent_activity` (from `20261111000003`) to apply the matching partial-index predicate and push `ORDER BY al.timestamp DESC, al.id DESC LIMIT LEAST(v_limit * 10, 250)` inside `audit_events` plus `ORDER BY ar.approved_at DESC, ar.id DESC LIMIT v_limit` inside `account_request_events` before `UNION ALL` + dedup, eliminating full 30-day backward TOAST scans hitting `authenticated`'s `statement_timeout = 8s` (Staging `audit_events` scan improved from `4,218.784 ms` / `86,870` buffers to `76.618 ms` / `388` buffers).
+2. **Activity Query Error Visibility & Retry (`src/lib/queries/activity.ts`, `src/components/dashboard/RecentActivityFeed.tsx`):**
+   - Removed silent `return []` catch in `fetchRecentActivity()`; errors now log `[PostgREST Schema Error] fn_get_recent_activity:` and throw with `retry: 2`, surfacing an inline `Retry` button inside `RecentActivityFeed`.
+3. **Compact Empty Announcements & SA/HA Top Bar (`AnnouncementBannerStrip.tsx`, `DataTeamExecutiveDashboard.tsx`, `src/app/(dashboard)/dashboard/page.tsx`):**
+   - When `announcements.length === 0`, `AnnouncementBannerStrip` omits the left `Announcements` title, loading box, and dashed empty-state card, rendering only `leadingControl` + `+ New Announcement` (or `null` when both are absent).
+   - Removed the redundant Command Center `<header>` card (`displayName • Global Access / Command Center SUPER ADMIN` / `HEAD ADMIN`) in `DataTeamExecutiveDashboard.tsx` and moved SA/HA `ScopeDropdown` into `AnnouncementBannerStrip`'s `leadingControl` slot in `dashboard/page.tsx`.
