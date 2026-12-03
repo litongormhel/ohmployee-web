@@ -161,3 +161,54 @@ RULES:
 
 $ReportLines | Set-Content -Path $ReportPath -Encoding UTF8
 Write-Host "Weekly security audit report written to: $ReportPath"
+
+try {
+    $ReportContent = Get-Content -Path $ReportPath -Raw
+    $ReportFileName = Split-Path -Path $ReportPath -Leaf
+    $HasGateFailure = $ReportContent -match '(?m)^### .+ — FAIL \(exit \d+\)|^\- \*\*Status:\*\* FAIL|SHA-256 mismatch|MISMATCH'
+    $HasHighFinding = $ReportContent -match '(?i)\b(Critical|High)\b\s*(finding|severity|:|-|\|)'
+
+    if ($HasGateFailure -or $HasHighFinding) {
+        $ToastTitle = 'OHMployee Security Audit: Action Needed'
+        $ToastBody = "Gate failure or Critical/High finding detected. See $ReportFileName"
+    }
+    else {
+        $ToastTitle = 'OHMployee Security Audit: Clean Pass'
+        $ToastBody = "All deterministic gates passed with 0 Critical/High findings. Report: $ReportFileName"
+    }
+
+    try {
+        [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
+        [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null
+
+        $SafeTitle = [System.Security.SecurityElement]::Escape($ToastTitle)
+        $SafeBody = [System.Security.SecurityElement]::Escape($ToastBody)
+        $ToastXml = @"
+<toast>
+  <visual>
+    <binding template="ToastGeneric">
+      <text>$SafeTitle</text>
+      <text>$SafeBody</text>
+    </binding>
+  </visual>
+</toast>
+"@
+        $XmlDoc = New-Object Windows.Data.Xml.Dom.XmlDocument
+        $XmlDoc.LoadXml($ToastXml)
+        $Toast = [Windows.UI.Notifications.ToastNotification]::new($XmlDoc)
+        $AppId = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe'
+        [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($AppId).Show($Toast)
+    }
+    catch {
+        Add-Type -AssemblyName System.Windows.Forms
+        $NotifyIcon = New-Object System.Windows.Forms.NotifyIcon
+        $NotifyIcon.Icon = [System.Drawing.SystemIcons]::Information
+        $NotifyIcon.Visible = $true
+        $NotifyIcon.ShowBalloonTip(10000, $ToastTitle, $ToastBody, [System.Windows.Forms.ToolTipIcon]::Info)
+        Start-Sleep -Seconds 2
+        $NotifyIcon.Dispose()
+    }
+}
+catch {
+    Write-Warning "Toast notification skipped: $($_.Exception.Message)"
+}
