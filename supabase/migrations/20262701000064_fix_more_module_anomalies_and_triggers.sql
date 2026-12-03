@@ -56,32 +56,20 @@ WHERE id IN ('cfc9208b-0000-0000-0000-000000000000'::uuid,
                '9cca836b-0000-0000-0000-000000000000'::uuid)
   AND status <> 'archived'::public.account_request_status;
 
--- Create the trigger function if not exists (must come before trigger)
-DO $$
+-- Create the trigger function if not exists
+CREATE OR REPLACE FUNCTION public.fn_sync_user_scopes_on_deactivation()
+  RETURNS trigger AS $$
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_proc WHERE proname = 'fn_sync_user_scopes_on_deactivation'
-      AND pronamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public')
-  ) THEN
-    CREATE OR REPLACE FUNCTION public.fn_sync_user_scopes_on_deactivation()
-      RETURNS trigger AS $$
-    BEGIN
-      UPDATE user_scopes
-      SET is_active = false
-      WHERE user_id = NEW.id
-        AND is_active = true;
-      RETURN NEW;
-    END;
-    LANGUAGE plpgsql
-    SET search_path TO 'public';
-  END IF;
-END $$;
+  UPDATE user_scopes
+  SET is_active = false
+  WHERE user_id = NEW.id
+    AND is_active = true;
+  RETURN NEW;
+END;
+LANGUAGE plpgsql
+SET search_path TO 'public';
 
--- ============================================================
--- Future-proofing Trigger (4c):
--- BEFORE UPDATE on users_profile: if is_active changes to false,
--- automatically set is_active = false on matching user_scopes rows.
--- ============================================================
+-- Create the trigger on users_profile (runs after function is registered)
 DO $$
 BEGIN
   -- Drop existing trigger if present (idempotent)
