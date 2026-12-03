@@ -301,13 +301,37 @@ export function PdcaPenaltyDashboard({ accounts }: { accounts: { id: string; nam
     return Array.from(map.values());
   }, [rows]);
 
+  function escapeCsvCell(val: unknown): string {
+    if (val === null || val === undefined) return "";
+    let str = String(val);
+    if (!/^[+-]?\d+(\.\d+)?$/.test(str.trim())) {
+      if (/^[=+\-@\t\r]/.test(str)) {
+        str = `'${str}`;
+      }
+    }
+    if (/[",\r\n]/.test(str)) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  }
+
   function exportCsv() {
     const summaryHeader = ['Mother Account', 'Open Vacancies', 'Covered by Reliever', 'Total Daily Penalty'];
-    const summaryLines = summaryByAccount.map((s) => [`"${s.accountName}"`, s.openCount, s.relieverCount, s.totalPenalty.toFixed(2)].join(','));
+    const summaryLines = summaryByAccount.map((s) =>
+      [s.accountName, s.openCount, s.relieverCount, s.totalPenalty.toFixed(2)].map(escapeCsvCell).join(',')
+    );
     const detailHeader = ['VCode', 'Store Name', 'Mother Account', 'Target Date', 'Penalty Charge', 'Status Tag'];
-    const detailLines = rows.map((r) => [r.vcode, `"${r.store_name}"`, `"${r.accountName}"`, targetDate, r.penaltyCharge.toFixed(2), `"${r.penaltyTag}"`].join(','));
+    const detailLines = rows.map((r) =>
+      [r.vcode, r.store_name, r.accountName, targetDate, r.penaltyCharge.toFixed(2), r.penaltyTag].map(escapeCsvCell).join(',')
+    );
 
-    const csv = [summaryHeader.join(','), ...summaryLines, '', detailHeader.join(','), ...detailLines].join('\n');
+    const csv = [
+      summaryHeader.map(escapeCsvCell).join(','),
+      ...summaryLines,
+      '',
+      detailHeader.map(escapeCsvCell).join(','),
+      ...detailLines,
+    ].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -384,6 +408,7 @@ export function RateBreakdownAndAllowanceCard({
   const [allowances, setAllowances] = useState<{ allowance_type: string; allowance_amount: number }[]>([]);
   const [typeInput, setTypeInput] = useState('transpo');
   const [amountInput, setAmountInput] = useState('');
+  const [allowanceError, setAllowanceError] = useState<string | null>(null);
 
   const [reloadTick, setReloadTick] = useState(0);
 
@@ -421,19 +446,28 @@ export function RateBreakdownAndAllowanceCard({
 
   async function handleUpsertAllowance(e: React.FormEvent) {
     e.preventDefault();
+    setAllowanceError(null);
+    const trimmedType = typeInput.trim().toLowerCase();
+    const amount = Number(amountInput);
+    if (!trimmedType || !Number.isFinite(amount) || amount < 0) {
+      setAllowanceError('Please enter a valid allowance type and non-negative amount.');
+      return;
+    }
     const { error } = await supabase.from('account_allowances').upsert(
       {
         mother_account_id: motherAccountId,
-        allowance_type: typeInput.trim().toLowerCase(),
-        allowance_amount: Number(amountInput),
+        allowance_type: trimmedType,
+        allowance_amount: amount,
         updated_at: new Date().toISOString(),
       },
       { onConflict: 'mother_account_id,allowance_type' }
     );
-    if (!error) {
-      setAmountInput('');
-      setReloadTick((t) => t + 1);
+    if (error) {
+      setAllowanceError(error.message);
+      return;
     }
+    setAmountInput('');
+    setReloadTick((t) => t + 1);
   }
 
   return (
@@ -456,6 +490,7 @@ export function RateBreakdownAndAllowanceCard({
           <button type="submit" className="rounded bg-blue-600 px-3 py-1 text-sm text-white">Save</button>
         </form>
       )}
+      {allowanceError && <p className="text-xs text-red-600">{allowanceError}</p>}
     </div>
   );
 }

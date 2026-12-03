@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
-import { sanitizeOrTerm } from "@/lib/utils/postgrest";
+import { sanitizeIlikeOrTerm } from "@/lib/utils/postgrest";
 
 // ---------------------------------------------------------------------------
 // TypeScript Interfaces
@@ -345,7 +345,7 @@ export async function fetchPoolEmployees(params?: {
   }
 
   if (params?.search && params.search.trim()) {
-    const s = sanitizeOrTerm(params.search);
+    const s = sanitizeIlikeOrTerm(params.search);
     if (s) {
       query = query.or(`full_name.ilike.%${s}%,employee_name.ilike.%${s}%,employee_no.ilike.%${s}%,vcode.ilike.%${s}%,position.ilike.%${s}%,primary_deployment_store.ilike.%${s}%`);
     }

@@ -5,6 +5,7 @@ import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { createClient } from "@/lib/supabase/client";
+import { escapeIlikePattern } from "@/lib/utils/postgrest";
 import { useQueryClient } from "@tanstack/react-query";
 import type { WebCurrentUserContext } from "@/lib/auth";
 import { submitHeadcountRequest } from "@/lib/queries/requests";
@@ -1354,11 +1355,14 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
 
         // Resolve store and account if missing
         if (!storeId || !accountId) {
-          const { data: storeRows } = await supabase
-            .from("stores")
-            .select("id, store_name, account_id, accounts(id, account_name)")
-            .ilike("store_name", `%${storeName.replace(/[%_]/g, "")}%`)
-            .limit(1);
+          const safeStore = escapeIlikePattern(storeName);
+          const { data: storeRows } = safeStore
+            ? await supabase
+                .from("stores")
+                .select("id, store_name, account_id, accounts(id, account_name)")
+                .ilike("store_name", `%${safeStore}%`)
+                .limit(1)
+            : { data: null };
 
           if (storeRows && storeRows.length > 0) {
             storeId = storeRows[0].id;
@@ -1378,11 +1382,14 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
 
         // Resolve position if missing
         if (!positionId) {
-          const { data: posRows } = await supabase
-            .from("positions")
-            .select("id, position_name")
-            .ilike("position_name", `%${positionName.replace(/[%_]/g, "")}%`)
-            .limit(1);
+          const safePos = escapeIlikePattern(positionName);
+          const { data: posRows } = safePos
+            ? await supabase
+                .from("positions")
+                .select("id, position_name")
+                .ilike("position_name", `%${safePos}%`)
+                .limit(1)
+            : { data: null };
 
           if (posRows && posRows.length > 0) {
             positionId = posRows[0].id;
@@ -1559,13 +1566,38 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
     [pathname, storeName, accountName, vcode]
   );
 
-  // Authorization token forwarding & route context
+  // Authorization token forwarding & route context (strip non-text parts before POSTing)
   const transport = useMemo(
     () =>
       new DefaultChatTransport({
         api: "/api/ohmni",
         body: {
           activeContext,
+        },
+        prepareSendMessagesRequest: ({ messages, body }) => {
+          const sanitizedMessages = messages
+            .map((msg) => {
+              const textParts = (msg.parts ?? [])
+                .filter(
+                  (p): p is { type: "text"; text: string } =>
+                    p.type === "text" &&
+                    typeof p.text === "string" &&
+                    p.text.trim().length > 0
+                )
+                .map((p) => ({ type: "text" as const, text: p.text }));
+              return {
+                id: msg.id,
+                role: msg.role === "assistant" ? ("assistant" as const) : ("user" as const),
+                parts: textParts,
+              };
+            })
+            .filter((msg) => msg.parts.length > 0);
+          return {
+            body: {
+              ...(body ?? {}),
+              messages: sanitizedMessages,
+            },
+          };
         },
         headers: async (): Promise<Record<string, string>> => {
           const supabase = createClient();

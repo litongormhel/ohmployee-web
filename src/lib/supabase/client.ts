@@ -7,13 +7,18 @@ export const STAGING_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOi
 
 let cachedClient: SupabaseClient | null = null;
 
-function isValidHttpUrl(candidate?: string | null): boolean {
+function isValidSupabaseUrl(candidate?: string | null, requireHttps = false): boolean {
   if (!candidate || typeof candidate !== "string") {
     return false;
   }
   try {
     const parsed = new URL(candidate);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
+    if (parsed.protocol === "https:") return true;
+    if (parsed.protocol === "http:") {
+      if (!requireHttps) return true;
+      return parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+    }
+    return false;
   } catch {
     return false;
   }
@@ -27,24 +32,26 @@ export function isSupabaseConfigured(): boolean {
   const isProd = process.env.NODE_ENV === "production";
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || (isProd ? "" : STAGING_URL);
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() || (isProd ? "" : STAGING_ANON_KEY);
-  return Boolean(url && key && isValidHttpUrl(url));
+  return Boolean(url && key && isValidSupabaseUrl(url, isProd));
 }
 
 /**
  * Returns a cached browser SupabaseClient instance.
- * Reads credentials from environment variables (NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY),
- * falling back gracefully to the Staging project if hosting environment variables are omitted.
+ * Enforces PKCE auth flow and reads credentials from environment variables
+ * (NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY), falling back
+ * to Staging only outside production.
  */
 export function createClient(): SupabaseClient {
   if (cachedClient) {
     return cachedClient;
   }
 
+  const isProd = process.env.NODE_ENV === "production";
   let finalUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   let finalKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
-  if (!finalUrl || !finalKey || !isValidHttpUrl(finalUrl)) {
-    if (process.env.NODE_ENV === "production") {
+  if (!finalUrl || !finalKey || !isValidSupabaseUrl(finalUrl, isProd)) {
+    if (isProd) {
       throw new Error(
         "[supabase] Missing or invalid NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY in production."
       );
@@ -57,7 +64,14 @@ export function createClient(): SupabaseClient {
   }
 
   try {
-    cachedClient = createSupabaseClient(finalUrl, finalKey);
+    cachedClient = createSupabaseClient(finalUrl, finalKey, {
+      auth: {
+        flowType: "pkce",
+        detectSessionInUrl: true,
+        persistSession: true,
+        autoRefreshToken: true,
+      },
+    });
     return cachedClient;
   } catch (err) {
     console.error("[supabase] Critical exception creating Supabase client instance:", err);

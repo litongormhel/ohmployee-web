@@ -38,7 +38,48 @@ export interface SignupPayload {
 }
 
 /**
+ * Validates password complexity consistently with ChangePasswordModal:
+ * at least 8 characters, including at least 1 letter and 1 digit.
+ */
+export function validatePasswordStrength(password: string): string | null {
+  if (!password || password.length < 8) {
+    return "Password must be at least 8 characters long.";
+  }
+  if (!/[a-zA-Z]/.test(password) || !/[0-9]/.test(password)) {
+    return "Password must include at least one letter and one number.";
+  }
+  return null;
+}
+
+function resolveTrustedOrigin(): string {
+  if (typeof window !== "undefined") {
+    try {
+      const parsed = new URL(window.location.origin);
+      const isLocal = parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+      if (parsed.protocol === "https:" || (parsed.protocol === "http:" && isLocal)) {
+        return parsed.origin;
+      }
+    } catch {
+      // fall through
+    }
+  }
+  const envOrigin = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  if (envOrigin) {
+    try {
+      const parsed = new URL(envOrigin);
+      if (parsed.protocol === "https:") {
+        return parsed.origin;
+      }
+    } catch {
+      // fall through
+    }
+  }
+  return "http://localhost:3000";
+}
+
+/**
  * Checks whether account sign-up is currently enabled in Admin Tools governance controls.
+ * Fails closed (false) if governance verification cannot be confirmed.
  */
 export async function fetchAccountSignupStatus(): Promise<boolean> {
   const supabase = createClient();
@@ -54,13 +95,13 @@ export async function fetchAccountSignupStatus(): Promise<boolean> {
       if (optData && typeof (optData as Record<string, unknown>).is_registration_enabled === "boolean") {
         return Boolean((optData as Record<string, unknown>).is_registration_enabled);
       }
-      return true; // fail-open default
+      return false; // fail closed
     }
 
     return Boolean(data);
   } catch (err) {
     console.warn("[signup] Exception checking signup status:", err);
-    return true;
+    return false; // fail closed
   }
 }
 
@@ -94,7 +135,7 @@ export async function fetchSignupOptions(): Promise<SignupOptionsResponse> {
     is_registration_enabled:
       typeof raw?.is_registration_enabled === "boolean"
         ? raw.is_registration_enabled
-        : true,
+        : false,
   };
 }
 
@@ -111,6 +152,16 @@ export function useSignupOptions() {
  * Trigger on_auth_user_created automatically populates public.account_requests.
  */
 export async function submitAccountRequest(payload: SignupPayload): Promise<void> {
+  const isEnabled = await fetchAccountSignupStatus();
+  if (!isEnabled) {
+    throw new Error("Account sign-up is currently disabled by administrator.");
+  }
+
+  const pwError = validatePasswordStrength(payload.password);
+  if (pwError) {
+    throw new Error(pwError);
+  }
+
   const supabase = createClient();
 
   const normalizedFirst = payload.firstName.trim();
@@ -174,7 +225,7 @@ export async function submitAccountRequest(payload: SignupPayload): Promise<void
  */
 export async function sendPasswordResetEmail(email: string): Promise<void> {
   const supabase = createClient();
-  const origin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+  const origin = resolveTrustedOrigin();
   const redirectTo = `${origin}/reset-password`;
 
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
@@ -190,6 +241,11 @@ export async function sendPasswordResetEmail(email: string): Promise<void> {
  * Updates the user's password using Supabase Auth updateUser.
  */
 export async function updateUserPassword(newPassword: string): Promise<void> {
+  const pwError = validatePasswordStrength(newPassword);
+  if (pwError) {
+    throw new Error(pwError);
+  }
+
   const supabase = createClient();
   const { error } = await supabase.auth.updateUser({
     password: newPassword,

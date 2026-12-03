@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Lock, Eye, EyeOff, CheckCircle2, AlertCircle, ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { updateUserPassword } from "@/lib/queries/signup";
+import { updateUserPassword, validatePasswordStrength } from "@/lib/queries/signup";
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState("");
@@ -18,18 +18,62 @@ export default function ResetPasswordPage() {
   const [hasValidSession, setHasValidSession] = useState<boolean | null>(null);
 
   useEffect(() => {
+    let active = true;
+    const supabase = createClient();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active) return;
+      if (event === "PASSWORD_RECOVERY" || (event === "SIGNED_IN" && session)) {
+        setHasValidSession(true);
+      } else if (event === "SIGNED_OUT") {
+        setHasValidSession(false);
+      }
+    });
+
     async function checkRecoverySession() {
-      const supabase = createClient();
-      const { data } = await supabase.auth.getSession();
-      setHasValidSession(Boolean(data?.session));
+      try {
+        // Handle PKCE recovery callback code (?code=...) and strip it from browser URL
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get("code");
+        if (code) {
+          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+          window.history.replaceState({}, document.title, window.location.pathname);
+          if (exchangeError) {
+            if (active) setHasValidSession(false);
+            return;
+          }
+        }
+
+        // Verify session against Supabase Auth server (not unverified local storage)
+        const { data, error: userError } = await supabase.auth.getUser();
+        if (active) {
+          setHasValidSession(!userError && Boolean(data?.user));
+        }
+      } catch {
+        if (active) setHasValidSession(false);
+      }
     }
+
     checkRecoverySession();
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters long.");
+    if (hasValidSession !== true) {
+      setError("No active password recovery session detected. Please request a new reset link.");
+      return;
+    }
+
+    const strengthError = validatePasswordStrength(password);
+    if (strengthError) {
+      setError(strengthError);
       return;
     }
 
@@ -110,7 +154,7 @@ export default function ResetPasswordPage() {
                   Set New Password
                 </h2>
                 <p className="text-xs text-text-secondary mt-1">
-                  Create a secure password for your OHMployee account.
+                  Create a secure password (at least 8 characters with letters and numbers).
                 </p>
               </div>
 
@@ -141,9 +185,10 @@ export default function ResetPasswordPage() {
                     </div>
                     <input
                       required
+                      minLength={8}
                       type={showPassword ? "text" : "password"}
                       className="h-11 w-full rounded-lg border border-border-default bg-surface-muted pl-10 pr-10 text-sm text-text-primary outline-none transition-colors focus:border-brand-500"
-                      placeholder="At least 6 characters"
+                      placeholder="At least 8 characters (letters + numbers)"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                     />
@@ -167,6 +212,7 @@ export default function ResetPasswordPage() {
                     </div>
                     <input
                       required
+                      minLength={8}
                       type={showConfirm ? "text" : "password"}
                       className="h-11 w-full rounded-lg border border-border-default bg-surface-muted pl-10 pr-10 text-sm text-text-primary outline-none transition-colors focus:border-brand-500"
                       placeholder="Repeat your new password"
@@ -186,7 +232,7 @@ export default function ResetPasswordPage() {
                 <div className="pt-2">
                   <button
                     type="submit"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || hasValidSession !== true}
                     className="w-full h-11 inline-flex items-center justify-center rounded-lg bg-brand-600 text-white font-medium text-sm transition-all hover:bg-brand-700 active:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50 shadow-md shadow-brand-600/10 cursor-pointer"
                   >
                     {isSubmitting ? (

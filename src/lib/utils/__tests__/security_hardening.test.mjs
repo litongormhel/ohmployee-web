@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { sanitizeOrTerm } from "../postgrest.ts";
+import {
+  escapeIlikePattern,
+  sanitizeIlikeOrTerm,
+  sanitizeOrTerm,
+} from "../postgrest.ts";
 
 test("sanitizeOrTerm: strips , ( ) \" \\ and trims whitespace", () => {
   assert.equal(sanitizeOrTerm("a,b"), "ab");
@@ -27,4 +31,19 @@ test("sanitizeOrTerm: handles null and undefined safely", () => {
   assert.equal(sanitizeOrTerm(null), "");
   assert.equal(sanitizeOrTerm(undefined), "");
   assert.equal(sanitizeOrTerm(""), "");
+});
+
+test("escapeIlikePattern: escapes %, _, and \\ wildcards while trimming", () => {
+  assert.equal(escapeIlikePattern("  100% legit_store\\1  "), "100\\% legit\\_store\\\\1");
+  assert.equal(escapeIlikePattern("%%%%"), "\\%\\%\\%\\%");
+  assert.equal(escapeIlikePattern("Super 8 - Angeles"), "Super 8 - Angeles");
+  assert.equal(escapeIlikePattern(null), "");
+  assert.equal(escapeIlikePattern(undefined), "");
+});
+
+test("sanitizeIlikeOrTerm: strips PostgREST delimiters and ILIKE wildcards", () => {
+  assert.equal(sanitizeIlikeOrTerm("  (%a_b%,\"c\"\\)  "), "abc");
+  assert.equal(sanitizeIlikeOrTerm("SM_North 100%"), "SMNorth 100");
+  assert.equal(sanitizeIlikeOrTerm(null), "");
+  assert.equal(sanitizeIlikeOrTerm(undefined), "");
 });

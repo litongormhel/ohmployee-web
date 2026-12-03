@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/client";
 import { formatPersonName, parseCandidateFullName } from "@/lib/utils/formatName";
-import { sanitizeOrTerm } from "@/lib/utils/postgrest";
+import { escapeIlikePattern, sanitizeOrTerm } from "@/lib/utils/postgrest";
 import { useQuery } from "@tanstack/react-query";
 import {
   type AssignedStoreDetail,
@@ -881,7 +881,7 @@ export async function listVacancies(params: VacancyListParams) {
           vacQuery = vacQuery.eq("group_id", params.groupId);
         }
         if (params.urgency) {
-          vacQuery = vacQuery.ilike("urgency_level", params.urgency);
+          vacQuery = vacQuery.ilike("urgency_level", escapeIlikePattern(params.urgency));
         }
         if (params.vacantFrom) {
           vacQuery = vacQuery.gte("vacant_date", params.vacantFrom);

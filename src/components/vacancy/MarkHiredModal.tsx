@@ -12,6 +12,7 @@ import { useUsersList } from "@/lib/queries/users";
 import { useCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
 import { formatPersonName, parseCandidateFullName } from "@/lib/utils/formatName";
+import { escapeIlikePattern } from "@/lib/utils/postgrest";
 import { Modal } from "@/components/shared/Modal";
 import { RequiredAsterisk } from "@/components/shared/RequiredAsterisk";
 
@@ -207,14 +208,14 @@ function MarkHiredModalContent({
           .from("applicants")
           .select("vacancy_vcode, status")
           .eq("coverage_group_id", targetCgId)
-          .ilike("full_name", applicant.fullName.trim())
+          .ilike("full_name", escapeIlikePattern(applicant.fullName))
           .eq("status", "Confirmed Onboard")
           .is("is_archived", false),
         supabase
           .from("hr_emploc")
           .select("vcode, store_id, covered_stores")
           .eq("coverage_group_id", targetCgId)
-          .ilike("applicant_name", applicant.fullName.trim())
+          .ilike("applicant_name", escapeIlikePattern(applicant.fullName))
           .is("deleted_at", null),
       ]);
 

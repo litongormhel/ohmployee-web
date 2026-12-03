@@ -881,6 +881,14 @@ const RPC_INVARIANT_CONTRACTS = [
       { pattern: /status\s*<>\s*'delivered'/i, description: "Prevents stale failed workers from overwriting delivered dispatches" },
     ],
   },
+  {
+    funcName: "check_ohmni_rate_limit",
+    module: "Security Wave 3 — Server-Side OHMni Rate Limiter",
+    requiredPatterns: [
+      { pattern: /auth\.uid\(\)\s*is\s+null/i, description: "Requires authenticated auth.uid() caller" },
+      { pattern: /from\s+public\.ohmni_rate_limits[\s\S]*for\s+update/i, description: "Locks ohmni_rate_limits row FOR UPDATE" },
+    ],
+  },
 ];
 
 // Core tables whose DML columns are strictly enforced across all latest RPCs
@@ -1178,6 +1186,7 @@ function main() {
   }
 
   // 8. Security Anti-Regression Gate: SECURITY DEFINER REVOKE FROM PUBLIC, anon Lock
+  // 9. Wave 3 Anti-Regression Gate: Stale RPC Overload Elimination & Single-Signature Lock
   {
     const SERVICE_ROLE_ONLY_RPCS = new Set([
       "fn_amr_execute_transfer",
@@ -1188,24 +1197,58 @@ function main() {
       "record_push_dispatch_attempt",
       "enqueue_hr_emploc_docs_cleanup",
       "process_storage_cleanup_queue",
+      "_rnw_notify_roles",
+      "fn_can_review_coverage_request",
     ]);
     const AUTH_ONLY_RPCS = new Set([
       "submit_headcount_amendment_request",
       "rpc_submit_vacancy_closure_request",
       "log_import_commit_failure",
       "get_plantilla_timeline",
+      "approve_coverage_request",
+      "assign_floating_employee_to_store",
+      "confirm_applicant_onboard",
+      "create_coverage_group",
+      "create_deactivation_request",
+      "grant_temp_permission_override",
+      "check_ohmni_rate_limit",
     ]);
     const DROPPED_RPCS = new Set(["resign_plantilla_employee"]);
     const PUBLIC_SECURITY_DEFINER_ALLOWLIST = new Set([
       "get_request_account_signup_options",
       "fn_check_governance_control",
     ]);
+    const SINGLE_SIGNATURE_LOCK = new Map([
+      ["_rnw_notify_roles", 10],
+      ["approve_coverage_request", 3],
+      ["assign_floating_employee_to_store", 5],
+      ["confirm_applicant_onboard", 13],
+      ["create_coverage_group", 6],
+      ["create_deactivation_request", 2],
+      ["fn_can_review_coverage_request", 1],
+      ["grant_temp_permission_override", 7],
+    ]);
+
+    const countArgArity = (argStr) => {
+      const trimmed = (argStr || "").trim();
+      if (!trimmed) return 0;
+      let depth = 0;
+      let commas = 0;
+      for (let i = 0; i < trimmed.length; i++) {
+        const ch = trimmed[i];
+        if (ch === "(" || ch === "[") depth++;
+        else if (ch === ")" || ch === "]") depth = Math.max(0, depth - 1);
+        else if (ch === "," && depth === 0) commas++;
+      }
+      return commas + 1;
+    };
 
     const rpcPrivState = new Map();
     const ensureRpc = (name) => {
       if (!rpcPrivState.has(name)) {
         rpcPrivState.set(name, {
           exists: false,
+          arities: new Set(),
           revokedPublic: false,
           revokedAnon: false,
           revokedAuth: false,
@@ -1215,9 +1258,19 @@ function main() {
       return rpcPrivState.get(name);
     };
 
+    let rateLimitTableRls = false;
+    let rateLimitTableRevoked = false;
+
     for (const { file, fullPath } of migrationEntries) {
       const clean = stripSqlComments(fs.readFileSync(fullPath, "utf-8"));
       const events = [];
+
+      if (/alter\s+table\s+(?:if\s+exists\s+)?(?:"?public"?\.)?"?ohmni_rate_limits"?\s+enable\s+row\s+level\s+security\s*;/i.test(clean)) {
+        rateLimitTableRls = true;
+      }
+      if (/revoke\s+all\s+on\s+(?:table\s+)?(?:"?public"?\.)?"?ohmni_rate_limits"?\s+from\s+[^;]*\bpublic\b[^;]*\banon\b[^;]*\bauthenticated\b/i.test(clean)) {
+        rateLimitTableRevoked = true;
+      }
 
       const createFnRe =
         /create\s+(?:or\s+replace\s+)?function\s+(?:"?public"?\.)?"?([a-zA-Z0-9_]+)"?\s*\(([\s\S]*?)\)\s*returns\s+([a-zA-Z0-9_\s[\]()."]+?)(?=\s+language\b|\s+as\b)/gi;
@@ -1230,15 +1283,21 @@ function main() {
           idx: m.index,
           type: "create",
           name: m[1].toLowerCase(),
+          arity: countArgArity(m[2]),
           isSecDef,
           isTrigger,
         });
       }
 
       const dropFnRe =
-        /drop\s+function\s+(?:if\s+exists\s+)?(?:"?public"?\.)?"?([a-zA-Z0-9_]+)"?\s*\(/gi;
+        /drop\s+function\s+(?:if\s+exists\s+)?(?:"?public"?\.)?"?([a-zA-Z0-9_]+)"?\s*\(([^;]*?)\)\s*(?:cascade|restrict)?\s*;/gi;
       while ((m = dropFnRe.exec(clean)) !== null) {
-        events.push({ idx: m.index, type: "drop", name: m[1].toLowerCase() });
+        events.push({
+          idx: m.index,
+          type: "drop",
+          name: m[1].toLowerCase(),
+          arity: countArgArity(m[2]),
+        });
       }
 
       const revokeFnRe =
@@ -1270,13 +1329,15 @@ function main() {
       for (const ev of events) {
         const st = ensureRpc(ev.name);
         if (ev.type === "create") {
-          st.exists = true;
+          st.arities.add(ev.arity);
+          st.exists = st.arities.size > 0;
           st.lastFile = file;
           if (file > "20262701000053_" && ev.isSecDef && !ev.isTrigger) {
             localSecDefCreated.add(ev.name);
           }
         } else if (ev.type === "drop") {
-          st.exists = false;
+          st.arities.delete(ev.arity);
+          st.exists = st.arities.size > 0;
           st.lastFile = file;
         } else if (ev.type === "revoke") {
           if (/\bpublic\b/.test(ev.roles)) {
@@ -1334,6 +1395,22 @@ function main() {
           `[${st.lastFile}] Security regression: legacy unauthenticated RPC "public.${fnName}" must remain dropped.`
         );
       }
+    }
+
+    for (const [fnName, expectedArity] of SINGLE_SIGNATURE_LOCK.entries()) {
+      const st = rpcPrivState.get(fnName);
+      if (!st || st.arities.size !== 1 || !st.arities.has(expectedArity)) {
+        const found = st ? Array.from(st.arities).sort((a, b) => a - b).join(", ") : "none";
+        violations.push(
+          `[${st?.lastFile || "migrations"}] Security Wave 3 overload regression: "public.${fnName}" must have exactly 1 active signature (${expectedArity} args), found arities: [${found}].`
+        );
+      }
+    }
+
+    if (!rateLimitTableRls || !rateLimitTableRevoked) {
+      violations.push(
+        "[Security Wave 3] Table public.ohmni_rate_limits must remain RLS-enabled and revoked from PUBLIC, anon, and authenticated."
+      );
     }
   }
 

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { WebCurrentUserContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
 import { formatPersonName } from "@/lib/utils/formatName";
+import { escapeIlikePattern } from "@/lib/utils/postgrest";
 
 // ---------------------------------------------------------------------------
 // Primitive types
@@ -1489,10 +1490,11 @@ export async function listWebPlantillaEmployees(params: PlantillaEmployeeListPar
 
       // Strategy D: Query by account wildcard or account_id directly
       if (safeRowsMap.size === 0 && accountName) {
+        const safeAccountName = escapeIlikePattern(accountName);
         const { data: safeData } = await supabase
           .from("v_plantilla_safe")
           .select("*")
-          .ilike("account", `%${accountName}%`)
+          .ilike("account", `%${safeAccountName}%`)
           .limit(pageSize);
         addRowsToMap(safeData);
 
@@ -1500,7 +1502,7 @@ export async function listWebPlantillaEmployees(params: PlantillaEmployeeListPar
           const { data: tableData } = await supabase
             .from("plantilla")
             .select("*")
-            .ilike("account", `%${accountName}%`)
+            .ilike("account", `%${safeAccountName}%`)
             .or("is_archived.is.null,is_archived.eq.false")
             .or("is_deleted.is.null,is_deleted.eq.false")
             .limit(pageSize);

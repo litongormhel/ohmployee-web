@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/client";
 import { formatPersonName } from "@/lib/utils/formatName";
+import { escapeIlikePattern } from "@/lib/utils/postgrest";
 import {
   type VacancyStatus,
   type VacancyListItem,
@@ -303,7 +304,7 @@ async function fetchAllPipelineVacancies(
       vacQuery = vacQuery.eq("group_id", filters.groupId);
     }
     if (filters.urgency) {
-      vacQuery = vacQuery.ilike("urgency_level", filters.urgency);
+      vacQuery = vacQuery.ilike("urgency_level", escapeIlikePattern(filters.urgency));
     }
     if (filters.dateFrom || filters.vacantFrom) {
       vacQuery = vacQuery.gte("vacant_date", (filters.dateFrom || filters.vacantFrom)!);

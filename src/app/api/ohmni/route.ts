@@ -9,10 +9,9 @@ import {
   type UIMessage,
 } from "ai";
 import { google } from "@ai-sdk/google";
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { z } from "zod";
 import { createScopedServerClient } from "@/lib/supabase/server";
-import { sanitizeOrTerm } from "@/lib/utils/postgrest";
+import { escapeIlikePattern, sanitizeIlikeOrTerm } from "@/lib/utils/postgrest";
 
 export const runtime = "nodejs";
 
@@ -44,7 +43,7 @@ interface RateLimitRecord {
 
 const rateLimitMap = new Map<string, RateLimitRecord>();
 
-function checkRateLimit(userId: string): {
+function checkMemoryRateLimit(userId: string): {
   allowed: boolean;
   retryAfterSeconds: number;
   remaining: number;
@@ -82,6 +81,41 @@ function checkRateLimit(userId: string): {
     retryAfterSeconds: 0,
     remaining: MAX_REQUESTS_PER_WINDOW - validTimestamps.length,
   };
+}
+
+async function checkRateLimit(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabase: any,
+  userId: string
+): Promise<{
+  allowed: boolean;
+  retryAfterSeconds: number;
+  remaining: number;
+}> {
+  try {
+    const { data, error } = await supabase.rpc("check_ohmni_rate_limit", {
+      p_max_requests: MAX_REQUESTS_PER_WINDOW,
+      p_window_seconds: Math.floor(RATE_LIMIT_WINDOW_MS / 1000),
+    });
+    if (!error && data && typeof data === "object") {
+      const res = data as {
+        allowed?: boolean;
+        retry_after_seconds?: number;
+        remaining?: number;
+      };
+      return {
+        allowed: Boolean(res.allowed),
+        retryAfterSeconds: Number(res.retry_after_seconds ?? 0),
+        remaining: Number(res.remaining ?? 0),
+      };
+    }
+    if (error) {
+      console.warn("[OHMni RateLimit] RPC fallback to in-memory limiter:", error.message);
+    }
+  } catch (err) {
+    console.warn("[OHMni RateLimit] Unexpected RPC error; using in-memory fallback:", err);
+  }
+  return checkMemoryRateLimit(userId);
 }
 
 async function executeWithTimeout<T>(
@@ -147,46 +181,10 @@ const CANDIDATE_MODELS = [
 ];
 
 function getCandidateLanguageModels() {
-  const models = CANDIDATE_MODELS.map((name) => ({
+  return CANDIDATE_MODELS.map((name) => ({
     label: name,
     model: google(name),
   }));
-
-  if (process.env.GROQ_API_KEY) {
-    const groq = createOpenAICompatible({
-      name: "groq",
-      baseURL: "https://api.groq.com/openai/v1",
-      apiKey: process.env.GROQ_API_KEY,
-    });
-    models.push({
-      label: "groq/llama-3.3-70b-versatile",
-      model: groq("llama-3.3-70b-versatile") as unknown as ReturnType<typeof google>,
-    });
-  }
-
-  if (process.env.OPENROUTER_API_KEY) {
-    const openrouter = createOpenAICompatible({
-      name: "openrouter",
-      baseURL: "https://openrouter.ai/api/v1",
-      apiKey: process.env.OPENROUTER_API_KEY,
-    });
-    models.push({
-      label: "openrouter/deepseek-chat-v3-0324:free",
-      model: openrouter("deepseek/deepseek-chat-v3-0324:free") as unknown as ReturnType<typeof google>,
-    });
-  }
-
-  const opencode = createOpenAICompatible({
-    name: "opencode",
-    baseURL: "https://opencode.ai/zen/v1",
-    apiKey: process.env.OPENCODE_API_KEY || "public",
-  });
-  models.push({
-    label: "opencode/deepseek-v4.1-flash-free",
-    model: opencode("deepseek-v4.1-flash-free") as unknown as ReturnType<typeof google>,
-  });
-
-  return models;
 }
 
 export type NavigationLinkItem = {
@@ -218,8 +216,8 @@ async function resolveGroupFilter(
 
   let groupIds: string[] = [];
   try {
-    const cleanTrimmed = sanitizeOrTerm(trimmed);
-    const cleanPattern = sanitizeOrTerm(groupCodePattern);
+    const cleanTrimmed = sanitizeIlikeOrTerm(trimmed);
+    const cleanPattern = sanitizeIlikeOrTerm(groupCodePattern);
     const orConds: string[] = [];
     if (cleanTrimmed) {
       orConds.push(`group_name.ilike.%${cleanTrimmed}%`);
@@ -227,7 +225,7 @@ async function resolveGroupFilter(
     if (cleanPattern) {
       orConds.push(`group_name.ilike.%${cleanPattern}%`);
       if (groupMatch) {
-        orConds.push(`group_name.ilike.%Group ${sanitizeOrTerm(groupMatch[1])}%`);
+        orConds.push(`group_name.ilike.%Group ${sanitizeIlikeOrTerm(groupMatch[1])}%`);
       }
     }
     if (orConds.length > 0) {
@@ -269,10 +267,12 @@ async function resolveAccountFilter(
   if (!trimmed) return null;
 
   try {
+    const safeAcc = escapeIlikePattern(trimmed);
+    if (!safeAcc) return null;
     const { data: accounts } = await supabase
       .from("accounts")
       .select("id, account_name, group_id")
-      .ilike("account_name", `%${trimmed}%`)
+      .ilike("account_name", `%${safeAcc}%`)
       .limit(1);
 
     if (accounts && accounts.length > 0) {
@@ -421,16 +421,22 @@ async function executePlantillaSummary(
         );
 
       if (slotCode) {
-        query = query.ilike("legacy_vcode", `%${slotCode}%`);
+        const safeCode = escapeIlikePattern(slotCode);
+        if (safeCode) {
+          query = query.ilike("legacy_vcode", `%${safeCode}%`);
+        }
       }
       if (statusFilter) {
-        query = query.ilike("slot_status", `%${statusFilter}%`);
+        const safeStatus = escapeIlikePattern(statusFilter);
+        if (safeStatus) {
+          query = query.ilike("slot_status", `%${safeStatus}%`);
+        }
       }
 
       if (resolvedGroup) {
         const groupOrParts: string[] = [];
-        const cleanPattern = sanitizeOrTerm(resolvedGroup.groupCodePattern);
-        const cleanText = sanitizeOrTerm(resolvedGroup.cleanText);
+        const cleanPattern = sanitizeIlikeOrTerm(resolvedGroup.groupCodePattern);
+        const cleanText = sanitizeIlikeOrTerm(resolvedGroup.cleanText);
         if (cleanPattern) {
           groupOrParts.push(`legacy_vcode.ilike.%${cleanPattern}%`);
         }
@@ -448,7 +454,7 @@ async function executePlantillaSummary(
       }
 
       if (branchFilter && !looksLikeGroup) {
-        const cleanBranch = sanitizeOrTerm(branchFilter);
+        const cleanBranch = sanitizeIlikeOrTerm(branchFilter);
         if (cleanBranch) {
           query = query.or(
             `legacy_vcode.ilike.%${cleanBranch}%,position.ilike.%${cleanBranch}%`
@@ -556,15 +562,18 @@ async function executeOpenVacancies(
         .or("slot_status.ilike.vacant,slot_status.ilike.open");
 
       if (positionTitle) {
-        query = query.ilike("position", `%${positionTitle}%`);
+        const safePos = escapeIlikePattern(positionTitle);
+        if (safePos) {
+          query = query.ilike("position", `%${safePos}%`);
+        }
       }
 
       if (resolvedAccount) {
         query = query.eq("account_id", resolvedAccount.id);
       } else if (resolvedGroup) {
         const groupOrParts: string[] = [];
-        const cleanPattern = sanitizeOrTerm(resolvedGroup.groupCodePattern);
-        const cleanText = sanitizeOrTerm(resolvedGroup.cleanText);
+        const cleanPattern = sanitizeIlikeOrTerm(resolvedGroup.groupCodePattern);
+        const cleanText = sanitizeIlikeOrTerm(resolvedGroup.cleanText);
         if (cleanPattern) {
           groupOrParts.push(`legacy_vcode.ilike.%${cleanPattern}%`);
         }
@@ -580,7 +589,7 @@ async function executeOpenVacancies(
           query = query.or(groupOrParts.join(","));
         }
       } else if (branchFilter && !looksLikeGroup) {
-        const cleanBranch = sanitizeOrTerm(branchFilter);
+        const cleanBranch = sanitizeIlikeOrTerm(branchFilter);
         if (cleanBranch) {
           query = query.or(
             `legacy_vcode.ilike.%${cleanBranch}%,position.ilike.%${cleanBranch}%`
@@ -673,7 +682,7 @@ async function executeEmplocQueueStatus(
         .is("deleted_at", null);
 
       if (employeeFilter) {
-        const cleanEmp = sanitizeOrTerm(employeeFilter);
+        const cleanEmp = sanitizeIlikeOrTerm(employeeFilter);
         if (cleanEmp) {
           query = query.or(
             `applicant_name.ilike.%${cleanEmp}%,employee_no.ilike.%${cleanEmp}%`
@@ -681,7 +690,10 @@ async function executeEmplocQueueStatus(
         }
       }
       if (statusFilter) {
-        query = query.ilike("status", `%${statusFilter}%`);
+        const safeStatus = escapeIlikePattern(statusFilter);
+        if (safeStatus) {
+          query = query.ilike("status", `%${safeStatus}%`);
+        }
       }
 
       const { data, error } = await query
@@ -758,10 +770,13 @@ async function executeHeadcountRequests(
         query = query.eq("id", requestId);
       }
       if (statusFilter) {
-        query = query.ilike("status", `%${statusFilter}%`);
+        const safeStatus = escapeIlikePattern(statusFilter);
+        if (safeStatus) {
+          query = query.ilike("status", `%${safeStatus}%`);
+        }
       }
       if (branchFilter) {
-        const cleanBranch = sanitizeOrTerm(branchFilter);
+        const cleanBranch = sanitizeIlikeOrTerm(branchFilter);
         if (cleanBranch) {
           query = query.or(
             `store_name_snapshot.ilike.%${cleanBranch}%,account_name_snapshot.ilike.%${cleanBranch}%`
@@ -1088,12 +1103,14 @@ async function executeDraftHeadcountRequest(
       let resolvedPositionName = position ?? "General Staff";
 
       if (storeName) {
-        const clean = sanitizeOrTerm(storeName);
-        const { data: storeRows } = await supabase
-          .from("stores")
-          .select("id, store_name, account_id, accounts(id, account_name)")
-          .ilike("store_name", `%${clean}%`)
-          .limit(1);
+        const clean = escapeIlikePattern(storeName);
+        const { data: storeRows } = clean
+          ? await supabase
+              .from("stores")
+              .select("id, store_name, account_id, accounts(id, account_name)")
+              .ilike("store_name", `%${clean}%`)
+              .limit(1)
+          : { data: null };
 
         if (storeRows && storeRows.length > 0) {
           storeId = storeRows[0].id;
@@ -1105,12 +1122,14 @@ async function executeDraftHeadcountRequest(
       }
 
       if (position) {
-        const cleanPos = sanitizeOrTerm(position);
-        const { data: posRows } = await supabase
-          .from("positions")
-          .select("id, position_name")
-          .ilike("position_name", `%${cleanPos}%`)
-          .limit(1);
+        const cleanPos = escapeIlikePattern(position);
+        const { data: posRows } = cleanPos
+          ? await supabase
+              .from("positions")
+              .select("id, position_name")
+              .ilike("position_name", `%${cleanPos}%`)
+              .limit(1)
+          : { data: null };
 
         if (posRows && posRows.length > 0) {
           positionId = posRows[0].id;
@@ -1199,7 +1218,10 @@ async function executeDraftVacancyClosure(
 ) {
   try {
     return await executeWithTimeout(async () => {
-      const clean = sanitizeOrTerm(vcode);
+      const clean = escapeIlikePattern(vcode);
+      if (!clean) {
+        return { error: `Vacancy with code "${vcode}" was not found.` };
+      }
       const { data: vacRows } = await supabase
         .from("vw_vacancy_list")
         .select("id, vcode, position_title, store_name, status")
@@ -1284,7 +1306,10 @@ async function executeInspectSlot(
       if (slotId) {
         query = query.eq("id", slotId);
       } else if (slotCode) {
-        const clean = sanitizeOrTerm(slotCode);
+        const clean = escapeIlikePattern(slotCode);
+        if (!clean) {
+          return { error: "Please provide a valid slotCode or slotId to inspect." };
+        }
         query = query.ilike("legacy_vcode", `%${clean}%`);
       } else {
         return { error: "Please provide a slotCode or slotId to inspect." };
@@ -1341,11 +1366,14 @@ async function executeInspectSlot(
       } | null = null;
 
       if (slot.slot_status === "pipeline" || slot.slot_status === "hr_processing") {
-        const { data: appRows } = await supabase
-          .from("applicants")
-          .select("full_name, stage, contact_number")
-          .ilike("target_slot_code", `%${slot.legacy_vcode}%`)
-          .limit(1);
+        const safeVcode = escapeIlikePattern(slot.legacy_vcode);
+        const { data: appRows } = safeVcode
+          ? await supabase
+              .from("applicants")
+              .select("full_name, stage, contact_number")
+              .ilike("target_slot_code", `%${safeVcode}%`)
+              .limit(1)
+          : { data: null };
 
         if (appRows && appRows.length > 0) {
           candidate = {
@@ -1468,12 +1496,14 @@ async function executeInspectStoreRoster(
 
       // 1. Resolve store if storeName is provided
       if (!resolvedStoreId && storeName) {
-        const cleanStore = sanitizeOrTerm(storeName);
-        const { data: storeRows } = await supabase
-          .from("stores")
-          .select("id, store_name, account_id, accounts(id, account_name)")
-          .ilike("store_name", `%${cleanStore}%`)
-          .limit(1);
+        const cleanStore = escapeIlikePattern(storeName);
+        const { data: storeRows } = cleanStore
+          ? await supabase
+              .from("stores")
+              .select("id, store_name, account_id, accounts(id, account_name)")
+              .ilike("store_name", `%${cleanStore}%`)
+              .limit(1)
+          : { data: null };
 
         if (storeRows && storeRows.length > 0) {
           resolvedStoreId = storeRows[0].id;
@@ -1496,8 +1526,10 @@ async function executeInspectStoreRoster(
       if (resolvedStoreId) {
         plantillaQuery = plantillaQuery.eq("store_id", resolvedStoreId);
       } else if (resolvedStoreName) {
-        const clean = sanitizeOrTerm(resolvedStoreName);
-        plantillaQuery = plantillaQuery.ilike("store_name", `%${clean}%`);
+        const clean = escapeIlikePattern(resolvedStoreName);
+        if (clean) {
+          plantillaQuery = plantillaQuery.ilike("store_name", `%${clean}%`);
+        }
       }
 
       const { data: occupants, error: occError } = await plantillaQuery
@@ -1535,7 +1567,10 @@ async function executeInspectStoreRoster(
           .eq("status", "Open");
 
         if (resolvedStoreName) {
-          vacQuery = vacQuery.ilike("store_name", `%${sanitizeOrTerm(resolvedStoreName)}%`);
+          const safeVacStore = escapeIlikePattern(resolvedStoreName);
+          if (safeVacStore) {
+            vacQuery = vacQuery.ilike("store_name", `%${safeVacStore}%`);
+          }
         }
         const { data: vacs } = await vacQuery;
         openVacanciesCount = vacs?.length ?? 0;
@@ -1604,12 +1639,14 @@ async function executeSlotAuditHistory(
 
       // If slotCode given, resolve slotId from plantilla_slots
       if (!targetSlotId && slotCode) {
-        const clean = sanitizeOrTerm(slotCode);
-        const { data: slotRows } = await supabase
-          .from("plantilla_slots")
-          .select("id, legacy_vcode")
-          .ilike("legacy_vcode", `%${clean}%`)
-          .limit(1);
+        const clean = escapeIlikePattern(slotCode);
+        const { data: slotRows } = clean
+          ? await supabase
+              .from("plantilla_slots")
+              .select("id, legacy_vcode")
+              .ilike("legacy_vcode", `%${clean}%`)
+              .limit(1)
+          : { data: null };
 
         if (slotRows && slotRows.length > 0) {
           targetSlotId = slotRows[0].id;
@@ -2488,8 +2525,8 @@ export async function POST(req: Request) {
     );
   }
 
-  // 1. Sliding-Window Rate Limiter Guard (Anti-Spam / Anti-Abuse)
-  const rateLimitResult = checkRateLimit(user.id);
+  // 1. Sliding-Window Rate Limiter Guard (Durable DB-backed + in-memory fail-safe)
+  const rateLimitResult = await checkRateLimit(supabase, user.id);
   if (!rateLimitResult.allowed) {
     return new Response(
       JSON.stringify({
@@ -2508,20 +2545,40 @@ export async function POST(req: Request) {
 
   try {
     const rawBody = await req.json();
+    const OhmniTextPartSchema = z
+      .object({
+        type: z.literal("text"),
+        text: z.string().max(12000),
+      })
+      .strict();
+
+    const OhmniMessageSchema = z
+      .object({
+        id: z.string().max(128).optional(),
+        role: z.enum(["user", "assistant"]),
+        parts: z.array(OhmniTextPartSchema).max(20).optional(),
+        content: z.string().max(12000).optional(),
+      })
+      .refine(
+        (m) =>
+          (Array.isArray(m.parts) && m.parts.length > 0) ||
+          typeof m.content === "string",
+        { message: "Message must contain text parts or content." }
+      );
+
+    const OhmniActiveContextSchema = z
+      .object({
+        route: z.string().max(120).optional(),
+        storeName: z.string().max(120).optional(),
+        accountName: z.string().max(120).optional(),
+        vcode: z.string().max(60).optional(),
+      })
+      .optional();
+
     const OhmniRequestSchema = z.object({
-      messages: z
-        .array(
-          z
-            .object({
-              role: z.enum(["system", "user", "assistant"]),
-              parts: z.array(z.record(z.string(), z.unknown())).optional(),
-              content: z.string().optional(),
-            })
-            .passthrough()
-        )
-        .min(1),
+      messages: z.array(OhmniMessageSchema).min(1).max(30),
       stream: z.boolean().optional().default(true),
-      activeContext: z.record(z.string(), z.unknown()).optional(),
+      activeContext: OhmniActiveContextSchema,
     });
     const parsedBody = OhmniRequestSchema.safeParse(rawBody);
     if (!parsedBody.success) {
@@ -2556,6 +2613,16 @@ export async function POST(req: Request) {
             .map((p: any) => p.text)
             .join(" ")
         : "";
+
+    if (!lastUserMessage || !promptText.trim()) {
+      return new Response(
+        JSON.stringify({ error: "Invalid request payload." }),
+        {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+    }
 
     // 3. Max Prompt Length Guard (Prompt Flood Defense — single message + aggregate history)
     const MAX_TOTAL_HISTORY_CHARS = MAX_PROMPT_CHARS * MAX_HISTORY_MESSAGES;

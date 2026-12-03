@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import {
   DM_Sans,
   DM_Mono,
@@ -65,33 +66,7 @@ export default function RootLayout({
       className={`h-full antialiased ${dmSans.variable} ${dmMono.variable} ${inter.variable} ${geistSans.variable} ${jetbrainsMono.variable} ${robotoMono.variable}`}
     >
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  var stored = localStorage.getItem('ohmployee_theme_mode');
-                  var storedFont = localStorage.getItem('ohm_font_preference') || 'Inter';
-                  var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                  var theme = stored || 'light';
-                  var isDark = theme === 'dark' || (theme === 'system' && prefersDark);
-                  var root = document.documentElement;
-                  root.setAttribute('data-theme', theme);
-                  root.setAttribute('data-resolved-theme', isDark ? 'dark' : 'light');
-                  root.style.colorScheme = isDark ? 'dark' : 'light';
-                  root.setAttribute('data-font', storedFont);
-                  if (isDark) {
-                    root.classList.add('dark');
-                    root.classList.remove('light');
-                  } else {
-                    root.classList.add('light');
-                    root.classList.remove('dark');
-                  }
-                } catch (e) {}
-              })();
-            `,
-          }}
-        />
+        <Script src="/scripts/theme-init.js" strategy="beforeInteractive" />
       </head>
       <body className="min-h-full flex flex-col">
         <Providers>{children}</Providers>
