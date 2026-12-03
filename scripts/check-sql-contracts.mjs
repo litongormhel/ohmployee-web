@@ -1778,6 +1778,47 @@ function main() {
     }
   }
 
+  // N. Live integrity sweep contract (checks 1a-3b in scripts/integrity/sweep.sql).
+  //    CI has no DB credentials, so we statically guarantee the sweep stays runnable:
+  //    the file must keep all 9 check ids, and every table/column it reads must exist.
+  {
+    const sweepFile = path.join(ROOT, "scripts", "integrity", "sweep.sql");
+    if (!fs.existsSync(sweepFile)) {
+      violations.push("[Integrity Sweep] scripts/integrity/sweep.sql is missing.");
+    } else {
+      const sweepSql = fs.readFileSync(sweepFile, "utf8");
+      for (const id of ["1a", "1b", "1c", "1d", "2a", "2b", "2c", "3a", "3b"]) {
+        if (!new RegExp(`'${id}'`).test(sweepSql)) {
+          violations.push(`[Integrity Sweep] sweep.sql is missing check '${id}'.`);
+        }
+      }
+      if (/\b(insert|update|delete|drop|alter|truncate|create)\b/i.test(stripSqlComments(sweepSql))) {
+        violations.push("[Integrity Sweep] sweep.sql must remain strictly read-only (SELECT only).");
+      }
+    }
+    const SWEEP_COLUMNS = {
+      cencom_weekly_snapshots: ["snapshot_type", "snapshot_date", "group_id"],
+      groups: ["id"],
+      announcement_acknowledgements: ["user_id", "announcement_id"],
+      users_profile: ["id", "is_active"],
+      announcements: ["id"],
+      hr_emploc_correction_attachments: ["hr_emploc_id", "is_deleted", "deleted_at"],
+      hr_emploc: ["id", "deleted_at", "is_archived", "hr_status", "status"],
+    };
+    for (const [tbl, cols] of Object.entries(SWEEP_COLUMNS)) {
+      const colSet = allTables.get(tbl);
+      if (!colSet) {
+        violations.push(`[Integrity Sweep] Table public.${tbl} not found in migrations.`);
+        continue;
+      }
+      for (const col of cols) {
+        if (!colSet.has(col)) {
+          violations.push(`[Integrity Sweep] Column public.${tbl}.${col} not found in migrations.`);
+        }
+      }
+    }
+  }
+
   if (violations.length > 0) {
     console.error("\n======================================================================");
     console.error("  [SQL CONTRACT & ANTI-REGRESSION GATE FAILED]");
