@@ -1,3 +1,13 @@
+## ohm#web-dashboard-hero-light-theme-tokens — 2026-12-03
+- **Branch & ADR Basis:** `main` | ADR basis: `00_core_invariants.md` (`7ed2e40`) + `06_dashboard_cencom.md` (`0eb4407`) (`ADR_MIRROR_STATUS: FRESH`).
+- **Scope:** Replace hardcoded Mobile dark-navy background (`from-[#0E2C5C] to-[#0A2349] text-white`) on Web MFR Hero Cards with theme-aware semantic tokens so Light Mode and Obsidian Dark Mode both render natively.
+- **Files Changed:**
+  - `src/components/dashboard/data_team/ExecutiveHeroCard.tsx`
+  - `src/components/dashboard/operations/OperationsHeroCard.tsx`
+  - `.ai/briefing.md`, `.ai/handoff.md`, `.ai/current_state.md`, `.ai/archive/current_state_2026-12.md`, `docs/state/dashboard_state.md`
+- **Verification:** `npm run check:adr` (`FRESH`), `npx tsc --noEmit` (0 errors), targeted `npx eslint` on both hero components (0 errors, 0 warnings), `npm run check:secrets` (`OK`). Zero DB migrations.
+- **Follow-ups:** None.
+
 ## ohm#web-dashboard-activity-header-polish — 2026-12-03
 - **Branch & ADR Basis:** `main` | ADR basis: `00_core_invariants.md` (`7ed2e40`) + `06_dashboard_cencom.md` (`0eb4407`) (`ADR_MIRROR_STATUS: FRESH`).
 - **Scope:** Root-cause & fix missing Recent Activity on Dashboard, collapse empty AnnouncementBannerStrip state to `+ New Announcement` only, and remove redundant SA/HA Command Center `<header>` card while preserving `ScopeDropdown`.
