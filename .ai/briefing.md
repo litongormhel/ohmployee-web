@@ -46,7 +46,7 @@ Whenever there are migrations to be pushed or applied to Production (`rwxelulyap
 - NEVER show both commands together in the same response so the user can easily copy and paste with zero edits.
   - Web prod push command:
     ```powershell
-    npx supabase link --project-ref rwxelulyapjgaarlwkus; npx supabase db push --include-all --yes; npx supabase link --project-ref qqiiznmqxfoamqytjica
+    npx supabase link --project-ref rwxelulyapjgaarlwkus; npx supabase db push --remote --include-all --yes; npx supabase link --project-ref qqiiznmqxfoamqytjica
     ```
 
 ### No Silent Catch & PostgREST Column Guard (`src/lib/queries/*.ts`)
