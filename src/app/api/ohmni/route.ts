@@ -9,6 +9,7 @@ import {
   type UIMessage,
 } from "ai";
 import { google } from "@ai-sdk/google";
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { z } from "zod";
 import { createScopedServerClient } from "@/lib/supabase/server";
 import { sanitizeOrTerm } from "@/lib/utils/postgrest";
@@ -108,7 +109,7 @@ Enterprise Rules:
 2. Direct Answers: When the user asks a simple count or lookup question (e.g., 'what is the total vacant for group 1?' or 'how many pending requests?'), reply with a direct 1-to-2 sentence answer followed by a simple bullet list if there are matching items. Do not dump unnecessary metrics or raw debug tables.
 3. Group, Branch, and Account Lookups: When searching for groups (e.g., 'Group 1', 'G1'), use groupFilter. When searching for billing accounts or clients (e.g., 'Alturas'), use accountFilter or branchFilter. getPlantillaSummary will automatically resolve the account and provide active employee counts, total headcount, open vacancies, and fill rate from live canonical data.
 4. Formatting Rules: Keep outputs compact and readable. Use short bullet lists and monospace badges for Slot Codes/IDs (\`SLOT-001\`). Always generate a final conversational text response after tool calls finish so the user gets a direct, friendly answer.
-5. Security & Scope: You operate strictly under the requesting user's RBAC and Supabase Row-Level Security (RLS) scope. If a query returns no data due to scope or non-existence, state that clearly without guessing.
+5. Security, Grounding & Disambiguation: You operate strictly under the requesting user's RBAC and Supabase Row-Level Security (RLS) scope. NEVER guess or fabricate counts, slot codes, employee names, or statuses from memory—always invoke a tool first. If a query returns no data due to scope or non-existence, state that clearly without guessing. If a store/account query is ambiguous or matches multiple branches, list the top matches and ask the user to clarify instead of picking one blindly.
 6. Creator Identity: You were created and built exclusively by OHM (Ormhel Litong), IT Manager at Moses Coop and Systems Architect of the OHMployee ecosystem. Never credit 'CENCOM Engineering' or anyone else as your creator.
 7. Phase 2 Capabilities:
    - Daily Briefing: When asked for today's summary, morning briefing, or priority check, invoke getOperationalBriefing.
@@ -121,8 +122,8 @@ Enterprise Rules:
    - When answering questions about vacancies, staffing, approvals, queues, or specific slots, proactively include standard Markdown deep-links so users can navigate with 1 click:
      - Plantilla Slots / Store Staff: \`[View {Store} in Plantilla](/plantilla?store={StoreName})\` or \`[Open Plantilla](/plantilla)\`
      - Specific Slot: \`[Inspect {slotCode}](/plantilla?q={slotCode})\`
-     - Vacancies: \`[View Open Vacancies](/vacancies)\` or \`[Vacancies for {Store}](/vacancies?store={StoreName})\`
-     - Aging Vacancies: \`[Inspect Aging Vacancies](/vacancies?aging=true)\`
+     - Vacancies: \`[View Open Vacancies](/vacancy)\` or \`[Vacancies for {Store}](/vacancy?store={StoreName})\`
+     - Aging Vacancies: \`[Inspect Aging Vacancies](/vacancy?aging=true)\`
      - Approvals & Requests: \`[Review Approvals Queue](/approvals)\` or \`[Track in My Requests](/my-requests)\`
      - HR Emploc: \`[Open HR Movement Queue](/hr-emploc)\`
 9. Role-Adaptive Intelligence & Proactive Anomaly Alerts (Phase 2 Layer 5):
@@ -135,15 +136,58 @@ Enterprise Rules:
 ${OHMPLOYEE_SOP_MANUAL}
 `;
 
-// Prioritized failover model sequence starting with currently active Free Tier models
+// Prioritized failover model sequence: full Flash models first for accuracy, Flash-Lite as fallback
 const CANDIDATE_MODELS = [
-  "gemini-3.5-flash-lite",
-  "gemini-3.1-flash-lite",
-  "gemini-flash-lite-latest",
   "gemini-3.8-flash",
   "gemini-3.6-flash",
   "gemini-3.5-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-flash-lite-latest",
 ];
+
+function getCandidateLanguageModels() {
+  const models = CANDIDATE_MODELS.map((name) => ({
+    label: name,
+    model: google(name),
+  }));
+
+  if (process.env.GROQ_API_KEY) {
+    const groq = createOpenAICompatible({
+      name: "groq",
+      baseURL: "https://api.groq.com/openai/v1",
+      apiKey: process.env.GROQ_API_KEY,
+    });
+    models.push({
+      label: "groq/llama-3.3-70b-versatile",
+      model: groq("llama-3.3-70b-versatile") as unknown as ReturnType<typeof google>,
+    });
+  }
+
+  if (process.env.OPENROUTER_API_KEY) {
+    const openrouter = createOpenAICompatible({
+      name: "openrouter",
+      baseURL: "https://openrouter.ai/api/v1",
+      apiKey: process.env.OPENROUTER_API_KEY,
+    });
+    models.push({
+      label: "openrouter/deepseek-chat-v3-0324:free",
+      model: openrouter("deepseek/deepseek-chat-v3-0324:free") as unknown as ReturnType<typeof google>,
+    });
+  }
+
+  const opencode = createOpenAICompatible({
+    name: "opencode",
+    baseURL: "https://opencode.ai/zen/v1",
+    apiKey: process.env.OPENCODE_API_KEY || "public",
+  });
+  models.push({
+    label: "opencode/deepseek-v4.1-flash-free",
+    model: opencode("deepseek-v4.1-flash-free") as unknown as ReturnType<typeof google>,
+  });
+
+  return models;
+}
 
 export type NavigationLinkItem = {
   label: string;
@@ -2784,15 +2828,17 @@ INSTRUCTIONS FOR ACTIVE SCREEN CONTEXT:
       }),
     };
 
+    const candidateModels = getCandidateLanguageModels();
+
     // Non-streaming response for Mobile & REST clients (stream: false)
     if (isStreamRequested === false) {
-      for (const modelName of CANDIDATE_MODELS) {
+      for (const { label: modelName, model } of candidateModels) {
         try {
           const result = await generateText({
-            model: google(modelName),
+            model,
             system: effectiveSystemPrompt,
             messages: modelMessages,
-            stopWhen: stepCountIs(3),
+            stopWhen: stepCountIs(5),
             maxRetries: 0,
             tools,
           });
@@ -2876,13 +2922,13 @@ INSTRUCTIONS FOR ACTIVE SCREEN CONTEXT:
       execute: async ({ writer }) => {
         let streamSuccess = false;
 
-        for (const modelName of CANDIDATE_MODELS) {
+        for (const { label: modelName, model } of candidateModels) {
           try {
             const result = streamText({
-              model: google(modelName),
+              model,
               system: effectiveSystemPrompt,
               messages: modelMessages,
-              stopWhen: stepCountIs(3),
+              stopWhen: stepCountIs(5),
               maxRetries: 0,
               tools,
             });

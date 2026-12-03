@@ -28,6 +28,8 @@ import {
   Clock,
   FileText,
   AlertTriangle,
+  ThumbsUp,
+  ThumbsDown,
 } from "lucide-react";
 
 type OhmniDrawerProps = {
@@ -386,12 +388,6 @@ function ToolOutputFallbackView({
   return (
     <div className="space-y-2">
       {renderFallbackBody(output)}
-      {Array.isArray(output.navigationLinks) && output.navigationLinks.length > 0 && (
-        <SmartNavigationPills
-          links={output.navigationLinks as NavigationLinkItem[]}
-          onNavigate={onNavigate}
-        />
-      )}
     </div>
   );
 }
@@ -1320,6 +1316,7 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
 
   // In-flight and completed interactive action draft states (Phase 2 Layer 2)
   const [submittingDrafts, setSubmittingDrafts] = useState<Record<string, boolean>>({});
+  const [feedbackByMsg, setFeedbackByMsg] = useState<Record<string, "up" | "down">>({});
   const [submittedDrafts, setSubmittedDrafts] = useState<
     Record<
       string,
@@ -1848,38 +1845,6 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
                             />
                           )}
 
-                        {/* Smart Navigation Quick Jump Pills (Phase 2 Layer 4) */}
-                        {hasNonEmptyText && !isLoading && (() => {
-                          const navLinks: NavigationLinkItem[] = [];
-                          for (const tp of toolParts) {
-                            const out = getToolOutputPayload(tp);
-                            if (out && Array.isArray(out.navigationLinks)) {
-                              navLinks.push(...(out.navigationLinks as NavigationLinkItem[]));
-                            }
-                          }
-                          for (const tp of textParts) {
-                            const matches = Array.from(tp.text.matchAll(/\[([^\]]+)\]\((\/[^)]+)\)/g));
-                            for (const match of matches) {
-                              navLinks.push({
-                                label: match[1],
-                                path: match[2],
-                                module: match[2].includes("plantilla")
-                                  ? "plantilla"
-                                  : match[2].includes("vacanc")
-                                  ? "vacancies"
-                                  : match[2].includes("approval")
-                                  ? "approvals"
-                                  : match[2].includes("request")
-                                  ? "my-requests"
-                                  : match[2].includes("emploc")
-                                  ? "hr-emploc"
-                                  : "general",
-                              });
-                            }
-                          }
-                          return <SmartNavigationPills links={navLinks} onNavigate={handleNavigate} />;
-                        })()}
-
                         {/* Loading State while stream is in flight */}
                         {!hasNonEmptyText && isLoading && (
                           <div className="flex items-center gap-2 text-text-muted py-1">
@@ -1890,6 +1855,51 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
                             <span className="text-xs italic text-text-muted">
                               Thinking.....
                             </span>
+                          </div>
+                        )}
+
+                        {/* Compact Feedback Loop (👍 / 👎) */}
+                        {!isLoading && (hasNonEmptyText || nonActionToolParts.length > 0) && (
+                          <div className="flex items-center gap-1 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setFeedbackByMsg((prev) => ({ ...prev, [m.id]: "up" }));
+                                console.info("[OHMni Feedback]", { messageId: m.id, rating: "up" });
+                              }}
+                              title="Helpful response"
+                              className={`p-1 rounded-md transition-colors ${
+                                feedbackByMsg[m.id] === "up"
+                                  ? "text-emerald-500 bg-emerald-500/10"
+                                  : "text-text-muted/60 hover:text-text-main hover:bg-surface-hover"
+                              }`}
+                            >
+                              <ThumbsUp size={12} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setFeedbackByMsg((prev) => ({ ...prev, [m.id]: "down" }));
+                                console.warn("[OHMni Feedback]", {
+                                  messageId: m.id,
+                                  rating: "down",
+                                  preview: textParts.map((t) => t.text).join(" ").slice(0, 200),
+                                });
+                              }}
+                              title="Report inaccurate response"
+                              className={`p-1 rounded-md transition-colors ${
+                                feedbackByMsg[m.id] === "down"
+                                  ? "text-rose-500 bg-rose-500/10"
+                                  : "text-text-muted/60 hover:text-text-main hover:bg-surface-hover"
+                              }`}
+                            >
+                              <ThumbsDown size={12} />
+                            </button>
+                            {feedbackByMsg[m.id] === "down" && (
+                              <span className="text-[11px] text-rose-500/80 ml-1">
+                                Thanks — flagged for review
+                              </span>
+                            )}
                           </div>
                         )}
                       </div>
