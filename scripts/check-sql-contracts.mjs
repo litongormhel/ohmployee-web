@@ -688,6 +688,48 @@ const RPC_INVARIANT_CONTRACTS = [
       },
     ],
   },
+  {
+    funcName: "trg_enforce_user_hierarchy",
+    module: "Security Wave 1 — users_profile Self-Update Guard",
+    requiredPatterns: [
+      { pattern: /\baccount_id\b/i, description: "Blocks self-update of users_profile.account_id" },
+      { pattern: /\bgroup_id\b/i, description: "Blocks self-update of users_profile.group_id" },
+      { pattern: /\bscope_type\b/i, description: "Blocks self-update of users_profile.scope_type" },
+      { pattern: /\bhrco_global_visibility\b/i, description: "Blocks self-update of users_profile.hrco_global_visibility" },
+      { pattern: /\barchived_at\b/i, description: "Blocks self-update of users_profile.archived_at" },
+      { pattern: /\barchived_by\b/i, description: "Blocks self-update of users_profile.archived_by" },
+    ],
+  },
+  {
+    funcName: "submit_headcount_amendment_request",
+    module: "Security Wave 1 — Quota Amendment UUID Scope & IDOR Guard",
+    requiredPatterns: [
+      { pattern: /get_my_allowed_account_ids\s*\(/i, description: "Uses uuid[] get_my_allowed_account_ids() for v_account_id comparison" },
+      { pattern: /v_vacancy\.account_id/i, description: "Binds authoritative account_id from target vacancy" },
+    ],
+    forbiddenPatterns: [
+      {
+        pattern: /v_account_id\s*=\s*ANY\s*\(\s*public\.get_my_allowed_accounts\s*\(/i,
+        description: "Type mismatch comparing uuid v_account_id against text[] get_my_allowed_accounts()",
+      },
+    ],
+  },
+  {
+    funcName: "rpc_submit_vacancy_closure_request",
+    module: "Security Wave 1 — Vacancy Closure Auth & Scope Guard",
+    requiredPatterns: [
+      { pattern: /auth\.uid\(\)\s+is\s+null/i, description: "Enforces authenticated caller check" },
+      { pattern: /get_my_allowed_account_ids\s*\(/i, description: "Enforces account-scope validation on target vacancy" },
+      { pattern: /get_my_profile_id\s*\(/i, description: "Derives requested_by_user_id from caller profile instead of trusting caller parameter" },
+    ],
+  },
+  {
+    funcName: "log_import_commit_failure",
+    module: "Security Wave 1 — Import Commit Failure RBAC Guard",
+    requiredPatterns: [
+      { pattern: /fn_can_approve_plantilla_import\s*\(/i, description: "Enforces Head Admin / Super Admin import approval authority" },
+    ],
+  },
 ];
 
 // Core tables whose DML columns are strictly enforced across all latest RPCs
@@ -863,6 +905,289 @@ function main() {
       if (updated !== original) {
         fs.writeFileSync(fullPath, updated, "utf8");
         console.log(`[sql-guard] Auto-wrapped bare auth.uid()/auth.role() in ${file} for RLS initPlan.`);
+      }
+    }
+  }
+
+  // 7. Security Anti-Regression Gate: Protected Views MUST stay security_invoker = true & no anon SELECT
+  {
+    const PROTECTED_VIEWS = [
+      "vw_vacancy_list",
+      "v_plantilla_safe",
+      "vw_vacancy_detail",
+      "v_dashboard_hrco_breakdown",
+      "headcount_summary",
+      "v_workforce_pool_employees",
+      "v_workforce_store_temporary_coverage",
+      "v_vacancy_deployment_indicators",
+      "vw_applicant_funnel",
+      "v_coverage_applicant_store_footprint",
+    ];
+    const viewState = new Map(
+      PROTECTED_VIEWS.map((v) => [v, { invoker: false, anonSelect: false, lastFile: null }])
+    );
+
+    for (const { file, fullPath } of migrationEntries) {
+      const clean = stripSqlComments(fs.readFileSync(fullPath, "utf-8"));
+      const events = [];
+
+      const createViewRe =
+        /create\s+(?:or\s+replace\s+)?view\s+(?:"?public"?\.)?"?([a-zA-Z0-9_]+)"?(\s+with\s*\([^)]*\))?\s+as\b/gi;
+      let m;
+      while ((m = createViewRe.exec(clean)) !== null) {
+        events.push({
+          idx: m.index,
+          type: "create",
+          name: m[1].toLowerCase(),
+          invoker: /security_invoker\s*=\s*true/i.test(m[2] || ""),
+        });
+      }
+
+      const dropViewRe =
+        /drop\s+view\s+(?:if\s+exists\s+)?(?:"?public"?\.)?"?([a-zA-Z0-9_]+)"?\b/gi;
+      while ((m = dropViewRe.exec(clean)) !== null) {
+        events.push({
+          idx: m.index,
+          type: "drop_view",
+          name: m[1].toLowerCase(),
+        });
+      }
+
+      const alterViewRe =
+        /alter\s+view\s+(?:if\s+exists\s+)?(?:"?public"?\.)?"?([a-zA-Z0-9_]+)"?\s+set\s*\(\s*security_invoker\s*=\s*(true|false)\s*\)/gi;
+      while ((m = alterViewRe.exec(clean)) !== null) {
+        events.push({
+          idx: m.index,
+          type: "alter",
+          name: m[1].toLowerCase(),
+          invoker: m[2].toLowerCase() === "true",
+        });
+      }
+
+      const grantViewRe =
+        /grant\s+[^;]*\bselect\b[^;]*\bon\s+(?:table\s+)?(?:"?public"?\.)?"?([a-zA-Z0-9_]+)"?\s+to\s+([^;]+);/gi;
+      while ((m = grantViewRe.exec(clean)) !== null) {
+        if (/\banon\b/i.test(m[2])) {
+          events.push({ idx: m.index, type: "grant_anon", name: m[1].toLowerCase() });
+        }
+      }
+
+      const revokeViewRe =
+        /revoke\s+[^;]*\b(?:select|all)\b[^;]*\bon\s+(?:table\s+)?(?:"?public"?\.)?"?([a-zA-Z0-9_]+)"?\s+from\s+([^;]+);/gi;
+      while ((m = revokeViewRe.exec(clean)) !== null) {
+        if (/\banon\b/i.test(m[2]) || /\bpublic\b/i.test(m[2])) {
+          events.push({ idx: m.index, type: "revoke_anon", name: m[1].toLowerCase() });
+        }
+      }
+
+      events.sort((a, b) => a.idx - b.idx);
+      for (const ev of events) {
+        const st = viewState.get(ev.name);
+        if (!st) continue;
+        if (ev.type === "create" || ev.type === "alter") {
+          st.invoker = ev.invoker;
+          st.lastFile = file;
+        } else if (ev.type === "drop_view") {
+          st.invoker = false;
+          st.anonSelect = false;
+          st.lastFile = file;
+        } else if (ev.type === "grant_anon") {
+          st.anonSelect = true;
+          st.lastFile = file;
+        } else if (ev.type === "revoke_anon") {
+          st.anonSelect = false;
+          st.lastFile = file;
+        }
+      }
+
+      // Forward guard for new migrations (> 20262701000053_): every CREATE OR REPLACE VIEW must enforce security_invoker = true
+      if (file > "20262701000053_") {
+        const localViewFinal = new Map();
+        for (const ev of events) {
+          if (ev.type === "create" || ev.type === "alter") {
+            localViewFinal.set(ev.name, ev.invoker);
+          }
+        }
+        for (const [vName, isInvoker] of localViewFinal.entries()) {
+          if (!isInvoker) {
+            violations.push(
+              `[${file}] View "public.${vName}" created/replaced without security_invoker = true (use WITH (security_invoker = true) or ALTER VIEW ... SET (security_invoker = true)).`
+            );
+          }
+        }
+      }
+    }
+
+    for (const [vName, st] of viewState.entries()) {
+      if (!st.invoker) {
+        violations.push(
+          `[${st.lastFile || "migrations"}] Security regression: protected view "public.${vName}" does not have security_invoker = true in its latest migration state.`
+        );
+      }
+      if (st.anonSelect) {
+        violations.push(
+          `[${st.lastFile || "migrations"}] Security regression: protected view "public.${vName}" has SELECT granted to anon.`
+        );
+      }
+    }
+  }
+
+  // 8. Security Anti-Regression Gate: SECURITY DEFINER REVOKE FROM PUBLIC, anon Lock
+  {
+    const SERVICE_ROLE_ONLY_RPCS = new Set([
+      "fn_amr_execute_transfer",
+      "fn_amr_execute_swap",
+      "fn_amr_release_reservation",
+      "create_workforce_notification",
+      "get_workforce_push_payload",
+      "record_push_dispatch_attempt",
+      "enqueue_hr_emploc_docs_cleanup",
+      "process_storage_cleanup_queue",
+    ]);
+    const AUTH_ONLY_RPCS = new Set([
+      "submit_headcount_amendment_request",
+      "rpc_submit_vacancy_closure_request",
+      "log_import_commit_failure",
+      "get_plantilla_timeline",
+    ]);
+    const DROPPED_RPCS = new Set(["resign_plantilla_employee"]);
+    const PUBLIC_SECURITY_DEFINER_ALLOWLIST = new Set([
+      "get_request_account_signup_options",
+      "fn_check_governance_control",
+    ]);
+
+    const rpcPrivState = new Map();
+    const ensureRpc = (name) => {
+      if (!rpcPrivState.has(name)) {
+        rpcPrivState.set(name, {
+          exists: false,
+          revokedPublic: false,
+          revokedAnon: false,
+          revokedAuth: false,
+          lastFile: null,
+        });
+      }
+      return rpcPrivState.get(name);
+    };
+
+    for (const { file, fullPath } of migrationEntries) {
+      const clean = stripSqlComments(fs.readFileSync(fullPath, "utf-8"));
+      const events = [];
+
+      const createFnRe =
+        /create\s+(?:or\s+replace\s+)?function\s+(?:"?public"?\.)?"?([a-zA-Z0-9_]+)"?\s*\(([\s\S]*?)\)\s*returns\s+([a-zA-Z0-9_\s[\]()."]+?)(?=\s+language\b|\s+as\b)/gi;
+      let m;
+      while ((m = createFnRe.exec(clean)) !== null) {
+        const headerTail = clean.slice(m.index, Math.min(clean.length, m.index + 800));
+        const isSecDef = /\bsecurity\s+definer\b/i.test(headerTail.split(/\bas\s+\$/i)[0] || headerTail);
+        const isTrigger = /^\s*trigger\b/i.test(m[3]);
+        events.push({
+          idx: m.index,
+          type: "create",
+          name: m[1].toLowerCase(),
+          isSecDef,
+          isTrigger,
+        });
+      }
+
+      const dropFnRe =
+        /drop\s+function\s+(?:if\s+exists\s+)?(?:"?public"?\.)?"?([a-zA-Z0-9_]+)"?\s*\(/gi;
+      while ((m = dropFnRe.exec(clean)) !== null) {
+        events.push({ idx: m.index, type: "drop", name: m[1].toLowerCase() });
+      }
+
+      const revokeFnRe =
+        /revoke\s+(?:all|execute)\s+on\s+function\s+(?:"?public"?\.)?"?([a-zA-Z0-9_]+)"?\s*\([^)]*\)\s+from\s+([^;]+);/gi;
+      while ((m = revokeFnRe.exec(clean)) !== null) {
+        events.push({
+          idx: m.index,
+          type: "revoke",
+          name: m[1].toLowerCase(),
+          roles: m[2].toLowerCase(),
+        });
+      }
+
+      const grantFnRe =
+        /grant\s+(?:all|execute)\s+on\s+function\s+(?:"?public"?\.)?"?([a-zA-Z0-9_]+)"?\s*\([^)]*\)\s+to\s+([^;]+);/gi;
+      while ((m = grantFnRe.exec(clean)) !== null) {
+        events.push({
+          idx: m.index,
+          type: "grant",
+          name: m[1].toLowerCase(),
+          roles: m[2].toLowerCase(),
+        });
+      }
+
+      events.sort((a, b) => a.idx - b.idx);
+      const localSecDefCreated = new Set();
+      const localRevokedPublic = new Set();
+
+      for (const ev of events) {
+        const st = ensureRpc(ev.name);
+        if (ev.type === "create") {
+          st.exists = true;
+          st.lastFile = file;
+          if (file > "20262701000053_" && ev.isSecDef && !ev.isTrigger) {
+            localSecDefCreated.add(ev.name);
+          }
+        } else if (ev.type === "drop") {
+          st.exists = false;
+          st.lastFile = file;
+        } else if (ev.type === "revoke") {
+          if (/\bpublic\b/.test(ev.roles)) {
+            st.revokedPublic = true;
+            localRevokedPublic.add(ev.name);
+          }
+          if (/\banon\b/.test(ev.roles)) st.revokedAnon = true;
+          if (/\bauthenticated\b/.test(ev.roles)) st.revokedAuth = true;
+          st.lastFile = file;
+        } else if (ev.type === "grant") {
+          if (/\bpublic\b/.test(ev.roles)) st.revokedPublic = false;
+          if (/\banon\b/.test(ev.roles)) st.revokedAnon = false;
+          if (/\bauthenticated\b/.test(ev.roles)) st.revokedAuth = false;
+          st.lastFile = file;
+        }
+      }
+
+      // Forward guard for new migrations (> 20262701000053_): new SECURITY DEFINER non-trigger RPCs must REVOKE FROM PUBLIC
+      if (file > "20262701000053_") {
+        for (const fnName of localSecDefCreated) {
+          if (PUBLIC_SECURITY_DEFINER_ALLOWLIST.has(fnName)) continue;
+          if (!localRevokedPublic.has(fnName)) {
+            violations.push(
+              `[${file}] SECURITY DEFINER RPC "public.${fnName}" is missing an explicit "REVOKE ALL ON FUNCTION public.${fnName}(...) FROM PUBLIC, anon;" statement.`
+            );
+          }
+        }
+      }
+    }
+
+    for (const fnName of SERVICE_ROLE_ONLY_RPCS) {
+      const st = rpcPrivState.get(fnName);
+      if (!st || !st.exists) continue;
+      if (!st.revokedPublic || !st.revokedAnon || !st.revokedAuth) {
+        violations.push(
+          `[${st.lastFile}] Security regression: internal/service-role RPC "public.${fnName}" must remain revoked from PUBLIC, anon, and authenticated.`
+        );
+      }
+    }
+
+    for (const fnName of AUTH_ONLY_RPCS) {
+      const st = rpcPrivState.get(fnName);
+      if (!st || !st.exists) continue;
+      if (!st.revokedPublic || !st.revokedAnon) {
+        violations.push(
+          `[${st.lastFile}] Security regression: authenticated RPC "public.${fnName}" must remain revoked from PUBLIC and anon.`
+        );
+      }
+    }
+
+    for (const fnName of DROPPED_RPCS) {
+      const st = rpcPrivState.get(fnName);
+      if (st && st.exists) {
+        violations.push(
+          `[${st.lastFile}] Security regression: legacy unauthenticated RPC "public.${fnName}" must remain dropped.`
+        );
       }
     }
   }
