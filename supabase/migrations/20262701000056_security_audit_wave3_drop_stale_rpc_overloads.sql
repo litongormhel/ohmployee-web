@@ -128,7 +128,12 @@ GRANT EXECUTE ON FUNCTION public.create_deactivation_request(uuid, text) TO auth
 
 -- 2f. fn_can_review_coverage_request (drop stale 0-arg; keep 1-arg w/ DEFAULT NULL)
 DROP FUNCTION IF EXISTS public.fn_can_review_coverage_request();
-REVOKE ALL ON FUNCTION public.fn_can_review_coverage_request(uuid) FROM PUBLIC, anon, authenticated;
+DO $$
+BEGIN
+  IF to_regprocedure('public.fn_can_review_coverage_request(uuid)') IS NOT NULL THEN
+    REVOKE ALL ON FUNCTION public.fn_can_review_coverage_request(uuid) FROM PUBLIC, anon, authenticated;
+  END IF;
+END $$;
 
 -- 2g. grant_temp_permission_override (drop stale 6-arg w/ PUBLIC ACL; keep Wave 2 7-arg)
 DROP FUNCTION IF EXISTS public.grant_temp_permission_override(uuid, text[], timestamp with time zone, text, boolean, text);
