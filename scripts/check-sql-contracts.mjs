@@ -1819,6 +1819,49 @@ function main() {
     }
   }
 
+  // N+1. "More" module integrity audit contract (checks 4a-6b in scripts/integrity/more_audit.sql).
+  {
+    const moreFile = path.join(ROOT, "scripts", "integrity", "more_audit.sql");
+    if (!fs.existsSync(moreFile)) {
+      violations.push("[More Integrity Audit] scripts/integrity/more_audit.sql is missing.");
+    } else {
+      const moreSql = fs.readFileSync(moreFile, "utf8");
+      for (const id of ["4a", "4b", "4c", "4d", "4e", "4f", "4g", "4h", "5a", "5b", "5c", "5d", "5e", "5f", "6a", "6b"]) {
+        if (!new RegExp(`'${id}'`).test(moreSql)) {
+          violations.push(`[More Integrity Audit] more_audit.sql is missing check '${id}'.`);
+        }
+      }
+      if (/\b(insert|update|delete|drop|alter|truncate|create)\b/i.test(stripSqlComments(moreSql))) {
+        violations.push("[More Integrity Audit] more_audit.sql must remain strictly read-only (SELECT only).");
+      }
+    }
+    const MORE_COLUMNS = {
+      users_profile: ["id", "auth_user_id", "role_id", "role", "is_active"],
+      roles: ["id", "role_name"],
+      user_scopes: ["user_id", "group_id", "account_id", "is_active", "temp_override_id"],
+      temp_permission_overrides: ["is_active", "revoked_at", "expires_at"],
+      acting_sessions: ["user_id", "is_active", "ended_at", "expires_at"],
+      account_requests: ["status", "auth_user_id"],
+      groups: ["group_code", "is_archived"],
+      accounts: ["group_id", "is_active", "is_archived", "om_user_id", "atl_user_id", "hrco_user_id"],
+      stores: ["account_id", "group_id", "is_active", "is_archived", "om_user_id", "hrco_user_id"],
+      mika_import_logs: ["id"],
+      possible_ghost_employees: ["import_log_id", "resolved_at", "is_archived", "assigned_encoder_id"],
+    };
+    for (const [tbl, cols] of Object.entries(MORE_COLUMNS)) {
+      const colSet = allTables.get(tbl);
+      if (!colSet) {
+        violations.push(`[More Integrity Audit] Table public.${tbl} not found in migrations.`);
+        continue;
+      }
+      for (const col of cols) {
+        if (!colSet.has(col)) {
+          violations.push(`[More Integrity Audit] Column public.${tbl}.${col} not found in migrations.`);
+        }
+      }
+    }
+  }
+
   if (violations.length > 0) {
     console.error("\n======================================================================");
     console.error("  [SQL CONTRACT & ANTI-REGRESSION GATE FAILED]");
