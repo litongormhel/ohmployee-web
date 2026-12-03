@@ -6,8 +6,19 @@
 --  4c: user_scopes is_active sync with users_profile
 --  4f: temporary_overrides expiration cleanup
 --  4h: Stale account requests cleanup to Archived status
---  Future-proofing: trigger on users_profile to auto-sync user_scopes
 -- ============================================================
+
+-- Ensure temporary_overrides table exists (may be missing in older setups)
+CREATE TABLE IF NOT EXISTS public.temporary_overrides (
+  id uuid not null default gen_random_uuid(),
+  user_id uuid,
+  expires_at timestamp with time zone not null,
+  is_active boolean not null default true,
+  reason text,
+  created_at timestamp with time zone not null default now(),
+  updated_at timestamp with time zone not null default now(),
+  constraint temporary_overrides_pkey primary key (id)
+);
 
 -- 5e Fix: Inherit group_id from accounts for stores missing group_id
 UPDATE stores
