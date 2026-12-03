@@ -155,25 +155,19 @@ export async function approveAccountRequest(payload: ApproveAccountRequestPayloa
 
 export async function rejectAccountRequest(payload: RejectAccountRequestPayload): Promise<void> {
   const supabase = createClient();
-  const notes = payload.remarks ? `${payload.reason}\n\n${payload.remarks}` : payload.reason;
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const { error } = await supabase
-    .from("account_requests")
-    .update({
-      status: "rejected",
-      notes: notes,
-      rejection_reason: payload.reason,
-      reviewed_by: user?.id ?? null,
-      reviewed_at: new Date().toISOString(),
-      rejected_at: new Date().toISOString(),
-    })
-    .eq("id", payload.requestId);
+  const { error } = await supabase.rpc("reject_account_request_v2", {
+    p_request_id: payload.requestId,
+    p_reason: payload.reason,
+    p_remarks: payload.remarks ?? null,
+  });
 
   if (error) {
+    console.error("[PostgREST Schema Error]", {
+      rpc: "reject_account_request_v2",
+      requestId: payload.requestId,
+      error,
+    });
     throw new Error(error.message || "Failed to reject account request");
   }
 }

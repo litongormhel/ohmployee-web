@@ -702,15 +702,20 @@ const RPC_INVARIANT_CONTRACTS = [
   },
   {
     funcName: "submit_headcount_amendment_request",
-    module: "Security Wave 1 — Quota Amendment UUID Scope & IDOR Guard",
+    module: "Security Wave 1 & 2 — Quota Amendment UUID Scope, IDOR & Column Guard",
     requiredPatterns: [
       { pattern: /get_my_allowed_account_ids\s*\(/i, description: "Uses uuid[] get_my_allowed_account_ids() for v_account_id comparison" },
       { pattern: /v_vacancy\.account_id/i, description: "Binds authoritative account_id from target vacancy" },
+      { pattern: /v_vacancy\.employment_type/i, description: "Derives workforce_type from physical vacancies.employment_type column" },
     ],
     forbiddenPatterns: [
       {
         pattern: /v_account_id\s*=\s*ANY\s*\(\s*public\.get_my_allowed_accounts\s*\(/i,
         description: "Type mismatch comparing uuid v_account_id against text[] get_my_allowed_accounts()",
+      },
+      {
+        pattern: /v_vacancy\.workforce_type/i,
+        description: "Non-existent column vacancies.workforce_type (must derive from employment_type)",
       },
     ],
   },
@@ -728,6 +733,152 @@ const RPC_INVARIANT_CONTRACTS = [
     module: "Security Wave 1 — Import Commit Failure RBAC Guard",
     requiredPatterns: [
       { pattern: /fn_can_approve_plantilla_import\s*\(/i, description: "Enforces Head Admin / Super Admin import approval authority" },
+    ],
+  },
+  // ── Security Wave 2 — Concurrency, Quorum, Temp Override FK & Atomic Push Leases ──
+  {
+    funcName: "_assign_and_deploy_emploc_core",
+    module: "Security Wave 2 (High #14) — Emploc Deployment Slot Lock & Blocked Guard",
+    requiredPatterns: [
+      { pattern: /from\s+public\.plantilla_slots[\s\S]*for\s+update/i, description: "Locks target plantilla_slots row FOR UPDATE before plantilla insert" },
+      { pattern: /SLOT_TRANSITION_BLOCKED/i, description: "Raises on blocked fn_set_slot_status transition" },
+    ],
+  },
+  {
+    funcName: "assign_floating_employee_to_store",
+    module: "Security Wave 2 (High #14) — Floating Deployment Slot Enforcement",
+    requiredPatterns: [
+      { pattern: /for\s+update\s+skip\s+locked/i, description: "Uses FOR UPDATE SKIP LOCKED on open slot claim" },
+      { pattern: /NO_OPEN_SLOT/i, description: "Raises 22023 when stationary store has no available open slot" },
+    ],
+  },
+  {
+    funcName: "confirm_applicant_onboard",
+    module: "Security Wave 2 (High #14) — Vacancy, Requirement & Option A Slot Locks",
+    requiredPatterns: [
+      { pattern: /from\s+public\.vacancies[\s\S]*for\s+update/i, description: "Locks parent vacancy row FOR UPDATE before onboarding" },
+      { pattern: /from\s+public\.vacancy_requirements[\s\S]*for\s+update/i, description: "Locks vacancy_requirements row FOR UPDATE" },
+      { pattern: /order\s+by\s+id[\s\S]*for\s+update/i, description: "Locks Option A fast-track slots in deterministic id order" },
+    ],
+  },
+  {
+    funcName: "fn_sync_slot_to_hr_processing",
+    module: "Security Wave 2 (High #14) — Multi-Slot SKIP LOCKED Sync",
+    requiredPatterns: [
+      { pattern: /for\s+update\s+skip\s+locked/i, description: "Uses FOR UPDATE SKIP LOCKED when selecting unowned slot" },
+    ],
+  },
+  {
+    funcName: "approve_applicant_movement_request",
+    module: "Security Wave 2 (High #15) — AMR Row Lock & State Guard",
+    requiredPatterns: [
+      { pattern: /from\s+public\.applicant_movement_requests[\s\S]*for\s+update/i, description: "Locks movement request FOR UPDATE before stage transition" },
+      { pattern: /and\s+status\s*=\s*'pending'/i, description: "Guards stage approval UPDATE with AND status = 'pending'" },
+    ],
+  },
+  {
+    funcName: "reject_applicant_movement_request",
+    module: "Security Wave 2 (High #15) — AMR Rejection Lock & State Guard",
+    requiredPatterns: [
+      { pattern: /from\s+public\.applicant_movement_requests[\s\S]*for\s+update/i, description: "Locks movement request FOR UPDATE before rejection" },
+      { pattern: /and\s+status\s*=\s*'pending'/i, description: "Guards rejection UPDATE with AND status = 'pending'" },
+    ],
+  },
+  {
+    funcName: "approve_deactivation_requests_batch",
+    module: "Security Wave 2 (High #15) — Deactivation Batch Deterministic Lock",
+    requiredPatterns: [
+      { pattern: /order\s+by\s+id[\s\S]*for\s+update/i, description: "Locks deactivation batch rows in deterministic id order" },
+      { pattern: /and\s+status\s*=\s*'Pending'/i, description: "Guards batch approval UPDATE with AND status = 'Pending'" },
+    ],
+  },
+  {
+    funcName: "reject_deactivation_requests_batch",
+    module: "Security Wave 2 (High #15) — Deactivation Batch Rejection Lock",
+    requiredPatterns: [
+      { pattern: /order\s+by\s+id[\s\S]*for\s+update/i, description: "Locks deactivation batch rows in deterministic id order" },
+      { pattern: /and\s+status\s*=\s*'Pending'/i, description: "Guards batch rejection UPDATE with AND status = 'Pending'" },
+    ],
+  },
+  {
+    funcName: "review_vacancy_closure_request",
+    module: "Security Wave 2 (High #15) — Vacancy Closure Review Lock & State Guard",
+    requiredPatterns: [
+      { pattern: /from\s+public\.vacancy_closure_requests[\s\S]*for\s+update/i, description: "Locks closure request FOR UPDATE before review" },
+      { pattern: /and\s+status\s*=\s*'Pending'/i, description: "Guards closure review UPDATE with AND status = 'Pending'" },
+    ],
+  },
+  {
+    funcName: "reject_account_request_v2",
+    module: "Security Wave 2 (M8) — Transactional Account Rejection RPC",
+    requiredPatterns: [
+      { pattern: /i_have_full_access\s*\(/i, description: "Enforces SA/HA authorization via i_have_full_access()" },
+      { pattern: /from\s+public\.account_requests[\s\S]*for\s+update/i, description: "Locks account_requests row FOR UPDATE" },
+      { pattern: /status::text\s*=\s*'pending'/i, description: "Guards UPDATE with pending-only state check" },
+    ],
+  },
+  {
+    funcName: "set_user_active",
+    module: "Security Wave 2 (High #16) — Super Admin Quorum Advisory Lock",
+    requiredPatterns: [
+      { pattern: /pg_advisory_xact_lock\s*\(\s*hashtext\s*\(\s*'ohmployee:super_admin_quorum'/i, description: "Serializes last-active Super Admin check with advisory xact lock" },
+    ],
+  },
+  {
+    funcName: "fn_archive_user_account",
+    module: "Security Wave 2 (High #16) — Archive Last Super Admin Quorum Lock",
+    requiredPatterns: [
+      { pattern: /pg_advisory_xact_lock\s*\(\s*hashtext\s*\(\s*'ohmployee:super_admin_quorum'/i, description: "Serializes last-active Super Admin check before archive" },
+    ],
+  },
+  {
+    funcName: "upsert_user_profile_and_scopes",
+    module: "Security Wave 2 (High #16 & M7) — Super Admin Quorum & Temp Override Scope Isolation",
+    requiredPatterns: [
+      { pattern: /pg_advisory_xact_lock\s*\(\s*hashtext\s*\(\s*'ohmployee:super_admin_quorum'/i, description: "Serializes last-active Super Admin demotion guard" },
+      { pattern: /temp_override_id\s+is\s+null/i, description: "Preserves active temp_override_id scopes during permanent scope replace" },
+    ],
+    forbiddenPatterns: [
+      {
+        pattern: /delete\s+from\s+public\.user_scopes\s+where\s+user_id\s*=\s*v_profile_id\s*;/i,
+        description: "Unfiltered user_scopes delete wipes active temp_override_id scopes",
+      },
+    ],
+  },
+  {
+    funcName: "grant_temp_permission_override",
+    module: "Security Wave 2 (M7) — Temp Override Scope FK Provenance",
+    requiredPatterns: [
+      { pattern: /temp_override_id/i, description: "Tags temporary user_scopes rows with temp_override_id FK" },
+    ],
+  },
+  {
+    funcName: "fn_cleanup_temp_override_user_scopes",
+    module: "Security Wave 2 (M7) — FK-Owned Temp Override Cleanup",
+    requiredPatterns: [
+      { pattern: /temp_override_id\s*=\s*p_override_id/i, description: "Cleans only user_scopes owned by temp_override_id FK" },
+    ],
+  },
+  {
+    funcName: "start_acting_session",
+    module: "Security Wave 2 (M7) — Serialized Acting Session Activation",
+    requiredPatterns: [
+      { pattern: /pg_advisory_xact_lock/i, description: "Serializes concurrent acting session activations per Super Admin" },
+    ],
+  },
+  {
+    funcName: "acquire_push_dispatch_lease",
+    module: "Security Wave 2 (High #16) — Atomic Push Dispatch Lease RPC",
+    requiredPatterns: [
+      { pattern: /status\s*=\s*'processing'/i, description: "Atomically transitions dispatch row into processing lease" },
+      { pattern: /on\s+conflict\s*\(\s*notification_id\s*,\s*device_token_id\s*\)/i, description: "Handles concurrent initial insert atomically via ON CONFLICT" },
+    ],
+  },
+  {
+    funcName: "record_push_dispatch_attempt",
+    module: "Security Wave 2 (High #16) — Push Dispatch Delivered Guard",
+    requiredPatterns: [
+      { pattern: /status\s*<>\s*'delivered'/i, description: "Prevents stale failed workers from overwriting delivered dispatches" },
     ],
   },
 ];
@@ -843,17 +994,11 @@ function main() {
   }
 
   // 4. Enforce assign_floating_employee_to_store latest-migration invariants (anti-regression)
-  if (fs.existsSync(MIGRATIONS_DIR)) {
-    const assignMigFiles = fs
-      .readdirSync(MIGRATIONS_DIR)
-      .filter((f) => f.endsWith(".sql"))
-      .sort()
-      .filter((f) =>
-        fs.readFileSync(path.join(MIGRATIONS_DIR, f), "utf8").includes("FUNCTION public.assign_floating_employee_to_store")
-      );
-    const latestAssignMig = assignMigFiles.at(-1);
-    if (latestAssignMig) {
-      const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, latestAssignMig), "utf8");
+  {
+    const assignFn = latestFunctions.get("assign_floating_employee_to_store");
+    if (assignFn) {
+      const latestAssignMig = assignFn.file;
+      const sql = assignFn.cleanBody;
       if (/\bslot_number\b/i.test(sql)) {
         violations.push(`[assign_floating_employee_to_store] ${latestAssignMig} references non-existent "slot_number"; use "slot_ordinal".`);
       }
