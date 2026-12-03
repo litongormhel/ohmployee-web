@@ -38,6 +38,16 @@ import {
   fetchGroupMap,
 } from "./vacancyHelpers";
 
+const TERMINAL_DROPOUT_STATUSES: string[] = [
+  "rejected",
+  "rejected_by_ops",
+  "rejected_by_hr",
+  "backout",
+  "failed",
+  "did_not_report",
+  "withdrew",
+];
+
 export function normalizeListRow(row: VacancyRpcRow): VacancyListItem | null {
   const id = asString(row.vacancy_id ?? row.id ?? row.vcode ?? row.applicant_id);
 
@@ -523,8 +533,7 @@ function normalizeSummary(data: unknown): VacancySummary {
   );
   const rejected = asCount(row.rejected ?? row.rejected_count);
   const backout = asCount(row.backout ?? row.backout_count);
-  const failedBackout =
-    asCount(row.failed_backout ?? row.failedBackout) || rejected + backout;
+  const failedBackout: number = asCount(row.failed_backout ?? row.failedBackout);
   const hired = asCount(row.hired ?? row.hired_count);
   const closure = asCount(row.closure ?? row.closure_count);
 
@@ -1607,15 +1616,7 @@ export async function listVacancies(params: VacancyListParams) {
           created_at,
           updated_at
         `)
-        .in("status", [
-          "Backout", "backout",
-          "Rejected", "rejected",
-          "Failed", "failed",
-          "Did Not Report", "did not report",
-          "Rejected by Ops", "rejected by ops",
-          "Rejected by HR", "rejected by hr",
-          "Withdrew", "withdrew",
-        ])
+        .in("status", TERMINAL_DROPOUT_STATUSES)
         .order("created_at", { ascending: false });
 
       if (!dropoutsError && Array.isArray(dropoutsData) && dropoutsData.length > 0) {
