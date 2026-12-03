@@ -1683,6 +1683,101 @@ function main() {
     }
   }
 
+  // [HR Emploc Attachment Cascade] Enforce the attachment-purge invariant:
+  // no live attachment may reference an hr_emploc that is soft-deleted,
+  // archived, backed out, or rejected. The cascade trigger must enqueue into
+  // storage_cleanup_queue and soft-delete the attachment metadata.
+  {
+    const cascadeMigFile = "20262701000062_hr_emploc_attachment_archive_cascade.sql";
+    const cascadeMig = migrationEntries.find((m) => m.file === cascadeMigFile);
+    if (!cascadeMig) {
+      violations.push(
+        `[HR Emploc Attachment Cascade] Missing migration ${cascadeMigFile} (archive cascade trigger).`
+      );
+    } else {
+      const cascadeSql = fs.readFileSync(cascadeMig.fullPath, "utf8");
+      const cascadeRules = [
+        [
+          /CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+public\.tg_hr_emploc_archive_cascade_fn\s*\(\s*\)\s*RETURNS\s+trigger/i,
+          "must define trigger function tg_hr_emploc_archive_cascade_fn()",
+        ],
+        [
+          /CREATE\s+TRIGGER\s+trg_hr_emploc_archive_cascade/i,
+          "must create trigger trg_hr_emploc_archive_cascade",
+        ],
+        [
+          /AFTER\s+UPDATE\s+OF[^;]*?deleted_at[^;]*?is_archived[^;]*?ON\s+public\.hr_emploc/i,
+          "trigger must be AFTER UPDATE OF deleted_at, is_archived ... ON public.hr_emploc",
+        ],
+        [
+          /NEW\.deleted_at\s+IS\s+NOT\s+NULL/i,
+          "trigger must fire when deleted_at is set to non-null",
+        ],
+        [
+          /is_archived,\s*false\)\s*=\s*true/i,
+          "trigger must fire when is_archived becomes true",
+        ],
+        [
+          /NEW\.status\s*=\s*'Backout'/i,
+          "trigger must fire for backed-out parents",
+        ],
+        [
+          /NEW\.hr_status\s*=\s*'Rejected'/i,
+          "trigger must fire for rejected parents",
+        ],
+        [
+          /INSERT\s+INTO\s+public\.storage_cleanup_queue/i,
+          "must enqueue attachments into storage_cleanup_queue",
+        ],
+        [
+          /UPDATE\s+public\.hr_emploc_correction_attachments[\s\S]*?is_deleted\s*=\s*true/i,
+          "must soft-delete attachments (is_deleted = true)",
+        ],
+        [
+          /deleted_reason\s*=\s*'orphaned_parent_archived'/i,
+          "must stamp deleted_reason = 'orphaned_parent_archived'",
+        ],
+      ];
+      for (const [re, desc] of cascadeRules) {
+        if (!re.test(cascadeSql)) {
+          violations.push(`[HR Emploc Attachment Cascade] Migration ${cascadeMigFile} ${desc}.`);
+        }
+      }
+    }
+
+    const cascadeFn = latestFunctions.get("tg_hr_emploc_archive_cascade_fn");
+    if (!cascadeFn) {
+      violations.push(
+        "[HR Emploc Attachment Cascade] Latest definition of tg_hr_emploc_archive_cascade_fn not found."
+      );
+    } else {
+      const body = cascadeFn.cleanBody;
+      if (!/INSERT\s+INTO\s+public\.storage_cleanup_queue/i.test(body)) {
+        violations.push(
+          "[HR Emploc Attachment Cascade] tg_hr_emploc_archive_cascade_fn must enqueue into storage_cleanup_queue."
+        );
+      }
+      if (
+        !/UPDATE\s+public\.hr_emploc_correction_attachments/i.test(body) ||
+        !/is_deleted\s*=\s*true/i.test(body)
+      ) {
+        violations.push(
+          "[HR Emploc Attachment Cascade] tg_hr_emploc_archive_cascade_fn must soft-delete cascade attachments."
+        );
+      }
+      if (!/deleted_at\s+IS\s+NOT\s+NULL/i.test(body)) {
+        violations.push(
+          "[HR Emploc Attachment Cascade] tg_hr_emploc_archive_cascade_fn must handle deleted_at."
+        );
+      }
+      if (!/is_archived/i.test(body)) {
+        violations.push(
+          "[HR Emploc Attachment Cascade] tg_hr_emploc_archive_cascade_fn must handle is_archived."
+        );
+      }
+    }
+  }
+
   if (violations.length > 0) {
     console.error("\n======================================================================");
     console.error("  [SQL CONTRACT & ANTI-REGRESSION GATE FAILED]");
