@@ -1287,161 +1287,15 @@ export async function approveMikaImport(params: {
   cleanRowsCount: number;
 }): Promise<void> {
   const supabase = createClient();
-  const { error } = await supabase
-    .from("mika_import_logs")
-    .update({
-      status: "Approved",
-      approved_by: params.approvedBy,
-      reviewed_at: new Date().toISOString(),
-      remarks: params.remarks ?? null,
-      updated_rows: params.cleanRowsCount,
-    })
-    .eq("id", params.importLogId);
+  const { error } = await supabase.rpc("approve_mika_import", {
+    p_import_log_id: params.importLogId,
+    p_remarks: params.remarks ?? null,
+    p_clean_rows_count: params.cleanRowsCount,
+  });
 
-  if (error) throw error;
-
-  // Propagate approved matched employee rows into public.plantilla and employees
-  try {
-    const { data: rows } = await supabase
-      .from("mika_import_rows")
-      .select("employee_no, sss_no, philhealth_no, pagibig_no, tin_no, atm_no, civil_status, birthdate, address, contact_number")
-      .eq("import_log_id", params.importLogId)
-      .eq("flag_type", "matched");
-
-    if (rows && rows.length > 0) {
-      for (const r of rows) {
-        if (!r.employee_no) continue;
-        const updates: Record<string, unknown> = {
-          last_mika_synced_at: new Date().toISOString(),
-        };
-        if (r.sss_no) updates.sss_no = r.sss_no;
-        if (r.philhealth_no) updates.philhealth_no = r.philhealth_no;
-        if (r.pagibig_no) updates.pagibig_no = r.pagibig_no;
-        if (r.atm_no) updates.atm_no = r.atm_no;
-        if (r.civil_status) updates.civil_status = r.civil_status;
-        if (r.birthdate) updates.date_of_birth = r.birthdate;
-        if (r.address) updates.address = r.address;
-        if (r.contact_number) updates.contact_no = r.contact_number;
-
-        await supabase
-          .from("plantilla")
-          .update(updates)
-          .eq("employee_no", r.employee_no);
-
-        if (r.tin_no) {
-          try {
-            await supabase
-              .from("employees")
-              .update({
-                tin_no: r.tin_no,
-                ...(r.sss_no ? { sss_no: r.sss_no } : {}),
-                ...(r.philhealth_no ? { philhealth_no: r.philhealth_no } : {}),
-                ...(r.pagibig_no ? { pagibig_no: r.pagibig_no } : {}),
-                ...(r.atm_no ? { atm_no: r.atm_no } : {}),
-              })
-              .eq("employee_no", r.employee_no);
-          } catch {
-            // Graceful fallback if employee record does not exist
-          }
-        }
-      }
-    }
-  } catch (syncErr) {
-    console.warn("[DataControl] Error syncing approved MIKA rows to plantilla:", syncErr);
-  }
-
-  // Register or revalidate ghost employee detection cases & dispatch targeted notifications
-  try {
-    const { data: ghostRows } = await supabase
-      .from("mika_import_rows")
-      .select("employee_no, first_name, last_name, middle_name, account, store_name, position, flag_reason")
-      .eq("import_log_id", params.importLogId)
-      .eq("flag_type", "ghost");
-
-    if (ghostRows && ghostRows.length > 0) {
-      const accountCounts: Record<string, number> = {};
-
-      for (const gr of ghostRows) {
-        if (!gr.employee_no) continue;
-        const acct = gr.account?.trim() || "Unassigned";
-        accountCounts[acct] = (accountCounts[acct] || 0) + 1;
-
-        const fullName = [gr.last_name, gr.first_name, gr.middle_name].filter(Boolean).join(", ") || gr.employee_no;
-        const isTypeB = gr.flag_reason?.toLowerCase().includes("inactive");
-        const ghostType: "Type A" | "Type B" = isTypeB ? "Type B" : "Type A";
-
-        const { data: existing } = await supabase
-          .from("possible_ghost_employees")
-          .select("id")
-          .eq("employee_no", gr.employee_no)
-          .not("status", "in", '("Cleared","Resolved","Auto Resolved","Confirmed Ghost","For Termination")')
-          .maybeSingle();
-
-        if (!existing) {
-          await supabase.from("possible_ghost_employees").insert({
-            import_log_id: params.importLogId,
-            employee_no: gr.employee_no,
-            full_name: fullName,
-            ghost_type: ghostType,
-            status: "Under Investigation",
-            account: gr.account,
-            store_name: gr.store_name,
-            position: gr.position,
-          });
-        } else {
-          await supabase
-            .from("possible_ghost_employees")
-            .update({
-              last_revalidated_at: new Date().toISOString(),
-              import_log_id: params.importLogId,
-            })
-            .eq("id", existing.id);
-        }
-      }
-
-      // 1. Dispatch global notifications to OM, HA, SA
-      const totalGhosts = ghostRows.length;
-      const globalRoles = ["Super Admin", "Head Admin", "Operations Manager"];
-      const globalNotifs = globalRoles.map((role) => ({
-        recipient_role: role,
-        title: "⚠️ Possible Ghost Employees Flagged",
-        message: `${totalGhosts} possible ghost employees flagged across all accounts. View here`,
-        reference_type: "ghost_detection",
-        reference_id: params.importLogId,
-        deep_link_route: "/more?tab=data_control&subtab=operations&tool=ghost_detection",
-      }));
-
-      // 2. Dispatch account-scoped notifications for Field Ops & Encoders
-      const accountNotifs: Array<{
-        recipient_role: string;
-        title: string;
-        message: string;
-        reference_type: string;
-        reference_id: string;
-        deep_link_route: string;
-      }> = [];
-
-      const fieldRoles = ["HR Coordinator", "Team Leader", "Area Team Leader", "Encoder"];
-      for (const [account, count] of Object.entries(accountCounts)) {
-        for (const role of fieldRoles) {
-          accountNotifs.push({
-            recipient_role: role,
-            title: `⚠️ Ghost Alert: ${account}`,
-            message: `${count} possible ghost employees flagged in ${account}. Verify here`,
-            reference_type: "ghost_detection",
-            reference_id: params.importLogId,
-            deep_link_route: `/more?tab=data_control&subtab=operations&tool=ghost_detection&account=${encodeURIComponent(account)}`,
-          });
-        }
-      }
-
-      const allNotifs = [...globalNotifs, ...accountNotifs];
-      if (allNotifs.length > 0) {
-        await supabase.from("notifications").insert(allNotifs);
-      }
-    }
-  } catch (ghostErr) {
-    console.warn("[DataControl] Error registering ghost employee cases or notifications:", ghostErr);
+  if (error) {
+    console.error("[PostgREST Schema Error] approve_mika_import:", error);
+    throw error;
   }
 }
 
@@ -1451,43 +1305,14 @@ export async function rollbackMikaImport(params: {
   reason: string;
 }): Promise<void> {
   const supabase = createClient();
-  const { error: logErr } = await supabase
-    .from("mika_import_logs")
-    .update({
-      status: "Rolled Back",
-      remarks: `Rolled back by ${params.rolledBackBy}: ${params.reason}`,
-      reviewed_at: new Date().toISOString(),
-    })
-    .eq("id", params.importLogId);
+  const { error } = await supabase.rpc("rollback_mika_import", {
+    p_import_log_id: params.importLogId,
+    p_reason: params.reason,
+  });
 
-  if (logErr) throw logErr;
-
-  // Clear open ghost records generated from this import batch
-  await supabase
-    .from("possible_ghost_employees")
-    .update({
-      status: "Cleared",
-      auto_resolved: true,
-      resolved_at: new Date().toISOString(),
-      resolved_by: params.rolledBackBy,
-      resolution_remarks: `Import Batch Rolled Back: ${params.reason}`,
-    })
-    .eq("import_log_id", params.importLogId)
-    .not("status", "in", '("Cleared","Confirmed Ghost","For Termination")');
-
-  try {
-    await supabase.from("audit_logs").insert({
-      action: "MIKA_IMPORT_ROLLBACK",
-      table_name: "mika_import_logs",
-      record_id: params.importLogId,
-      performed_by: params.rolledBackBy,
-      details: {
-        reason: params.reason,
-        import_log_id: params.importLogId,
-      },
-    });
-  } catch (auditErr) {
-    console.warn("[DataControl] Error logging MIKA rollback audit:", auditErr);
+  if (error) {
+    console.error("[PostgREST Schema Error] rollback_mika_import:", error);
+    throw error;
   }
 }
 
@@ -1497,17 +1322,15 @@ export async function rejectMikaImport(params: {
   remarks?: string;
 }): Promise<void> {
   const supabase = createClient();
-  const { error } = await supabase
-    .from("mika_import_logs")
-    .update({
-      status: "Rejected",
-      approved_by: params.rejectedBy,
-      reviewed_at: new Date().toISOString(),
-      remarks: params.remarks ?? null,
-    })
-    .eq("id", params.importLogId);
+  const { error } = await supabase.rpc("reject_mika_import", {
+    p_import_log_id: params.importLogId,
+    p_remarks: params.remarks ?? null,
+  });
 
-  if (error) throw error;
+  if (error) {
+    console.error("[PostgREST Schema Error] reject_mika_import:", error);
+    throw error;
+  }
 }
 
 export function useMikaImportLogs(mode: "pending" | "history") {

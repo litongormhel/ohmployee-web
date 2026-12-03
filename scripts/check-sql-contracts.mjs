@@ -889,6 +889,125 @@ const RPC_INVARIANT_CONTRACTS = [
       { pattern: /from\s+public\.ohmni_rate_limits[\s\S]*for\s+update/i, description: "Locks ohmni_rate_limits row FOR UPDATE" },
     ],
   },
+  // Wave 5 (M1, M2, M9) Anti-Regression Guards
+  {
+    funcName: "get_plantilla_unassigned_hrco_count",
+    module: "Security Wave 5 (M1) — Account Scope Guard",
+    requiredPatterns: [
+      { pattern: /i_have_full_access\s*\(/i, description: "Allows SA/HA via i_have_full_access()" },
+      { pattern: /get_my_allowed_account_ids\s*\(/i, description: "Enforces account scope via get_my_allowed_account_ids()" },
+    ],
+  },
+  {
+    funcName: "get_plantilla_needs_hrco_employees",
+    module: "Security Wave 5 (M1) — Account Scope Guard",
+    requiredPatterns: [
+      { pattern: /i_have_full_access\s*\(/i, description: "Allows SA/HA via i_have_full_access()" },
+      { pattern: /get_my_allowed_account_ids\s*\(/i, description: "Enforces account scope via get_my_allowed_account_ids()" },
+    ],
+  },
+  {
+    funcName: "get_account_positions_detailed",
+    module: "Security Wave 5 (M1) — Account Scope Guard",
+    requiredPatterns: [
+      { pattern: /i_have_full_access\s*\(/i, description: "Allows SA/HA via i_have_full_access()" },
+      { pattern: /get_my_allowed_account_ids\s*\(/i, description: "Enforces account scope via get_my_allowed_account_ids()" },
+    ],
+  },
+  {
+    funcName: "manage_account_position",
+    module: "Security Wave 5 (M2) — Data Team Role & Account Scope Guard",
+    requiredPatterns: [
+      { pattern: /not\s+in\s*\(\s*100\s*,\s*90\s*,\s*30\s*\)/i, description: "Restricts execution strictly to Data Team (100, 90, 30)" },
+      { pattern: /get_my_allowed_account_ids\s*\(/i, description: "Enforces account scope via get_my_allowed_account_ids()" },
+    ],
+  },
+  {
+    funcName: "approve_pool_vacancy_request",
+    module: "Security Wave 5 (M2) — Requesting Account Scope Guard",
+    requiredPatterns: [
+      { pattern: /get_my_allowed_account_ids\s*\(/i, description: "Enforces requesting_account_id scope via get_my_allowed_account_ids()" },
+    ],
+  },
+  {
+    funcName: "reject_pool_vacancy_request",
+    module: "Security Wave 5 (M2) — Requesting Account Scope Guard",
+    requiredPatterns: [
+      { pattern: /get_my_allowed_account_ids\s*\(/i, description: "Enforces requesting_account_id scope via get_my_allowed_account_ids()" },
+    ],
+  },
+  {
+    funcName: "execute_hc_reduction",
+    module: "Security Wave 5 (M2) — Account Scope Guard",
+    requiredPatterns: [
+      { pattern: /get_my_allowed_account_ids\s*\(/i, description: "Enforces account_id scope via get_my_allowed_account_ids()" },
+    ],
+  },
+  {
+    funcName: "process_position_request",
+    module: "Security Wave 5 (M2) — Role Level & Account Scope Guard",
+    requiredPatterns: [
+      { pattern: /get_my_role_level\s*\(/i, description: "Uses get_my_role_level() (acting-session aware)" },
+      { pattern: /get_my_allowed_account_ids\s*\(/i, description: "Enforces account_id scope via get_my_allowed_account_ids()" },
+    ],
+  },
+  {
+    funcName: "submit_position_request",
+    module: "Security Wave 5 (M2) — Role & Account Scope Guard",
+    requiredPatterns: [
+      { pattern: /get_my_role_level\s*\(/i, description: "Blocks Viewer and unprivileged roles" },
+      { pattern: /get_my_allowed_account_ids\s*\(/i, description: "Enforces p_account_id scope via get_my_allowed_account_ids()" },
+    ],
+  },
+  {
+    funcName: "get_user_drilldown",
+    module: "Security Wave 5 (M2) — OM Cross-Account Drilldown Scope Guard",
+    requiredPatterns: [
+      { pattern: /i_have_full_access\s*\(/i, description: "Restricts full drilldown to SA/HA via i_have_full_access()" },
+      { pattern: /get_my_allowed_account_ids\s*\(/i, description: "Scopes OM drilldown to shared allowed accounts" },
+    ],
+  },
+  {
+    funcName: "sweep_orphan_emploc_storage_objects",
+    module: "Security Wave 5 (M2) — Service Role / Full Access Lock",
+    requiredPatterns: [
+      { pattern: /service_role/i, description: "Permits service_role caller" },
+      { pattern: /i_have_full_access\s*\(/i, description: "Permits SA/HA caller via i_have_full_access()" },
+    ],
+  },
+  {
+    funcName: "approve_mika_import",
+    module: "Security Wave 5 (M9) — Atomic MIKA Approval RPC",
+    requiredPatterns: [
+      { pattern: /i_have_full_access\s*\(/i, description: "Enforces SA/HA authorization via i_have_full_access()" },
+      { pattern: /from\s+public\.mika_import_logs[\s\S]*for\s+update/i, description: "Locks mika_import_logs row FOR UPDATE" },
+      { pattern: /on\s+conflict\s*\(\s*employee_no\s*\)/i, description: "Upserts open ghost cases atomically via partial unique index" },
+    ],
+  },
+  {
+    funcName: "rollback_mika_import",
+    module: "Security Wave 5 (M9) — Atomic MIKA Rollback RPC",
+    requiredPatterns: [
+      { pattern: /i_have_full_access\s*\(/i, description: "Enforces SA/HA authorization via i_have_full_access()" },
+      { pattern: /from\s+public\.mika_import_logs[\s\S]*for\s+update/i, description: "Locks mika_import_logs row FOR UPDATE" },
+    ],
+  },
+  {
+    funcName: "reject_mika_import",
+    module: "Security Wave 5 (M9) — Atomic MIKA Rejection RPC",
+    requiredPatterns: [
+      { pattern: /i_have_full_access\s*\(/i, description: "Enforces SA/HA authorization via i_have_full_access()" },
+      { pattern: /from\s+public\.mika_import_logs[\s\S]*for\s+update/i, description: "Locks mika_import_logs row FOR UPDATE" },
+    ],
+  },
+  {
+    funcName: "absorb_employees",
+    module: "Security Wave 5 (M9) — Atomic Employee Absorption RPC",
+    requiredPatterns: [
+      { pattern: /from\s+public\.plantilla[\s\S]*for\s+update/i, description: "Locks source plantilla rows FOR UPDATE" },
+      { pattern: /get_my_allowed_account_ids\s*\(/i, description: "Enforces source/target account scope for non-full-access callers" },
+    ],
+  },
 ];
 
 // Core tables whose DML columns are strictly enforced across all latest RPCs
@@ -1212,6 +1331,21 @@ function main() {
       "create_deactivation_request",
       "grant_temp_permission_override",
       "check_ohmni_rate_limit",
+      "get_plantilla_unassigned_hrco_count",
+      "get_plantilla_needs_hrco_employees",
+      "get_account_positions_detailed",
+      "manage_account_position",
+      "approve_pool_vacancy_request",
+      "reject_pool_vacancy_request",
+      "execute_hc_reduction",
+      "process_position_request",
+      "submit_position_request",
+      "get_user_drilldown",
+      "sweep_orphan_emploc_storage_objects",
+      "approve_mika_import",
+      "rollback_mika_import",
+      "reject_mika_import",
+      "absorb_employees",
     ]);
     const DROPPED_RPCS = new Set(["resign_plantilla_employee"]);
     const PUBLIC_SECURITY_DEFINER_ALLOWLIST = new Set([
@@ -1260,6 +1394,7 @@ function main() {
 
     let rateLimitTableRls = false;
     let rateLimitTableRevoked = false;
+    let ghostOpenUniqueIndex = false;
 
     for (const { file, fullPath } of migrationEntries) {
       const clean = stripSqlComments(fs.readFileSync(fullPath, "utf-8"));
@@ -1270,6 +1405,12 @@ function main() {
       }
       if (/revoke\s+all\s+on\s+(?:table\s+)?(?:"?public"?\.)?"?ohmni_rate_limits"?\s+from\s+[^;]*\bpublic\b[^;]*\banon\b[^;]*\bauthenticated\b/i.test(clean)) {
         rateLimitTableRevoked = true;
+      }
+      if (/create\s+unique\s+index\s+(?:if\s+not\s+exists\s+)?"?uq_possible_ghost_employees_open_employee_no"?\b/i.test(clean)) {
+        ghostOpenUniqueIndex = true;
+      }
+      if (/drop\s+index\s+(?:if\s+exists\s+)?(?:"?public"?\.)?"?uq_possible_ghost_employees_open_employee_no"?\b/i.test(clean)) {
+        ghostOpenUniqueIndex = false;
       }
 
       const createFnRe =
@@ -1410,6 +1551,12 @@ function main() {
     if (!rateLimitTableRls || !rateLimitTableRevoked) {
       violations.push(
         "[Security Wave 3] Table public.ohmni_rate_limits must remain RLS-enabled and revoked from PUBLIC, anon, and authenticated."
+      );
+    }
+
+    if (!ghostOpenUniqueIndex) {
+      violations.push(
+        "[Security Wave 5 (M9)] Partial unique index uq_possible_ghost_employees_open_employee_no on public.possible_ghost_employees must remain active."
       );
     }
   }

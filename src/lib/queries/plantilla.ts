@@ -4756,102 +4756,26 @@ export interface AbsorbEmployeesParams {
 
 export async function absorbEmployees(params: AbsorbEmployeesParams) {
   const supabase = createClient();
+  const employeeIds = params.employees.map((e) => e.id);
 
-  if (params.isDirectExecution) {
-    // Direct DB update for SA/HA
-    const employeeIds = params.employees.map((e) => e.id);
-    const employeeNos = params.employees.map((e) => e.employeeNo).filter(Boolean);
+  const { data, error } = await supabase.rpc("absorb_employees", {
+    p_employee_ids: employeeIds,
+    p_source_account_id: params.sourceAccountId,
+    p_target_account_id: params.targetAccountId,
+    p_is_direct_execution: params.isDirectExecution,
+    p_notes: params.notes ?? null,
+  });
 
-    // 1. Update plantilla records
-    const { error: plantillaError } = await supabase
-      .from("plantilla")
-      .update({
-        account: params.targetAccountName,
-        account_id: params.targetAccountId,
-        updated_at: new Date().toISOString(),
-      })
-      .in("id", employeeIds);
-
-    if (plantillaError) {
-      throwPlantillaError(plantillaError);
-    }
-
-    // 2. Update hr_emploc records if applicable
-    if (employeeNos.length > 0) {
-      try {
-        await supabase
-          .from("hr_emploc")
-          .update({
-            account: params.targetAccountName,
-          })
-          .in("emploc_no", employeeNos);
-      } catch (hrErr) {
-        console.warn("Failed to update hr_emploc during direct absorption:", hrErr);
-      }
-    }
-
-    // 3. Record completed transfers
-    try {
-      const transfers = params.employees.map((e) => ({
-        emploc_no: e.employeeNo || "N/A",
-        employee_name: e.name,
-        from_account: params.sourceAccountName,
-        to_account: params.targetAccountName,
-        from_store: e.primaryStoreName || null,
-        from_vcode: e.vcode || null,
-        requested_by: params.requestedBy || "Admin",
-        requested_by_role: params.requestedByRole || "Admin",
-        status: "Approved",
-        reason: params.notes || "Employee absorption",
-        reviewed_by: params.requestedBy || "Admin",
-        reviewed_at: new Date().toISOString(),
-      }));
-
-      await supabase.from("employee_transfers").insert(transfers);
-    } catch (txErr) {
-      console.warn("Failed to insert employee_transfers audit rows:", txErr);
-    }
-
-    return { direct: true, count: params.employees.length };
-  } else {
-    // Pending record creation for Encoder
-    const transfers = params.employees.map((e) => ({
-      emploc_no: e.employeeNo || "N/A",
-      employee_name: e.name,
-      from_account: params.sourceAccountName,
-      to_account: params.targetAccountName,
-      from_store: e.primaryStoreName || null,
-      from_vcode: e.vcode || null,
-      requested_by: params.requestedBy || "Encoder",
-      requested_by_role: params.requestedByRole || "Encoder",
-      status: "Pending",
-      reason: params.notes || "Batch employee absorption request",
-    }));
-
-    const { error: transferError } = await supabase
-      .from("employee_transfers")
-      .insert(transfers);
-
-    if (transferError) {
-      throwPlantillaError(transferError);
-    }
-
-    // Create notification for SA / HA
-    try {
-      await supabase.from("notifications").insert({
-        title: "Employee Absorption Request",
-        message: `Encoder requested absorption of ${params.employees.length} employees from "${params.sourceAccountName}" to "${params.targetAccountName}".`,
-        notification_type: "approval",
-        event_type: "employee_absorption_request",
-        reference_type: "account_transfer",
-        reference_id: params.sourceAccountId,
-      });
-    } catch (notifErr) {
-      console.warn("Failed to notify admins of absorption request:", notifErr);
-    }
-
-    return { direct: false, count: params.employees.length };
+  if (error) {
+    console.error("[PostgREST Schema Error] absorb_employees:", error);
+    throwPlantillaError(error);
   }
+
+  const payload = (data ?? {}) as { direct?: boolean; count?: number };
+  return {
+    direct: Boolean(payload.direct ?? params.isDirectExecution),
+    count: Number(payload.count ?? employeeIds.length),
+  };
 }
 
 // ---------------------------------------------------------------------------
