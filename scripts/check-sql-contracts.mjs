@@ -1626,6 +1626,63 @@ function main() {
     }
   }
 
+  // [Pipeline Drift Invariants] Static guards for the legacy_vcode-scoped
+  // vacancy/slot/applicant parity rules. These prevent reintroduction of the
+  // composite (store_id/account_id/group_id/position) over-match that closed
+  // sibling slots, plus the Filled->archive and terminal-archival contracts.
+  {
+    const slotSync = latestFunctions.get("fn_sync_closed_slot_to_vacancy");
+    if (!slotSync) {
+      violations.push("[Pipeline Drift Invariants] Missing fn_sync_closed_slot_to_vacancy.");
+    } else {
+      if (!/legacy_vcode/i.test(slotSync.cleanBody)) {
+        violations.push(
+          "[Pipeline Drift Invariants] fn_sync_closed_slot_to_vacancy must match slots to vacancies by legacy_vcode."
+        );
+      }
+      if (
+        /\b(store_id|account_id|group_id)\b/i.test(slotSync.cleanBody) ||
+        /\bposition\b/i.test(slotSync.cleanBody)
+      ) {
+        violations.push(
+          "[Pipeline Drift Invariants] fn_sync_closed_slot_to_vacancy must not use the composite store/account/group/position key (sibling-slot overmatch)."
+        );
+      }
+    }
+
+    const filledArchive = latestFunctions.get("handle_vacancy_filled_archive");
+    if (!filledArchive) {
+      violations.push("[Pipeline Drift Invariants] Missing handle_vacancy_filled_archive.");
+    } else if (
+      !/is_archived\s*:=\s*TRUE/i.test(filledArchive.cleanBody) ||
+      !/archived_at/i.test(filledArchive.cleanBody)
+    ) {
+      violations.push(
+        "[Pipeline Drift Invariants] handle_vacancy_filled_archive must archive the vacancy (is_archived := TRUE, archived_at) on Filled."
+      );
+    }
+
+    const terminalArchival = latestFunctions.get("fn_trg_applicants_terminal_archival");
+    if (!terminalArchival) {
+      violations.push("[Pipeline Drift Invariants] Missing fn_trg_applicants_terminal_archival.");
+    } else {
+      for (const stage of ["rejected", "backout", "failed"]) {
+        if (!new RegExp(`'${stage}'`, "i").test(terminalArchival.cleanBody)) {
+          violations.push(
+            `[Pipeline Drift Invariants] fn_trg_applicants_terminal_archival must auto-archive terminal stage '${stage}'.`
+          );
+        }
+      }
+    }
+
+    const allSqlText = migrationEntries.map((m) => fs.readFileSync(m.fullPath, "utf8")).join("\n");
+    if (!/'VACANCY_CLOSED'/i.test(allSqlText)) {
+      violations.push(
+        "[Pipeline Drift Invariants] slot_reason_codes must retain the seeded 'VACANCY_CLOSED' code (FK for closed slots)."
+      );
+    }
+  }
+
   if (violations.length > 0) {
     console.error("\n======================================================================");
     console.error("  [SQL CONTRACT & ANTI-REGRESSION GATE FAILED]");

@@ -1,3 +1,24 @@
+## [2026-12-03] ohm#plantilla-vacancy-pipeline-reconciliation -- Plantilla & Vacancy Pipeline Parity Cleanup + CI Guards
+
+- **ADR basis:** `docs/architecture/_mirror/adr/01_plantilla.md` (Rule #1 Slot Authority; bulk-archive exception), `02_vacancy.md` (Filled->archive, terminal applicant archival), `00_core_invariants.md` (Rule 1). ADR mirror FRESH (no ADR edits).
+- **Scope:** Data-only reconciliation on PROD + Staging. No new migration authored (sanctioned data-only cleanup exception); `20262701000061` unchanged.
+- **PROD (`rwxelulyapjgaarlwkus`):**
+  1. Archived `VCBPIG1_0183` (was Open; `pre_archived_status='Open'` preserved).
+  2. Closed 7 orphan `plantilla_slots` via `closure_reason_code='VACANCY_CLOSED'` (legacy_vcode-scoped; composite store/account/group/position had over-matched sibling vcodes and inflated the earlier count to 12).
+  3. `JOHN REYES BAUTISTA` + `JULIUS RAMOS MACASIEB` (on closed `VCTG2_0005`) -> `status='Rejected'`, `is_archived=true`, `slot_id=NULL`.
+  4. Residual reconciliation: `VCAG5_0063` (Open, sole slot closed by `HC_REDUCTION`, 0 applicants) -> `status='Closed'`; 1 stale `hr_emploc` (`OHM UY LITONG`, Moved to Plantilla on archived Backout applicant) -> `is_archived=true`, `deleted_at=now()`. Guards 1/1 enforced.
+  5. Retired 2 stray Active links (`2023-12046` VASQUEZ, `2023-12049` OCAWI) as `Resigned` + `unlinked_at`/`deleted_at`.
+- **Staging (`qqiiznmqxfoamqytjica`):**
+  1. 72 stray Active `plantilla_store_links` (64 archived rollback, 4 Terminated, 4 Floating) -> `Resigned` + `unlinked_at`/`deleted_at`.
+  2. 5 genuine Floating plantilla rows -> `Active` + `Floating`, `date_of_separation`/`inactive_at` cleared (auto-separation trigger trap avoided); outlier `2023-20605` fixed.
+  3. 6 slot-drained vacancies (`0X00004`, `0X00005`, `TEST001`, `VCAG5_0065`, `VCAG5_0066`, `VCAG5_0067`) -> `Filled` (auto-archived by `handle_vacancy_filled_archive`); zero-slot `SEA-00007` -> `Closed`.
+  4. 12 stale `hr_emploc` (11 Moved to Plantilla, 1 Backout) -> `is_archived=true`, `deleted_at=now()`.
+- **CI guards:** `[Pipeline Drift Invariants]` block in `scripts/check-sql-contracts.mjs`: `fn_sync_closed_slot_to_vacancy` must match by `legacy_vcode` (composite store/account/group/position forbidden), `handle_vacancy_filled_archive` must set `is_archived := TRUE` + `archived_at` on Filled, `fn_trg_applicants_terminal_archival` must auto-archive `rejected`/`backout`/`failed`, and `VACANCY_CLOSED` must stay seeded.
+- **Verification:** `check:adr` FRESH; `check:sql` `SQL_CONTRACTS_OK` (29 tables, 64 RPCs, 802 migrations); `npm run lint` 0 errors (6 pre-existing warnings); final invariants BOTH envs `a_open_no_available_slot=0`, `b_archived_vac_with_open_slot=0`, `c_active_hr_on_terminal_applicant=0` (Staging `d=9` is expected in-progress pipeline, not drift).
+- **Migrations:** prod 771 / staging 771 (0 pending). No migration pushed this turn.
+- **Mobile:** `20262701000061` mirror remains uncommitted in `D:\Projects\OHMployee` (pre-existing; not touched this turn).
+
+---
 ## [2026-12-03] ohm#qa-phantom-slot-cleanup — Plantilla QA Phantom Slot & Stray Separation Link Cleanup
 
 - **ADR basis:** `docs/architecture/_mirror/adr/01_plantilla.md` (Rule #1 Slot Authority; bulk-archive exception), `00_core_invariants.md` (Rule 1). ADR mirror FRESH.
