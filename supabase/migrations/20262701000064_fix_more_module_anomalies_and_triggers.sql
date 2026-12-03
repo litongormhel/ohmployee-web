@@ -45,11 +45,11 @@ SET is_active = false
 WHERE expires_at < now()
   AND is_active = true;
 
--- 4h Fix: Update 2 stale account requests to Archived status
+-- 4h Fix: Update 2 stale account requests to rejected status
 -- IDs: cfc9208b and 9cca836b (terminal status for closed requests)
 UPDATE account_requests
-SET status = 'archived'::public.account_request_status,
+SET status = 'rejected'::public.account_request_status,
     updated_at = now()
 WHERE id IN ('cfc9208b-0000-0000-0000-000000000000'::uuid,
                '9cca836b-0000-0000-0000-000000000000'::uuid)
-  AND status <> 'archived'::public.account_request_status;
+  AND status <> 'rejected'::public.account_request_status;
