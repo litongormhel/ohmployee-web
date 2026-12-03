@@ -338,7 +338,7 @@ export async function fetchPlantillaImportBatches(status?: string): Promise<Plan
 
 export async function fetchPlantillaImportRows(batchId: string): Promise<PlantillaImportPreviewRow[]> {
   const supabase = createClient();
-  const PAGE_SIZE = 1000;
+  const PAGE_SIZE = 2500;
   let offset = 0;
   let allRows: Record<string, unknown>[] = [];
   let hasMore = true;
@@ -1568,6 +1568,43 @@ export async function fetchGlobalPlantillaForPayrollCheck(): Promise<PlantillaCh
     groupName: String(m.group_name ?? ""),
     isActive: m.is_active === true,
   }));
+}
+
+export interface PayrollCrossCheckRow {
+  employee_no: string;
+  plantilla_id: string | null;
+  plantilla_full_name: string | null;
+  plantilla_status: string | null;
+  plantilla_account: string | null;
+  plantilla_store_name: string | null;
+  plantilla_position: string | null;
+  is_matched: boolean;
+}
+
+export async function crossCheckPayrollRows(
+  employeeNos: string[]
+): Promise<PayrollCrossCheckRow[]> {
+  const supabase = createClient();
+  const CHUNK_SIZE = 2500;
+  const results: PayrollCrossCheckRow[] = [];
+
+  for (let i = 0; i < employeeNos.length; i += CHUNK_SIZE) {
+    const chunk = employeeNos.slice(i, i + CHUNK_SIZE).map((empNo) => ({
+      employee_no: empNo,
+    }));
+    const { data, error } = await supabase.rpc("rpc_payroll_cross_check", {
+      p_rows: chunk,
+    });
+    if (error) {
+      console.error("[PostgREST Schema Error] rpc_payroll_cross_check:", error);
+      throw error;
+    }
+    if (Array.isArray(data)) {
+      results.push(...(data as PayrollCrossCheckRow[]));
+    }
+  }
+
+  return results;
 }
 
 // ============================================================================

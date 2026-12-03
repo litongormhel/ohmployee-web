@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import {
   AlertCircle,
   CheckCircle2,
@@ -47,6 +48,13 @@ export function MikaImportModal({ isOpen = true, onClose }: MikaImportModalProps
   // Selection & staging
   const [file, setFile] = useState<File | null>(null);
   const [stagedRows, setStagedRows] = useState<MikaEmployeeRow[]>([]);
+  const previewScrollRef = useRef<HTMLDivElement>(null);
+  const previewVirtualizer = useVirtualizer({
+    count: stagedRows.length,
+    getScrollElement: () => previewScrollRef.current,
+    estimateSize: () => 40,
+    overscan: 10,
+  });
   const [parseError, setParseError] = useState<string | null>(null);
   const [isParsing, setIsParsing] = useState(false);
   const [isCrossChecking, setIsCrossChecking] = useState(false);
@@ -214,16 +222,7 @@ export function MikaImportModal({ isOpen = true, onClose }: MikaImportModalProps
           .filter(Boolean)
       );
 
-      // 2. Fetch plantilla records for the batch
-      const { data: plantilla, error: plantillaError } = await supabase
-        .from("plantilla")
-        .select("employee_no, account, status, is_deleted, deactivated_at")
-        .in("employee_no", empNos.slice(0, 500));
-
-      if (plantillaError) {
-        console.error("Plantilla cross-check query error:", plantillaError);
-      }
-
+      // 2. Server-side cross-check via rpc_mika_cross_check in 2,500-row chunks
       const plantillaMap = new Map<
         string,
         {
@@ -233,21 +232,37 @@ export function MikaImportModal({ isOpen = true, onClose }: MikaImportModalProps
         }
       >();
 
-      (plantilla ?? []).forEach((p) => {
-        if (p.employee_no) {
-          const key = String(p.employee_no).trim().toUpperCase();
-          const isActive =
-            p.status === "Active" &&
-            p.is_deleted !== true &&
-            !p.deactivated_at;
-
-          plantillaMap.set(key, {
-            account: String(p.account ?? "").trim(),
-            status: String(p.status ?? "Unknown"),
-            isActive,
-          });
+      const CHUNK_SIZE = 2500;
+      for (let i = 0; i < converted.length; i += CHUNK_SIZE) {
+        const chunk = converted.slice(i, i + CHUNK_SIZE).map((r) => ({
+          employee_no: r.employeeNo,
+          account: r.account,
+        }));
+        const { data: crossData, error: crossError } = await supabase.rpc(
+          "rpc_mika_cross_check",
+          { p_rows: chunk }
+        );
+        if (crossError) {
+          console.error("[PostgREST Schema Error] rpc_mika_cross_check:", crossError);
+        } else if (Array.isArray(crossData)) {
+          for (const p of crossData as Array<{
+            employee_no: string | null;
+            plantilla_id: string | null;
+            plantilla_status: string | null;
+            plantilla_account: string | null;
+          }>) {
+            if (p.employee_no && p.plantilla_id) {
+              const key = String(p.employee_no).trim().toUpperCase();
+              const status = String(p.plantilla_status ?? "Unknown");
+              plantillaMap.set(key, {
+                account: String(p.plantilla_account ?? "").trim(),
+                status,
+                isActive: status === "Active",
+              });
+            }
+          }
         }
-      });
+      }
 
       const evaluated = converted.map((row) => {
         const key = row.employeeNo.trim().toUpperCase();
@@ -526,9 +541,9 @@ export function MikaImportModal({ isOpen = true, onClose }: MikaImportModalProps
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-border-default overflow-x-auto">
+                  <div ref={previewScrollRef} className="rounded-xl border border-border-default overflow-auto max-h-[360px]">
                     <table className="w-full text-left text-sm">
-                      <thead className="bg-surface-subtle border-b border-border-default sticky top-0 text-xs text-text-muted font-bold">
+                      <thead className="bg-surface-subtle border-b border-border-default sticky top-0 z-10 text-xs text-text-muted font-bold">
                         <tr>
                           <th className="py-2.5 px-3">#</th>
                           <th className="py-2.5 px-3">Flag</th>
@@ -539,7 +554,16 @@ export function MikaImportModal({ isOpen = true, onClose }: MikaImportModalProps
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border-subtle bg-surface-primary">
-                        {stagedRows.slice(0, 10).map((row, idx) => (
+                        {previewVirtualizer.getVirtualItems().length > 0 && (
+                          <tr style={{ height: previewVirtualizer.getVirtualItems()[0].start }}>
+                            <td colSpan={6} />
+                          </tr>
+                        )}
+                        {previewVirtualizer.getVirtualItems().map((virtualRow) => {
+                          const idx = virtualRow.index;
+                          const row = stagedRows[idx];
+                          if (!row) return null;
+                          return (
                           <tr key={idx} className="hover:bg-surface-hover/50">
                             <td className="py-2.5 px-3 text-text-muted">{idx + 1}</td>
                             <td className="py-2.5 px-3">
@@ -562,7 +586,19 @@ export function MikaImportModal({ isOpen = true, onClose }: MikaImportModalProps
                             <td className="py-2.5 px-3 text-sm text-text-secondary">{row.account}</td>
                             <td className="py-2.5 px-3 text-sm text-text-secondary">{row.flagReason || "Verified match"}</td>
                           </tr>
-                        ))}
+                          );
+                        })}
+                        {previewVirtualizer.getVirtualItems().length > 0 && (
+                          <tr
+                            style={{
+                              height:
+                                previewVirtualizer.getTotalSize() -
+                                previewVirtualizer.getVirtualItems()[previewVirtualizer.getVirtualItems().length - 1].end,
+                            }}
+                          >
+                            <td colSpan={6} />
+                          </tr>
+                        )}
                       </tbody>
                     </table>
                   </div>

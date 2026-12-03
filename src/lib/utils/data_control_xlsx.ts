@@ -689,6 +689,9 @@ export async function parseSpreadsheetToRows(
         vals.push(cellValueToString(row.getCell(c).value));
       }
       rawMatrix.push(vals);
+      if (r % 500 === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
     }
   }
 
@@ -715,6 +718,9 @@ export async function parseSpreadsheetToRows(
       }
     }
     rows.push(rowObj);
+    if (r % 500 === 0) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
   }
 
   return { headers: rawHeaders, rows };

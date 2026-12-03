@@ -1563,6 +1563,35 @@ function main() {
         "[Security Wave 5 (M9)] Partial unique index uq_possible_ghost_employees_open_employee_no on public.possible_ghost_employees must remain active."
       );
     }
+
+    // 15k+ Scale Indexes & Cross-Check RPC ACLs (20262701000059)
+    const scaleIndexes = [
+      "idx_plantilla_account_id_status",
+      "idx_plantilla_vcode",
+      "idx_slot_history_slot_id_created_at_desc",
+      "idx_hr_emploc_applicant_id",
+      "idx_plantilla_last_name_trgm",
+      "idx_plantilla_first_name_trgm",
+      "idx_plantilla_employee_no_trgm",
+      "idx_plantilla_vcode_trgm",
+    ];
+    const allMigrationSql = migrationEntries
+      .map((m) => fs.readFileSync(m.fullPath, "utf8"))
+      .join("\n");
+    for (const idxName of scaleIndexes) {
+      const hasIdx = new RegExp(`CREATE\\s+INDEX\\s+IF\\s+NOT\\s+EXISTS\\s+${idxName}\\b`, "i").test(allMigrationSql);
+      if (!hasIdx) {
+        violations.push(`[15k Scale] Missing required index ${idxName} in migrations.`);
+      }
+    }
+
+    for (const rpcName of ["rpc_mika_cross_check", "rpc_payroll_cross_check"]) {
+      const hasRevoke = new RegExp(`REVOKE\\s+ALL\\s+ON\\s+FUNCTION\\s+public\\.${rpcName}\\(jsonb\\)\\s+FROM\\s+PUBLIC,\\s*anon`, "i").test(allMigrationSql);
+      const hasGrant = new RegExp(`GRANT\\s+EXECUTE\\s+ON\\s+FUNCTION\\s+public\\.${rpcName}\\(jsonb\\)\\s+TO\\s+authenticated`, "i").test(allMigrationSql);
+      if (!hasRevoke || !hasGrant) {
+        violations.push(`[15k Scale] ${rpcName}(jsonb) must revoke from PUBLIC, anon and grant to authenticated.`);
+      }
+    }
   }
 
   if (violations.length > 0) {
