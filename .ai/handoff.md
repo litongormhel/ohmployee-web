@@ -1,3 +1,14 @@
+## [2026-12-03] ohm#vacancy-failed-backout-badge-empty-table-fix -- Failed/Backout Badge vs Empty Table Parity Fix
+
+- **ADR basis:** `docs/architecture/_mirror/adr/02_vacancy.md` (vacancy failed/backout summary contract), `00_core_invariants.md`; ADR mirror FRESH (no ADR edits).
+- **Bug:** Vacancy "Failed or Backout" badge showed 175 while the data table rendered 0 rows after migration `20262701000029_fix_vacancy_summary_and_date_filters.sql`.
+- **Fix (Migration [20262701000063_fix_failed_backout_summary_parity.sql](file:///D:/Projects/ohmployee-web/supabase/migrations/20262701000063_fix_failed_backout_summary_parity.sql)):** Added explicit `failed_backout bigint` to `RETURNS TABLE` of `get_web_vacancy_summary` (terminal rejected+backout rollup) while keeping rejected/backout buckets and date/scoping filters intact; pushed + applied to Staging (`qqiiznmqxfoamqytjica`).
+- **Fix (Web [vacancyListing.ts](file:///D:/Projects/ohmployee-web/src/lib/queries/vacancy/vacancyListing.ts)):** `normalizeSummary` now consumes the DB-provided `failed_backout` column (removed `|| rejected + backout` fallback); failed_backout tab fetch now filters via canonical `TERMINAL_DROPOUT_STATUSES` (`rejected`, `rejected_by_ops`, `rejected_by_hr`, `backout`, `failed`, `did_not_report`, `withdrew`) mirroring the RPC terminal buckets; date logic retained (`backout_date ?? updated_at ?? created_at`).
+- **Verification:** `check:adr` FRESH; `check:sql` `SQL_CONTRACTS_OK`; `tsc --noEmit` 0 errors; `npm run lint` 0 errors (6 pre-existing warnings); `db:push:staging --dry-run` clean; live Staging apply OK (1 migration); committed locally `ead1081` (`fix(vacancy): unify failed/backout summary parity between RPC and tab fetch`).
+- **Migration Status:** prod 771 / staging 772 (1 pending on prod: `20262701000063_fix_failed_backout_summary_parity.sql`).
+
+---
+
 ## [2026-12-03] ohm#plantilla-vacancy-pipeline-reconciliation -- Plantilla & Vacancy Pipeline Parity Cleanup + CI Guards
 
 - **ADR basis:** `docs/architecture/_mirror/adr/01_plantilla.md` (Rule #1 Slot Authority; bulk-archive exception), `02_vacancy.md` (Filled->archive, terminal applicant archival), `00_core_invariants.md` (Rule 1). ADR mirror FRESH (no ADR edits).
