@@ -20,6 +20,14 @@ CREATE TABLE IF NOT EXISTS public.temporary_overrides (
   constraint temporary_overrides_pkey primary key (id)
 );
 
+-- Add 'archived' status to account_requests enum if not already present
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_enum WHERE enumlabel = 'archived' AND enumtypid = 'public.account_request_status'::regtype) THEN
+    ALTER TYPE public.account_request_status ADD VALUE 'archived';
+  END IF;
+END $$;
+
 -- 5e Fix: Inherit group_id from accounts for stores missing group_id
 UPDATE stores
 SET group_id = accounts.group_id
