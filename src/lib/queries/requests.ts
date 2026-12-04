@@ -3969,15 +3969,18 @@ export async function rejectRelieverCoverageRequest({
 export async function approveCoverageRequest({
   coverageRequestId,
   reviewerRemarks,
+  employeeHomeStores,
 }: {
   coverageRequestId: string;
   reviewerRemarks?: string;
+  employeeHomeStores?: Record<string, string>;
 }): Promise<void> {
   const supabase = createClient();
 
   const { error } = await supabase.rpc("approve_coverage_request", {
     p_coverage_request_id: coverageRequestId,
     p_reviewer_remarks: reviewerRemarks?.trim() || null,
+    p_employee_home_stores: employeeHomeStores ?? null,
   });
 
   if (error) {
