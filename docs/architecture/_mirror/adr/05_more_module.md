@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-More. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/05_more_module.md
-source_commit: 0eb4407 2026-11-23T23:02:59+08:00
-source_sha256: 8663e0da06e5db8ce96f34ae8fb90987a7be1e4df59b71d33d427b754be9a2bc
-synced_at: 2026-12-02T09:07:17.495Z
+source_commit: 131e75c4 2026-12-04T09:35:11+08:00
+source_sha256: 4be298f5247f504bd0bf5526bce3a80486772b1793827a4fe8803c62b65c5dc4
+synced_at: 2026-12-04T01:35:19.671Z
 -->
 # More Module Architecture (Operations Hub & Administrative Governance)
 
@@ -153,3 +153,8 @@ Rule 1 and Rule 6 compliance: More Module's bulk archival and payroll-adjacent R
    - Audited via `public.audit_logs` with action `'MIKA_IMPORT_ROLLBACK'`.
 
 ---
+
+
+### Rejected vs. Archived Status Invariant (`ohm#fix_more_module_anomalies`)
+
+**Status: ACCEPTED.** Rejected items and anomalies in the More module must use `rejected` status (never `archived`) so they remain distinguishable from archived records in audit logs and history views.
