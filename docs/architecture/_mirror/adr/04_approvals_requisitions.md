@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Approvals. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/04_approvals_requisitions.md
-source_commit: 2ac4ef98 2026-12-02T17:44:42+08:00
-source_sha256: 202f758ac2466818e53f78bd9de8dcdb3078cdaf5719fe77d1b744c020a8e65a
-synced_at: 2026-12-04T01:30:33.499Z
+source_commit: 80a3be84 2026-12-04T09:32:31+08:00
+source_sha256: 6ac87913e0821f9b3d9ff9628acf62e4b8a9e8d092f0d94042592fc9e01525f5
+synced_at: 2026-12-04T01:32:39.678Z
 -->
 # Approvals & Headcount Requisitions Architecture
 
@@ -36,6 +36,7 @@ synced_at: 2026-12-04T01:30:33.499Z
 18. Request Headcount vs. Request New Store Separation: Request Headcount (Plantilla Store View per-row Stationary action + Plantilla header Roving action) operates strictly on existing stores. Request New Store is an independent Plantilla header flow owning all unlisted store openings (Stationary 1-store with initial HC >= 1, and Roving multi-door openings per ADR-003).
 19. Automatic Inactive Status on Effective Date of Separation: When `plantilla.date_of_separation` is populated and `<= CURRENT_DATE`, the employee's status automatically transitions to `Inactive` (or `Deactivated`), even without a prior deactivation request. The employee is immediately excluded from active deployed headcount (`Actual = 0`), and their occupied slot in `plantilla_slots` is vacated (`slot_status = 'open'`), reopening the replacement vacancy for the store.
 20. Headcount Expansion on Existing Stores Contract: An approved Headcount Request for an already existing store/VCode MUST NEVER route to New VCode / New Store Creation. It must strictly execute in-place Quota Revision via `revise_vcode_headcount_quota` (incrementing `hc_required` on the store) and provision additional physical `plantilla_slots` with sequential `slot_ordinal`s (e.g., ordinal 2, 3) under that exact same VCode. Generating duplicate VCodes or spawning new stores for existing store locations is strictly prohibited.
+21. Cross-Repo 1-Step HC Approval + Auto-VCode Invariant: Standard Headcount Request approval across both Web and Mobile must execute `approve_headcount_request` followed immediately by `create_plantilla_slot_from_request` in a single user action so VCodes and plantilla slots are auto-generated without a manual `For VCODE` queue step.
 
 ### Definitions
 

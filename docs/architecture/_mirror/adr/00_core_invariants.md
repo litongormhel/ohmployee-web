@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Core. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/00_core_invariants.md
-source_commit: 21f20602 2026-12-04T09:30:26+08:00
-source_sha256: c2cc4fed1557b6be9c6c2c55ad9049da5ecc798d06900df6294fc5a8695b12d8
-synced_at: 2026-12-04T01:30:32.984Z
+source_commit: 80a3be84 2026-12-04T09:32:31+08:00
+source_sha256: b445e045825d88c38eb4ab42a7e480866611cacc8cab7378bb76287c92bcdbc2
+synced_at: 2026-12-04T01:32:39.155Z
 -->
 # ADR Architecture — Core Cross-Module Invariants
 
@@ -99,6 +99,8 @@ User Management (`public.user_scopes` joined to `public.users_profile` with `rol
    - Only **Super Admin (`SA`)** may promote or assign users to **Head Admin (`HA`)** or **Super Admin (`SA`)**.
    - **Head Admin (`HA`)** may promote users up to **Encoder** (and Ops/Viewer roles) only — never to `HA` or `SA` (no same-level or higher-level promotion).
    - Only **Super Admin (`SA`)** and **Head Admin (`HA`)** may approve or reject **Account / Signup Requests** (`approve_account_request_v2`, `reject_account_request_v2`).
+8. **Self-Modification & Session Termination Lock**: Only **Super Admin (`SA`)** may terminate active user sessions (`canTerminateSessions`). No user (including `HA`) may demote, archive, or lock out an `SA` account or their own active account.
+9. **Temporary Permission Override & Acting Session Expiry**: `grant_temp_permission_override` and `acting_sessions` are strictly time-bounded and auto-expire without granting permanent role elevation.
 
 ### Rule 8 — Universal Global Search Lifecycle De-duplication & Direct Target Navigation Contract
 
