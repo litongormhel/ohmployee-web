@@ -6,9 +6,11 @@ import {
   convertToModelMessages,
   createUIMessageStream,
   createUIMessageStreamResponse,
+  type LanguageModel,
   type UIMessage,
 } from "ai";
 import { google } from "@ai-sdk/google";
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { z } from "zod";
 import { createScopedServerClient } from "@/lib/supabase/server";
 import { escapeIlikePattern, sanitizeIlikeOrTerm } from "@/lib/utils/postgrest";
@@ -181,10 +183,30 @@ const CANDIDATE_MODELS = [
 ];
 
 function getCandidateLanguageModels() {
-  return CANDIDATE_MODELS.map((name) => ({
-    label: name,
-    model: google(name),
-  }));
+  const candidates: Array<{ label: string; model: LanguageModel }> = [];
+
+  const localUrl = process.env.OHMNI_LOCAL_LLM_URL?.trim();
+  if (localUrl) {
+    const localModel = process.env.OHMNI_LOCAL_MODEL?.trim() || "qwen2.5:14b";
+    const localProvider = createOpenAICompatible({
+      name: "ohmni-local",
+      baseURL: localUrl,
+      apiKey: process.env.OHMNI_LOCAL_API_KEY?.trim() || "ollama",
+    });
+    candidates.push({
+      label: `local:${localModel}`,
+      model: localProvider(localModel) as unknown as LanguageModel,
+    });
+  }
+
+  for (const name of CANDIDATE_MODELS) {
+    candidates.push({
+      label: name,
+      model: google(name),
+    });
+  }
+
+  return candidates;
 }
 
 export type NavigationLinkItem = {
