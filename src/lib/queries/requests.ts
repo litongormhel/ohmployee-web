@@ -350,8 +350,6 @@ export async function fetchRequestCategoryCounts(): Promise<RequestCategoryCount
   return results;
 }
 
-export const getRequestSummaryCounters = fetchRequestCategoryCounts;
-
 /**
  * Fetches headcount requests including quota amendment requests, filtered by status tab.
  */
@@ -515,8 +513,6 @@ export async function fetchHeadcountRequests(
     };
   });
 }
-
-export const fetchPendingHeadcountRequests = () => fetchHeadcountRequests("pending");
 
 export async function fetchHeadcountCounts(): Promise<RequestStatusCounts> {
   const supabase = createClient();
@@ -733,8 +729,6 @@ export function useHeadcountRequests(
     enabled: options?.enabled ?? true,
   });
 }
-
-export const usePendingHeadcountRequests = () => useHeadcountRequests("pending");
 
 export function useHeadcountCounts(options?: { enabled?: boolean }) {
   return useQuery({
@@ -1685,8 +1679,6 @@ export async function fetchNewStoreRequests(
   return allItems;
 }
 
-export const fetchPendingNewStoreRequests = () => fetchNewStoreRequests("pending");
-
 export async function fetchNewStoreCounts(): Promise<RequestStatusCounts> {
   const supabase = createClient();
   const [
@@ -1848,8 +1840,6 @@ export function useNewStoreRequests(
     enabled: options?.enabled ?? true,
   });
 }
-
-export const usePendingNewStoreRequests = () => useNewStoreRequests("pending");
 
 export function useNewStoreCounts(options?: { enabled?: boolean }) {
   return useQuery({
@@ -2292,8 +2282,6 @@ export async function fetchVacancyClosureRequests(
   });
 }
 
-export const fetchPendingVacancyClosureRequests = () => fetchVacancyClosureRequests("pending");
-
 export async function fetchVacancyClosureCounts(): Promise<RequestStatusCounts> {
   const supabase = createClient();
   const { data, error } = await supabase.from("vacancy_closure_requests").select("status");
@@ -2352,23 +2340,6 @@ export async function reviewVacancyClosureRequest({
   return data;
 }
 
-export async function approveAllVacancyClosureRequests() {
-  const supabase = createClient();
-  const { data, error } = await supabase.rpc("approve_all_vacancy_closure_requests");
-
-  if (error) {
-    if (error.code === "42501") {
-      throw new RequestDataError(
-        "unauthorized",
-        error.message || "Unauthorized: Only Super Admin, Head Admin, or Encoder can bulk approve closure requests."
-      );
-    }
-    throw new RequestDataError("generic", error.message);
-  }
-
-  return data as { approved_count: number; skipped_count: number };
-}
-
 export function useVacancyClosureRequests(
   tab: ApprovalStatusTab = "pending",
   pagination?: RequestPaginationParams,
@@ -2380,8 +2351,6 @@ export function useVacancyClosureRequests(
     enabled: options?.enabled ?? true,
   });
 }
-
-export const usePendingVacancyClosureRequests = () => useVacancyClosureRequests("pending");
 
 export function useVacancyClosureCounts(options?: { enabled?: boolean }) {
   return useQuery({
@@ -2397,27 +2366,6 @@ export function useReviewVacancyClosureRequest() {
 
   return useMutation({
     mutationFn: (params: ReviewVacancyClosureParams) => reviewVacancyClosureRequest(params),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["request-category-counts"] });
-      queryClient.invalidateQueries({ queryKey: ["pending-vacancy-closure-requests"] });
-      queryClient.invalidateQueries({ queryKey: ["vacancy-closure-requests"] });
-      queryClient.invalidateQueries({ queryKey: ["vacancy-closure-counts"] });
-      queryClient.invalidateQueries({ queryKey: ["vacancies"] });
-      queryClient.invalidateQueries({ queryKey: ["vacancy-counts"] });
-      queryClient.invalidateQueries({ queryKey: ["vacancy-list"] });
-      queryClient.invalidateQueries({ queryKey: ["vacancy-summary"] });
-      queryClient.invalidateQueries({ queryKey: ["plantilla"] });
-      queryClient.invalidateQueries({ queryKey: ["quota-details"] });
-      queryClient.invalidateQueries({ queryKey: ["store-vacancies"] });
-    },
-  });
-}
-
-export function useApproveAllVacancyClosures() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: () => approveAllVacancyClosureRequests(),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["request-category-counts"] });
       queryClient.invalidateQueries({ queryKey: ["pending-vacancy-closure-requests"] });
@@ -2650,8 +2598,6 @@ export async function fetchApplicantMovementRequests(
   });
 }
 
-export const fetchPendingApplicantMovementRequests = () => fetchApplicantMovementRequests("pending");
-
 export async function fetchApplicantMovementCounts(): Promise<RequestStatusCounts> {
   const supabase = createClient();
   const { data, error } = await supabase.from("applicant_movement_requests").select("status");
@@ -2751,8 +2697,6 @@ export function useApplicantMovementRequests(
     enabled: options?.enabled ?? true,
   });
 }
-
-export const usePendingApplicantMovements = () => useApplicantMovementRequests("pending");
 
 export function useApplicantMovementCounts(options?: { enabled?: boolean }) {
   return useQuery({
@@ -3103,13 +3047,6 @@ export async function fetchDeactivationRequests(
   });
 }
 
-export async function fetchPendingDeactivations(
-  tabOrFilter: DeactivationStatusTab | { status?: DeactivationStatusTab } = "pending"
-): Promise<DeactivationRequestItem[]> {
-  return fetchDeactivationRequests(tabOrFilter);
-}
-export const fetchPendingDeactivationRequests = fetchPendingDeactivations;
-
 export async function completeEmployeeDeactivation({
   requestId,
   plantillaId,
@@ -3256,8 +3193,6 @@ export function useDeactivationRequests(
   });
 }
 
-export const usePendingDeactivationRequests = useDeactivationRequests;
-
 export function useDeactivationCounts(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ["deactivation-counts"],
@@ -3352,127 +3287,6 @@ export interface AccountGroupTransferItem {
   updatedAt: string;
 }
 
-export async function fetchAccountGroupTransfers(
-  tab: ApprovalStatusTab = "pending",
-  pagination?: RequestPaginationParams
-): Promise<AccountGroupTransferItem[]> {
-  const supabase = createClient();
-
-  let query = supabase
-    .from("account_group_transfer_requests")
-    .select(`
-      *,
-      accounts:accounts!account_id(account_name),
-      from_groups:groups!from_group_id(group_name, group_code),
-      to_groups:groups!to_group_id(group_name, group_code)
-    `);
-
-  if (tab === "pending") {
-    query = query.ilike("status", "pending");
-  } else if (tab === "approved") {
-    query = query.or("status.ilike.approved,status.ilike.completed");
-  } else if (tab === "rejected") {
-    query = query.or("status.ilike.rejected,status.ilike.cancelled");
-  }
-
-  const { data, error } = await applyPagination(
-    query.order("created_at", { ascending: false }),
-    pagination
-  );
-
-  if (error) {
-    console.error("[fetchAccountGroupTransfers] query failed:", error);
-    if (error.code === "42501") {
-      throw new RequestDataError(
-        "unauthorized",
-        "Unauthorized: Head Admin or Super Admin role required to view account group transfers."
-      );
-    }
-    throw new RequestDataError("generic", error.message);
-  }
-
-  const rows = (data || []) as Array<{
-    id: string;
-    request_number: string;
-    account_id: string;
-    from_group_id: string;
-    to_group_id: string;
-    reason: string;
-    status: string;
-    simulation_snapshot: unknown;
-    requested_by: string;
-    requested_by_name: string;
-    requested_at: string;
-    reviewed_by?: string | null;
-    reviewed_by_name?: string | null;
-    reviewed_at?: string | null;
-    rejection_reason?: string | null;
-    created_at: string;
-    updated_at: string;
-    accounts?: { account_name?: string | null } | null;
-    from_groups?: { group_name?: string | null; group_code?: string | null } | null;
-    to_groups?: { group_name?: string | null; group_code?: string | null } | null;
-  }>;
-
-  return rows.map((r) => {
-    const rawSnapshot = r.simulation_snapshot;
-    const simulationSnapshot: AccountGroupTransferSimulationSnapshot =
-      rawSnapshot && typeof rawSnapshot === "object"
-        ? (rawSnapshot as AccountGroupTransferSimulationSnapshot)
-        : {};
-
-    return {
-      id: r.id,
-      requestNumber: r.request_number,
-      accountId: r.account_id,
-      accountName: r.accounts?.account_name || "—",
-      fromGroupId: r.from_group_id,
-      fromGroupName: r.from_groups?.group_name || "—",
-      fromGroupCode: r.from_groups?.group_code || "—",
-      toGroupId: r.to_group_id,
-      toGroupName: r.to_groups?.group_name || "—",
-      toGroupCode: r.to_groups?.group_code || "—",
-      reason: r.reason || "—",
-      status: (r.status?.toLowerCase() as "pending" | "approved" | "rejected") || "pending",
-      simulationSnapshot,
-      requestedBy: r.requested_by,
-      requestedByName: r.requested_by_name || "Requester",
-      requestedAt: r.requested_at || r.created_at,
-      reviewedBy: r.reviewed_by ?? null,
-      reviewedByName: r.reviewed_by_name ?? null,
-      reviewedAt: r.reviewed_at ?? null,
-      rejectionReason: r.rejection_reason ?? null,
-      createdAt: r.created_at,
-      updatedAt: r.updated_at,
-    };
-  });
-}
-
-export const fetchPendingAccountGroupTransfers = () => fetchAccountGroupTransfers("pending");
-
-export async function fetchAccountGroupTransferCounts(): Promise<RequestStatusCounts> {
-  const supabase = createClient();
-  const { data, error } = await supabase.from("account_group_transfer_requests").select("status");
-  if (error) {
-    console.error("[fetchAccountGroupTransferCounts] query failed:", error.code, error.message);
-    if (error.code === "42501") {
-      throw new RequestDataError("unauthorized", "Unauthorized: Scoped access restricted.");
-    }
-    throw new RequestDataError("generic", error.message);
-  }
-  if (!data) return { pending: 0, approved: 0, rejected: 0 };
-  let pending = 0;
-  let approved = 0;
-  let rejected = 0;
-  for (const row of data) {
-    const s = (row.status || "").toLowerCase();
-    if (s === "pending") pending++;
-    else if (s === "approved" || s === "completed") approved++;
-    else if (s === "rejected" || s === "cancelled") rejected++;
-  }
-  return { pending, approved, rejected };
-}
-
 export async function approveAccountGroupTransfer(requestId: string): Promise<void> {
   const supabase = createClient();
 
@@ -3518,26 +3332,6 @@ export async function rejectAccountGroupTransfer({
     }
     throw new RequestDataError("generic", error.message);
   }
-}
-
-export function useAccountGroupTransfers(
-  tab: ApprovalStatusTab = "pending",
-  pagination?: RequestPaginationParams
-) {
-  return useQuery({
-    queryKey: ["account-group-transfers", tab, pagination],
-    queryFn: () => fetchAccountGroupTransfers(tab, pagination),
-  });
-}
-
-export const usePendingAccountGroupTransfers = () => useAccountGroupTransfers("pending");
-
-export function useAccountGroupTransferCounts() {
-  return useQuery({
-    queryKey: ["account-group-transfer-counts"],
-    queryFn: () => fetchAccountGroupTransferCounts(),
-    retry: 1,
-  });
 }
 
 export function useApproveAccountGroupTransfer() {
@@ -3716,8 +3510,6 @@ export async function fetchRelieverEndorsements(
   }));
 }
 
-export const fetchPendingRelieverEndorsements = () => fetchRelieverEndorsements("pending");
-
 export async function fetchRelieverCounts(): Promise<RequestStatusCounts> {
   const supabase = createClient();
   const { data, error } = await supabase.from("v_workforce_assignment_request_queue").select("status");
@@ -3871,8 +3663,6 @@ export async function fetchCoverageRequests(
     createdAt: row.created_at,
   }));
 }
-
-export const fetchPendingCoverageRequests = () => fetchCoverageRequests("pending");
 
 export async function fetchCoverageCounts(): Promise<RequestStatusCounts> {
   const supabase = createClient();
@@ -4042,8 +3832,6 @@ export function useRelieverEndorsements(
   });
 }
 
-export const usePendingRelieverEndorsements = () => useRelieverEndorsements("pending");
-
 export function useRelieverCounts(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ["reliever-counts"],
@@ -4064,8 +3852,6 @@ export function useCoverageRequests(
     enabled: options?.enabled ?? true,
   });
 }
-
-export const usePendingCoverageRequests = () => useCoverageRequests("pending");
 
 export function useCoverageCounts(options?: { enabled?: boolean }) {
   return useQuery({
@@ -4175,115 +3961,6 @@ export interface PlantillaApprovalItem {
   createdAt: string;
 }
 
-export async function fetchPlantillaApprovals(
-  tab: ApprovalStatusTab = "pending",
-  pagination?: RequestPaginationParams
-): Promise<PlantillaApprovalItem[]> {
-  const supabase = createClient();
-
-  let query = supabase
-    .from("plantilla_approvals")
-    .select("id, hr_emploc_id, applicant_name, vcode, account, position, emploc_no, requested_by, status, reviewed_by, reviewed_at, remarks, created_at")
-    .or("is_archived.is.null,is_archived.eq.false")
-    .is("suppressed_by_batch_id", null)
-    .order("created_at", { ascending: false });
-
-  if (tab === "pending") {
-    query = query.ilike("status", "pending");
-  } else if (tab === "approved") {
-    query = query.or("status.ilike.approved,status.ilike.completed");
-  } else if (tab === "rejected") {
-    query = query.or("status.ilike.rejected,status.ilike.cancelled");
-  }
-
-  const { data, error } = await applyPagination(query, pagination);
-
-  if (error) {
-    if (error.code === "42501") {
-      throw new RequestDataError(
-        "unauthorized",
-        "Unauthorized: Access to plantilla approvals is restricted."
-      );
-    }
-    throw new RequestDataError("generic", error.message);
-  }
-
-  if (!data) return [];
-
-  return (data as Array<{
-    id: string;
-    hr_emploc_id: string;
-    applicant_name: string;
-    vcode: string;
-    account: string;
-    position: string;
-    emploc_no: string;
-    requested_by: string;
-    status: string;
-    reviewed_by: string | null;
-    reviewed_at: string | null;
-    remarks: string | null;
-    created_at: string;
-  }>).map((r) => {
-    const rawStatus = (r.status || "").toLowerCase();
-    const normalizedStatus: "pending" | "approved" | "rejected" =
-      rawStatus === "approved" || rawStatus === "completed"
-        ? "approved"
-        : rawStatus === "rejected" || rawStatus === "cancelled"
-        ? "rejected"
-        : "pending";
-
-    return {
-      id: r.id,
-      hrEmplocId: r.hr_emploc_id,
-      applicantName: formatPersonName(r.applicant_name),
-      vcode: r.vcode,
-      account: r.account,
-      position: r.position,
-      emplocNo: r.emploc_no,
-      requestedBy: formatPersonName(r.requested_by),
-      status: normalizedStatus,
-      reviewedBy: r.reviewed_by ? formatPersonName(r.reviewed_by) : null,
-      reviewedAt: r.reviewed_at,
-      remarks: r.remarks,
-      createdAt: r.created_at,
-    };
-  });
-}
-
-export async function fetchPlantillaApprovalCounts(): Promise<RequestStatusCounts> {
-  const supabase = createClient();
-
-  const { data, error } = await supabase
-    .from("plantilla_approvals")
-    .select("status");
-
-  if (error) {
-    if (error.code === "42501") {
-      throw new RequestDataError(
-        "unauthorized",
-        "Unauthorized: Access to plantilla approvals is restricted."
-      );
-    }
-    throw new RequestDataError("generic", error.message);
-  }
-
-  if (!data) return { pending: 0, approved: 0, rejected: 0 };
-
-  let pending = 0;
-  let approved = 0;
-  let rejected = 0;
-
-  for (const row of data) {
-    const s = (row.status || "").toLowerCase();
-    if (s === "pending") pending++;
-    else if (s === "approved" || s === "completed") approved++;
-    else if (s === "rejected" || s === "cancelled") rejected++;
-  }
-
-  return { pending, approved, rejected };
-}
-
 export async function approvePlantillaRequest(approvalId: string): Promise<void> {
   const supabase = createClient();
 
@@ -4336,26 +4013,6 @@ export async function rejectPlantillaRequest({
     }
     throw new RequestDataError("generic", error.message);
   }
-}
-
-export function usePlantillaApprovals(
-  tab: ApprovalStatusTab = "pending",
-  pagination?: RequestPaginationParams
-) {
-  return useQuery({
-    queryKey: ["plantilla-approvals", tab, pagination],
-    queryFn: () => fetchPlantillaApprovals(tab, pagination),
-  });
-}
-
-export const usePendingPlantillaApprovals = () => usePlantillaApprovals("pending");
-
-export function usePlantillaApprovalCounts() {
-  return useQuery({
-    queryKey: ["plantilla-approval-counts"],
-    queryFn: () => fetchPlantillaApprovalCounts(),
-    retry: 1,
-  });
 }
 
 export function useApprovePlantillaRequest() {

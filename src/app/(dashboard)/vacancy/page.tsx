@@ -365,7 +365,7 @@ function VacancyPageContent() {
       rejected: summary?.rejected ?? 0,
       backout: summary?.backout ?? 0,
     };
-  }, [listQuery.data, status, summaryQuery.data]);
+  }, [listQuery.data, page, pageSize, status, summaryQuery.data]);
 
   const activeTabLabel =
     statusTabs.find((tab) => tab.value === status)?.label ?? "Open";

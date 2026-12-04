@@ -21,13 +21,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  Compass,
-  Building2,
-  Users,
-  CheckSquare,
-  Briefcase,
-  Clock,
-  FileText,
   AlertTriangle,
   ThumbsUp,
   ThumbsDown,
@@ -40,84 +33,6 @@ type OhmniDrawerProps = {
 };
 
 // ── Lightweight Markdown & Inline Formatter ─────────────────────────────────
-
-export interface NavigationLinkItem {
-  label: string;
-  path: string;
-  module?: string;
-  icon?: string;
-  description?: string;
-}
-
-function getNavigationIcon(iconOrModule?: string) {
-  switch (iconOrModule?.toLowerCase()) {
-    case "plantilla":
-    case "store":
-      return <Building2 size={12} className="text-emerald-500 shrink-0" />;
-    case "vacancies":
-    case "vacancy":
-      return <Briefcase size={12} className="text-amber-500 shrink-0" />;
-    case "approvals":
-    case "requests":
-      return <CheckSquare size={12} className="text-blue-500 shrink-0" />;
-    case "queue":
-    case "hr-emploc":
-      return <Users size={12} className="text-indigo-500 shrink-0" />;
-    case "slot":
-      return <Clock size={12} className="text-teal-500 shrink-0" />;
-    case "report":
-      return <FileText size={12} className="text-slate-500 shrink-0" />;
-    default:
-      return <Compass size={12} className="text-emerald-500 shrink-0" />;
-  }
-}
-
-function SmartNavigationPills({
-  links,
-  onNavigate,
-}: {
-  links: NavigationLinkItem[];
-  onNavigate?: (path: string) => void;
-}) {
-  if (!links || links.length === 0) return null;
-
-  // Deduplicate links by path
-  const seenPaths = new Set<string>();
-  const uniqueLinks = links.filter((link) => {
-    if (!link.path || seenPaths.has(link.path)) return false;
-    seenPaths.add(link.path);
-    return true;
-  });
-
-  if (uniqueLinks.length === 0) return null;
-
-  return (
-    <div className="pt-2 mt-2 border-t border-[var(--border-subtle)] space-y-1.5">
-      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-text-muted uppercase tracking-wider">
-        <Compass size={12} className="text-emerald-500" />
-        <span>Quick Navigation</span>
-      </div>
-      <div className="flex flex-wrap gap-1.5">
-        {uniqueLinks.map((link, idx) => (
-          <button
-            key={idx}
-            type="button"
-            onClick={() => onNavigate?.(link.path)}
-            className="group inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-surface-muted hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400 border border-[var(--border-subtle)] hover:border-emerald-500/30 transition-all cursor-pointer shadow-2xs"
-            title={`Navigate to ${link.path}`}
-          >
-            {getNavigationIcon(link.icon || link.module)}
-            <span className="leading-snug">{link.label}</span>
-            <ArrowUpRight
-              size={12}
-              className="text-text-muted group-hover:text-emerald-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0"
-            />
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 function renderInlineFormatted(
   text: string,
@@ -358,10 +273,8 @@ function isActionDraftTool(tp: unknown): boolean {
 
 function ToolOutputFallbackView({
   toolParts,
-  onNavigate,
 }: {
   toolParts: unknown[];
-  onNavigate?: (path: string) => void;
 }) {
   if (!toolParts || toolParts.length === 0) return null;
 
@@ -1874,7 +1787,6 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
                           nonActionToolParts.length > 0 && (
                             <ToolOutputFallbackView
                               toolParts={nonActionToolParts}
-                              onNavigate={handleNavigate}
                             />
                           )}
 

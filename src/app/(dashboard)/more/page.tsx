@@ -241,7 +241,7 @@ function MorePageContent() {
           return false;
       }
     });
-  }, [isSuperAdmin, isHeadAdmin, isEncoder, isOperationsManager, roleLevel]);
+  }, [isSuperAdmin, isHeadAdmin]);
 
   // Tab State derived from URL query synchronization & permissions
   const rawTab = searchParams.get("tab") as MoreTabKey | null;

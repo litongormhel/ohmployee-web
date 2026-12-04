@@ -208,7 +208,6 @@ export function MikaImportModal({ isOpen = true, onClose }: MikaImportModalProps
       // Perform cross-check with active plantilla and official accounts
       setIsCrossChecking(true);
       const supabase = createClient();
-      const empNos = converted.map((r) => r.employeeNo).filter(Boolean);
 
       // 1. Fetch official active accounts
       const { data: accountsData } = await supabase

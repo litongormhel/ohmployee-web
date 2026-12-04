@@ -9,7 +9,7 @@
 
 "use client";
 
-import React, { memo } from "react";
+import { memo } from "react";
 import Link from "next/link";
 import { History, ArrowRight } from "lucide-react";
 import { useRecentActivity, type RecentActivityItem } from "@/lib/queries/activity";
