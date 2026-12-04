@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Core. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/00_core_invariants.md
-source_commit: 80a3be84 2026-12-04T09:32:31+08:00
-source_sha256: b445e045825d88c38eb4ab42a7e480866611cacc8cab7378bb76287c92bcdbc2
-synced_at: 2026-12-04T01:32:39.155Z
+source_commit: 261025df 2026-12-04T09:39:54+08:00
+source_sha256: af7aa097ef27822ae32152e3d92b80a662fd8bc4877ded63c8f6af1bc3af9165
+synced_at: 2026-12-04T01:40:04.766Z
 -->
 # ADR Architecture — Core Cross-Module Invariants
 
@@ -136,3 +136,14 @@ Universal Global Search (`public.search_global_index`) and command palette navig
 **Not covered by this fix:** pre-existing orphaned slots created before `20260806020000` are not backfilled. Migration `20260806020000_fix_trigger_slot_source_hc_request_id.sql`.
 
 ---
+
+
+### Rule 9 — Security, Concurrency & SQL Contract Invariants (Waves 2–6)
+
+**Module scope:** Cross-module (Database, RPCs, Edge/API, Web Middleware).
+
+1. **Concurrency Row Locking & Session Uniqueness**: Settlement and import RPCs (`plantilla`, `store_import_batches`, `hr_emploc`) must use explicit `FOR UPDATE` row locking. `public.acting_sessions` enforces `uq_acting_sessions_one_active_per_user` (`WHERE is_active = true`).
+2. **Strict RPC ACL & Overload Lockdown**: Privileged `SECURITY DEFINER` RPCs (`fn_sync_slot_to_open`, `plantilla_update_separation`, `rollback_mika_import`, `absorb_employees`, etc.) must `REVOKE ALL FROM PUBLIC, anon` and drop stale overloads.
+3. **Hierarchy & Self-Modification Trigger (`trg_enforce_user_hierarchy`)**: Database triggers strictly block users from self-updating sensitive scope/archive columns (`account_id`, `group_id`, `scope_type`, `hrco_global_visibility`, `archived_at`, `archived_by`).
+4. **Automated SQL Contract Gate (`scripts/check-sql-contracts.mjs`)**: Binding CI/test gate validating DML (`INSERT`/`UPDATE`) column existence and 19+ cross-module RPC invariants.
+5. **Web Security & API Resilience**: `src/proxy.ts` blocks `TRACE`/`TRACK` (`405`) and cross-site API requests (`403`); `next.config.ts` enforces static strict CSP (`frame-ancestors 'none'`, `object-src 'none'`); `/api/ohmni` enforces `check_ohmni_rate_limit` + 8-second execution timeout.

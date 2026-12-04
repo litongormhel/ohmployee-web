@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-More. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/05_more_module.md
-source_commit: 131e75c4 2026-12-04T09:35:11+08:00
-source_sha256: 4be298f5247f504bd0bf5526bce3a80486772b1793827a4fe8803c62b65c5dc4
-synced_at: 2026-12-04T01:35:19.671Z
+source_commit: 261025df 2026-12-04T09:39:54+08:00
+source_sha256: 7e8608faa0e85e015c531813265a7c0fa92a1281f84a4f94e528a30bfee90b63
+synced_at: 2026-12-04T01:40:05.396Z
 -->
 # More Module Architecture (Operations Hub & Administrative Governance)
 
@@ -158,3 +158,11 @@ Rule 1 and Rule 6 compliance: More Module's bulk archival and payroll-adjacent R
 ### Rejected vs. Archived Status Invariant (`ohm#fix_more_module_anomalies`)
 
 **Status: ACCEPTED.** Rejected items and anomalies in the More module must use `rejected` status (never `archived`) so they remain distinguishable from archived records in audit logs and history views.
+
+
+### MIKA Atomic RPCs & Deduplication Invariants (Wave 5 & 15k Scale)
+
+**Status: ACCEPTED.**
+1. **Atomic `SECURITY DEFINER` RPCs:** `approve_mika_import` (set-based 15k-scale processing), `rollback_mika_import`, `reject_mika_import`, and `absorb_employees` must execute atomically with `FOR UPDATE` row locking and `REVOKE ALL FROM PUBLIC, anon`.
+2. **Open Ghost Case Deduplication:** `uq_possible_ghost_employees_open_employee_no` enforces at most one unresolved ghost case per `employee_no` (`WHERE status NOT IN ('Cleared', 'Resolved', 'Auto Resolved', 'Confirmed Ghost', 'For Termination')`).
+3. **Import Log Status Constraint:** `mika_import_logs_status_check` explicitly permits `'Rolled Back'`.

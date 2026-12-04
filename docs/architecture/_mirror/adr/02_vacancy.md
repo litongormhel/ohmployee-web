@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Vacancy. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/02_vacancy.md
-source_commit: 27b917a 2026-11-27T18:00:36+08:00
-source_sha256: f094c4876f2e20f353a0887544929dddc8b1869d24d610252733b5cd1c671507
-synced_at: 2026-12-02T09:07:17.033Z
+source_commit: 261025df 2026-12-04T09:39:54+08:00
+source_sha256: de1f15f5b61eea8acf51768bbb880b65bf1de3fa9b0273541149d87aabb582ec
+synced_at: 2026-12-04T01:40:05.018Z
 -->
 # Vacancy Module Architecture
 
@@ -216,3 +216,9 @@ Confirmed live writers (all `SECURITY DEFINER`, all gated on `is_super_admin()`,
 **Informational, not an action item:** 3 of the 6 (`fn_qa_archive_operational_data_reset`, `archive_vacancy_record`, `fn_archive_hired_vacancies`) are currently unwired from any Flutter call site (confirmed via `.dart` source grep — only referenced in the auto-generated `database_types.ts` type file, never invoked). Flagged for a future cleanup/consolidation decision; not resolved here.
 
 ---
+
+
+### Canonical Terminal Dropout Statuses (`TERMINAL_DROPOUT_STATUSES`)
+
+**Status: ACCEPTED.** Both Web and Mobile must treat the following exact status set as terminal applicant dropouts/rejections:
+`rejected`, `rejected_by_ops`, `rejected_by_hr`, `backout`, `failed`, `did_not_report`, `withdrew`.

@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Dashboard-CENCOM. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/06_dashboard_cencom.md
-source_commit: 0eb4407 2026-11-23T23:02:59+08:00
-source_sha256: 30a31270a93dcd6b2a21a5330501ad8d9306d9accc3e8b5ab7ddde5e927faa1a
-synced_at: 2026-12-02T09:07:17.636Z
+source_commit: 261025df 2026-12-04T09:39:54+08:00
+source_sha256: 517c8118a63202461b01c37dd3148e78b9a455b6176d3819d662b2be211fe8ca
+synced_at: 2026-12-04T01:40:05.519Z
 -->
 # Executive Dashboard & CENCOM Technical Architecture
 
@@ -91,3 +91,10 @@ synced_at: 2026-12-02T09:07:17.636Z
    - Eliminates awkward fractional headcount decimals (e.g., `12.33` or `45.67`) on high-level executive cards, while underlying store-level allocations maintain mathematically accurate fractional capacity ($1/N$).
 
 ---
+
+
+### Push Dispatch Lease & Deep-Link Invariants
+
+**Status: ACCEPTED.**
+1. **Atomic Push Dispatch Lease & Retry:** Background push workers must acquire leases via `public.acquire_push_dispatch_lease` (`stale_after_seconds DEFAULT 120`) and record outcomes via `public.record_push_dispatch_attempt` (`max_attempts DEFAULT 5`).
+2. **Standardized Deep-Link Constructor:** All notification triggers must construct target routes via `public.build_deep_link(p_reference_type, p_reference_id)`.
