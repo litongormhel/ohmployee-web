@@ -1806,8 +1806,9 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
           </div>
 
           {/* Active Conversation Messages */}
-          {messages.map((m: UIMessage) => {
+          {messages.map((m: UIMessage, msgIdx: number) => {
             const isUser = m.role === "user";
+            const isMessageStreaming = isLoading && msgIdx === messages.length - 1;
 
             // Extract parts
             const textParts = m.parts.filter(
@@ -1869,7 +1870,7 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
 
                         {/* Fallback: stream finished with completed query tools but 0 text parts */}
                         {!hasNonEmptyText &&
-                          !isLoading &&
+                          !isMessageStreaming &&
                           nonActionToolParts.length > 0 && (
                             <ToolOutputFallbackView
                               toolParts={nonActionToolParts}
@@ -1878,7 +1879,7 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
                           )}
 
                         {/* Loading State while stream is in flight */}
-                        {!hasNonEmptyText && isLoading && (
+                        {!hasNonEmptyText && isMessageStreaming && (
                           <div className="flex items-center gap-2 text-text-muted py-1">
                             <Loader2
                               size={14}
@@ -1891,7 +1892,7 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
                         )}
 
                         {/* Compact Feedback Loop (👍 / 👎) */}
-                        {!isLoading && (hasNonEmptyText || nonActionToolParts.length > 0) && (
+                        {!isMessageStreaming && (hasNonEmptyText || nonActionToolParts.length > 0) && (
                           <div className="flex items-center gap-1 pt-1">
                             <button
                               type="button"
