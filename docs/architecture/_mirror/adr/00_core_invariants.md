@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Core. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/00_core_invariants.md
-source_commit: 7ed2e40 2026-11-27T09:40:20+08:00
-source_sha256: d47e1ae83ad7b9ef9017b6104ffb5d4afda2c1590239201a86728670f8386cc6
-synced_at: 2026-12-02T09:07:16.770Z
+source_commit: 21f20602 2026-12-04T09:30:26+08:00
+source_sha256: c2cc4fed1557b6be9c6c2c55ad9049da5ecc798d06900df6294fc5a8695b12d8
+synced_at: 2026-12-04T01:30:32.984Z
 -->
 # ADR Architecture — Core Cross-Module Invariants
 
@@ -95,6 +95,10 @@ User Management (`public.user_scopes` joined to `public.users_profile` with `rol
 4. **HR Emploc Inheritance**: New candidate deployments inherit their `hrco_name` and `hrco_user_id_snapshot` directly from the account/vacancy HRCO.
 5. **Active Filter Contract**: Only active, non-archived user profiles (`users_profile.is_active = TRUE AND users_profile.archived_at IS NULL`) are recognized and projected as HRCOs. Soft-archived or suspended profiles are strictly suppressed and will render as `Unassigned` on requisitions until an active HRCO is assigned or the profile is reactivated.
 6. **Self-Healing Reactivation Contract**: When an Administrator modifies a user's role/scopes (`public.upsert_user_profile_and_scopes`) or activates a user (`public.set_user_active`), the database automatically restores `is_active = TRUE`, clears `archived_at = NULL` and `archived_by = NULL`, and dispatches `public.fn_reevaluate_hrco_auto_tags` across all affected account scopes.
+7. **Role Promotion & Account Approval Authority**:
+   - Only **Super Admin (`SA`)** may promote or assign users to **Head Admin (`HA`)** or **Super Admin (`SA`)**.
+   - **Head Admin (`HA`)** may promote users up to **Encoder** (and Ops/Viewer roles) only — never to `HA` or `SA` (no same-level or higher-level promotion).
+   - Only **Super Admin (`SA`)** and **Head Admin (`HA`)** may approve or reject **Account / Signup Requests** (`approve_account_request_v2`, `reject_account_request_v2`).
 
 ### Rule 8 — Universal Global Search Lifecycle De-duplication & Direct Target Navigation Contract
 

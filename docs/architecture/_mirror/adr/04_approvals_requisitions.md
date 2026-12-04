@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Approvals. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/04_approvals_requisitions.md
-source_commit: c6d3eb2 2026-11-27T13:04:20+08:00 +uncommitted-changes
+source_commit: 2ac4ef98 2026-12-02T17:44:42+08:00
 source_sha256: 202f758ac2466818e53f78bd9de8dcdb3078cdaf5719fe77d1b744c020a8e65a
-synced_at: 2026-12-02T09:07:17.362Z
+synced_at: 2026-12-04T01:30:33.499Z
 -->
 # Approvals & Headcount Requisitions Architecture
 
