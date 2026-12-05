@@ -2317,27 +2317,15 @@ function PlantillaPageContent() {
             subtitle="Select a billing account to audit roster allocations, capacity targets, and staffing governance."
             icon={Building2}
             actionSlot={
-              isHeadOrSuperAdmin(userRole) || isDataTeam(currentUser) || isOpsAmendmentRole(userRole) ? (
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsCreateCoverageGroupOpen(true)}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-default bg-surface-base px-3.5 py-2 text-xs font-semibold text-text-primary shadow-xs hover:bg-surface-hover hover:border-border-strong transition cursor-pointer"
-                  >
-                    <Users2 className="h-3.5 w-3.5 shrink-0 text-brand-600" />
-                    <span>+ Create Coverage Group</span>
-                  </button>
-                  {isHeadOrSuperAdmin(userRole) && (
-                    <button
-                      type="button"
-                      onClick={() => setIsAddAccountOpen(true)}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-button px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-button-hover transition cursor-pointer"
-                    >
-                      <Plus className="h-3.5 w-3.5 shrink-0" />
-                      <span>+ Add Account</span>
-                    </button>
-                  )}
-                </div>
+              isHeadOrSuperAdmin(userRole) ? (
+                <button
+                  type="button"
+                  onClick={() => setIsAddAccountOpen(true)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-button px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-button-hover transition cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5 shrink-0" />
+                  <span>+ Add Account</span>
+                </button>
               ) : undefined
             }
           />
@@ -2927,9 +2915,11 @@ function PlantillaPageContent() {
               />
             )}
           </div>
+        </>
+      )}
 
-          {/* Drawers & Modals Hub */}
-          <PlantillaModalsHub
+      {/* Drawers & Modals Hub */}
+      <PlantillaModalsHub
             selectedVacancyId={selectedVacancyId}
             onCloseVacancyDrawer={() => {
               setSelectedVacancyId(null);
@@ -3081,8 +3071,6 @@ function PlantillaPageContent() {
             initialAccountId={positionManagerAccount?.id}
             initialAccountName={positionManagerAccount?.name}
           />
-        </>
-      )}
     </div>
   );
 }
