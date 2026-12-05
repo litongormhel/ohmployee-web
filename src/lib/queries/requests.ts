@@ -911,7 +911,62 @@ export function useSubmitHeadcountRequest() {
       queryClient.invalidateQueries({ queryKey: ["store-staffing"] });
       queryClient.invalidateQueries({ queryKey: ["vacancies"] });
       queryClient.invalidateQueries({ queryKey: ["store-vacancies"] });
+      queryClient.invalidateQueries({ queryKey: ["new-store-hc-states"] });
     },
+  });
+}
+
+// ─── New Store → HC Request idempotency state (Mobile parity, ohm#c3f9a8z1) ──
+// Mirrors Mobile request_center_screen.dart + submit_headcount_request guard:
+// pending/under_review => "pending"; approved_pending_vcode/completed => "approved".
+// Pending always wins over approved.
+export type NewStoreHcRequestState = "pending" | "approved";
+
+const NSR_HC_PENDING_STATUSES = new Set(["pending", "under_review"]);
+const NSR_HC_APPROVED_STATUSES = new Set(["approved_pending_vcode", "completed"]);
+
+export async function fetchNewStoreHcRequestStates(
+  nsrIds: string[]
+): Promise<Record<string, NewStoreHcRequestState>> {
+  if (nsrIds.length === 0) return {};
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("headcount_requests")
+    .select("source_new_store_request_id, status")
+    .in("source_new_store_request_id", nsrIds);
+
+  if (error) {
+    console.error(
+      "[PostgREST Schema Error] fetchNewStoreHcRequestStates(headcount_requests):",
+      error
+    );
+    throw new RequestDataError("generic", error.message);
+  }
+
+  const states: Record<string, NewStoreHcRequestState> = {};
+  for (const row of (data ?? []) as Array<{
+    source_new_store_request_id: string | null;
+    status: string | null;
+  }>) {
+    const nsrId = row.source_new_store_request_id;
+    if (!nsrId) continue;
+    const status = (row.status ?? "").toLowerCase();
+    if (NSR_HC_PENDING_STATUSES.has(status)) {
+      states[nsrId] = "pending";
+    } else if (NSR_HC_APPROVED_STATUSES.has(status) && states[nsrId] !== "pending") {
+      states[nsrId] = "approved";
+    }
+  }
+  return states;
+}
+
+export function useNewStoreHcRequestStates(nsrIds: string[], options?: { enabled?: boolean }) {
+  const sortedIds = [...nsrIds].sort();
+  return useQuery({
+    queryKey: ["new-store-hc-states", sortedIds],
+    queryFn: () => fetchNewStoreHcRequestStates(sortedIds),
+    enabled: (options?.enabled ?? true) && sortedIds.length > 0,
+    staleTime: 1000 * 30,
   });
 }
 
@@ -1323,6 +1378,7 @@ export type NewStoreRequestItem = {
   createdAt: string;
   requestType?: "new_store" | "reactivation" | null;
   storeId?: string | null;
+  createdStoreId?: string | null;
   existingVcode?: string | null;
   isHeadcountRovingCluster?: boolean;
   rovingStores?: Array<{
@@ -1417,6 +1473,7 @@ interface NewStoreDbRow {
   created_at: string;
   request_type?: string | null;
   store_id?: string | null;
+  created_store_id?: string | null;
   existing_vcode?: string | null;
   groups?: {
     id?: string;
@@ -1471,6 +1528,7 @@ export async function fetchNewStoreRequests(
       created_at,
       request_type,
       store_id,
+      created_store_id,
       existing_vcode,
       groups:groups!group_id (
         id,
@@ -1608,6 +1666,7 @@ export async function fetchNewStoreRequests(
       createdAt: row.created_at,
       requestType: (row.request_type as "new_store" | "reactivation") || "new_store",
       storeId: row.store_id ?? null,
+      createdStoreId: row.created_store_id ?? null,
       existingVcode: row.existing_vcode ?? null,
     };
   });

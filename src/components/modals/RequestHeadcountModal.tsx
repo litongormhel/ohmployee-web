@@ -40,6 +40,8 @@ export interface RequestHeadcountModalProps extends ActionModalProps<SubmitHeadc
   initialCity?: string | null;
   lockedWorkforceType?: WorkforceType | null;
   lockedStore?: boolean;
+  /** Links the HC request to an approved New Store Request (server idempotency guard). */
+  sourceNewStoreRequestId?: string | null;
 }
 
 export type WorkforceType = "stationary" | "roving" | "floating";
@@ -107,6 +109,7 @@ export function RequestHeadcountModal({
   initialCity,
   lockedWorkforceType,
   lockedStore = false,
+  sourceNewStoreRequestId,
   onSuccess,
 }: RequestHeadcountModalProps) {
   if (!isOpen) return null;
@@ -122,6 +125,7 @@ export function RequestHeadcountModal({
       initialCity={initialCity}
       lockedWorkforceType={lockedWorkforceType}
       lockedStore={lockedStore}
+      sourceNewStoreRequestId={sourceNewStoreRequestId}
       onSuccess={onSuccess}
     />
   );
@@ -137,6 +141,7 @@ interface RequestHeadcountModalDialogProps {
   initialCity?: string | null;
   lockedWorkforceType?: WorkforceType | null;
   lockedStore?: boolean;
+  sourceNewStoreRequestId?: string | null;
   onSuccess?: (result?: SubmitHeadcountRequestResult) => void;
 }
 
@@ -150,6 +155,7 @@ function RequestHeadcountModalDialog({
   initialCity,
   lockedWorkforceType,
   lockedStore = false,
+  sourceNewStoreRequestId,
   onSuccess,
 }: RequestHeadcountModalDialogProps) {
   const submitMutation = useSubmitHeadcountRequest();
@@ -517,6 +523,10 @@ function RequestHeadcountModalDialog({
         island_group: s.island_group || undefined,
       }));
       payload.store_ids = selectedRovingStores.map((s) => s.id);
+    }
+
+    if (sourceNewStoreRequestId) {
+      payload.source_new_store_request_id = sourceNewStoreRequestId;
     }
 
     submitMutation.mutate(payload, {

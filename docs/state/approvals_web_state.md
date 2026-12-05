@@ -242,6 +242,16 @@ When pagination parameters are provided, queries apply `.range((page - 1) * limi
 - **UI**: `PositionRequestsDataTable` now receives queue props (`requests`, `tab`, page/pageSize/totalCount, handlers), uses design tokens, `TablePagination`, and a rejection `Modal` (replacing `window.prompt`). Rendered through `ActiveQueueReviewPane` with shared search + status tabs + empty/error/loading states.
 - **Anti-Regression**: `scripts/check-sql-contracts.mjs` now fails if `positionRequests.ts` references `accounts(name)` instead of `accounts.account_name`.
 
+---
+
+## 17. New Store Approval Reviewer Name & Request HC Parity (`ohm#fix-new-store-approval-reviewer-name-and-request-hc`)
+- **Reviewer Name Resolution (`approve_new_store_request`)**:
+  - `20262701000065_fix_new_store_approval_reviewer_name.sql` replaces `NULLIF(TRIM(COALESCE(up.last_name,'') || ', ' || COALESCE(up.first_name,'')), ', ')` with `NULLIF(CONCAT_WS(', ', NULLIF(TRIM(up.last_name), ''), NULLIF(TRIM(up.first_name), '')), '')` (falling back to `NULLIF(TRIM(up.full_name), '')`, `'Unknown'`), preventing `','` from leaking into `reviewed_by_name`, `notify_user` (`approved by ,.`), and `audit_logs`.
+  - Locked by `[NSR Reviewer Name Guard]` in `scripts/check-sql-contracts.mjs`.
+- **Approved New Store `Request HC` Action (`NewStoreDataTable.tsx`)**:
+  - Approved standalone New Store Requests (`!request.isHeadcountRovingCluster`) render a `Request HC` button for Ops Amendment roles (`isOpsAmendmentRole`), opening `RequestHeadcountModal` pre-locked to Stationary on `createdStoreId ?? storeId` with `sourceNewStoreRequestId`.
+  - Mirrors Mobile (`request_center_screen.dart`) idempotency via `useNewStoreHcRequestStates(approvedNsrIds)`: `pending`/`under_review` disables the button as `HC Request Pending`; `approved_pending_vcode`/`completed` disables it as `HC Request Approved` (pending wins over approved).
+
 
 
 

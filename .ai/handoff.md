@@ -1,3 +1,8 @@
+## 2026-12-05 — ohm#fix-new-store-approval-reviewer-name-and-request-hc
+- **Migration:** `supabase/migrations/20262701000065_fix_new_store_approval_reviewer_name.sql` (pushed to Staging `qqiiznmqxfoamqytjica`, live `prosrc` byte-identical md5 `4d3eb2491ec15e40ef28bd2db884d2ef`, mirrored to `OHMployee`). Fixed `v_reviewer_name` via `CONCAT_WS` so blank `last_name`/`first_name` never emit `,`. Added `[NSR Reviewer Name Guard]` in `scripts/check-sql-contracts.mjs`.
+- **Web UI:** Added `Request HC` button on approved New Store Requests in `src/components/approvals/NewStoreDataTable.tsx` using `useNewStoreHcRequestStates` (`src/lib/queries/requests.ts`) and `sourceNewStoreRequestId` (`src/components/modals/RequestHeadcountModal.tsx`) for Mobile-parity idempotency (`HC Request Pending` / `HC Request Approved`).
+- **Verification:** `check:adr` FRESH, `check:sql` SQL_CONTRACTS_OK, `tsc --noEmit` 0 errors, `npm run lint` 0 errors (1 pre-existing warning).
+
 ## [2026-12-03] ohm#vacancy-failed-backout-badge-empty-table-fix -- Failed/Backout Badge vs Empty Table Parity Fix
 
 - **ADR basis:** `docs/architecture/_mirror/adr/02_vacancy.md` (vacancy failed/backout summary contract), `00_core_invariants.md`; ADR mirror FRESH (no ADR edits).

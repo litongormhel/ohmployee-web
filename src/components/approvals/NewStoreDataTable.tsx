@@ -8,20 +8,23 @@ import {
   Layers,
   MapPin,
   RefreshCw,
+  Users,
   X,
   XCircle,
 } from "lucide-react";
 import { Modal } from "@/components/shared/Modal";
 import { TablePagination } from "@/components/shared/TablePagination";
+import { RequestHeadcountModal } from "@/components/modals/RequestHeadcountModal";
 import {
   useApproveNewStoreRequest,
   useRejectNewStoreRequest,
   useApproveHeadcountRequest,
   useRejectHeadcountRequest,
+  useNewStoreHcRequestStates,
   type NewStoreRequestItem,
   type ApprovalStatusTab,
 } from "@/lib/queries/requests";
-import { useCurrentUser } from "@/lib/auth";
+import { useCurrentUser, isOpsAmendmentRole } from "@/lib/auth";
 import { formatPosition } from "@/lib/utils/displayText";
 
 interface NewStoreDataTableProps {
@@ -103,6 +106,24 @@ export function NewStoreDataTable({
     roleName.includes("super admin") ||
     roleName.includes("head admin") ||
     userRoleLevel >= 90;
+
+  // ── Request HC on approved New Store Requests (Mobile parity) ───────────
+  // Same gate as Plantilla Store View "Request HC"; server RPC re-validates.
+  const canRequestHc = isOpsAmendmentRole(currentUser?.roleKey ?? currentUser?.roleName);
+  const [hcRequestTarget, setHcRequestTarget] = useState<NewStoreRequestItem | null>(null);
+  const approvedNsrIds = useMemo(
+    () =>
+      requests
+        .filter((r) => {
+          const s = r.status?.toLowerCase() ?? "";
+          return !r.isHeadcountRovingCluster && (s === "approved" || s === "completed");
+        })
+        .map((r) => r.id),
+    [requests]
+  );
+  const { data: hcStates } = useNewStoreHcRequestStates(approvedNsrIds, {
+    enabled: canRequestHc,
+  });
 
   const isAllSelected =
     paginatedRequests.length > 0 && paginatedRequests.every((r) => selectedIds.has(r.id));
@@ -634,7 +655,7 @@ export function NewStoreDataTable({
                           )}
                         </div>
                       ) : isApproved ? (
-                        <div className="inline-flex flex-col items-end gap-0.5">
+                        <div className="inline-flex flex-col items-end gap-1">
                           <span className="inline-flex items-center gap-1.5 text-xs text-text-primary font-medium">
                             <CheckCircle2 className="h-3.5 w-3.5 text-text-muted" />
                             Approved
@@ -644,6 +665,34 @@ export function NewStoreDataTable({
                               {formatDate(request.reviewedAt)}
                             </span>
                           )}
+                          {canRequestHc && !request.isHeadcountRovingCluster && (() => {
+                            const hcState = hcStates?.[request.id];
+                            const hcLocked = Boolean(hcState);
+                            const hcLabel =
+                              hcState === "pending"
+                                ? "HC Request Pending"
+                                : hcState === "approved"
+                                ? "HC Request Approved"
+                                : "Request HC";
+                            return (
+                              <button
+                                type="button"
+                                onClick={() => setHcRequestTarget(request)}
+                                disabled={hcLocked || !hcStates}
+                                title={
+                                  hcState === "pending"
+                                    ? "HC request already pending"
+                                    : hcState === "approved"
+                                    ? "HC already approved"
+                                    : "Submit an HC Request to proceed to VCODE creation"
+                                }
+                                className="mt-0.5 inline-flex h-7 items-center justify-center gap-1.5 rounded-lg border border-border-brand bg-brand-500 hover:bg-brand-600 px-3 text-xs font-medium text-white shadow-2xs transition cursor-pointer disabled:cursor-not-allowed disabled:border-border-default disabled:bg-surface-subtle disabled:text-text-muted disabled:shadow-none"
+                              >
+                                <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>{hcLabel}</span>
+                              </button>
+                            );
+                          })()}
                         </div>
                       ) : (
                         <span className="inline-flex items-center gap-1 rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-text-secondary border border-border-default">
@@ -977,6 +1026,23 @@ export function NewStoreDataTable({
             </div>
           </div>
         </Modal>
+      )}
+
+      {hcRequestTarget && (
+        <RequestHeadcountModal
+          isOpen={Boolean(hcRequestTarget)}
+          onClose={() => setHcRequestTarget(null)}
+          accountId={hcRequestTarget.accountId}
+          accountName={hcRequestTarget.accountName}
+          lockedWorkforceType="stationary"
+          lockedStore
+          initialStoreId={hcRequestTarget.createdStoreId ?? hcRequestTarget.storeId ?? null}
+          initialStoreName={hcRequestTarget.storeName}
+          initialProvince={hcRequestTarget.province}
+          initialCity={hcRequestTarget.city}
+          sourceNewStoreRequestId={hcRequestTarget.id}
+          onSuccess={() => setHcRequestTarget(null)}
+        />
       )}
     </div>
   );

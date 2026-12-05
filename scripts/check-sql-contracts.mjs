@@ -1626,6 +1626,27 @@ function main() {
     }
   }
 
+  // [NSR Reviewer Name Guard] BUG: "New Store Request Approved" notification
+  // rendered "approved by ,." because NULLIF(TRIM(last || ', ' || first), ', ')
+  // trims to ',' which never equals ', '. Lock the CONCAT_WS-based resolution.
+  {
+    const nsrApprove = latestFunctions.get("approve_new_store_request");
+    if (!nsrApprove) {
+      violations.push("[NSR Reviewer Name Guard] Missing approve_new_store_request.");
+    } else {
+      if (/\|\|\s*'\s*,\s*'\s*\|\|/.test(nsrApprove.cleanBody) && /NULLIF\s*\(\s*TRIM\s*\(\s*COALESCE\s*\(\s*up\.last_name/i.test(nsrApprove.cleanBody)) {
+        violations.push(
+          "[NSR Reviewer Name Guard] approve_new_store_request must not build reviewer name via last || ', ' || first (leaks ',' when names are empty)."
+        );
+      }
+      if (!/CONCAT_WS\s*\(\s*'\s*,\s*'\s*,\s*NULLIF\s*\(\s*TRIM\s*\(\s*up\.last_name\s*\)/i.test(nsrApprove.cleanBody)) {
+        violations.push(
+          "[NSR Reviewer Name Guard] approve_new_store_request must resolve reviewer name with CONCAT_WS(', ', NULLIF(TRIM(up.last_name), ''), ...)."
+        );
+      }
+    }
+  }
+
   // [Pipeline Drift Invariants] Static guards for the legacy_vcode-scoped
   // vacancy/slot/applicant parity rules. These prevent reintroduction of the
   // composite (store_id/account_id/group_id/position) over-match that closed
