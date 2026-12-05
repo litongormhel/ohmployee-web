@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-001-Full. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/.ai/architecture_locks/ADR-001-ohmployee-system-architecture.md
-source_commit: 08ac81e 2026-11-25T19:31:17+08:00
+source_commit: 08ac81ec 2026-11-25T19:31:17+08:00
 source_sha256: c01612a7fef31bf1cfd3bd322c6b61146b2dddda58f529e8165e71b0f4f3907c
-synced_at: 2026-12-02T09:07:16.592Z
+synced_at: 2026-12-04T01:40:04.636Z
 -->
 # ADR-001: OHMployee System Architecture
 

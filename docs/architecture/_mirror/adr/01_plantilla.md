@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Plantilla. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/01_plantilla.md
-source_commit: 587c5cd 2026-12-01T19:30:49+08:00
+source_commit: 587c5cdd 2026-12-01T19:30:49+08:00
 source_sha256: 9d93909ee592db05f0a31a737acc7fd9c9796bfc4c4aaf3f17067ff2b4f045c1
-synced_at: 2026-12-02T09:07:16.904Z
+synced_at: 2026-12-04T01:40:04.892Z
 -->
 # Plantilla Module Architecture & Headcount Governance
 

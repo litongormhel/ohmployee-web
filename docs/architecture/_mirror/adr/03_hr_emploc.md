@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-HREmploc. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/03_hr_emploc.md
-source_commit: 8df2f62 2026-11-24T23:07:07+08:00
+source_commit: 8df2f621 2026-11-24T23:07:07+08:00
 source_sha256: 023b59f68aa11b3941b4705dbaef7a20393dd6694617227683fa4fa3b59cb14a
-synced_at: 2026-12-02T09:07:17.216Z
+synced_at: 2026-12-04T01:40:05.144Z
 -->
 # HR Emploc Module Architecture (Onboarding Compliance & Import Lifecycle)
 
