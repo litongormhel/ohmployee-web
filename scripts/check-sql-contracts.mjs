@@ -1883,6 +1883,31 @@ function main() {
     }
   }
 
+  // 21. Vacancy Summary Badge Anti-Regression Guard: get_web_vacancy_summary MUST filter is_archived
+  {
+    const summaryFiles = fs
+      .readdirSync(MIGRATIONS_DIR)
+      .filter((f) => f.endsWith(".sql"))
+      .sort()
+      .reverse();
+    let found = false;
+    for (const file of summaryFiles) {
+      const content = fs.readFileSync(path.join(MIGRATIONS_DIR, file), "utf8");
+      if (/CREATE\s+OR\s+REPLACE\s+FUNCTION\s+public\.get_web_vacancy_summary\b/i.test(content)) {
+        found = true;
+        if (!/terminal_applicants\s+AS\s*\([\s\S]*?is_archived/i.test(content)) {
+          violations.push(
+            `[Vacancy Summary Guard] ${file}: get_web_vacancy_summary terminal_applicants CTE must filter a.is_archived.`
+          );
+        }
+        break;
+      }
+    }
+    if (!found) {
+      violations.push("[Vacancy Summary Guard] public.get_web_vacancy_summary not found in migrations.");
+    }
+  }
+
   if (violations.length > 0) {
     console.error("\n======================================================================");
     console.error("  [SQL CONTRACT & ANTI-REGRESSION GATE FAILED]");
