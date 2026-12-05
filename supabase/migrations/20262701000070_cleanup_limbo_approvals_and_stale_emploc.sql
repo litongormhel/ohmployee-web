@@ -43,6 +43,9 @@ WHERE status::text ILIKE 'pending%'
   AND created_at < NOW() - INTERVAL '60 days';
 
 -- 2b. Stale workforce_assignment_requests (>60 days)
+-- Disable trg_rnw_reliever_decided during bulk cleanup to avoid legacy trigger column error (full_name)
+ALTER TABLE public.workforce_assignment_requests DISABLE TRIGGER trg_rnw_reliever_decided;
+
 UPDATE public.workforce_assignment_requests
 SET
   status = 'Rejected',
@@ -52,6 +55,8 @@ SET
   END
 WHERE status ILIKE 'pending%'
   AND created_at < NOW() - INTERVAL '60 days';
+
+ALTER TABLE public.workforce_assignment_requests ENABLE TRIGGER trg_rnw_reliever_decided;
 
 -- 2c. Stale headcount_requests (>60 days)
 UPDATE public.headcount_requests
