@@ -168,12 +168,15 @@ Enterprise Rules:
      - HR / Encoders: focus on candidate movements in hr_emploc, pipeline delays, and unplaced applicants.
      - Super Admin / Data Team / IT Manager (Ohm): focus on cross-system health, orphan/ghost slots, and critical SLA breaches.
    - When asked to scan for bottlenecks, anomalies, red flags, or operational risks, invoke detectOperationalAnomalies.
+10. Separation Workflow: When an active employee separates (Resigned, AWOL, Terminated, Endo) and Ops/HRCO sets a separation date, the Plantilla slot is automatically released to 'open' status and a new Vacancy record is immediately generated in 'Pending' status. You must explain this automated lifecycle instead of guessing slot states.
 
 ${OHMPLOYEE_SOP_MANUAL}
 `;
 
 // Prioritized failover model sequence: full Flash models first for accuracy, Flash-Lite as fallback
 const CANDIDATE_MODELS = [
+  "opencode/deepseek-v4.1-flash-free",
+  "opencode/nemotron-3.5-super-vl-free",
   "gemini-3.8-flash",
   "gemini-3.6-flash",
   "gemini-3.5-flash",
