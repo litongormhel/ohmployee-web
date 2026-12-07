@@ -1553,16 +1553,30 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
     }
   }, [isOpen]);
 
+  const handleReset = useCallback(() => {
+    if (isLoading) {
+      stop();
+    }
+    setMessages([]);
+    setSubmittingDrafts({});
+    setSubmittedDrafts({});
+  }, [isLoading, stop, setMessages]);
+
+  const handleClose = useCallback(() => {
+    handleReset();
+    onClose();
+  }, [handleReset, onClose]);
+
   // Close on Escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) {
-        onClose();
+        handleClose();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, handleClose]);
 
   const handleSend = useCallback(
     async (textToSend?: string) => {
@@ -1586,15 +1600,6 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
     }
   };
 
-  const handleReset = () => {
-    if (isLoading) {
-      stop();
-    }
-    setMessages([]);
-    setSubmittingDrafts({});
-    setSubmittedDrafts({});
-  };
-
   const starters = useMemo(
     () => getStarterPrompts(pathname, activeContext, currentUser?.roleName),
     [pathname, activeContext, currentUser?.roleName]
@@ -1610,7 +1615,7 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
       onClick={(e) => {
         // Close if clicking directly on outer backdrop
         if (e.target === e.currentTarget) {
-          onClose();
+          handleClose();
         }
       }}
       className="fixed inset-0 lg:left-[var(--sidebar-width)] z-50 bg-[var(--surface-overlay)] backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5 transition-opacity duration-200"
@@ -1625,7 +1630,7 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               title="Close chat"
               aria-label="Close"
               className="w-8 h-8 rounded-full bg-surface-muted hover:bg-surface-hover flex items-center justify-center text-text-secondary transition-colors cursor-pointer"

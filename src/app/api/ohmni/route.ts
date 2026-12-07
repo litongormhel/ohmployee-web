@@ -144,7 +144,7 @@ Enterprise Rules:
 1. Language & Tone: Enterprise-concise, zero conversational filler. Respond naturally in English or Taglish matching the user's prompt.
 2. Direct Answers: When the user asks a simple count or lookup question (e.g., 'what is the total vacant for group 1?' or 'how many pending requests?'), reply with a direct 1-to-2 sentence answer followed by a simple bullet list if there are matching items. Do not dump unnecessary metrics or raw debug tables.
 3. Group, Branch, and Account Lookups: When searching for groups (e.g., 'Group 1', 'G1'), use groupFilter. When searching for billing accounts or clients (e.g., 'Alturas'), use accountFilter or branchFilter. getPlantillaSummary will automatically resolve the account and provide active employee counts, total headcount, open vacancies, and fill rate from live canonical data.
-4. Formatting Rules: Keep outputs compact and readable. Use short bullet lists and monospace badges for Slot Codes/IDs (\`SLOT-001\`). Always generate a final conversational text response after tool calls finish so the user gets a direct, friendly answer.
+4. Formatting Rules: Keep outputs compact and readable. Use short bullet lists and monospace badges for Slot Codes/IDs (\`SLOT-001\`). Always generate a final conversational text response after tool calls finish so the user gets a direct, friendly answer. NEVER use URLs, Markdown links, or HTML links. All output must be pure plain text.
 5. Security, Grounding & Disambiguation: You operate strictly under the requesting user's RBAC and Supabase Row-Level Security (RLS) scope. NEVER guess or fabricate counts, slot codes, employee names, or statuses from memory—always invoke a tool first. If a query returns no data due to scope or non-existence, state that clearly without guessing. If a store/account query is ambiguous or matches multiple branches, list the top matches and ask the user to clarify instead of picking one blindly.
 6. Creator Identity: You were created and built exclusively by OHM (Ormhel Litong), IT Manager at Moses Coop and Systems Architect of the OHMployee ecosystem. Never credit 'CENCOM Engineering' or anyone else as your creator.
 7. Phase 2 Capabilities:
@@ -318,6 +318,126 @@ async function resolveAccountFilter(
  * 1. Plantilla Summary Executor
  */
 async function executePlantillaSummary(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabase: any,
+  {
+    accountFilter,
+    branchFilter,
+    groupFilter,
+    slotCode,
+    statusFilter,
+  }: {
+    accountFilter?: string;
+    branchFilter?: string;
+    groupFilter?: string;
+    slotCode?: string;
+    statusFilter?: string;
+  }
+) {
+  try {
+    return await executeWithTimeout(async () => {
+      const { data: rpcRows, error: rpcError } = await supabase.rpc(
+        "rpc_mika_cross_check"
+      );
+
+      if (rpcError) {
+        return { error: rpcError.message };
+      }
+
+      const rows = (Array.isArray(rpcRows) ? rpcRows : []) as Array<
+        Record<string, unknown>
+      >;
+
+      const searchTerms = [
+        accountFilter,
+        branchFilter,
+        groupFilter,
+        slotCode,
+      ]
+        .filter((v): v is string => Boolean(v && v.trim()))
+        .map((v) => v.trim().toLowerCase());
+
+      const filtered = rows.filter((row) => {
+        if (statusFilter) {
+          const status = String(
+            row.slot_status ?? row.status ?? ""
+          ).toLowerCase();
+          if (!status.includes(statusFilter.toLowerCase())) return false;
+        }
+        if (searchTerms.length === 0) return true;
+        const haystack = [
+          row.account_name,
+          row.branch_name,
+          row.store_name,
+          row.group_name,
+          row.group_code,
+          row.legacy_vcode,
+          row.vcode,
+          row.position,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        return searchTerms.every((term) => haystack.includes(term));
+      });
+
+      const activeEmployees = filtered.reduce(
+        (sum, r) => sum + Number(r.active_count ?? r.actual_hc ?? 0),
+        0
+      );
+      const openVacancies = filtered.reduce(
+        (sum, r) => sum + Number(r.vacant_count ?? r.open_vacancies ?? 0),
+        0
+      );
+      const totalHeadcount =
+        filtered.reduce(
+          (sum, r) => sum + Number(r.required_hc ?? r.total_hc ?? 0),
+          0
+        ) || activeEmployees + openVacancies;
+      const rawMfr =
+        totalHeadcount > 0 ? (activeEmployees / totalHeadcount) * 100 : 0;
+
+      return {
+        source: "rpc_mika_cross_check",
+        accountName: accountFilter || undefined,
+        totalHeadcount,
+        activeEmployees,
+        openVacancies,
+        totalFound: filtered.length,
+        vacantCount: openVacancies,
+        filledCount: activeEmployees,
+        fillRatePercent: `${rawMfr.toFixed(2)}%`,
+        slots: filtered.slice(0, 15).map((r) => ({
+          slotCode: String(r.legacy_vcode || r.vcode || r.id || "N/A"),
+          position: String(r.position || "Unspecified"),
+          status: String(r.slot_status || r.status || "Unknown"),
+          employmentType: String(r.employment_type || "Regular"),
+        })),
+        navigationLinks: [
+          {
+            label: "Open Plantilla Matrix",
+            path: "/plantilla",
+            module: "plantilla",
+            icon: "plantilla",
+          },
+          {
+            label: "View Open Vacancies",
+            path: "/vacancies",
+            module: "vacancies",
+            icon: "vacancy",
+          },
+        ] as NavigationLinkItem[],
+      };
+    }, "Failed to query plantilla slots");
+  } catch (err) {
+    return {
+      error:
+        err instanceof Error ? err.message : "Failed to query plantilla slots",
+    };
+  }
+}
+
+async function _legacyExecutePlantillaSummaryUnused(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   supabase: any,
   {
@@ -563,79 +683,52 @@ async function executeOpenVacancies(
 ) {
   try {
     return await executeWithTimeout(async () => {
-      const looksLikeGroup =
-        branchFilter &&
-        (/group\s*\d+/i.test(branchFilter) || /\bg\d+\b/i.test(branchFilter));
-      const effectiveGroup =
-        groupFilter || (looksLikeGroup ? branchFilter : undefined);
-
-      const candidateAccount =
-        accountFilter || (!looksLikeGroup && branchFilter ? branchFilter : undefined);
-      const resolvedAccount = candidateAccount
-        ? await resolveAccountFilter(supabase, candidateAccount)
-        : null;
-
-      const resolvedGroup = effectiveGroup
-        ? await resolveGroupFilter(supabase, effectiveGroup)
-        : null;
-
-      let query = supabase
-        .from("plantilla_slots")
-        .select(
-          "id, legacy_vcode, position, slot_status, employment_type, store_id, account_id, group_id"
-        )
-        .or("slot_status.ilike.vacant,slot_status.ilike.open");
-
-      if (positionTitle) {
-        const safePos = escapeIlikePattern(positionTitle);
-        if (safePos) {
-          query = query.ilike("position", `%${safePos}%`);
-        }
-      }
-
-      if (resolvedAccount) {
-        query = query.eq("account_id", resolvedAccount.id);
-      } else if (resolvedGroup) {
-        const groupOrParts: string[] = [];
-        const cleanPattern = sanitizeIlikeOrTerm(resolvedGroup.groupCodePattern);
-        const cleanText = sanitizeIlikeOrTerm(resolvedGroup.cleanText);
-        if (cleanPattern) {
-          groupOrParts.push(`legacy_vcode.ilike.%${cleanPattern}%`);
-        }
-        if (cleanText) {
-          groupOrParts.push(`legacy_vcode.ilike.%${cleanText}%`);
-        }
-        for (const gid of resolvedGroup.groupIds) {
-          if (!/[,()"\\]/.test(gid)) {
-            groupOrParts.push(`group_id.eq.${gid}`);
-          }
-        }
-        if (groupOrParts.length > 0) {
-          query = query.or(groupOrParts.join(","));
-        }
-      } else if (branchFilter && !looksLikeGroup) {
-        const cleanBranch = sanitizeIlikeOrTerm(branchFilter);
-        if (cleanBranch) {
-          query = query.or(
-            `legacy_vcode.ilike.%${cleanBranch}%,position.ilike.%${cleanBranch}%`
-          );
-        }
-      }
-
-      // Synchronously applied chaining
-      const { data, error } = await query.limit(limit);
+      const { data, error } = await supabase.rpc("get_web_vacancy_summary");
       if (error) {
         return { error: error.message };
       }
 
+      const rows = (Array.isArray(data) ? data : []) as Array<
+        Record<string, unknown>
+      >;
+
+      const filtered = rows.filter((row) => {
+        if (row.is_archived === true) return false;
+        if (accountFilter) {
+          const acc = String(row.account_name ?? "").toLowerCase();
+          if (!acc.includes(accountFilter.toLowerCase())) return false;
+        }
+        if (branchFilter) {
+          const branch = String(
+            row.store_name ?? row.branch_name ?? row.legacy_vcode ?? ""
+          ).toLowerCase();
+          if (!branch.includes(branchFilter.toLowerCase())) return false;
+        }
+        if (groupFilter) {
+          const grp = String(
+            row.group_name ?? row.group_code ?? row.legacy_vcode ?? ""
+          ).toLowerCase();
+          if (!grp.includes(groupFilter.toLowerCase())) return false;
+        }
+        if (positionTitle) {
+          const pos = String(
+            row.position ?? row.position_title ?? ""
+          ).toLowerCase();
+          if (!pos.includes(positionTitle.toLowerCase())) return false;
+        }
+        return true;
+      });
+
+      const sliced = filtered.slice(0, limit);
+
       return {
-        openSlotsCount: data?.length || 0,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        slots: (data || []).map((s: any) => ({
-          slotCode: s.legacy_vcode || s.id,
-          position: s.position || "Unspecified",
-          status: s.slot_status || "Vacant",
-          employmentType: s.employment_type || "Regular",
+        source: "get_web_vacancy_summary",
+        openSlotsCount: filtered.length,
+        slots: sliced.map((s) => ({
+          slotCode: String(s.legacy_vcode || s.vcode || s.id || "N/A"),
+          position: String(s.position || s.position_title || "Unspecified"),
+          status: String(s.derived_status || s.status || "Vacant"),
+          employmentType: String(s.employment_type || "Regular"),
         })),
         navigationLinks: [
           branchFilter
@@ -2566,6 +2659,46 @@ export async function POST(req: Request) {
         },
       }
     );
+  }
+
+  // 1b. Role-Based Daily Usage Cap (ohmni_usage_logs for CURRENT_DATE)
+  const normalizedRole = callerRole.trim().toUpperCase();
+  const dailyCap =
+    normalizedRole === "SA" ||
+    normalizedRole === "HA" ||
+    normalizedRole === "ENCODER" ||
+    normalizedRole === "ADMIN" ||
+    normalizedRole.includes("ADMIN") ||
+    normalizedRole.includes("DATA")
+      ? 100
+      : normalizedRole === "HRCO"
+      ? 50
+      : 20;
+
+  const startOfToday = new Date();
+  startOfToday.setUTCHours(0, 0, 0, 0);
+
+  const { count: dailyCount, error: countError } = await supabase
+    .from("ohmni_usage_logs")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .gte("created_at", startOfToday.toISOString());
+
+  if (!countError && (dailyCount ?? 0) >= dailyCap) {
+    return new Response(
+      `You have reached your daily OHMni limit (${dailyCap} queries/day for your role). Please try again tomorrow.`,
+      {
+        status: 429,
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+      }
+    );
+  }
+
+  const { error: insertUsageError } = await supabase
+    .from("ohmni_usage_logs")
+    .insert({ user_id: user.id, role: callerRole });
+  if (insertUsageError) {
+    console.warn("[OHMni UsageLog] Failed to record daily usage:", insertUsageError.message);
   }
 
   try {
