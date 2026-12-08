@@ -1618,7 +1618,7 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
           handleClose();
         }
       }}
-      className="fixed inset-0 lg:left-[var(--sidebar-width)] z-50 bg-[var(--surface-overlay)] backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5 transition-opacity duration-200"
+      className="fixed inset-0 lg:left-[var(--sidebar-width)] z-[55] bg-[var(--surface-overlay)] backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5 transition-opacity duration-200"
     >
       {/* ── Antigravity Centered Floating Card ───────────────────────────────────── */}
       <div
@@ -1821,7 +1821,7 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
                               className={`p-1 rounded-md transition-colors ${
                                 feedbackByMsg[m.id] === "up"
                                   ? "text-emerald-500 bg-emerald-500/10"
-                                  : "text-text-muted/60 hover:text-text-main hover:bg-surface-hover"
+                                  : "text-text-muted/60 hover:text-text-primary hover:bg-surface-hover"
                               }`}
                             >
                               <ThumbsUp size={12} />
@@ -1840,7 +1840,7 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
                               className={`p-1 rounded-md transition-colors ${
                                 feedbackByMsg[m.id] === "down"
                                   ? "text-rose-500 bg-rose-500/10"
-                                  : "text-text-muted/60 hover:text-text-main hover:bg-surface-hover"
+                                  : "text-text-muted/60 hover:text-text-primary hover:bg-surface-hover"
                               }`}
                             >
                               <ThumbsDown size={12} />

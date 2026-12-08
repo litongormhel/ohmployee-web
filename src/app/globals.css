@@ -42,6 +42,7 @@
   --surface-muted: var(--soft); /* #f4f4f6 - recessed metadata boxes */
   --surface-hover: var(--soft); /* #f4f4f6 - row / control hover */
   --surface-selected: var(--pillbg); /* #eef2ff - active row selection */
+  --surface-sunken: #eef0f3; /* recessed panel surface, slightly deeper than muted */
   --surface-overlay: rgba(16, 17, 20, 0.45); /* drawer / modal backdrop */
 
   /* Semantic text */
@@ -186,6 +187,7 @@
   --surface-muted: #18181B;
   --surface-hover: #1E1E22;
   --surface-selected: #1E1E22;
+  --surface-sunken: #18181B; /* recessed panel surface, darker than card */
   --surface-overlay: rgba(0, 0, 0, 0.75); /* drawer / modal backdrop */
 
   --text-primary: #F4F4F5;
@@ -319,6 +321,7 @@
     --surface-muted: #18181B;
     --surface-hover: #1E1E22;
     --surface-selected: #1E1E22;
+    --surface-sunken: #18181B; /* recessed panel surface, darker than card */
     --surface-overlay: rgba(0, 0, 0, 0.75);
 
     --text-primary: #F4F4F5;
