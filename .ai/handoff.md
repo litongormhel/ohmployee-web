@@ -1,3 +1,17 @@
+## 2026-12-09 — ohm#db-perf-crosscheck-rls-trgm-remediation
+- **ADR basis:** docs/architecture/_mirror/adr/00_core_invariants.md (Rules 1 & 9), 01_plantilla.md; ADR_MIRROR_STATUS: FRESH (no ADR edits).
+- **Migration (Web SSOT):** Authored and pushed supabase/migrations/20262701000073_fix_crosscheck_rpcs_rls_initplan_and_perf_indexes.sql to Staging (qqiiznmqxfoamqytjica, 783 migrations live; Production rwxelulyapjgaarlwkus not accessed).
+- **Fixes Applied:**
+  1. Repaired runtime 42703 (a.name/acc.name -> account_name) and added scalar InitPlans in rpc_mika_cross_check (11.62 ms warm, md5 0cd161a7527d4b0050a6c250c92404cf) and rpc_payroll_cross_check (9.73 ms, md5 84a49ea7475ed71d64b4776943774a79).
+  2. Wrapped plantilla_super_admin_select and workforce_assignments (wa_read_scoped, wa_write_data_team) RLS policies in (SELECT ...) InitPlans (authenticated plantilla ILIKE dropped 1,844.31 ms -> 103.56 ms on employee_name; 1,322.45 ms -> 10.30 ms on last_name).
+  3. Replaced unused 5,224 kB idx_plantilla_employee_name_trgm (upper(employee_name)) with 600 kB idx_plantilla_employee_name_raw_trgm (3.55 ms Bitmap Index Scan / 26 buffers vs 8.27 ms Seq Scan / 654 buffers); added idx_cgs_store_not_archived (32 kB, 20 scans) and 3 partial workforce_assignments indexes.
+  4. Pre-computed caller flags in list_web_plantilla_employees (119.74 ms, md5 65fd75efaddc38661ff7bf6c9466d4ea) and materialized day_coverage in get_vacancy_penalties (-1,893 buffers, 94.00 ms warm, md5 fbf95f3bb00314e6834180a73fa2924f).
+  5. Ran VACUUM ANALYZE on plantilla, hr_emploc, workforce_assignments, mika_import_rows, possible_ghost_employees, and coverage_group_stores (all 0.00% dead tuples).
+  6. Added account_name anti-regression contracts for rpc_mika_cross_check & rpc_payroll_cross_check in scripts/check-sql-contracts.mjs.
+- **Verification:** check:adr FRESH, check:sql SQL_CONTRACTS_OK (783 migrations, 76 contracts), fn_adr001_smoke() A1/A3/A4/A5/A6 PASS (pre-existing A2 CPSEJV16 unchanged).
+
+---
+
 ﻿## 2026-12-09 — ohm#security-audit-wave7-remediation
 - **SQL SSOT & Migration:** Deleted stray Mobile migration and updated scripts/weekly-security-audit.ps1 to enforce Web SSOT. Authored supabase/migrations/20262701000072_security_audit_wave7_rpc_auth_scope_hardening.sql and pushed to Staging (qqiiznmqxfoamqytjica, 782 migrations live; Prod at 781 awaiting manual push). Added check_and_consume_ohmni_daily_quota(integer), revoked direct INSERT on public.ohmni_usage_logs, locked internal cron/trigger RPCs to service_role, hardened 15+ operational/user-management RPCs (get_web_vacancy_summary, move_to_plantilla ADR-001 slot lock, start_acting_session backdoor removal, trg_enforce_user_hierarchy, temporary_overrides RLS). Verified fn_adr001_smoke() (A1/A3/A4/A5/A6 passing; pre-existing A2 CPSEJV16 unaffected) and 22 live pg_proc functions.
 - **Web API & Client Hardening:** Fixed src/app/api/ohmni/route.ts & src/components/ohmni/OhmniDrawer.tsx; removed direct-table/audit fallback writes in src/lib/queries/plantilla.ts & src/lib/queries/requests.ts; hardened src/proxy.ts, next.config.ts, src/lib/queries/signup.ts; updated scripts/check-sql-contracts.mjs (76 RPC contracts).

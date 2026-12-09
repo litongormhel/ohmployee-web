@@ -1019,16 +1019,25 @@ const RPC_INVARIANT_CONTRACTS = [
   },
   {
     funcName: "rpc_mika_cross_check",
-    module: "Security Wave 7 — MIKA Cross-Check Full Access Guard",
+    module: "Security Wave 7 — MIKA Cross-Check Full Access & Schema Guard",
     requiredPatterns: [
       { pattern: /i_have_full_access\s*\(/i, description: "Restricts cross-check execution via i_have_full_access()" },
+      { pattern: /a\.account_name/i, description: "Uses canonical public.accounts.account_name column" },
+      { pattern: /acc\.account_name/i, description: "Checks existence against canonical public.accounts.account_name column" },
+    ],
+    forbiddenPatterns: [
+      { pattern: /\b(a|acc)\.name\b/i, description: "Non-existent column accounts.name (must use account_name)" },
     ],
   },
   {
     funcName: "rpc_payroll_cross_check",
-    module: "Security Wave 7 — Payroll Cross-Check Full Access Guard",
+    module: "Security Wave 7 — Payroll Cross-Check Full Access & Schema Guard",
     requiredPatterns: [
       { pattern: /i_have_full_access\s*\(/i, description: "Restricts payroll cross-check execution via i_have_full_access()" },
+      { pattern: /a\.account_name/i, description: "Uses canonical public.accounts.account_name column" },
+    ],
+    forbiddenPatterns: [
+      { pattern: /\ba\.name\b/i, description: "Non-existent column accounts.name (must use account_name)" },
     ],
   },
   {
