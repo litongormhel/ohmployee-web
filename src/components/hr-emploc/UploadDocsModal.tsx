@@ -145,10 +145,11 @@ export function UploadDocsModal({
   };
 
   // Upload sequential runner
-  const processUploads = async (): Promise<boolean> => {
+  const processUploads = async (): Promise<{ allOk: boolean; uploadedCount: number }> => {
     const supabase = createClient();
     const stage = isCorrectionMode ? "correction" : "initial_requirements";
     let allOk = true;
+    let uploadedCount = 0;
 
     for (const item of queue) {
       if (item.status === "completed") continue; // Already registered
@@ -219,6 +220,7 @@ export function UploadDocsModal({
           )
         );
         setExistingDocs((prev) => [...prev, registeredDoc]);
+        uploadedCount += 1;
       } catch (err) {
         allOk = false;
         const parsed = parseHrEmplocError(err);
@@ -237,7 +239,7 @@ export function UploadDocsModal({
       }
     }
 
-    return allOk;
+    return { allOk, uploadedCount };
   };
 
   const handleFinalSubmit = async () => {
@@ -246,9 +248,11 @@ export function UploadDocsModal({
 
     try {
       // If there are pending files in queue, upload them first
+      let uploadedCount = 0;
       const hasPendingQueue = queue.some((it) => it.status !== "completed");
       if (hasPendingQueue) {
-        const uploadSuccess = await processUploads();
+        const { allOk: uploadSuccess, uploadedCount: newlyUploaded } = await processUploads();
+        uploadedCount = newlyUploaded;
         if (!uploadSuccess) {
           setIsSubmitting(false);
           return;
@@ -256,7 +260,7 @@ export function UploadDocsModal({
       }
 
       // Check that at least one document exists before moving to For Emploc in Pending mode
-      const totalDocs = existingDocs.length;
+      const totalDocs = existingDocs.length + uploadedCount;
       if (isPendingMode && totalDocs === 0) {
         setGlobalError({
           code: "REQUIREMENTS_DOCS_MISSING",
