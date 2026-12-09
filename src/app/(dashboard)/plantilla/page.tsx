@@ -1834,9 +1834,8 @@ function PlantillaPageContent() {
     candidateStoreMap.forEach((storeObj, storeKey) => {
       const isArchivedStore = Boolean(storeObj.isArchived);
 
-      // Status filter gate: by default ("active"), hide archived stores. When "archived", show only archived.
-      if (storeStatusFilter === "active" && isArchivedStore) return;
-      if (storeStatusFilter === "archived" && !isArchivedStore) return;
+      // Archived stores are hidden in UI forever
+      if (isArchivedStore) return;
 
       const rawActive = storeActiveCountMap.get(storeKey) ?? 0;
       const rawOnLeave = storeOnLeaveCountMap.get(storeKey) ?? 0;
@@ -1859,9 +1858,7 @@ function PlantillaPageContent() {
       let statusBadge: StoreFulfillmentStatus;
       if (isArchivedStore) {
         statusBadge = "Archived";
-      } else if (plantillaRequired === 0 && totalFilledOrOnLeave === 0) {
-        statusBadge = "Standby";
-      } else if (totalFilledOrOnLeave >= plantillaRequired - 0.01 && openVacancy === 0 && pipelineCount === 0) {
+      } else if (totalFilledOrOnLeave >= plantillaRequired - 0.01 && openVacancy === 0 && pipelineCount === 0 && plantillaRequired > 0) {
         statusBadge = "100% Fulfilled";
       } else if (pipelineCount > 0 && (totalFilledOrOnLeave + pipelineCount) >= plantillaRequired - 0.01) {
         statusBadge = "In Pipeline";
@@ -2527,11 +2524,6 @@ function PlantillaPageContent() {
               onAssignmentTypeChange={(val) => {
                 setAssignmentType(val);
                 setPage(1);
-                setStorePage(1);
-              }}
-              storeStatusFilter={storeStatusFilter}
-              onStoreStatusFilterChange={(val) => {
-                setStoreStatusFilter(val);
                 setStorePage(1);
               }}
               hasActiveFilters={hasActiveFilters}
