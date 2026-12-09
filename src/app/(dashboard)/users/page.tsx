@@ -254,41 +254,6 @@ export default function UsersPage() {
 
   return (
     <div className="space-y-5">
-      {/* Top Action Strip */}
-      <div className="flex flex-wrap items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setTempPermissionOpen(true)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-default bg-surface px-3.5 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary shadow-2xs hover:bg-surface-hover transition cursor-pointer"
-            >
-              <Clock className="h-3.5 w-3.5 text-text-secondary" />
-              <span>Temporary Overrides</span>
-              {activeTempOverrides.length > 0 && (
-                <span className="ml-1 rounded-full border border-border-default bg-surface-subtle px-1.5 py-0.2 text-[10px] font-mono font-bold text-text-secondary">
-                  {activeTempOverrides.length}
-                </span>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setAccountRequestsOpen(true)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-default bg-surface px-3.5 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary shadow-2xs hover:bg-surface-hover transition cursor-pointer"
-            >
-              <UserCheck className="h-3.5 w-3.5 text-text-secondary" />
-              <span>Account Requests</span>
-            </button>
-            {isSuperAdmin && (
-              <button
-                type="button"
-                onClick={() => setCreateUserOpen(true)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs hover:bg-brand-600 transition cursor-pointer"
-              >
-                <UserPlus className="h-3.5 w-3.5" />
-                <span>Create User</span>
-              </button>
-            )}
-      </div>
-
       {/* Page Feedback Banner */}
       {pageFeedback && (
         <div
@@ -310,7 +275,7 @@ export default function UsersPage() {
       {/* Main Directory Container */}
       <div className="space-y-4 rounded-xl border border-border-default bg-surface-base p-4 shadow-2xs">
         {/* Segmented Control Tabs */}
-        <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scrollbar-none" role="tablist" aria-label="User Status Tabs">
             <button
               type="button"
@@ -410,6 +375,39 @@ export default function UsersPage() {
                 {inactiveCount}
               </span>
             </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setTempPermissionOpen(true)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-default bg-surface px-3.5 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary shadow-2xs hover:bg-surface-hover transition cursor-pointer"
+            >
+              <Clock className="h-3.5 w-3.5 text-text-secondary" />
+              <span>Temporary Overrides</span>
+              {activeTempOverrides.length > 0 && (
+                <span className="ml-1 rounded-full border border-border-default bg-surface-subtle px-1.5 py-0.2 text-[10px] font-mono font-bold text-text-secondary">
+                  {activeTempOverrides.length}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setAccountRequestsOpen(true)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-default bg-surface px-3.5 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary shadow-2xs hover:bg-surface-hover transition cursor-pointer"
+            >
+              <UserCheck className="h-3.5 w-3.5 text-text-secondary" />
+              <span>Account Requests</span>
+            </button>
+            {isSuperAdmin && (
+              <button
+                type="button"
+                onClick={() => setCreateUserOpen(true)}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs hover:bg-brand-600 transition cursor-pointer"
+              >
+                <UserPlus className="h-3.5 w-3.5" />
+                <span>Create User</span>
+              </button>
+            )}
           </div>
         </div>
 
