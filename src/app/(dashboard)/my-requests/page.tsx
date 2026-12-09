@@ -202,24 +202,6 @@ function MyRequestsContent() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <AdminPageHeader
-        categoryTag="Personnel & Operations"
-        moduleName="My Requests"
-        title="My Requests"
-        subtitle="Track status, approval milestones, and reviewer remarks for all operational requests you have submitted."
-        actionSlot={
-          <button
-            type="button"
-            onClick={() => refetch()}
-            disabled={isLoading || isRefetching}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--soft)] text-[var(--text)] transition cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw size={13} className={isRefetching ? "animate-spin" : ""} />
-            <span>Refresh</span>
-          </button>
-        }
-      />
 
       {/* Filter Toolbar & View Switcher */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 rounded-xl border border-[var(--line)] bg-[var(--card)]">

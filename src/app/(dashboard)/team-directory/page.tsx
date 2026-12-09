@@ -118,20 +118,6 @@ export default function TeamDirectoryPage() {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <AdminPageHeader
-        categoryTag="Admin panel"
-        moduleName="Team Directory"
-        title="Team Directory"
-        subtitle="Corporate operations, recruitment, and field leadership roster."
-        icon={UsersRound}
-        primaryAction={{
-          label: "Refresh Roster",
-          onClick: () => refetch(),
-          disabled: isLoading,
-          icon: RotateCcw,
-        }}
-      />
 
       {/* Top KPI Metrics Bar */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

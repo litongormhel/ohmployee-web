@@ -56,15 +56,6 @@ function ReportsPageContent() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <AdminPageHeader
-        categoryTag="OPERATIONAL SUITE"
-        moduleName="REPORTS & ANALYTICS"
-        title="Operational Reports Hub"
-        subtitle="Consolidated workforce intelligence covering Attrition, Floating, Team Performance, Data Integrity, and Custom Query Builder."
-        icon={FileBarChart}
-      />
-
       {/* High-Density Multi-Tab Bar */}
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-border-subtle pb-2">
         <button

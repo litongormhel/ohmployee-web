@@ -111,13 +111,6 @@ function ApprovalsPageContent() {
   if (!isAdmin && currentUser && (!isAuthorized || allowedCategories.length === 0)) {
     return (
       <div className="space-y-6">
-        <AdminPageHeader
-          categoryTag="Admin panel"
-          moduleName="Approvals"
-          title="Request Center"
-          subtitle="Operational request hub and approval queue for headcount quota amendments, store additions, and workforce adjustments."
-          icon={CheckCheck}
-        />
         <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-base)] p-12">
           <DataState
             kind="access_denied"
@@ -131,20 +124,6 @@ function ApprovalsPageContent() {
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader
-        categoryTag="Admin panel"
-        moduleName="Approvals"
-        title="Request Center"
-        subtitle="Operational request hub and approval queue for headcount quota amendments, store additions, and workforce adjustments."
-        icon={CheckCheck}
-        primaryAction={{
-          label: isRefetchingCounts || isLoadingCounts ? "Refreshing..." : "Refresh Counts",
-          icon: RefreshCw,
-          onClick: handleRefresh,
-          disabled: isRefetchingCounts || isLoadingCounts,
-        }}
-      />
-
       {/* Top Horizontal Navigation Tab Strip */}
       <div className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-base)] p-2 flex flex-wrap items-center justify-between gap-2">
         <RequestCategoryNavigation

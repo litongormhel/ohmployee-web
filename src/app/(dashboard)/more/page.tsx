@@ -814,15 +814,6 @@ function MorePageContent() {
 
   return (
     <div className="space-y-6">
-      {/* Standard Admin Header */}
-      <AdminPageHeader
-        categoryTag="Operations"
-        moduleName="Operations Hub"
-        title="Operations Hub & Governance Tools"
-        subtitle="Access batch data imports, payroll reviews, roving coverage, security matrices, and system controls."
-        icon={Layers}
-      />
-
       {/* Categorized Tab Navigation Strip */}
       <div className="border-b border-border-subtle pb-3">
         <nav
