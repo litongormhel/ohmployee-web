@@ -83,7 +83,6 @@ function renderInlineFormatted(
         const linkText = linkMatch[1];
         const linkUrl = linkMatch[2].trim();
         const isInternal = linkUrl.startsWith("/") && !linkUrl.startsWith("//");
-        const isSafeExternal = /^https?:\/\//i.test(linkUrl);
 
         firstMatch = {
           index: linkMatch.index,
@@ -99,17 +98,6 @@ function renderInlineFormatted(
               <span>{linkText}</span>
               <ArrowUpRight size={11} className="inline opacity-80" />
             </button>
-          ) : isSafeExternal ? (
-            <a
-              key={`link-${keyIdx++}`}
-              href={linkUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline inline-flex items-center gap-0.5 mx-0.5"
-            >
-              <span>{linkText}</span>
-              <ArrowUpRight size={11} className="inline opacity-80" />
-            </a>
           ) : (
             <span key={`link-${keyIdx++}`} className="font-semibold">
               {linkText}

@@ -15,7 +15,7 @@ export function proxy(request: NextRequest) {
   if (pathname.startsWith("/api/")) {
     if (MUTATING_METHODS.has(method)) {
       const secFetchSite = request.headers.get("sec-fetch-site");
-      if (secFetchSite === "cross-site") {
+      if (secFetchSite && secFetchSite !== "same-origin" && secFetchSite !== "none") {
         return NextResponse.json(
           { error: "Forbidden cross-site API request." },
           { status: 403 }
@@ -23,11 +23,20 @@ export function proxy(request: NextRequest) {
       }
 
       const origin = request.headers.get("origin");
-      const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
-      if (origin && host) {
+      const rawHost =
+        request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() ||
+        request.headers.get("host")?.split(",")[0]?.trim() ||
+        "";
+      if (origin) {
+        if (!rawHost) {
+          return NextResponse.json(
+            { error: "Missing host header." },
+            { status: 403 }
+          );
+        }
         try {
           const originHost = new URL(origin).host;
-          if (originHost !== host) {
+          if (originHost !== rawHost) {
             return NextResponse.json(
               { error: "Forbidden cross-origin API request." },
               { status: 403 }

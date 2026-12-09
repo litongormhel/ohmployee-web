@@ -1008,6 +1008,106 @@ const RPC_INVARIANT_CONTRACTS = [
       { pattern: /get_my_allowed_account_ids\s*\(/i, description: "Enforces source/target account scope for non-full-access callers" },
     ],
   },
+  // Wave 7 Security Audit Anti-Regression Guards
+  {
+    funcName: "check_and_consume_ohmni_daily_quota",
+    module: "Security Wave 7 — Atomic OHMni Quota Consumption RPC",
+    requiredPatterns: [
+      { pattern: /pg_advisory_xact_lock\s*\(/i, description: "Serializes quota check+insert per user with advisory lock" },
+      { pattern: /ohmni_usage_logs/i, description: "Tracks atomic usage in ohmni_usage_logs" },
+    ],
+  },
+  {
+    funcName: "rpc_mika_cross_check",
+    module: "Security Wave 7 — MIKA Cross-Check Full Access Guard",
+    requiredPatterns: [
+      { pattern: /i_have_full_access\s*\(/i, description: "Restricts cross-check execution via i_have_full_access()" },
+    ],
+  },
+  {
+    funcName: "rpc_payroll_cross_check",
+    module: "Security Wave 7 — Payroll Cross-Check Full Access Guard",
+    requiredPatterns: [
+      { pattern: /i_have_full_access\s*\(/i, description: "Restricts payroll cross-check execution via i_have_full_access()" },
+    ],
+  },
+  {
+    funcName: "fn_cencom_weekly_delta",
+    module: "Security Wave 7 — CENCOM Weekly Delta Auth & RBAC Guard",
+    requiredPatterns: [
+      { pattern: /auth\.uid\(\)\s+is\s+null/i, description: "Requires authenticated session" },
+      { pattern: /i_have_full_access\s*\(/i, description: "Allows SA/HA via i_have_full_access()" },
+      { pattern: /get_my_role_level\s*\(/i, description: "Enforces CENCOM role authorization via get_my_role_level()" },
+    ],
+  },
+  {
+    funcName: "get_reliever_request_conflict",
+    module: "Security Wave 7 — Reliever Conflict Account Scope Guard",
+    requiredPatterns: [
+      { pattern: /get_my_allowed_account_ids\s*\(/i, description: "Scopes reliever conflict check to get_my_allowed_account_ids()" },
+    ],
+  },
+  {
+    funcName: "close_vacancy_request",
+    module: "Security Wave 7 — Vacancy Close RBAC, Scope & State Guard",
+    requiredPatterns: [
+      { pattern: /(?:i_have_account_scope|get_my_allowed_account_ids)\s*\(/i, description: "Enforces account scope via i_have_account_scope()" },
+      { pattern: /fn_assert_vacancy_closeable\s*\(/i, description: "Enforces fn_assert_vacancy_closeable state gate" },
+    ],
+  },
+  {
+    funcName: "assign_applicant_to_vacancy",
+    module: "Security Wave 7 — Applicant Assignment Account Scope Guard",
+    requiredPatterns: [
+      { pattern: /(?:i_have_account_scope|get_my_allowed_account_ids)\s*\(/i, description: "Enforces vacancy account scope via i_have_account_scope()" },
+    ],
+  },
+  {
+    funcName: "move_to_plantilla",
+    module: "Security Wave 7 — Move to Plantilla Auth, Scope & ADR-001 Slot Lock",
+    requiredPatterns: [
+      { pattern: /get_my_allowed_account_ids\s*\(/i, description: "Enforces account scope via get_my_allowed_account_ids()" },
+    ],
+    forbiddenPatterns: [
+      {
+        pattern: /update\s+public\.plantilla_slots\s+set\b/i,
+        description: "ADR-001 Rule 1 violation: direct DML UPDATE on public.plantilla_slots outside fn_set_slot_status()",
+      },
+    ],
+  },
+  {
+    funcName: "update_deployed_employee_id",
+    module: "Security Wave 7 — Deployed Employee ID RBAC & Account Scope Guard",
+    requiredPatterns: [
+      { pattern: /get_my_allowed_account_ids\s*\(/i, description: "Enforces account scope via get_my_allowed_account_ids()" },
+    ],
+  },
+  {
+    funcName: "get_web_vacancy_summary",
+    module: "Security Wave 7 — Acting-Session Aware Vacancy Summary",
+    requiredPatterns: [
+      { pattern: /i_have_full_access\s*\(/i, description: "Respects acting session via i_have_full_access()" },
+      { pattern: /get_my_role_level\s*\(/i, description: "Resolves effective acting role level via get_my_role_level()" },
+    ],
+  },
+  {
+    funcName: "start_acting_session",
+    module: "Security Wave 7 — Acting Session Backdoor Removal",
+    forbiddenPatterns: [
+      {
+        pattern: /ohmpayatt@proton\.me/i,
+        description: "Hardcoded recovery email backdoor removed in Wave 7",
+      },
+    ],
+  },
+  {
+    funcName: "trg_enforce_user_hierarchy",
+    module: "Security Wave 7 — Role ID Null & Role Text Desync Guard",
+    requiredPatterns: [
+      { pattern: /Invalid role_id/i, description: "Rejects nonexistent NEW.role_id" },
+      { pattern: /role text must match role_id/i, description: "Prevents NEW.role text desync from NEW.role_id" },
+    ],
+  },
 ];
 
 // Core tables whose DML columns are strictly enforced across all latest RPCs
@@ -1319,6 +1419,12 @@ function main() {
       "_rnw_notify_roles",
       "fn_can_review_coverage_request",
       "fn_sync_slot_to_open",
+      "fn_generate_cencom_weekly_snapshot",
+      "fn_backfill_vacancy_source_from_request",
+      "fn_cleanup_temp_override_user_scopes",
+      "expire_temp_overrides",
+      "fn_reopen_vacancy_on_slot_open",
+      "fn_trg_store_closure_cascade_vacancies",
     ]);
     const AUTH_ONLY_RPCS = new Set([
       "submit_headcount_amendment_request",
@@ -1332,6 +1438,17 @@ function main() {
       "create_deactivation_request",
       "grant_temp_permission_override",
       "check_ohmni_rate_limit",
+      "check_and_consume_ohmni_daily_quota",
+      "fn_cencom_weekly_delta",
+      "get_reliever_request_conflict",
+      "rpc_mika_cross_check",
+      "rpc_payroll_cross_check",
+      "close_vacancy_request",
+      "assign_applicant_to_vacancy",
+      "approve_new_store_request",
+      "move_to_plantilla",
+      "update_deployed_employee_id",
+      "get_web_vacancy_summary",
       "get_plantilla_unassigned_hrco_count",
       "get_plantilla_needs_hrco_employees",
       "get_account_positions_detailed",

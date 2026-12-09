@@ -55,40 +55,29 @@ Invoke-Gate -Label 'Web: npm run check:sql' -WorkDir $WebRepo -Command { npm run
 Invoke-Gate -Label 'Web: npm audit --omit=dev --audit-level=high' -WorkDir $WebRepo -Command { npm audit --omit=dev --audit-level=high }
 Invoke-Gate -Label 'Mobile: node scripts/check-sql-contracts.mjs' -WorkDir $MobileRepo -Command { node scripts/check-sql-contracts.mjs }
 
-$ReportLines.Add("## 2. Migration SHA-256 Parity (20262701*.sql)")
+$ReportLines.Add("## 2. Single-Source-of-Truth Migration Guard (Web SSOT)")
 $ReportLines.Add("")
 
 $WebMigDir = Join-Path $WebRepo 'supabase\migrations'
 $MobileMigDir = Join-Path $MobileRepo 'supabase\migrations'
 $WebMigs = Get-ChildItem -Path $WebMigDir -Filter '20262701*.sql' -File | Sort-Object Name
-$MobileMigs = Get-ChildItem -Path $MobileMigDir -Filter '20262701*.sql' -File | Sort-Object Name
-
-$WebMap = @{}
-foreach ($f in $WebMigs) { $WebMap[$f.Name] = (Get-FileHash -Path $f.FullName -Algorithm SHA256).Hash }
-$MobileMap = @{}
-foreach ($f in $MobileMigs) { $MobileMap[$f.Name] = (Get-FileHash -Path $f.FullName -Algorithm SHA256).Hash }
-
-$AllNames = ($WebMap.Keys + $MobileMap.Keys) | Sort-Object -Unique
-$Mismatches = [System.Collections.Generic.List[string]]::new()
-
-foreach ($name in $AllNames) {
-    if (-not $WebMap.ContainsKey($name)) {
-        $Mismatches.Add("- Missing in Web: ``$name``")
-    }
-    elseif (-not $MobileMap.ContainsKey($name)) {
-        $Mismatches.Add("- Missing in Mobile: ``$name``")
-    }
-    elseif ($WebMap[$name] -ne $MobileMap[$name]) {
-        $Mismatches.Add("- SHA-256 mismatch: ``$name`` (Web: $($WebMap[$name]), Mobile: $($MobileMap[$name]))")
-    }
+$MobileSqlFiles = if (Test-Path $MobileMigDir) {
+    Get-ChildItem -Path $MobileMigDir -Filter '*.sql' -File -ErrorAction SilentlyContinue | Sort-Object Name
+} else {
+    @()
 }
 
-if ($Mismatches.Count -eq 0) {
-    $ReportLines.Add("- **Status:** PASS ($($AllNames.Count) migration files byte-identical)")
+if (-not (Test-Path $MobileMigDir) -and $MobileSqlFiles.Count -eq 0) {
+    $ReportLines.Add("- **Status:** PASS ($($WebMigs.Count) Web ``20262701*.sql`` migration(s) verified under ``ohmployee-web`` SSOT; zero mobile migrations present)")
 }
 else {
-    $ReportLines.Add("- **Status:** FAIL ($($Mismatches.Count) parity issue(s))")
-    foreach ($m in $Mismatches) { $ReportLines.Add($m) }
+    $ReportLines.Add("- **Status:** FAIL (Mobile migrations directory or ``.sql`` files detected — forbidden by Web SSOT)")
+    if (Test-Path $MobileMigDir) {
+        $ReportLines.Add("- Forbidden directory exists: ``$MobileMigDir``")
+    }
+    foreach ($f in $MobileSqlFiles) {
+        $ReportLines.Add("- Forbidden mobile migration: ``$($f.Name)``")
+    }
 }
 $ReportLines.Add("")
 

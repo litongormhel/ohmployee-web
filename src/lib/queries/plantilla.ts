@@ -3321,122 +3321,34 @@ export interface UpdatePlantillaScheduleParams {
 export async function updatePlantillaSchedule(params: UpdatePlantillaScheduleParams): Promise<void> {
   const supabase = createClient();
 
-  // 1. Authoritative path: Call SECURITY DEFINER RPC update_plantilla_schedule
-  try {
-    const { error: rpcError } = await supabase.rpc("update_plantilla_schedule", {
-      p_plantilla_id: params.plantillaId,
-      p_schedule_days: params.scheduleDays ?? null,
-      p_schedule_time: params.scheduleTime ?? null,
-      p_dayoff: params.dayoff ?? null,
-      p_store_allocations:
-        params.storeAllocations && params.storeAllocations.length > 0
-          ? params.storeAllocations.map((a) => ({
-              storeId: a.storeId || null,
-              storeName: a.storeName || null,
-              vcode: a.vcode || null,
-              scheduleDays:
-                a.scheduleDays !== undefined && a.scheduleDays !== null
-                  ? a.scheduleDays.trim()
-                  : null,
-              scheduleTime:
-                a.scheduleTime && a.scheduleTime.trim()
-                  ? a.scheduleTime.trim()
-                  : params.scheduleTime || "08:00 AM - 05:00 PM",
-              allocationPercent: a.allocationPercent,
-            }))
-          : null,
-    });
-
-    if (!rpcError) {
-      return;
-    }
-    console.warn("[Plantilla] update_plantilla_schedule RPC failed, applying direct table fallback:", rpcError);
-  } catch (err) {
-    console.warn("[Plantilla] update_plantilla_schedule RPC exception, applying direct table fallback:", err);
-  }
-
-  // 2. Resilient fallback: Direct table mutation on public.plantilla
-  const updatePayload: Record<string, unknown> = {
-    schedule_days: params.scheduleDays ?? null,
-    schedule: params.scheduleDays ?? null,
-    schedule_time: params.scheduleTime ?? null,
-    dayoff: params.dayoff ?? null,
-    rest_day: params.dayoff ?? null,
-    updated_at: new Date().toISOString(),
-  };
-
-  if (params.storeAllocations && params.storeAllocations.length > 0) {
-    if (params.storeAllocations.length > 1) {
-      updatePayload.deployment_type = "Roving";
-    } else {
-      updatePayload.deployment_type = "Stationary";
-    }
-  }
-
-  const { error } = await supabase
-    .from("plantilla")
-    .update(updatePayload)
-    .eq("id", params.plantillaId);
+  // Authoritative path: Call SECURITY DEFINER RPC update_plantilla_schedule (fail closed on error; no direct-table fallback)
+  const { error } = await supabase.rpc("update_plantilla_schedule", {
+    p_plantilla_id: params.plantillaId,
+    p_schedule_days: params.scheduleDays ?? null,
+    p_schedule_time: params.scheduleTime ?? null,
+    p_dayoff: params.dayoff ?? null,
+    p_store_allocations:
+      params.storeAllocations && params.storeAllocations.length > 0
+        ? params.storeAllocations.map((a) => ({
+            storeId: a.storeId || null,
+            storeName: a.storeName || null,
+            vcode: a.vcode || null,
+            scheduleDays:
+              a.scheduleDays !== undefined && a.scheduleDays !== null
+                ? a.scheduleDays.trim()
+                : null,
+            scheduleTime:
+              a.scheduleTime && a.scheduleTime.trim()
+                ? a.scheduleTime.trim()
+                : params.scheduleTime || "08:00 AM - 05:00 PM",
+            allocationPercent: a.allocationPercent,
+          }))
+        : null,
+  });
 
   if (error) {
+    console.error("[Plantilla] update_plantilla_schedule RPC failed:", error);
     throwPlantillaError(error);
-  }
-
-  // Update employee_store_allocations
-  if (params.storeAllocations && params.storeAllocations.length > 0) {
-    for (const alloc of params.storeAllocations) {
-      const filledHc = Number((alloc.allocationPercent / 100).toFixed(4));
-      let query = supabase
-        .from("employee_store_allocations")
-        .update({
-          filled_hc: filledHc,
-          schedule_days: alloc.scheduleDays ?? params.scheduleDays ?? null,
-          schedule_time: alloc.scheduleTime ?? params.scheduleTime ?? null,
-          vcode: alloc.vcode ?? null,
-          is_active: true,
-        });
-
-      if (alloc.storeId) {
-        query = query.eq("store_id", alloc.storeId);
-      } else {
-        query = query.eq("store_name", alloc.storeName);
-      }
-      if (params.employeeNo && !/[,()"\\]/.test(params.employeeNo) && !/[,()"\\]/.test(params.plantillaId)) {
-        query = query.or(`plantilla_id.eq.${params.plantillaId},employee_no.eq.${params.employeeNo}`);
-      } else if (!/[,()"\\]/.test(params.plantillaId)) {
-        query = query.eq("plantilla_id", params.plantillaId);
-      } else if (params.employeeNo && !/[,()"\\]/.test(params.employeeNo)) {
-        query = query.eq("employee_no", params.employeeNo);
-      } else {
-        continue;
-      }
-      try {
-        await query;
-      } catch {
-        // Ignore RLS or constraint errors on secondary table
-      }
-    }
-  } else if (params.employeeNo || params.plantillaId) {
-    try {
-      let query = supabase
-        .from("employee_store_allocations")
-        .update({
-          schedule_days: params.scheduleDays ?? null,
-          schedule_time: params.scheduleTime ?? null,
-        });
-      if (params.employeeNo && !/[,()"\\]/.test(params.employeeNo) && !/[,()"\\]/.test(params.plantillaId)) {
-        query = query.or(`plantilla_id.eq.${params.plantillaId},employee_no.eq.${params.employeeNo}`);
-      } else if (!/[,()"\\]/.test(params.plantillaId)) {
-        query = query.eq("plantilla_id", params.plantillaId);
-      } else if (params.employeeNo && !/[,()"\\]/.test(params.employeeNo)) {
-        query = query.eq("employee_no", params.employeeNo);
-      } else {
-        return;
-      }
-      await query;
-    } catch {
-      // Ignore
-    }
   }
 }
 
@@ -4714,23 +4626,6 @@ export async function requestAccountArchive(params: RequestAccountArchiveParams)
   if (rpcError) {
     console.error("Failed to create archive notification via notify_user:", rpcError);
     throw new Error(rpcError.message || "Failed to create archive notification");
-  }
-
-  // Record audit log conforming to audit_logs schema
-  try {
-    await supabase.from("audit_logs").insert({
-      module: "plantilla",
-      action: "UPDATE",
-      record_id: params.accountId,
-      new_data: {
-        event: "ARCHIVE_ACCOUNT_REQUESTED",
-        account_name: params.accountName,
-        remarks: params.remarks,
-        requested_by: params.requestedBy,
-      },
-    });
-  } catch (auditErr) {
-    console.warn("Failed to insert audit log for archive request:", auditErr);
   }
 
   return { success: true };

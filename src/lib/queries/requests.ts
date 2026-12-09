@@ -4276,8 +4276,6 @@ export async function fetchAccountArchiveCounts(): Promise<RequestStatusCounts> 
 
 export async function approveAccountArchive({
   notificationId,
-  accountId,
-  accountName,
 }: {
   notificationId: string;
   accountId: string;
@@ -4285,61 +4283,13 @@ export async function approveAccountArchive({
 }): Promise<void> {
   const supabase = createClient();
 
-  // Try dedicated RPC first
+  // Authoritative server-side RPC (fail closed; no client direct-table/audit fallback)
   const { error: rpcError } = await supabase.rpc("approve_account_archive", {
     p_notification_id: notificationId,
   });
 
-  if (!rpcError) {
-    return;
-  }
-
-  console.warn("[approveAccountArchive] RPC unavailable, falling back to direct update:", rpcError);
-
-  // 1. Mark account inactive in public.accounts
-  const { error: accountError } = await supabase
-    .from("accounts")
-    .update({
-      is_active: false,
-      status: "Inactive",
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", accountId);
-
-  if (accountError) {
-    throw new RequestDataError("generic", accountError.message || "Failed to update account status.");
-  }
-
-  // 2. Mark notification reviewed
-  const { error: notifError } = await supabase
-    .from("notifications")
-    .update({
-      is_read: true,
-      is_archived: true,
-      read_at: new Date().toISOString(),
-    })
-    .eq("id", notificationId);
-
-  if (notifError) {
-    console.error("[PostgREST Schema Error] Failed to update notification on approve:", notifError);
-    await supabase.rpc("mark_notification_read", { p_notification_id: notificationId });
-  }
-
-  // 3. Log audit trail
-  try {
-    await supabase.from("audit_logs").insert({
-      module: "plantilla",
-      action: "UPDATE",
-      record_id: accountId,
-      new_data: {
-        event: "ACCOUNT_ARCHIVE_APPROVED",
-        account_id: accountId,
-        account_name: accountName,
-        notification_id: notificationId,
-      },
-    });
-  } catch (e) {
-    console.warn("Failed to insert approval audit log:", e);
+  if (rpcError) {
+    throw new RequestDataError("generic", rpcError.message || "Failed to approve account archive.");
   }
 }
 
@@ -4359,60 +4309,14 @@ export async function rejectAccountArchive({
     throw new RequestDataError("validation", "A rejection reason is required.");
   }
 
-  // Try dedicated RPC first
+  // Authoritative server-side RPC (fail closed; no client direct-table/audit fallback)
   const { error: rpcError } = await supabase.rpc("reject_account_archive", {
     p_notification_id: notificationId,
     p_reason: trimmedRemarks,
   });
 
-  if (!rpcError) {
-    return;
-  }
-
-  console.warn("[rejectAccountArchive] RPC unavailable, falling back to direct update:", rpcError);
-
-  const { data: notif, error: fetchErr } = await supabase
-    .from("notifications")
-    .select("message")
-    .eq("id", notificationId)
-    .single();
-
-  if (fetchErr) {
-    console.error("[PostgREST Schema Error] Failed to fetch notification on reject:", fetchErr);
-    throw new RequestDataError("generic", fetchErr.message || "Failed to find archive notification.");
-  }
-
-  const updatedMessage = `[REJECTED: ${trimmedRemarks}] ${notif?.message ?? ""}`;
-
-  const { error: notifError } = await supabase
-    .from("notifications")
-    .update({
-      is_read: true,
-      is_archived: true,
-      message: updatedMessage,
-      read_at: new Date().toISOString(),
-    })
-    .eq("id", notificationId);
-
-  if (notifError) {
-    console.error("[PostgREST Schema Error] Failed to update notification on reject:", notifError);
-    throw new RequestDataError("generic", notifError.message || "Failed to update notification status.");
-  }
-
-  // Log audit trail
-  try {
-    await supabase.from("audit_logs").insert({
-      module: "approvals",
-      action: "UPDATE",
-      record_id: notificationId,
-      new_data: {
-        event: "ACCOUNT_ARCHIVE_REJECTED",
-        notification_id: notificationId,
-        rejection_remarks: trimmedRemarks,
-      },
-    });
-  } catch (e) {
-    console.warn("Failed to insert rejection audit log:", e);
+  if (rpcError) {
+    throw new RequestDataError("generic", rpcError.message || "Failed to reject account archive.");
   }
 }
 
