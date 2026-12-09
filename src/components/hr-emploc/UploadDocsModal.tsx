@@ -274,6 +274,40 @@ export function UploadDocsModal({
 
       const trimmedNotes = notes.trim() || null;
 
+      // In Correction mode: Incomplete Docs requires at least 1 document;
+      // statutory-only corrections (SSS, Pag-IBIG, PhilHealth) only require notes if no docs are uploaded.
+      if (isCorrectionMode) {
+        const rawReason = row.correctionReason;
+        const reasonItems: Array<{ key?: string }> = Array.isArray(rawReason)
+          ? (rawReason as Array<{ key?: string }>)
+          : rawReason && typeof rawReason === "object" && Array.isArray((rawReason as { items?: unknown }).items)
+            ? ((rawReason as { items: Array<{ key?: string }> }).items)
+            : [];
+        const hasIncompleteDocs = reasonItems.some(
+          (item) => item?.key === "INCOMPLETE_REQUIREMENT"
+        );
+        if (hasIncompleteDocs && totalDocs === 0) {
+          setGlobalError({
+            code: "CORRECTION_DOCS_MISSING",
+            title: "Document Required",
+            message: "At least one document must be uploaded for Incomplete Docs corrections.",
+            rawMessage: "",
+          });
+          setIsSubmitting(false);
+          return;
+        }
+        if (!hasIncompleteDocs && totalDocs === 0 && !trimmedNotes) {
+          setGlobalError({
+            code: "CORRECTION_NOTES_MISSING",
+            title: "Notes Required",
+            message: "Please enter correction notes (e.g., corrected SSS/Pag-IBIG/PhilHealth number) when submitting without a document.",
+            rawMessage: "",
+          });
+          setIsSubmitting(false);
+          return;
+        }
+      }
+
       if (isCorrectionMode) {
         await submitHrcoCorrection({
           hrEmplocId: row.id,

@@ -332,8 +332,8 @@ export function normalizeCapabilities(value: unknown): HrEmplocRowCapabilities {
   const can_assign_employee_no = raw.can_assign_employee_no === true;
   const can_tag_deficiency = raw.can_tag_deficiency === true;
   const can_submit_correction = raw.can_submit_correction === true;
-  const can_review_approve = raw.can_review_approve === true;
-  const can_review_return = raw.can_review_return === true;
+  const can_review_approve = raw.can_approve_correction === true || raw.can_review_approve === true;
+  const can_review_return = raw.can_revert_correction === true || raw.can_review_return === true;
   const can_revert_to_pending = raw.can_revert_to_pending === true;
   const can_edit_emploc_no = raw.can_edit_emploc_no === true;
   const can_request_deletion = raw.can_request_deletion === true;
