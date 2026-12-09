@@ -254,15 +254,8 @@ export default function UsersPage() {
 
   return (
     <div className="space-y-5">
-      {/* Top Header */}
-      <AdminPageHeader
-        categoryTag="Admin panel"
-        moduleName="User Management"
-        title="User Access & Security"
-        subtitle="Manage user directories, organizational roles, and cascaded group/account scopes."
-        icon={Users}
-        actionSlot={
-          <div className="flex flex-wrap items-center gap-2">
+      {/* Top Action Strip */}
+      <div className="flex flex-wrap items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => setTempPermissionOpen(true)}
@@ -294,9 +287,7 @@ export default function UsersPage() {
                 <span>Create User</span>
               </button>
             )}
-          </div>
-        }
-      />
+      </div>
 
       {/* Page Feedback Banner */}
       {pageFeedback && (

@@ -402,24 +402,8 @@ export default function RbacPage() {
       )}
 
       {/* Page Header */}
-      <div className="border-b border-border-default bg-surface-base px-6 py-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-subtle text-brand-primary border border-brand-border">
-                <KeyRound className="h-5 w-5" />
-              </span>
-              <div>
-                <h1 className="text-xl font-bold tracking-tight text-text-primary">
-                  RBAC & Permission Matrix
-                </h1>
-                <p className="text-xs text-text-secondary mt-0.5">
-                  Hierarchical role-based access control, route visibility, and action capabilities manager
-                </p>
-              </div>
-            </div>
-          </div>
-
+      <div className="border-b border-border-default bg-surface-base px-6 py-3">
+        <div className="flex items-center justify-end gap-4">
           {/* Header Action Strip */}
           <div className="flex items-center gap-2.5">
             <button
