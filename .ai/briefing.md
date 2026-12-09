@@ -65,7 +65,7 @@ Conclude every response with an explicit **Next Steps** section, a **Migration S
 ```text
 **Sync & Action Status** | **DB:** <Staging/PROD migration state> | **Git:** <unpushed commits or synced> | **Pending:** <exact remaining actions or None>
 ```
-Immediately below `**Turn Telemetry**`, always include these **Quick Push Commands** for easy copy-paste:
+Immediately below `**Turn Telemetry**`, include these **Quick Push Commands** ONLY when there are pending migrations, unpushed local commits, or uncommitted changes:
 - **Staging (Web):** `npm run deploy:staging`
 - **Prod (Web):** `git push origin main`
 - **Both Repos (Web + Mobile):** `cd d:\Projects\ohmployee-web; git push origin main; cd D:\Projects\OHMployee; git push origin main`
