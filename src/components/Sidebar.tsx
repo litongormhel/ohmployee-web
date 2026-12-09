@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Sparkles, Search } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { getActiveModule, type WebModule } from "@/lib/modules";
 import { useCurrentUser } from "@/lib/auth";
 import { canViewApprovalsHub, hasFullAccess } from "@/lib/rbac";
@@ -75,29 +75,10 @@ export function Sidebar({
       {/* Brand Header */}
       <Link
         href="/vacancy"
-        className="px-2.5 pb-3 pt-1 font-semibold text-[15px] text-[var(--text)] block hover:opacity-90 outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-lg"
+        className="px-2.5 pb-4 pt-1 font-semibold text-[15px] text-[var(--text)] block hover:opacity-90 outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-lg"
       >
         OHMployee
-        <small className="block text-[13px] font-normal text-[var(--muted)]">Admin Command</small>
       </Link>
-
-      {/* Global Search Quick Bar */}
-      {onOpenGlobalSearch && (
-        <button
-          type="button"
-          onClick={onOpenGlobalSearch}
-          title="Search records across all modules (⌘K / Ctrl+K)"
-          className="mb-3 mx-0 flex items-center justify-between rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--text)] transition cursor-pointer shadow-2xs group"
-        >
-          <span className="flex items-center gap-2 truncate">
-            <Search size={13} className="text-[var(--muted)] group-hover:text-brand-500 transition-colors" />
-            <span className="truncate">Search records…</span>
-          </span>
-          <kbd className="inline-flex items-center gap-0.5 rounded border border-[var(--line)] bg-[var(--soft)] px-1.5 py-0.5 text-[10px] font-mono text-[var(--muted)] font-medium">
-            ⌘K
-          </kbd>
-        </button>
-      )}
 
       {/* Main Group: Vacancy, HR Emploc, Plantilla */}
       <nav className="flex flex-col gap-0.5" aria-label="Main modules">
