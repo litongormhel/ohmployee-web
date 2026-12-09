@@ -49,6 +49,9 @@ Whenever there are migrations to be pushed or applied to Production (`rwxelulyap
     npx supabase link --project-ref rwxelulyapjgaarlwkus; npx supabase db push --remote --include-all --yes; npx supabase link --project-ref qqiiznmqxfoamqytjica
     ```
 
+### Standing Web Staging Auto-Deploy (`npm run deploy:staging`)
+Whenever a prompt modifies Web application code (`src/`, `public/`, `next.config.ts`, `package.json`, etc.) and passes `npx tsc --noEmit` and `npm run lint`, automatically run `npm run deploy:staging` before ending the turn so Staging Web stays in sync. Production (`git push origin main`) remains manual.
+
 ### No Silent Catch & PostgREST Column Guard (`src/lib/queries/*.ts`)
 - Never use empty or unlogged `catch {}` blocks around Supabase queries.
 - Always log PostgREST errors via `console.error('[PostgREST Schema Error]', error)` with the query context.
