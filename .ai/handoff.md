@@ -1,3 +1,13 @@
+## 2026-12-09 — ohm#hr-emploc-deploy-hr-status-sync
+- **ADR basis:** docs/architecture/_mirror/adr/03_hr_emploc.md (deployment sets status + hr_status together); ADR_MIRROR_STATUS: FRESH (no ADR edits).
+- **Migration (Web SSOT):** Authored and pushed supabase/migrations/20262701000085_fix_emploc_deploy_hr_status_sync.sql to Staging (qqiiznmqxfoamqytjica, 796 live; Production rwxelulyapjgaarlwkus untouched — pending push). Mirrored byte-identical to OHMployee.
+- **Root Cause:** Live _assign_and_deploy_emploc_core (..084) UPDATE set status='Moved to Plantilla' but omitted hr_status='Transferred' (regression vs ..072/..080). Review queue keys on hr_status='For Review' and did not exclude Moved-to-Plantilla, so deployed rows leaked into Review. PROD cohort: 3 rows deployed 2026-12-09 (PINEDA 6666446 For Review; GUMAN 3215555 For Emploc; LAVIGNE 2021-3636 Complete), each with a Plantilla row.
+- **Fix Applied:** Restore hr_status='Transferred' in the core (atomic with status). Add status NOT IN ('Backout','Moved to Plantilla') to list_web_hr_emplocs review predicate and get_web_hr_emploc_summary review_count.
+- **Backfill:** Guarded idempotent UPDATE hr_emploc SET hr_status='Transferred' WHERE status='Moved to Plantilla' AND hr_status<>'Transferred' AND deleted_at IS NULL AND employee_no<>'' AND EXISTS(plantilla by hr_emploc_id) — staging residual 0.
+- **Anti-Regression:** 3 new requiredPatterns in check-sql-contracts.mjs (core status+hr_status adjacency; list/summary review-exclusion).
+- **Cross-Repo Parity:** Migration mirrors Web<->Mobile byte-identical. [Web Sync Required] none further; [Flutter Sync Required] none (no RPC signature/column change).
+- **Verification:** check:adr FRESH, check:sql SQL_CONTRACTS_OK (795 files, 76 contracts), tsc --noEmit 0 errors, npm run lint 0 errors (25 pre-existing warnings), staging dry-run clean + live apply; staging has_hr_status=true, review_excludes=true, residual=0, review_visible_deployed=0.
+---
 ## 2026-12-09 — ohm#rls-enable-temporary-overrides
 - **ADR basis:** docs/architecture/_mirror/adr/00_core_invariants.md (Rule 9); ADR_MIRROR_STATUS: FRESH (no ADR edits).
 - **Migration (Web SSOT):** Authored and pushed supabase/migrations/20262701000074_rls_enable_temporary_overrides.sql to Staging (qqiiznmqxfoamqytjica, 784 migrations live; Production rwxelulyapjgaarlwkus not accessed).

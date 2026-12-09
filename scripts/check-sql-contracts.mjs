@@ -450,6 +450,10 @@ const RPC_INVARIANT_CONTRACTS = [
         pattern: /row_capabilities/i,
         description: "Role-scoped row_capabilities and document count metadata",
       },
+      {
+        pattern: /p_queue\s*=\s*'review'[\s\S]{0,80}?status\s+not\s+in\s*\(\s*'Backout'\s*,\s*'Moved to Plantilla'\s*\)/i,
+        description: "Review queue excludes status = 'Moved to Plantilla' (deployed rows cannot appear in Review)",
+      },
     ],
   },
   {
@@ -459,6 +463,10 @@ const RPC_INVARIANT_CONTRACTS = [
       {
         pattern: /for_emploc/i,
         description: "Queue counter breakdown including for_emploc stage",
+      },
+      {
+        pattern: /hr_status\s*=\s*'For Review'[\s\S]{0,80}?status\s+not\s+in\s*\(\s*'Backout'\s*,\s*'Moved to Plantilla'\s*\)/i,
+        description: "Review count excludes status = 'Moved to Plantilla'",
       },
     ],
   },
@@ -479,6 +487,10 @@ const RPC_INVARIANT_CONTRACTS = [
       {
         pattern: /insert\s+into\s+(?:public\.)?plantilla\b/i,
         description: "Deploys onboarded HR Emploc record into public.plantilla",
+      },
+      {
+        pattern: /status\s*=\s*'Moved to Plantilla'\s*,\s*hr_status\s*=\s*'Transferred'/i,
+        description: "Sets hr_status = 'Transferred' atomically with status = 'Moved to Plantilla' (deploy status sync)",
       },
     ],
   },

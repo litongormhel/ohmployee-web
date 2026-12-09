@@ -554,8 +554,6 @@ The HR Emploc Web module will achieve aesthetic coherence and zero code duplicat
 - **Auto-Search & Auto-Open**: When navigating from Global Search (or direct link), `searchDraft` and `search` are populated, the table is filtered to the target employee/record, the queue tab is selected, and `HrEmplocDetailDrawer` immediately auto-opens via `selectedId` (or via exact match in fetched rows). Dismissing the drawer clears `selectedId` while maintaining the search filter.
 - **Verification**: Verified 100% health on Staging (`qqiiznmqxfoamqytjica`): 0 active candidates with null slots, 0 slot status mismatches, 1 legitimate correction ticket, 6 pending, 2 for emploc, 3 review, 7 deployed.
 
-
-
-
-
-
+### 2026-12-09 — Deploy hr_status Sync Regression Fix (ohm#hr-emploc-deploy-hr-status-sync)
+- Restored canonical `_assign_and_deploy_emploc_core` contract: deploy UPDATE sets `status = 'Moved to Plantilla'` AND `hr_status = 'Transferred'` atomically (migration `20262701000085_fix_emploc_deploy_hr_status_sync.sql`). Regression in `..084` had dropped the `hr_status` set, leaving deployed rows in the Review tab.
+- Review queue (`list_web_hr_emplocs`) and `review_count` (`get_web_hr_emploc_summary`) now also exclude `status = 'Moved to Plantilla'`, so a deployed row can never render in Review even if a future path forgets the status sync. Backfilled 3 affected PROD rows (Pineda 6666446, Guman 3215555, Lavigne 2021-3636).
