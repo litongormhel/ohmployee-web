@@ -2034,6 +2034,37 @@ function main() {
     }
   }
 
+  // O. RLS Coverage Gate: every static CREATE TABLE public.* in migrations must
+  //    have a matching ALTER TABLE ... ENABLE ROW LEVEL SECURITY somewhere in the
+  //    migration set (permanent rule to prevent rls_disabled_in_public regressions).
+  {
+    const createdTables = new Set();
+    for (const { fullPath } of migrationEntries) {
+      const clean = stripSqlComments(fs.readFileSync(fullPath, "utf8"));
+      const createRe = /create\s+table\s+(?:if\s+not\s+exists\s+)?(?:public\.)?"?([a-zA-Z0-9_]+)"?\s*\(/gi;
+      let m;
+      while ((m = createRe.exec(clean)) !== null) {
+        createdTables.add(m[1].toLowerCase());
+      }
+    }
+    const rlsEnabledTables = new Set();
+    for (const { fullPath } of migrationEntries) {
+      const clean = stripSqlComments(fs.readFileSync(fullPath, "utf8"));
+      const rlsRe = /alter\s+table\s+(?:if\s+exists\s+)?(?:public\.)?"?([a-zA-Z0-9_]+)"?\s+enable\s+row\s+level\s+security/gi;
+      let m;
+      while ((m = rlsRe.exec(clean)) !== null) {
+        rlsEnabledTables.add(m[1].toLowerCase());
+      }
+    }
+    for (const tbl of [...createdTables].sort()) {
+      if (!rlsEnabledTables.has(tbl)) {
+        violations.push(
+          `[RLS Coverage Gate] Table public.${tbl} is created in migrations but never has ENABLE ROW LEVEL SECURITY applied (rls_disabled_in_public risk).`
+        );
+      }
+    }
+  }
+
   if (violations.length > 0) {
     console.error("\n======================================================================");
     console.error("  [SQL CONTRACT & ANTI-REGRESSION GATE FAILED]");

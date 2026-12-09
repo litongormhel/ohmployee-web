@@ -1,3 +1,12 @@
+## 2026-12-09 — ohm#rls-enable-temporary-overrides
+- **ADR basis:** docs/architecture/_mirror/adr/00_core_invariants.md (Rule 9); ADR_MIRROR_STATUS: FRESH (no ADR edits).
+- **Migration (Web SSOT):** Authored and pushed supabase/migrations/20262701000074_rls_enable_temporary_overrides.sql to Staging (qqiiznmqxfoamqytjica, 784 migrations live; Production rwxelulyapjgaarlwkus not accessed).
+- **Root Cause:** public.temporary_overrides created in 20262701000064_fix_more_module_anomalies_and_triggers.sql without ENABLE ROW LEVEL SECURITY; the rls_auto_enable() event trigger (20262606000008) was defined but never bound to ddl_command_end, so new tables slipped through without RLS.
+- **Fix Applied:** ALTER TABLE public.temporary_overrides ENABLE ROW LEVEL SECURITY; REVOKE ALL ... FROM anon; REVOKE ALL ... FROM authenticated; no client policies (deny-all). service_role unaffected. Zero app impact (grep src/ → 0 references).
+- **Anti-Regression:** Added Section O "RLS Coverage Gate" to scripts/check-sql-contracts.mjs enforcing every CREATE TABLE public.* has matching ENABLE ROW LEVEL SECURITY.
+- **Cross-Repo Parity:** temporary_overrides is Web-only (not in Mobile migrations; no mobile mirror needed).
+- **Verification:** check:adr FRESH, check:sql SQL_CONTRACTS_OK (784 migrations, 76 contracts), npm run lint 0 errors (1 pre-existing warning), staging dry-run clean + live apply applied, post-dry-run confirms "Remote database is up to date."
+---
 ## 2026-12-09 — ohm#db-perf-crosscheck-rls-trgm-remediation
 - **ADR basis:** docs/architecture/_mirror/adr/00_core_invariants.md (Rules 1 & 9), 01_plantilla.md; ADR_MIRROR_STATUS: FRESH (no ADR edits).
 - **Migration (Web SSOT):** Authored and pushed supabase/migrations/20262701000073_fix_crosscheck_rpcs_rls_initplan_and_perf_indexes.sql to Staging (qqiiznmqxfoamqytjica, 783 migrations live; Production rwxelulyapjgaarlwkus not accessed).
