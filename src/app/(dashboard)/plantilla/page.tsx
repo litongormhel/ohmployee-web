@@ -2310,25 +2310,6 @@ function PlantillaPageContent() {
     <div className="flex min-h-0 flex-col gap-2 text-text-primary lg:h-[calc(100vh-5.5rem)] lg:overflow-hidden">
       {!accountId ? (
         <div className="flex flex-col gap-5 overflow-y-auto">
-          <AdminPageHeader
-            categoryTag="Admin panel"
-            moduleName="Plantilla"
-            title="Plantilla Directory"
-            subtitle="Select a billing account to audit roster allocations, capacity targets, and staffing governance."
-            icon={Building2}
-            actionSlot={
-              isHeadOrSuperAdmin(userRole) ? (
-                <button
-                  type="button"
-                  onClick={() => setIsAddAccountOpen(true)}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-button px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-button-hover transition cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5 shrink-0" />
-                  <span>+ Add Account</span>
-                </button>
-              ) : undefined
-            }
-          />
           <PlantillaAccountSelection
             allowedAccounts={allowedAccountsQuery.data ?? []}
             isLoading={allowedAccountsQuery.isLoading}
@@ -2353,6 +2334,8 @@ function PlantillaPageContent() {
             onTransferGroupClick={(acc) => setTransferGroupModalAccount(acc)}
             canManagePositions={isHeadOrSuperAdmin(userRole) || isDataTeam(currentUser)}
             onManagePositionsClick={(acc) => setPositionManagerAccount(acc)}
+            canAddAccount={isHeadOrSuperAdmin(userRole)}
+            onAddAccountClick={() => setIsAddAccountOpen(true)}
           />
         </div>
       ) : !isAccountAuthorized ? (

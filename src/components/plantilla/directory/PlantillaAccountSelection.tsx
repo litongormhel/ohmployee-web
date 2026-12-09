@@ -7,6 +7,7 @@ import {
   Archive,
   GitFork,
   Briefcase,
+  Plus,
 } from "lucide-react";
 import { DataState } from "@/components/shared/DataState";
 import {
@@ -37,6 +38,8 @@ export interface PlantillaAccountSelectionProps {
   onTransferGroupClick?: (account: PlantillaScopedAccountItem) => void;
   canManagePositions?: boolean;
   onManagePositionsClick?: (account: { id: string; name: string }) => void;
+  canAddAccount?: boolean;
+  onAddAccountClick?: () => void;
 }
 
 export function PlantillaAccountSelection({
@@ -60,6 +63,8 @@ export function PlantillaAccountSelection({
   onTransferGroupClick,
   canManagePositions,
   onManagePositionsClick,
+  canAddAccount,
+  onAddAccountClick,
 }: PlantillaAccountSelectionProps) {
   if (isLoading) {
     return (
@@ -135,6 +140,16 @@ export function PlantillaAccountSelection({
             className="text-sm font-semibold text-brand-600 hover:text-brand-700 px-2 cursor-pointer"
           >
             Clear Filters
+          </button>
+        )}
+        {canAddAccount && onAddAccountClick && (
+          <button
+            type="button"
+            onClick={onAddAccountClick}
+            className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand-button px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-button-hover transition cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5 shrink-0" />
+            <span>Add Account</span>
           </button>
         )}
       </div>
