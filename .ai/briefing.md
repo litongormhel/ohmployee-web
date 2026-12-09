@@ -65,6 +65,10 @@ Conclude every response with an explicit **Next Steps** section, a **Migration S
 ```text
 **Sync & Action Status** | **DB:** <Staging/PROD migration state> | **Git:** <unpushed commits or synced> | **Pending:** <exact remaining actions or None>
 ```
+Immediately below `**Turn Telemetry**`, always include these **Quick Push Commands** for easy copy-paste:
+- **Staging (Web):** `npm run deploy:staging`
+- **Prod (Web):** `git push origin main`
+- **Prod (DB Migrations):** `npx supabase link --project-ref rwxelulyapjgaarlwkus; npx supabase db push --remote --include-all --yes; npx supabase link --project-ref qqiiznmqxfoamqytjica`
 
 ### Uncertainty, Clarification & Recommendation Standard
 Whenever requirements, design decisions, edge cases, or scope boundaries are uncertain, ambiguous, or open to interpretation:
