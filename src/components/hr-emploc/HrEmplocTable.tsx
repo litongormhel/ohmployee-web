@@ -246,6 +246,7 @@ function getTableColumns(queue: HrEmplocQueue, hideActions: boolean = false): st
     case "deployed":
     case "ready":
       cols = [
+        "Account",
         "Employee #",
         "Applicant",
         "Store / Position",
@@ -267,6 +268,17 @@ function getTableColumns(queue: HrEmplocQueue, hideActions: boolean = false): st
       break;
   }
   return hideActions ? cols.filter((c) => c !== "Actions") : cols;
+}
+
+function formatDeployedDate(dateStr?: string | null): string {
+  if (!dateStr) return "--";
+  const parsed = new Date(dateStr.includes("T") ? dateStr : `${dateStr}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return dateStr;
+  return parsed.toLocaleDateString("en-US", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+  });
 }
 
 function getSlaBadgeClass(days: number, isBreached?: boolean): string {
@@ -617,14 +629,19 @@ export function HrEmplocTable({
                     {/* ── Deployed / Ready Tab Columns ───────────────── */}
                     {(queue === "deployed" || queue === "ready") && (
                       <>
-                        {/* 1. Employee # */}
+                        {/* 1. Account */}
+                        <td className="border-b border-table-rule px-4 py-2.5 text-table-text font-medium truncate max-w-[160px]">
+                          {row.accountName ? formatAccountName(row.accountName) : "--"}
+                        </td>
+
+                        {/* 2. Employee # */}
                         <td className="border-b border-table-rule px-4 py-2.5 whitespace-nowrap">
                           <span className="font-mono text-xs font-bold text-text-primary">
                             {row.employeeNo || "—"}
                           </span>
                         </td>
 
-                        {/* 2. Applicant */}
+                        {/* 3. Applicant */}
                         <td className="border-b border-table-rule px-4 py-2.5 font-medium text-table-text">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             {isPendingDeletion && (
@@ -639,13 +656,15 @@ export function HrEmplocTable({
                           </div>
                         </td>
 
-                        {/* 3. Store / Position */}
+                        {/* 4. Store / Position */}
                         <td className="border-b border-table-rule px-4 py-2.5 text-table-text max-w-[200px]">
                           <p className="truncate font-medium">{row.storeName || "Unassigned Store"}</p>
-                          <p className="truncate text-2xs text-text-muted">{row.positionTitle || "--"}</p>
+                          <p className="truncate text-3xs italic text-text-muted">
+                            {row.positionTitle ? formatPosition(row.positionTitle) : "--"}
+                          </p>
                         </td>
 
-                        {/* 4. HRCO */}
+                        {/* 5. HRCO */}
                         <td className="border-b border-table-rule px-4 py-2.5 text-table-text-sub truncate max-w-[140px]">
                           <InheritedHrcoBadge
                             hrcos={getHrcosForRecord({ accountId: row.accountId, groupId: row.groupId })}
@@ -653,9 +672,9 @@ export function HrEmplocTable({
                           />
                         </td>
 
-                        {/* 5. Deployed Date */}
+                        {/* 6. Deployed Date */}
                         <td className="border-b border-table-rule px-4 py-2.5 whitespace-nowrap text-2xs text-text-secondary">
-                          {row.hiredDate || "--"}
+                          {formatDeployedDate(row.hiredDate)}
                         </td>
                       </>
                     )}
