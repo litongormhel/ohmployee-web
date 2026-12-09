@@ -17,6 +17,8 @@ import {
   useToggleUserStatus,
   useResetUserPassword,
   useArchiveUser,
+  useUsersLastLogin,
+  useNotifyOmDormantUser,
   friendlyUserError,
   type UserProfileItem,
 } from "@/lib/queries/users";
@@ -79,6 +81,30 @@ export default function UsersPage() {
   const toggleStatusMutation = useToggleUserStatus();
   const resetPasswordMutation = useResetUserPassword();
   const archiveMutation = useArchiveUser();
+  const { data: lastLoginMap = {} } = useUsersLastLogin(isSuperAdmin || isHeadAdmin);
+  const notifyDormantMutation = useNotifyOmDormantUser();
+
+  const handleNotifyDormant = async (u: UserProfileItem) => {
+    try {
+      const res = await notifyDormantMutation.mutateAsync({ targetUserId: u.id, days: 15 });
+      if (res?.already_notified) {
+        setPageFeedback({
+          type: "success",
+          text: `Dormant alert for ${u.fullName || u.email} was already sent (1-time only).`,
+        });
+      } else {
+        setPageFeedback({
+          type: "success",
+          text: `Sent 1-time dormant alert for ${u.fullName || u.email} to OM, SA & Data Team.`,
+        });
+      }
+    } catch (err) {
+      setPageFeedback({
+        type: "error",
+        text: friendlyUserError(err),
+      });
+    }
+  };
 
   // Hierarchy Visibility Guard:
   // Head Admin cannot see or manage Super Admin profiles
@@ -496,6 +522,8 @@ export default function UsersPage() {
           onResetPassword={(u) => setResetPwTargetUser(u)}
           onArchiveUser={(u) => setArchiveTargetUser(u)}
           isSuperAdmin={isSuperAdmin}
+          lastLoginMap={lastLoginMap}
+          onNotifyDormant={handleNotifyDormant}
         />
       </div>
 

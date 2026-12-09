@@ -772,6 +772,49 @@ export function useSetHrcoGlobalVisibility() {
   });
 }
 
+export function useUsersLastLogin(enabled = true) {
+  return useQuery({
+    queryKey: ["users-last-login"],
+    enabled,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase.rpc("get_users_last_login");
+      if (error) {
+        console.error("[PostgREST Schema Error] get_users_last_login:", error);
+        return {} as Record<string, string | null>;
+      }
+      const map: Record<string, string | null> = {};
+      for (const row of (data ?? []) as { user_id: string; last_sign_in_at: string | null }[]) {
+        map[row.user_id] = row.last_sign_in_at;
+      }
+      return map;
+    },
+  });
+}
+
+export function useNotifyOmDormantUser() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ targetUserId, days = 15 }: { targetUserId: string; days?: number }) => {
+      const supabase = createClient();
+      const { data, error } = await supabase.rpc("notify_om_dormant_user", {
+        p_target_user_id: targetUserId,
+        p_days: days,
+      });
+      if (error) {
+        console.error("[PostgREST Schema Error] notify_om_dormant_user:", error);
+        throw error;
+      }
+      return data as { sent: boolean; already_notified: boolean };
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      queryClient.invalidateQueries({ queryKey: ["notifications-unread-count"] });
+    },
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Temporary Permission Overrides (Parity Re-exports)
 // ---------------------------------------------------------------------------

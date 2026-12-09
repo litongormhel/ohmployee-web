@@ -8,6 +8,7 @@ import {
   Power,
   KeyRound,
   Archive,
+  Bell,
 } from "lucide-react";
 import type { UserProfileItem } from "@/lib/queries/users";
 import { formatPersonName } from "@/lib/utils/displayText";
@@ -30,6 +31,8 @@ export interface UsersTableProps {
   onResetPassword?: (user: UserProfileItem) => void;
   onArchiveUser?: (user: UserProfileItem) => void;
   isSuperAdmin?: boolean;
+  lastLoginMap?: Record<string, string | null>;
+  onNotifyDormant?: (user: UserProfileItem) => void;
 }
 
 export function UsersTable({
@@ -47,6 +50,8 @@ export function UsersTable({
   onResetPassword,
   onArchiveUser,
   isSuperAdmin = false,
+  lastLoginMap,
+  onNotifyDormant,
 }: UsersTableProps) {
   // Track open kebab menu for specific user id
   const [openKebabUserId, setOpenKebabUserId] = useState<string | null>(null);
@@ -107,6 +112,7 @@ export function UsersTable({
               <th className="px-4 py-2.5 whitespace-nowrap">Role</th>
               <th className="px-4 py-2.5 whitespace-nowrap">Group</th>
               <th className="px-4 py-2.5 whitespace-nowrap">Account</th>
+              <th className="px-4 py-2.5 whitespace-nowrap">Last Login</th>
               <th className="px-4 py-2.5 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
@@ -214,6 +220,71 @@ export function UsersTable({
                     <span className="text-xs font-medium text-text-secondary" title={distinctAccounts.join(", ") || accountText}>
                       {accountText}
                     </span>
+                  </td>
+
+                  {/* Last Login + Dormant (15d+) */}
+                  <td className="px-4 py-2.5 whitespace-nowrap">
+                    {(() => {
+                      const raw = lastLoginMap?.[user.id];
+                      if (!raw) {
+                        return (
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs text-text-muted">Never</span>
+                            {user.isActive !== false && onNotifyDormant && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onNotifyDormant(user);
+                                }}
+                                title="Send 1-time dormant alert to OM, SA & Data Team"
+                                className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 hover:bg-amber-200 dark:bg-amber-900/40 dark:text-amber-300 transition cursor-pointer"
+                              >
+                                <Bell size={10} />
+                                <span>Notify OM</span>
+                              </button>
+                            )}
+                          </div>
+                        );
+                      }
+                      const diffMs = Date.now() - new Date(raw).getTime();
+                      const diffDays = Math.floor(diffMs / 86_400_000);
+                      const diffHours = Math.floor(diffMs / 3_600_000);
+                      const label =
+                        diffDays >= 1 ? `${diffDays}d ago` : diffHours >= 1 ? `${diffHours}h ago` : "Just now";
+                      const isDormant = diffDays >= 15 && user.isActive !== false;
+                      return (
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`text-xs font-medium ${isDormant ? "text-amber-700 dark:text-amber-400" : "text-text-secondary"}`}
+                            title={new Date(raw).toLocaleString()}
+                          >
+                            {label}
+                          </span>
+                          {isDormant && (
+                            <>
+                              <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                                Dormant
+                              </span>
+                              {onNotifyDormant && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onNotifyDormant(user);
+                                  }}
+                                  title="Send 1-time dormant alert to OM, SA & Data Team"
+                                  className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-surface-base px-2 py-0.5 text-[10px] font-semibold text-amber-800 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-300 transition cursor-pointer"
+                                >
+                                  <Bell size={10} />
+                                  <span>Notify OM</span>
+                                </button>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </td>
 
                   {/* Actions Column: Kebab menu (...) */}
