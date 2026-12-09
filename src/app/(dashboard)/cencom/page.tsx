@@ -167,25 +167,6 @@ function CencomPageContent() {
 
   return (
     <div className="space-y-6">
-      {/* 1. Header */}
-      <AdminPageHeader
-        categoryTag="Admin panel"
-        moduleName="CENCOM"
-        title={
-          <span className="text-[28px] sm:text-[34px] lg:text-[40px] font-semibold tracking-[-0.035em] leading-tight text-text-primary">
-            CENCOM Central Command
-          </span>
-        }
-        subtitle="Operational manpower fulfillment, slot-authority allocation, vacancy aging, and deployment monitoring."
-        icon={Activity}
-        primaryAction={{
-          label: isRefreshingAny ? "Refreshing..." : "Refresh Data",
-          icon: RefreshCw,
-          onClick: handleGlobalRefresh,
-          disabled: isRefreshingAny,
-        }}
-      />
-
       {/* 2. 5-Tab Command Center Navigation Bar with Sliding Pill and Rightmost Group Dropdown */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-2">
         <SegmentedTabs

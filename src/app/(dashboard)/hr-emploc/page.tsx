@@ -491,20 +491,6 @@ function HrEmplocPageContent() {
 
   return (
     <div className="flex h-full min-h-[calc(100vh-7rem)] flex-col gap-4 text-text-primary">
-      <AdminPageHeader
-        categoryTag="Admin panel"
-        moduleName="HR Emploc"
-        title="HR Employee Placement (Emploc)"
-        subtitle="Store assignment reconciliation, employee movements, and workforce compliance."
-        icon={Users}
-        primaryAction={{
-          label: summaryQuery.isFetching || listQuery.isFetching ? "Refreshing..." : "Refresh Data",
-          icon: RotateCcw,
-          onClick: retryQueryReads,
-          disabled: summaryQuery.isFetching || listQuery.isFetching,
-        }}
-      />
-
       {successToast && (
         <div
           role="status"
