@@ -403,47 +403,8 @@ export default function RbacPage() {
 
       {/* Page Header */}
       <div className="border-b border-border-default bg-surface-base px-6 py-3">
-        <div className="flex items-center justify-end gap-4">
-          {/* Header Action Strip */}
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              disabled={totalActiveOverridesCount === 0 || resetOverridesMutation.isPending}
-              onClick={() => {
-                setResetError(null);
-                setResetReason("");
-                setResetTarget({ roleName: null, overrideCount: totalActiveOverridesCount });
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border-default bg-surface-base px-3.5 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary shadow-xs transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-              title="Reset all custom overrides back to default system definitions"
-            >
-              <RotateCcw className="h-3.5 w-3.5 text-text-muted" />
-              <span>Reset All Overrides</span>
-              {totalActiveOverridesCount > 0 && (
-                <span className="rounded-full bg-brand-primary text-text-inverse px-1.5 py-0.2 text-[10px] font-bold">
-                  {totalActiveOverridesCount}
-                </span>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => refetchMatrix()}
-              disabled={isFetchingMatrix}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border-default bg-surface-base px-3.5 py-2 text-xs font-semibold text-text-primary shadow-xs hover:bg-surface-hover transition cursor-pointer"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${
-                  isFetchingMatrix ? "animate-spin text-brand-primary" : "text-text-muted"
-                }`}
-              />
-              <span>Refresh</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Toolbar: Search, Role Group Filters & Expand All */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
+        {/* Toolbar: Search, Role Group Dropdown, Expand/Collapse & Reset All Overrides */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             {/* Search Input */}
             <div className="relative w-72">
@@ -466,26 +427,19 @@ export default function RbacPage() {
               )}
             </div>
 
-            {/* Role Group Filter Pills */}
-            <div className="flex items-center rounded-xl bg-surface-subtle p-1 border border-border-default">
-              {(Object.keys(ROLE_GROUP_PRESETS) as RoleGroupKey[]).map((key) => {
-                const isSelected = selectedRoleGroup === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setSelectedRoleGroup(key)}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
-                      isSelected
-                        ? "bg-surface-base text-text-primary shadow-xs"
-                        : "text-text-secondary hover:text-text-primary"
-                    }`}
-                  >
-                    {ROLE_GROUP_PRESETS[key].label}
-                  </button>
-                );
-              })}
-            </div>
+            {/* Role Group Filter Dropdown */}
+            <select
+              value={selectedRoleGroup}
+              onChange={(e) => setSelectedRoleGroup(e.target.value as RoleGroupKey)}
+              aria-label="Filter by role group"
+              className="h-9 rounded-xl border border-border-default bg-surface-base px-3 text-xs font-semibold text-text-primary outline-none focus:border-brand-default focus:ring-1 focus:ring-brand-default shadow-xs cursor-pointer"
+            >
+              {(Object.keys(ROLE_GROUP_PRESETS) as RoleGroupKey[]).map((key) => (
+                <option key={key} value={key}>
+                  {ROLE_GROUP_PRESETS[key].label}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Expand / Collapse All Button */}
@@ -504,6 +458,25 @@ export default function RbacPage() {
               className="text-xs font-semibold text-text-secondary hover:text-text-primary px-2 py-1 rounded-lg hover:bg-surface-subtle cursor-pointer"
             >
               Collapse All
+            </button>
+            <button
+              type="button"
+              disabled={totalActiveOverridesCount === 0 || resetOverridesMutation.isPending}
+              onClick={() => {
+                setResetError(null);
+                setResetReason("");
+                setResetTarget({ roleName: null, overrideCount: totalActiveOverridesCount });
+              }}
+              className="ml-2 inline-flex items-center gap-1.5 rounded-xl border border-border-default bg-surface-base px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary shadow-xs transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              title="Reset all custom overrides back to default system definitions"
+            >
+              <RotateCcw className="h-3.5 w-3.5 text-text-muted" />
+              <span>Reset All Overrides</span>
+              {totalActiveOverridesCount > 0 && (
+                <span className="rounded-full bg-brand-primary text-text-inverse px-1.5 py-0.2 text-[10px] font-bold">
+                  {totalActiveOverridesCount}
+                </span>
+              )}
             </button>
           </div>
         </div>
