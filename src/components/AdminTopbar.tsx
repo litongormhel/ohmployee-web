@@ -8,7 +8,6 @@ import {
   Sparkles,
   Sun,
   Moon,
-  Laptop,
   Search,
   Bell,
   Settings,
@@ -55,7 +54,7 @@ export function AdminTopbar({
   const router = useRouter();
   const queryClient = useQueryClient();
   const activeModule = getActiveModule(pathname, visibleModules);
-  const { theme, resolvedTheme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const { data: unreadNotificationsCount = 0 } = useUnreadNotificationsCount();
   const hasSettings = visibleModules.some((m) => m.key === "settings");
   const hasNotifications = visibleModules.some((m) => m.key === "notifications");
@@ -80,14 +79,8 @@ export function AdminTopbar({
     };
   }, []);
 
-  const cycleTheme = () => {
-    if (theme === "light") {
-      setTheme("dark");
-    } else if (theme === "dark") {
-      setTheme("system");
-    } else {
-      setTheme("light");
-    }
+  const toggleTheme = () => {
+    setTheme(resolvedTheme === "dark" ? "light" : "dark");
   };
 
   const logout = async () => {
@@ -170,17 +163,15 @@ export function AdminTopbar({
 
           <button
             type="button"
-            onClick={cycleTheme}
-            title={`Current theme: ${theme} (resolved: ${resolvedTheme}). Click to cycle.`}
+            onClick={toggleTheme}
+            title={resolvedTheme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
             aria-label="Toggle theme mode"
             className="flex items-center justify-center rounded-lg p-1.5 text-[var(--muted)] hover:bg-[var(--soft)] hover:text-[var(--text)] transition cursor-pointer"
           >
-            {theme === "system" ? (
-              <Laptop size={14} aria-hidden="true" />
-            ) : resolvedTheme === "dark" ? (
-              <Moon size={14} aria-hidden="true" />
+            {resolvedTheme === "dark" ? (
+              <Moon size={16} aria-hidden="true" />
             ) : (
-              <Sun size={14} aria-hidden="true" />
+              <Sun size={16} aria-hidden="true" />
             )}
           </button>
 
