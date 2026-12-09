@@ -2,23 +2,19 @@
 
 import React from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, Sparkles, Sun, Moon, Laptop, Search, Settings } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { usePathname } from "next/navigation";
+import { Sparkles, Search } from "lucide-react";
 import { getActiveModule, type WebModule } from "@/lib/modules";
 import { useCurrentUser } from "@/lib/auth";
 import { canViewApprovalsHub, hasFullAccess } from "@/lib/rbac";
 import { useRequestCategoryCounts } from "@/lib/queries/requests";
 import { useMyRequests, calculateMyRequestsCounts } from "@/lib/queries/my_requests";
 import { useUnreadNotificationsCount } from "@/lib/queries/notifications";
-import { useTheme } from "@/providers/ThemeProvider";
 
 type SidebarProps = {
   visibleModules: WebModule[];
   moduleCapabilities: Record<string, string[]>;
-  userName?: string;
-  userRole?: string;
+  isCollapsed?: boolean;
   onOpenOhmni?: () => void;
   onOpenGlobalSearch?: () => void;
 };
@@ -36,14 +32,11 @@ function getCapabilitySummary(moduleKey: string, capabilities: Record<string, st
 export function Sidebar({
   visibleModules,
   moduleCapabilities,
-  userName = "Admin",
-  userRole = "Super admin",
+  isCollapsed = false,
   onOpenOhmni,
   onOpenGlobalSearch,
 }: SidebarProps) {
   const path = usePathname();
-  const router = useRouter();
-  const queryClient = useQueryClient();
   const activeModule = getActiveModule(path, visibleModules);
 
   const currentUser = useCurrentUser();
@@ -63,7 +56,6 @@ export function Sidebar({
     ? calculateMyRequestsCounts(myRequestsData).pending
     : 0;
 
-  const hasSettings = visibleModules.some((m) => m.key === "settings");
   const mainModules = visibleModules.filter((m) => MAIN_MODULE_KEYS.has(m.key));
   const secondaryModules = visibleModules.filter(
     (m) => !MAIN_MODULE_KEYS.has(m.key) && m.key !== "settings"
@@ -74,33 +66,12 @@ export function Sidebar({
     ? "dashboard"
     : secondaryModules[0]?.key;
 
-  const { theme, resolvedTheme, setTheme } = useTheme();
-
-  const cycleTheme = () => {
-    if (theme === "light") {
-      setTheme("dark");
-    } else if (theme === "dark") {
-      setTheme("system");
-    } else {
-      setTheme("light");
-    }
-  };
-
-  const logout = async () => {
-    queryClient.cancelQueries();
-    queryClient.clear();
-    try {
-      localStorage.setItem("ohmployee_theme_mode", "light");
-      window.dispatchEvent(new Event("ohmployee-theme-change"));
-    } catch {}
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.replace("/login");
-    router.refresh();
-  };
-
   return (
-    <aside className="hidden w-[var(--sidebar-width)] shrink-0 border-r border-[var(--line)] bg-[var(--side)] text-[var(--text)] lg:flex lg:flex-col p-4 h-screen sticky top-0 overflow-y-auto">
+    <aside
+      className={`w-[var(--sidebar-width)] shrink-0 border-r border-[var(--line)] bg-[var(--side)] text-[var(--text)] p-4 h-screen sticky top-0 overflow-y-auto ${
+        isCollapsed ? "hidden" : "hidden lg:flex lg:flex-col"
+      }`}
+    >
       {/* Brand Header */}
       <Link
         href="/vacancy"
@@ -222,67 +193,6 @@ export function Sidebar({
           );
         })}
       </nav>
-
-      {/* Footer: User Profile + Settings Link + Theme Toggle + Logout */}
-      <div className="mt-auto pt-6 px-2.5 text-xs text-[var(--muted)] flex items-center justify-between gap-1">
-        {hasSettings ? (
-          <Link
-            href="/settings"
-            title="Account & Security Settings"
-            className="truncate pr-1 min-w-0 group hover:opacity-85 transition cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded"
-          >
-            <b className="block font-medium text-[var(--text)] truncate text-[13.5px] leading-snug group-hover:text-brand-500 transition-colors">
-              {userName}
-            </b>
-            <span className="truncate block text-[12px] leading-snug">{userRole}</span>
-          </Link>
-        ) : (
-          <div className="truncate pr-1 min-w-0">
-            <b className="block font-medium text-[var(--text)] truncate text-[13.5px] leading-snug">
-              {userName}
-            </b>
-            <span className="truncate block text-[12px] leading-snug">{userRole}</span>
-          </div>
-        )}
-        <div className="flex items-center gap-0.5 shrink-0">
-          {hasSettings && (
-            <Link
-              href="/settings"
-              title="Settings (Profile, Preferences, Security)"
-              aria-label="Settings"
-              className={`rounded-md p-1.5 transition cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
-                path === "/settings"
-                  ? "bg-[var(--soft)] text-[var(--text)] font-semibold"
-                  : "text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--soft)]"
-              }`}
-            >
-              <Settings size={15} aria-hidden="true" />
-            </Link>
-          )}
-          <button
-            type="button"
-            onClick={cycleTheme}
-            title={`Current theme: ${theme} (resolved: ${resolvedTheme}). Click to cycle.`}
-            aria-label="Toggle theme mode"
-            className="rounded-md p-1.5 text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--soft)] transition cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-          >
-            {theme === "system" ? (
-              <Laptop size={15} aria-hidden="true" />
-            ) : resolvedTheme === "dark" ? (
-              <Moon size={15} aria-hidden="true" />
-            ) : (
-              <Sun size={15} aria-hidden="true" />
-            )}
-          </button>
-          <button
-            onClick={logout}
-            title="Sign Out"
-            className="rounded-md p-1.5 text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--soft)] transition cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-          >
-            <LogOut size={15} aria-hidden="true" />
-          </button>
-        </div>
-      </div>
     </aside>
   );
 }

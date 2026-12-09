@@ -41,6 +41,39 @@ function AuthenticatedShell({
   const [idleWarningOpen, setIdleWarningOpen] = useState(false);
   const [isOhmniOpen, setIsOhmniOpen] = useState(false);
   const [isGlobalSearchOpen, setIsGlobalSearchOpen] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return localStorage.getItem("ohmployee_sidebar_collapsed") === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleSidebar = useCallback(() => {
+    setIsSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("ohmployee_sidebar_collapsed", String(next));
+      } catch {}
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement | null)?.isContentEditable) {
+          return;
+        }
+        e.preventDefault();
+        toggleSidebar();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [toggleSidebar]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -194,8 +227,7 @@ function AuthenticatedShell({
         <Sidebar
           visibleModules={visibleModules}
           moduleCapabilities={currentUser.moduleCapabilities}
-          userName={currentUser.displayName || currentUser.email || "Admin"}
-          userRole={currentUser.roleName || currentUser.roleKey || "Super admin"}
+          isCollapsed={isSidebarCollapsed}
           onOpenOhmni={() => setIsOhmniOpen(true)}
           onOpenGlobalSearch={() => setIsGlobalSearchOpen(true)}
         />
@@ -203,6 +235,10 @@ function AuthenticatedShell({
           <AdminTopbar
             visibleModules={visibleModules}
             moduleCapabilities={currentUser.moduleCapabilities}
+            userName={currentUser.displayName || currentUser.email || "Admin"}
+            userRole={currentUser.roleName || currentUser.roleKey || "Super admin"}
+            isSidebarCollapsed={isSidebarCollapsed}
+            onToggleSidebar={toggleSidebar}
             onOpenOhmni={() => setIsOhmniOpen(true)}
             onOpenGlobalSearch={() => setIsGlobalSearchOpen(true)}
           />
