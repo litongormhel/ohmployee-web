@@ -48,9 +48,69 @@ const robotoMono = Roboto_Mono({
   display: "swap",
 });
 
+const siteName = "OHMployee";
+const siteDescription =
+  "OHMployee workforce operations platform — manage plantilla, vacancies, approvals, and HR operations for your team.";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ohmployee.vercel.app";
+
 export const metadata: Metadata = {
-  title: "OHMployee",
-  description: "OHMployee workforce operations platform",
+  metadataBase: new URL(siteUrl),
+  title: {
+    template: "%s | OHMployee",
+    default: siteName,
+  },
+  description: siteDescription,
+  keywords: [
+    "ohmployee",
+    "workforce operations",
+    "plantilla",
+    "vacancy management",
+    "HR operations",
+    "employee management",
+    "Philippines",
+  ],
+  authors: [{ name: "OHMployee" }],
+  creator: "OHMployee",
+  publisher: "OHMployee",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    title: siteName,
+    description: siteDescription,
+    url: siteUrl,
+    siteName,
+    locale: "en_PH",
+    type: "website",
+    images: [
+      {
+        url: "/images/ohm_logo.jpg",
+        width: 1200,
+        height: 630,
+        alt: siteName,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteName,
+    description: siteDescription,
+    images: ["/images/ohm_logo.jpg"],
+    creator: "@ohmployee",
+  },
+  icons: {
+    icon: "/images/ohm_logo_transparent.png",
+    apple: "/images/ohm_logo.jpg",
+  },
+  manifest: "/site.webmanifest",
 };
 
 export default function RootLayout({
