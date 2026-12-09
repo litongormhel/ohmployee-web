@@ -2355,34 +2355,27 @@ function PlantillaPageContent() {
         </div>
       ) : (
         <>
-          {/* 1. Header & Context Action Bar (Enterprise Web Header) */}
-          <div className="shrink-0">
-            <AdminPageHeader
-              categoryTag="Admin panel"
-              moduleName="Plantilla"
-              title={
-                <nav className="flex items-center gap-1.5 text-xs" aria-label="Breadcrumb">
-                  {showBackToSelection ? (
-                    <button
-                      type="button"
-                      onClick={handleBackToSelection}
-                      className="inline-flex items-center gap-1 font-medium text-text-secondary hover:text-brand-600 transition-colors cursor-pointer"
-                    >
-                      <ArrowLeft className="h-3 w-3" />
-                      <span>Accounts</span>
-                    </button>
-                  ) : (
-                    <span className="text-text-muted">Accounts</span>
-                  )}
-                  <span className="text-text-muted/60">/</span>
-                  <span className="text-sm font-semibold text-text-primary leading-tight truncate">
-                    {formatAccountName(selectedAccountName)}
-                  </span>
-                </nav>
-              }
-              subtitle="Viewing: Store Employees • Managing roster allocations, capacity targets, and staffing governance."
-              actionSlot={
-                <div className="flex flex-wrap items-center gap-2">
+          {/* 1. Header & Context Action Bar (Compact) */}
+          <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 pb-1">
+            <nav className="flex items-center gap-1.5 text-xs" aria-label="Breadcrumb">
+              {showBackToSelection ? (
+                <button
+                  type="button"
+                  onClick={handleBackToSelection}
+                  className="inline-flex items-center gap-1 font-medium text-text-secondary hover:text-brand-600 transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="h-3 w-3" />
+                  <span>Accounts</span>
+                </button>
+              ) : (
+                <span className="text-text-muted">Accounts</span>
+              )}
+              <span className="text-text-muted/60">/</span>
+              <span className="text-sm font-semibold text-text-primary leading-tight truncate">
+                {formatAccountName(selectedAccountName)}
+              </span>
+            </nav>
+            <div className="flex flex-wrap items-center gap-2">
                   {/* Main View Segmented Toggle: [ Employee View | Store View ] */}
                   <div className="flex h-8 items-center rounded-lg border border-border-default bg-surface-muted p-0.5 shadow-2xs">
                     <button
@@ -2490,8 +2483,6 @@ function PlantillaPageContent() {
                     </button>
                   )}
                 </div>
-              }
-            />
           </div>
 
           {/* 2. Filter Bar & Data Views Container */}
