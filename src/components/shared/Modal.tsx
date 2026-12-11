@@ -98,7 +98,7 @@ export function Modal({
       {/* Modal / Bottom sheet container */}
       <div
         ref={dialogRef}
-        className={`relative z-10 flex flex-col w-full ${maxWidthClass} max-h-[90vh] sm:max-h-[85vh] rounded-t-2xl sm:rounded-2xl border border-border-default bg-surface-base shadow-xl overflow-hidden ${
+        className={`relative z-10 flex flex-col w-full ${maxWidthClass} max-h-[90vh] sm:max-h-[85vh] rounded-t-2xl sm:rounded-2xl border border-border-default bg-surface-base shadow-xl  ${
           motionLevel === "full"
             ? "animate-[modalIn_180ms_cubic-bezier(0.16,1,0.3,1)_forwards]"
             : motionLevel === "lite"
