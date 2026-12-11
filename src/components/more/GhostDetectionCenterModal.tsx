@@ -31,17 +31,19 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 
 export interface GhostDetectionCenterModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+  isOpen?: boolean;
+  onClose?: () => void;
   initialAccount?: string | null;
+  isPage?: boolean;
 }
 
 type TabCategory = "open" | "type_a" | "type_b" | "breached" | "resolved";
 
 export function GhostDetectionCenterModal({
-  isOpen,
-  onClose,
-  initialAccount,
+  isOpen = false,
+  onClose = () => {},
+  initialAccount = null,
+  isPage = false,
 }: GhostDetectionCenterModalProps) {
   const currentUser = useCurrentUser();
   const queryClient = useQueryClient();
@@ -236,36 +238,9 @@ export function GhostDetectionCenterModal({
     }
   };
 
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={
-        <div className="flex items-center gap-2.5">
-          <ShieldAlert className="h-5 w-5 text-brand-primary" />
-          <span>Ghost Employees Detection Center</span>
-        </div>
-      }
-      subtitle="Weekly MIKA biometric discrepancy monitoring, Type A/B anomaly classification, and 1-week resolution SLA"
-      maxWidthClass="max-w-6xl"
-      footer={
-        <div className="flex items-center justify-between w-full">
-          <div className="flex items-center gap-2 text-xs text-text-muted">
-            <span>SLA Target: 1 Week (7 Days)</span>
-            <span>•</span>
-            <span>Trigger: MIKA Approved Ingestion</span>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-border-default bg-surface-primary px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover transition cursor-pointer"
-          >
-            Close
-          </button>
-        </div>
-      }
-    >
-      <div className="space-y-5">
+  const content = (
+    <>
+    <div className="space-y-5">
         {/* KPI Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           <div
@@ -777,6 +752,43 @@ export function GhostDetectionCenterModal({
           </div>
         </Modal>
       )}
+    </>
+  );
+
+  if (isPage) {
+    return content;
+  }
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={
+        <div className="flex items-center gap-2.5">
+          <ShieldAlert className="h-5 w-5 text-brand-primary" />
+          <span>Ghost Employees Detection Center</span>
+        </div>
+      }
+      subtitle="Weekly MIKA biometric discrepancy monitoring, Type A/B anomaly classification, and 1-week resolution SLA"
+      maxWidthClass="max-w-6xl"
+      footer={
+        <div className="flex items-center justify-between w-full">
+          <div className="flex items-center gap-2 text-xs text-text-muted">
+            <span>SLA Target: 1 Week (7 Days)</span>
+            <span>•</span>
+            <span>Trigger: MIKA Approved Ingestion</span>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl border border-border-default bg-surface-primary px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover transition cursor-pointer"
+          >
+            Close
+          </button>
+        </div>
+      }
+    >
+      {content}
     </Modal>
   );
 }

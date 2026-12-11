@@ -25,13 +25,15 @@ import { Modal } from "@/components/shared/Modal";
 import { TablePagination } from "@/components/shared/TablePagination";
 
 export interface PayrollReviewCenterModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+  isOpen?: boolean;
+  onClose?: () => void;
+  isPage?: boolean;
 }
 
 export function PayrollReviewCenterModal({
-  isOpen,
-  onClose,
+  isOpen = false,
+  onClose = () => {},
+  isPage = false,
 }: PayrollReviewCenterModalProps) {
   const currentUser = useCurrentUser();
 
@@ -174,31 +176,8 @@ export function PayrollReviewCenterModal({
     return sessionItems.slice(start, start + pageSize);
   }, [sessionItems, safeSessionPage, pageSize]);
 
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Payroll Review Center"
-      subtitle="Audit, track, and resolve payroll reconciliation discrepancies with Operations remarks."
-      icon={FileText}
-      maxWidthClass="max-w-5xl"
-      disableBackdropClick={isSubmittingComment || isLoadingItems}
-      isSubmitting={isSubmittingComment || isLoadingItems}
-      isDirty={Boolean(opsComment.trim())}
-      footer={
-        <div className="flex w-full items-center justify-between text-xs text-text-muted">
-          <span>Full Mobile Payroll Review Center Parity: Cross-check review sessions, Ops audit feedback, and variance resolution.</span>
-          <button
-            onClick={onClose}
-            className="rounded-xl border border-border-default bg-surface-primary px-4 py-2 text-xs font-semibold text-text-primary transition hover:bg-surface-hover cursor-pointer"
-            type="button"
-          >
-            Close
-          </button>
-        </div>
-      }
-    >
-      <div className="space-y-4">
+  const content = (
+    <div className="space-y-4">
         {actionError && (
           <div className="rounded-xl border border-danger-border bg-danger-surface p-3.5 flex items-start gap-3">
             <AlertCircle className="h-5 w-5 text-danger-text shrink-0 mt-0.5" />
@@ -525,6 +504,37 @@ export function PayrollReviewCenterModal({
           </div>
         )}
       </div>
+  );
+
+  if (isPage) {
+    return content;
+  }
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Payroll Review Center"
+      subtitle="Audit, track, and resolve payroll reconciliation discrepancies with Operations remarks."
+      icon={FileText}
+      maxWidthClass="max-w-5xl"
+      disableBackdropClick={isSubmittingComment || isLoadingItems}
+      isSubmitting={isSubmittingComment || isLoadingItems}
+      isDirty={Boolean(opsComment.trim())}
+      footer={
+        <div className="flex w-full items-center justify-between text-xs text-text-muted">
+          <span>Full Mobile Payroll Review Center Parity: Cross-check review sessions, Ops audit feedback, and variance resolution.</span>
+          <button
+            onClick={onClose}
+            className="rounded-xl border border-border-default bg-surface-primary px-4 py-2 text-xs font-semibold text-text-primary transition hover:bg-surface-hover cursor-pointer"
+            type="button"
+          >
+            Close
+          </button>
+        </div>
+      }
+    >
+      {content}
     </Modal>
   );
 }
