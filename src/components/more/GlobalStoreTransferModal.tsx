@@ -21,19 +21,24 @@ import {
   useSubmitGlobalStoreTransfer,
   type StoreTransferEmployeeOption,
 } from "@/lib/queries/more";
+import { useCurrentUser } from "@/lib/auth";
 import { Modal } from "@/components/shared/Modal";
 
 export interface GlobalStoreTransferModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  currentUserFullName: string;
+  isOpen?: boolean;
+  onClose?: () => void;
+  currentUserFullName?: string;
+  isPage?: boolean;
 }
 
 export function GlobalStoreTransferModal({
-  isOpen,
-  onClose,
+  isOpen = false,
+  onClose = () => {},
   currentUserFullName,
+  isPage = false,
 }: GlobalStoreTransferModalProps) {
+  const currentUser = useCurrentUser();
+  const resolvedUserFullName = currentUserFullName || currentUser?.displayName || "Administrator";
   // Step State (1: Source Scope, 2: Select Employees, 3: Target Scope & Vacancy, 4: Review)
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
 
@@ -180,31 +185,8 @@ export function GlobalStoreTransferModal({
 
   const isFormDirty = selectedEmployees.length > 0 || reason.trim().length > 0;
 
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Global Store Transfer"
-      subtitle="Transfer active employees across groups, accounts, and stores with vacant slot assignment"
-      icon={Store}
-      maxWidthClass="max-w-3xl"
-      isSubmitting={submitMutation.isPending}
-      disableBackdropClick={submitMutation.isPending}
-      isDirty={isFormDirty}
-      footer={
-        <div className="flex w-full items-center justify-between text-xs text-text-muted">
-          <span>Target: StoreTransferApprovalCard (/approvals)</span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-border-default bg-surface-primary px-4 py-2 text-xs font-semibold text-text-primary transition hover:bg-surface-hover cursor-pointer"
-          >
-            Close
-          </button>
-        </div>
-      }
-    >
-      <div className="space-y-4">
+  const mainContent = (
+    <div className="space-y-4">
         {/* Step Progression Bar */}
         <div className="p-2.5 bg-surface-subtle border border-border-default rounded-xl flex flex-wrap items-center justify-between text-xs font-semibold gap-2">
           <div className="flex items-center gap-2">
@@ -253,7 +235,7 @@ export function GlobalStoreTransferModal({
             </span>
           </div>
 
-          <span className="text-xs text-text-secondary">Requester: {currentUserFullName}</span>
+          <span className="text-xs text-text-secondary">Requester: {resolvedUserFullName}</span>
         </div>
 
         {/* Error / Alert */}
@@ -265,7 +247,7 @@ export function GlobalStoreTransferModal({
         )}
 
         {/* Content Body */}
-        <div className="max-h-[58vh] overflow-y-auto space-y-4 pr-1">
+        <div className={isPage ? "space-y-4" : "max-h-[58vh] overflow-y-auto space-y-4 pr-1"}>
           {submissionSuccess ? (
             <div className="py-12 text-center space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-surface-subtle border border-border-default text-brand-primary flex items-center justify-center mx-auto">
@@ -695,6 +677,61 @@ export function GlobalStoreTransferModal({
           )}
         </div>
       </div>
+  );
+
+  if (isPage) {
+    return (
+      <div className="rounded-2xl border border-border-default bg-surface-primary p-5 sm:p-6 space-y-5 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-subtle pb-4">
+          <div className="flex items-start gap-3">
+            <div className="p-2.5 rounded-xl bg-surface-muted text-text-primary border border-border-subtle shrink-0">
+              <Store className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-lg font-bold text-text-primary">
+                  Global Store Transfer
+                </h1>
+                <span className="rounded-md bg-surface-muted text-text-secondary text-xs font-semibold px-2 py-0.5 border border-border-default">
+                  Transfer Workflow
+                </span>
+              </div>
+              <p className="text-xs text-text-muted mt-0.5">
+                Transfer active employees across groups, accounts, and stores with vacant slot assignment
+              </p>
+            </div>
+          </div>
+        </div>
+        {mainContent}
+      </div>
+    );
+  }
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Global Store Transfer"
+      subtitle="Transfer active employees across groups, accounts, and stores with vacant slot assignment"
+      icon={Store}
+      maxWidthClass="max-w-3xl"
+      isSubmitting={submitMutation.isPending}
+      disableBackdropClick={submitMutation.isPending}
+      isDirty={isFormDirty}
+      footer={
+        <div className="flex w-full items-center justify-between text-xs text-text-muted">
+          <span>Target: StoreTransferApprovalCard (/approvals)</span>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl border border-border-default bg-surface-primary px-4 py-2 text-xs font-semibold text-text-primary transition hover:bg-surface-hover cursor-pointer"
+          >
+            Close
+          </button>
+        </div>
+      }
+    >
+      {mainContent}
     </Modal>
   );
 }

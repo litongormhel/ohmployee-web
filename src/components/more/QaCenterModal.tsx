@@ -31,9 +31,10 @@ import { QaFindingsViewer } from "./qa/QaFindingsViewer";
 import { QaRunHistoryTable } from "./qa/QaRunHistoryTable";
 
 export interface QaCenterModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+  isOpen?: boolean;
+  onClose?: () => void;
   isSuperAdmin: boolean;
+  isPage?: boolean;
 }
 
 type QaTab = "overview" | "runs" | "findings" | "schedules_queue" | "reports";
@@ -47,7 +48,12 @@ const COMMON_SCENARIOS = [
   { code: "AUTH_MATRIX_001", label: "Authorization Drift Probe" },
 ];
 
-export function QaCenterModal({ isOpen, onClose, isSuperAdmin }: QaCenterModalProps) {
+export function QaCenterModal({
+  isOpen = false,
+  onClose = () => {},
+  isSuperAdmin,
+  isPage = false,
+}: QaCenterModalProps) {
   const [activeTab, setActiveTab] = useState<QaTab>("overview");
   const [selectedScenario, setSelectedScenario] = useState("FULL_E2E_RELAY");
   const [lastScenarioResult, setLastScenarioResult] = useState<QaScenarioRunResult | null>(null);
@@ -117,28 +123,8 @@ export function QaCenterModal({ isOpen, onClose, isSuperAdmin }: QaCenterModalPr
   const latestReport = reports[0];
   const overallHealthScore = latestReport?.healthScore ?? 98.4;
 
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="QA Center & Diagnostics"
-      subtitle="Run automated detection suites, monitor test findings, schedules, and daily integrity scores."
-      icon={CheckCircle2}
-      maxWidthClass="max-w-6xl"
-      footer={
-        <div className="flex w-full items-center justify-between text-xs text-text-muted">
-          <span>Backend views: v_qa_detection_run_summary • v_qa_open_findings • v_qa_daily_reports</span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-border-default bg-surface-primary px-4 py-2 text-xs font-semibold text-text-primary transition hover:bg-surface-hover cursor-pointer"
-          >
-            Close
-          </button>
-        </div>
-      }
-    >
-      <div className="space-y-4">
+  const mainContent = (
+    <div className="space-y-4">
         {/* Toast */}
         {toastMessage && (
           <div className="flex items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-xs font-semibold text-brand-900 shadow-lg">
@@ -269,7 +255,7 @@ export function QaCenterModal({ isOpen, onClose, isSuperAdmin }: QaCenterModalPr
         </div>
 
         {/* Modal Body */}
-        <div className="max-h-[55vh] overflow-y-auto space-y-4 pr-1">
+        <div className={isPage ? "space-y-4" : "max-h-[55vh] overflow-y-auto space-y-4 pr-1"}>
           {isLoading ? (
             <div className="flex h-64 flex-col items-center justify-center gap-3 text-text-muted">
               <RefreshCw className="h-8 w-8 animate-spin text-brand-primary" />
@@ -597,6 +583,56 @@ export function QaCenterModal({ isOpen, onClose, isSuperAdmin }: QaCenterModalPr
           )}
         </div>
       </div>
+  );
+
+  if (isPage) {
+    return (
+      <div className="rounded-2xl border border-border-default bg-surface-primary p-5 sm:p-6 space-y-5 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-subtle pb-4">
+          <div className="flex items-start gap-3">
+            <div className="p-2.5 rounded-xl bg-surface-subtle text-text-primary shrink-0">
+              <CheckCircle2 className="w-5 h-5 text-brand-primary" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold text-text-primary">
+                QA Center & Diagnostics
+              </h1>
+              <p className="text-xs text-text-muted mt-0.5">
+                Run automated detection suites, monitor test findings, schedules, and daily integrity scores.
+              </p>
+            </div>
+          </div>
+          <span className="text-xs text-text-muted font-mono">
+            v_qa_detection_run_summary • v_qa_open_findings • v_qa_daily_reports
+          </span>
+        </div>
+        {mainContent}
+      </div>
+    );
+  }
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="QA Center & Diagnostics"
+      subtitle="Run automated detection suites, monitor test findings, schedules, and daily integrity scores."
+      icon={CheckCircle2}
+      maxWidthClass="max-w-6xl"
+      footer={
+        <div className="flex w-full items-center justify-between text-xs text-text-muted">
+          <span>Backend views: v_qa_detection_run_summary • v_qa_open_findings • v_qa_daily_reports</span>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl border border-border-default bg-surface-primary px-4 py-2 text-xs font-semibold text-text-primary transition hover:bg-surface-hover cursor-pointer"
+          >
+            Close
+          </button>
+        </div>
+      }
+    >
+      {mainContent}
     </Modal>
   );
 }

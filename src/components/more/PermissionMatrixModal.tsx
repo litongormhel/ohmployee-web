@@ -25,14 +25,16 @@ import {
 import { Modal } from "@/components/shared/Modal";
 
 export interface PermissionMatrixModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+  isOpen?: boolean;
+  onClose?: () => void;
   isSuperAdmin?: boolean;
+  isPage?: boolean;
 }
 
 export function PermissionMatrixModal({
-  isOpen,
-  onClose,
+  isOpen = false,
+  onClose = () => {},
+  isPage = false,
 }: PermissionMatrixModalProps) {
   const { data: roles = [], isLoading: isLoadingRoles } = useGovernanceRoles();
   const [selectedRoleId, setSelectedRoleId] = useState<string>("");
@@ -228,17 +230,8 @@ export function PermissionMatrixModal({
     setCollapsedModules((prev) => ({ ...prev, [mod]: !prev[mod] }));
   };
 
-  return (
-    <>
-      <Modal
-        isOpen={isOpen}
-        onClose={onClose}
-        title="Permission Matrix & Overrides"
-        subtitle="Inspect and stage transactional role permission overrides with full audit accountability."
-        icon={Key}
-        maxWidthClass="max-w-6xl"
-      >
-        <div className="flex flex-col h-[75vh]">
+  const mainContent = (
+    <div className={isPage ? "flex flex-col" : "flex flex-col h-[75vh]"}>
           {/* Toast */}
           {toastMessage && (
             <div className="mb-3 flex items-center gap-2 rounded-xl border border-brand-border bg-brand-subtle px-4 py-2.5 text-xs font-semibold text-brand-primary shadow-xs">
@@ -357,7 +350,7 @@ export function PermissionMatrixModal({
           )}
 
           {/* Main Grid Body */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-6">
+          <div className={isPage ? "py-4 space-y-6" : "flex-1 overflow-y-auto p-4 space-y-6"}>
             {isLoadingMatrix ? (
               <div className="flex h-64 flex-col items-center justify-center gap-3 text-text-muted">
                 <RefreshCw className="h-8 w-8 animate-spin text-brand-primary" />
@@ -567,16 +560,57 @@ export function PermissionMatrixModal({
             <span className="text-xs text-text-muted font-mono">
               RPCs: get_effective_permission_matrix • apply_permission_overrides • reset_permission_overrides
             </span>
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-border-default bg-surface-base px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover transition cursor-pointer"
-            >
-              Close
-            </button>
+            {!isPage && (
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-lg border border-border-default bg-surface-base px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover transition cursor-pointer"
+              >
+                Close
+              </button>
+            )}
           </div>
         </div>
-      </Modal>
+  );
+
+  return (
+    <>
+      {isPage ? (
+        <div className="rounded-2xl border border-border-default bg-surface-primary p-5 sm:p-6 space-y-5 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-subtle pb-4">
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-xl bg-surface-muted text-text-primary border border-border-subtle shrink-0">
+                <Key className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-lg font-bold text-text-primary">
+                    Permission Matrix &amp; Overrides
+                  </h1>
+                  <span className="rounded-md bg-surface-muted text-text-secondary text-xs font-semibold px-2 py-0.5 border border-border-default">
+                    Super Admin
+                  </span>
+                </div>
+                <p className="text-xs text-text-muted mt-0.5">
+                  Inspect and stage transactional role permission overrides with full audit accountability.
+                </p>
+              </div>
+            </div>
+          </div>
+          {mainContent}
+        </div>
+      ) : (
+        <Modal
+          isOpen={isOpen}
+          onClose={onClose}
+          title="Permission Matrix & Overrides"
+          subtitle="Inspect and stage transactional role permission overrides with full audit accountability."
+          icon={Key}
+          maxWidthClass="max-w-6xl"
+        >
+          {mainContent}
+        </Modal>
+      )}
 
       {/* Commit Overrides Confirmation Modal */}
       <Modal

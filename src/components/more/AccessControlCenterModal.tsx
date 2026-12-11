@@ -27,15 +27,17 @@ import {
 import { Modal } from "@/components/shared/Modal";
 
 export interface AccessControlCenterModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+  isOpen?: boolean;
+  onClose?: () => void;
   isSuperAdmin: boolean;
+  isPage?: boolean;
 }
 
 export function AccessControlCenterModal({
-  isOpen,
-  onClose,
+  isOpen = false,
+  onClose = () => {},
   isSuperAdmin,
+  isPage = false,
 }: AccessControlCenterModalProps) {
   const [selectedUser, setSelectedUser] = useState<AccUser | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -110,33 +112,8 @@ export function AccessControlCenterModal({
 
   const isPromptDirty = reason.trim().length > 0;
 
-  return (
-    <>
-      <Modal
-        isOpen={isOpen}
-        onClose={onClose}
-        title={selectedUser ? selectedUser.fullName : "Access Control Center"}
-        subtitle={
-          selectedUser
-            ? `${selectedUser.roleName} (Level ${selectedUser.roleLevel}) • Override navigation visibility`
-            : "Super Admin tool to grant or hide module navigation visibility per user"
-        }
-        icon={Sliders}
-        maxWidthClass="max-w-4xl"
-        footer={
-          <div className="flex w-full items-center justify-between text-xs text-text-muted">
-            <span>Target: module_visibility_overrides</span>
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl border border-border-default bg-surface-primary px-4 py-2 text-xs font-semibold text-text-primary transition hover:bg-surface-hover cursor-pointer"
-            >
-              Close
-            </button>
-          </div>
-        }
-      >
-        <div className="space-y-4">
+  const mainContent = (
+    <div className="space-y-4">
           {/* Informational Scope Banner */}
           <div className="p-3 bg-surface-subtle border border-border-default rounded-xl text-xs text-text-secondary flex items-start gap-2">
             <Shield className="w-4 h-4 text-brand-primary shrink-0 mt-0.5" />
@@ -161,7 +138,7 @@ export function AccessControlCenterModal({
                 />
               </div>
 
-              <div className="max-h-[52vh] overflow-y-auto space-y-2 pr-1">
+              <div className={isPage ? "space-y-2" : "max-h-[52vh] overflow-y-auto space-y-2 pr-1"}>
                 {isLoadingUsers ? (
                   <div className="py-12 text-center text-xs text-text-muted flex flex-col items-center gap-2">
                     <RefreshCw className="w-5 h-5 animate-spin text-brand-primary" />
@@ -276,7 +253,7 @@ export function AccessControlCenterModal({
               </div>
 
               {activeTab === "matrix" ? (
-                <div className="max-h-[50vh] overflow-y-auto space-y-2 pr-1">
+                <div className={isPage ? "space-y-2" : "max-h-[50vh] overflow-y-auto space-y-2 pr-1"}>
                   {isLoadingOverrides ? (
                     <div className="py-12 text-center text-xs text-text-muted flex flex-col items-center gap-2">
                       <RefreshCw className="w-5 h-5 animate-spin text-brand-primary" />
@@ -393,7 +370,7 @@ export function AccessControlCenterModal({
                   )}
                 </div>
               ) : (
-                <div className="max-h-[50vh] overflow-y-auto space-y-2 pr-1">
+                <div className={isPage ? "space-y-2" : "max-h-[50vh] overflow-y-auto space-y-2 pr-1"}>
                   {isLoadingAudit ? (
                     <div className="py-12 text-center text-xs text-text-muted flex flex-col items-center gap-2">
                       <RefreshCw className="w-5 h-5 animate-spin text-brand-primary" />
@@ -444,7 +421,62 @@ export function AccessControlCenterModal({
             </div>
           )}
         </div>
-      </Modal>
+  );
+
+  return (
+    <>
+      {isPage ? (
+        <div className="rounded-2xl border border-border-default bg-surface-primary p-5 sm:p-6 space-y-5 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-subtle pb-4">
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-xl bg-surface-subtle text-text-primary shrink-0">
+                <Sliders className="w-5 h-5 text-brand-primary" />
+              </div>
+              <div>
+                <h1 className="text-lg font-bold text-text-primary">
+                  {selectedUser ? selectedUser.fullName : "Access Control Center"}
+                </h1>
+                <p className="text-xs text-text-muted mt-0.5">
+                  {selectedUser
+                    ? `${selectedUser.roleName} (Level ${selectedUser.roleLevel}) • Override navigation visibility`
+                    : "Super Admin tool to grant or hide module navigation visibility per user"}
+                </p>
+              </div>
+            </div>
+            <span className="text-xs text-text-muted font-mono">
+              Target: module_visibility_overrides
+            </span>
+          </div>
+          {mainContent}
+        </div>
+      ) : (
+        <Modal
+          isOpen={isOpen}
+          onClose={onClose}
+          title={selectedUser ? selectedUser.fullName : "Access Control Center"}
+          subtitle={
+            selectedUser
+              ? `${selectedUser.roleName} (Level ${selectedUser.roleLevel}) • Override navigation visibility`
+              : "Super Admin tool to grant or hide module navigation visibility per user"
+          }
+          icon={Sliders}
+          maxWidthClass="max-w-4xl"
+          footer={
+            <div className="flex w-full items-center justify-between text-xs text-text-muted">
+              <span>Target: module_visibility_overrides</span>
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-xl border border-border-default bg-surface-primary px-4 py-2 text-xs font-semibold text-text-primary transition hover:bg-surface-hover cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          }
+        >
+          {mainContent}
+        </Modal>
+      )}
 
       {/* Override Reason Prompt Sub-Modal */}
       <Modal

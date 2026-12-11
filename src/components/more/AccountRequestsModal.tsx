@@ -19,21 +19,28 @@ import {
   type AccountRequestStatus,
 } from "@/lib/queries/accountRequests";
 import { useRolesQuery, useGroupsQuery, useAccountsByGroupsQuery } from "@/lib/queries/users";
+import { useCurrentUser } from "@/lib/auth";
+import { getRoleLevel, isOwner } from "@/lib/rbac";
 import { Modal } from "@/components/shared/Modal";
 import { RequiredAsterisk } from "@/components/shared/RequiredAsterisk";
 import { TablePagination } from "@/components/shared/TablePagination";
 
 export interface AccountRequestsModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  isSuperAdmin: boolean;
+  isOpen?: boolean;
+  onClose?: () => void;
+  isSuperAdmin?: boolean;
+  isPage?: boolean;
 }
 
 export function AccountRequestsModal({
-  isOpen,
-  onClose,
+  isOpen = false,
+  onClose = () => {},
   isSuperAdmin,
+  isPage = false,
 }: AccountRequestsModalProps) {
+  const currentUser = useCurrentUser();
+  const effectiveIsSuperAdmin =
+    isSuperAdmin ?? (getRoleLevel(currentUser) >= 100 || isOwner(currentUser));
   const [activeTab, setActiveTab] = useState<AccountRequestStatus>("pending");
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -182,29 +189,8 @@ export function AccountRequestsModal({
 
   const isRejectDirty = rejectionReason.trim().length > 0 || rejectionRemarks.trim().length > 0;
 
-  return (
-    <>
-      <Modal
-        isOpen={isOpen}
-        onClose={onClose}
-        title="Account Requests"
-        subtitle="Review, approve, and provision newly registered accounts with role and operational scopes"
-        icon={UserCheck}
-        maxWidthClass="max-w-4xl"
-        footer={
-          <div className="flex w-full items-center justify-between text-xs text-text-muted">
-            <span>Backend RPC: approve_account_request_v2</span>
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl border border-border-default bg-surface-primary px-4 py-2 text-xs font-semibold text-text-primary transition hover:bg-surface-hover cursor-pointer"
-            >
-              Close
-            </button>
-          </div>
-        }
-      >
-        <div className="space-y-4">
+  const mainContent = (
+    <div className="space-y-4">
           {/* Controls Bar: Tab Strip + Search + Refresh */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-default pb-3">
             <div className="flex items-center gap-2">
@@ -336,7 +322,7 @@ export function AccountRequestsModal({
                         <button
                           type="button"
                           onClick={() => handleOpenApprove(req)}
-                          disabled={!isSuperAdmin}
+                          disabled={!effectiveIsSuperAdmin}
                           className="px-3.5 py-1.5 text-xs font-semibold text-surface-primary bg-brand-primary hover:bg-brand-primary-hover rounded-xl transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
                         >
                           <UserCheck className="w-3.5 h-3.5" />
@@ -345,7 +331,7 @@ export function AccountRequestsModal({
                         <button
                           type="button"
                           onClick={() => handleOpenReject(req)}
-                          disabled={!isSuperAdmin}
+                          disabled={!effectiveIsSuperAdmin}
                           className="px-3.5 py-1.5 text-xs font-semibold text-danger-text bg-danger-surface hover:bg-danger-border/40 border border-danger-border rounded-xl transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
                         >
                           <UserX className="w-3.5 h-3.5" />
@@ -400,7 +386,58 @@ export function AccountRequestsModal({
             </div>
           )}
         </div>
-      </Modal>
+  );
+
+  return (
+    <>
+      {isPage ? (
+        <div className="rounded-2xl border border-border-default bg-surface-primary p-5 sm:p-6 space-y-5 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-subtle pb-4">
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-xl bg-surface-muted text-text-primary border border-border-subtle shrink-0">
+                <UserCheck className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-lg font-bold text-text-primary">
+                    Account Requests
+                  </h1>
+                  <span className="rounded-md bg-surface-muted text-text-secondary text-xs font-semibold px-2 py-0.5 border border-border-default">
+                    Approvals
+                  </span>
+                </div>
+                <p className="text-xs text-text-muted mt-0.5">
+                  Review, approve, and provision newly registered accounts with role and operational scopes
+                </p>
+              </div>
+            </div>
+          </div>
+          {mainContent}
+        </div>
+      ) : (
+        <Modal
+          isOpen={isOpen}
+          onClose={onClose}
+          title="Account Requests"
+          subtitle="Review, approve, and provision newly registered accounts with role and operational scopes"
+          icon={UserCheck}
+          maxWidthClass="max-w-4xl"
+          footer={
+            <div className="flex w-full items-center justify-between text-xs text-text-muted">
+              <span>Backend RPC: approve_account_request_v2</span>
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-xl border border-border-default bg-surface-primary px-4 py-2 text-xs font-semibold text-text-primary transition hover:bg-surface-hover cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          }
+        >
+          {mainContent}
+        </Modal>
+      )}
 
       {/* Approve Modal Dialog */}
       <Modal

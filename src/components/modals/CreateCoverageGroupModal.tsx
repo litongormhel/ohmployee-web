@@ -35,15 +35,22 @@ export type CoverageTabType = "create" | "add_store" | "remove_store" | "merge" 
 import type { ActionModalProps } from "@/types/modal";
 
 export interface CreateCoverageGroupModalProps
-  extends ActionModalProps<{ coverageGroupId?: string; coverageCode?: string }> {
+  extends Omit<
+    ActionModalProps<{ coverageGroupId?: string; coverageCode?: string }>,
+    "isOpen" | "onClose"
+  > {
+  isOpen?: boolean;
+  onClose?: () => void;
+  isPage?: boolean;
   defaultAccountId?: string;
   defaultAccountName?: string;
   initialTab?: CoverageTabType;
 }
 
 export function CreateCoverageGroupModal({
-  isOpen,
-  onClose,
+  isOpen = false,
+  onClose = () => {},
+  isPage = false,
   defaultAccountId,
   defaultAccountName,
   initialTab = "create",
@@ -470,16 +477,8 @@ export function CreateCoverageGroupModal({
 
   const isLockedAccount = Boolean(defaultAccountId && defaultAccountName);
 
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={handleResetAndClose}
-      title="Coverage Group Management"
-      subtitle="Establish multi-store reliever pools, adjust member stores, merge groups, or dissolve roving assignments."
-      icon={Users2}
-      maxWidthClass="max-w-3xl"
-      isSubmitting={operationMutation.isPending}
-    >
+  const content = (
+    <>
       {/* Success View */}
       {successInfo ? (
         <div className="py-8 text-center space-y-4">
@@ -1377,6 +1376,43 @@ export function CreateCoverageGroupModal({
           </form>
         </div>
       )}
+    </>
+  );
+
+  if (isPage) {
+    return (
+      <div className="rounded-2xl border border-border-default bg-surface-base p-5 sm:p-6 space-y-5 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-subtle pb-4">
+          <div className="flex items-start gap-3">
+            <div className="p-2.5 rounded-xl bg-surface-muted text-text-primary shrink-0">
+              <Users2 className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold text-text-primary">
+                Coverage Group Management
+              </h1>
+              <p className="text-xs text-text-muted mt-0.5">
+                Establish multi-store reliever pools, adjust member stores, merge groups, or dissolve roving assignments.
+              </p>
+            </div>
+          </div>
+        </div>
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={handleResetAndClose}
+      title="Coverage Group Management"
+      subtitle="Establish multi-store reliever pools, adjust member stores, merge groups, or dissolve roving assignments."
+      icon={Users2}
+      maxWidthClass="max-w-3xl"
+      isSubmitting={operationMutation.isPending}
+    >
+      {content}
     </Modal>
   );
 }

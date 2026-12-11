@@ -38,9 +38,10 @@ import { createClient } from "@/lib/supabase/client";
 import { Modal } from "@/components/shared/Modal";
 
 export interface TempPermissionModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+  isOpen?: boolean;
+  onClose?: () => void;
   presetUser?: UserProfileItem | null;
+  isPage?: boolean;
 }
 
 const AVAILABLE_MODULES = [
@@ -53,9 +54,10 @@ const AVAILABLE_MODULES = [
 ];
 
 export function TempPermissionModal({
-  isOpen,
-  onClose,
+  isOpen = false,
+  onClose = () => {},
   presetUser,
+  isPage = false,
 }: TempPermissionModalProps) {
   const currentUser = useCurrentUser();
 
@@ -117,7 +119,7 @@ export function TempPermissionModal({
       }[];
     },
     staleTime: 5 * 60 * 1000,
-    enabled: isOpen,
+    enabled: isOpen || isPage,
   });
 
   // Mutations
@@ -162,7 +164,7 @@ export function TempPermissionModal({
   const [scopeSearch, setScopeSearch] = useState<string>("");
 
 
-  if (!isOpen) return null;
+  if (!isOpen && !isPage) return null;
 
   const activeOverrides = permissionsData?.active ?? [];
   const historyOverrides = permissionsData?.history ?? [];
@@ -392,29 +394,8 @@ export function TempPermissionModal({
   const isDirty = Boolean(reason || selectedGroupNames.length || selectedAccountIds.length || selectedModuleIds.length);
   const isBusy = grantMutation.isPending || isRevoking;
 
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={
-        <div className="flex items-center gap-2">
-          <span>Temporary Permission Overrides</span>
-          {presetUser && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-border-default bg-surface-subtle px-2 py-0.5 text-[11px] font-semibold text-text-primary">
-              <User className="w-3 h-3" />
-              {presetUser.normalizedName || presetUser.fullName}
-            </span>
-          )}
-        </div>
-      }
-      subtitle="Manage, audit, and revoke time-bound group, account, and module delegations"
-      icon={Key}
-      maxWidthClass="max-w-3xl"
-      isDirty={isDirty}
-      isSubmitting={isBusy}
-      disableBackdropClick={isBusy}
-    >
-      <div className="-mx-6 -my-4 flex flex-col">
+  const innerContent = (
+    <div className={isPage ? "flex flex-col" : "-mx-6 -my-4 flex flex-col"}>
 
         {/* Preset User Scope Banner & Tab Header */}
         <div className="px-6 pt-3 border-b border-border-default bg-surface-base">
@@ -1199,7 +1180,63 @@ export function TempPermissionModal({
           )}
         </div>
 
-      </div>
+    </div>
+  );
+
+  return (
+    <>
+      {isPage ? (
+        <div className="overflow-hidden rounded-2xl border border-border-default bg-surface-base shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-default px-6 py-4">
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-xl bg-surface-muted text-text-primary shrink-0">
+                <Key className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-lg font-bold text-text-primary">
+                    Temporary Permission Overrides
+                  </h1>
+                  {presetUser && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-border-default bg-surface-subtle px-2 py-0.5 text-[11px] font-semibold text-text-primary">
+                      <User className="w-3 h-3" />
+                      {presetUser.normalizedName || presetUser.fullName}
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-text-muted mt-0.5">
+                  Manage, audit, and revoke time-bound group, account, and module delegations
+                </p>
+              </div>
+            </div>
+          </div>
+          {innerContent}
+        </div>
+      ) : (
+        <Modal
+          isOpen={isOpen}
+          onClose={onClose}
+          title={
+            <div className="flex items-center gap-2">
+              <span>Temporary Permission Overrides</span>
+              {presetUser && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-border-default bg-surface-subtle px-2 py-0.5 text-[11px] font-semibold text-text-primary">
+                  <User className="w-3 h-3" />
+                  {presetUser.normalizedName || presetUser.fullName}
+                </span>
+              )}
+            </div>
+          }
+          subtitle="Manage, audit, and revoke time-bound group, account, and module delegations"
+          icon={Key}
+          maxWidthClass="max-w-3xl"
+          isDirty={isDirty}
+          isSubmitting={isBusy}
+          disableBackdropClick={isBusy}
+        >
+          {innerContent}
+        </Modal>
+      )}
 
       {/* Revoke Confirmation Dialog */}
       <Modal
@@ -1292,6 +1329,6 @@ export function TempPermissionModal({
           </div>
         )}
       </Modal>
-    </Modal>
+    </>
   );
 }

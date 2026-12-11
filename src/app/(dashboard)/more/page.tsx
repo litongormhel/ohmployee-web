@@ -372,7 +372,7 @@ function MorePageContent() {
         title: "Account Requests",
         description: "Review, approve, or reject pending employee account registrations",
         icon: UserCheck,
-        onClick: () => setAccountRequestsOpen(true),
+        href: "/more/account-requests",
         badgeLabel: "APPROVALS",
         badgeVariant: "blue",
       });
@@ -458,7 +458,7 @@ function MorePageContent() {
         title: "OHM's Safespace",
         description: "Owner command center — system controls, risk, and diagnostics",
         icon: ShieldAlert,
-        onClick: () => setOhmsSafespaceOpen(true),
+        href: "/more/safespace",
         badgeLabel: "LEVEL 100",
         badgeVariant: "rose",
         minRoleLevel: 100,
@@ -488,7 +488,7 @@ function MorePageContent() {
         title: "QA Center",
         description: "Read QA health, runs, findings, schedules, and reports",
         icon: CheckCircle2,
-        onClick: () => setQaCenterOpen(true),
+        href: "/more/qa-center",
         badgeLabel: "LEVEL 100",
         badgeVariant: "rose",
         minRoleLevel: 100,
@@ -515,7 +515,7 @@ function MorePageContent() {
         title: "Access Control Center",
         description: "Super Admin tool to toggle per-user module navigation overrides with full audit logging",
         icon: Sliders,
-        onClick: () => setAccessControlOpen(true),
+        href: "/more/access-control",
         badgeLabel: "SUPER ADMIN",
         badgeVariant: "purple",
         minRoleLevel: 100,
@@ -525,7 +525,7 @@ function MorePageContent() {
         title: "Permission Matrix",
         description: "Edit role permissions with audited overrides",
         icon: Key,
-        onClick: () => setPermissionMatrixOpen(true),
+        href: "/more/permission-matrix",
         badgeLabel: "SUPER ADMIN",
         badgeVariant: "purple",
         minRoleLevel: 100,
@@ -562,7 +562,7 @@ function MorePageContent() {
         title: "Security Events",
         description: "Security activity, threat indicators, and auth alerts",
         icon: Shield,
-        onClick: () => setSecurityEventsOpen(true),
+        href: "/more/security-events",
         badgeLabel: "SUPER ADMIN",
         badgeVariant: "purple",
         minRoleLevel: 100,
@@ -582,7 +582,7 @@ function MorePageContent() {
         title: "Audit Logs",
         description: "System activity, audit trails, and data changes",
         icon: History,
-        onClick: () => setAuditLogsOpen(true),
+        href: "/more/audit-logs",
         badgeLabel: "SUPER ADMIN",
         badgeVariant: "purple",
         minRoleLevel: 100,
@@ -638,7 +638,7 @@ function MorePageContent() {
         title: "Global Store Transfer",
         description: "Request employee store transfers for SA approval with target vacant slot assignment",
         icon: Send,
-        onClick: () => setStoreTransferOpen(true),
+        href: "/more/global-store-transfer",
         badgeLabel: "TRANSFER",
         badgeVariant: "blue",
       },
@@ -652,11 +652,20 @@ function MorePageContent() {
         badgeVariant: "blue",
       },
       {
+        id: "coverage_group_builder",
+        title: "Coverage Group Management",
+        description: "Create reliever pools, add or remove cluster stores, merge groups, or dissolve roving coverage",
+        icon: Users2,
+        href: "/more/coverage-groups/new",
+        badgeLabel: "ROVING",
+        badgeVariant: "blue",
+      },
+      {
         id: "account_positions",
         title: "Account Positions",
         description: "Govern allowed position catalogs per account, link existing roles, or register new positions",
         icon: Briefcase,
-        onClick: () => setAccountPositionsOpen(true),
+        href: "/more/account-positions",
         badgeLabel: "DATA TEAM",
         badgeVariant: "purple",
         minRoleLevel: 30,
@@ -758,7 +767,7 @@ function MorePageContent() {
       if (tile.id === "dole_wage_orders" || tile.id === "vacancy_penalty_rates") {
         return true;
       }
-      if (tile.id === "roving_coverage_groups") {
+      if (tile.id === "roving_coverage_groups" || tile.id === "coverage_group_builder") {
         return isHeadAdmin || isEncoder;
       }
       return isHeadAdmin;

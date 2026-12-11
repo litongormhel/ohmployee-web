@@ -27,8 +27,9 @@ import { useCurrentUser } from "@/lib/auth";
 import { Modal } from "@/components/shared/Modal";
 
 export interface OhmsSafespaceModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+  isOpen?: boolean;
+  onClose?: () => void;
+  isPage?: boolean;
 }
 
 type SafespaceTab =
@@ -39,7 +40,11 @@ type SafespaceTab =
   | "diagnostics"
   | "audit_logs";
 
-export function OhmsSafespaceModal({ isOpen, onClose }: OhmsSafespaceModalProps) {
+export function OhmsSafespaceModal({
+  isOpen = false,
+  onClose = () => {},
+  isPage = false,
+}: OhmsSafespaceModalProps) {
   const currentUser = useCurrentUser();
   const [activeTab, setActiveTab] = useState<SafespaceTab>("overview");
 
@@ -171,29 +176,8 @@ export function OhmsSafespaceModal({ isOpen, onClose }: OhmsSafespaceModalProps)
   const isMutating = updateGovMutation.isPending || updateFreezeMutation.isPending;
   const isReasonDirty = reasonInput.trim().length > 0;
 
-  return (
-    <>
-      <Modal
-        isOpen={isOpen}
-        onClose={onClose}
-        title="OHM's Safespace"
-        subtitle="Owner command center — system controls, capability restrictions, diagnostics, and operational freeze modes"
-        icon={ShieldAlert}
-        maxWidthClass="max-w-5xl"
-        footer={
-          <div className="flex w-full items-center justify-between text-xs text-text-muted">
-            <span>Phase 4 Security & Governance Parity • Level 100 Hub</span>
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl border border-border-default bg-surface-primary px-4 py-2 text-xs font-semibold text-text-primary transition hover:bg-surface-hover cursor-pointer"
-            >
-              Close Safespace
-            </button>
-          </div>
-        }
-      >
-        <div className="space-y-4">
+  const mainContent = (
+    <div className="space-y-4">
           {/* Super Admin Notice Banner */}
           <div className="p-3 bg-surface-subtle border border-border-default rounded-xl text-xs flex items-center justify-between">
             <div className="flex items-center gap-2 text-text-secondary">
@@ -787,7 +771,58 @@ export function OhmsSafespaceModal({ isOpen, onClose }: OhmsSafespaceModalProps)
             )}
           </div>
         </div>
-      </Modal>
+  );
+
+  return (
+    <>
+      {isPage ? (
+        <div className="rounded-2xl border border-border-default bg-surface-primary p-5 sm:p-6 space-y-5 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-subtle pb-4">
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-xl bg-surface-muted text-text-primary border border-border-subtle shrink-0">
+                <ShieldAlert className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-lg font-bold text-text-primary">
+                    OHM&apos;s Safespace
+                  </h1>
+                  <span className="rounded-md bg-danger-surface text-danger-text text-xs font-semibold px-2 py-0.5 border border-danger-border">
+                    Level 100 Hub
+                  </span>
+                </div>
+                <p className="text-xs text-text-muted mt-0.5">
+                  Owner command center — system controls, capability restrictions, diagnostics, and operational freeze modes
+                </p>
+              </div>
+            </div>
+          </div>
+          {mainContent}
+        </div>
+      ) : (
+        <Modal
+          isOpen={isOpen}
+          onClose={onClose}
+          title="OHM's Safespace"
+          subtitle="Owner command center — system controls, capability restrictions, diagnostics, and operational freeze modes"
+          icon={ShieldAlert}
+          maxWidthClass="max-w-5xl"
+          footer={
+            <div className="flex w-full items-center justify-between text-xs text-text-muted">
+              <span>Phase 4 Security & Governance Parity • Level 100 Hub</span>
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-xl border border-border-default bg-surface-primary px-4 py-2 text-xs font-semibold text-text-primary transition hover:bg-surface-hover cursor-pointer"
+              >
+                Close Safespace
+              </button>
+            </div>
+          }
+        >
+          {mainContent}
+        </Modal>
+      )}
 
       {/* Control State Toggle Confirmation Sub-Modal */}
       <Modal

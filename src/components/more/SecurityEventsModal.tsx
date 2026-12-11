@@ -18,14 +18,16 @@ import { Modal } from "@/components/shared/Modal";
 import { TablePagination } from "@/components/shared/TablePagination";
 
 export interface SecurityEventsModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+  isOpen?: boolean;
+  onClose?: () => void;
   isSuperAdmin?: boolean;
+  isPage?: boolean;
 }
 
 export function SecurityEventsModal({
-  isOpen,
-  onClose,
+  isOpen = false,
+  onClose = () => {},
+  isPage = false,
 }: SecurityEventsModalProps) {
   const [severityFilter, setSeverityFilter] = useState<string>("all");
   const [dateRangeDays, setDateRangeDays] = useState<number>(7);
@@ -48,7 +50,7 @@ export function SecurityEventsModal({
 
   // Realtime subscription to security_events table
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen && !isPage) return;
     const supabase = createClient();
     const channel = supabase
       .channel("gov_sec_events")
@@ -66,7 +68,7 @@ export function SecurityEventsModal({
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [isOpen, refetch]);
+  }, [isOpen, isPage, refetch]);
 
   const toggleExpand = (id: string) => {
     setExpandedEvents((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -104,16 +106,8 @@ export function SecurityEventsModal({
     (e) => e.eventType.includes("terminate") || e.action.toLowerCase().includes("terminate")
   ).length;
 
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Security Events & Threat Stream"
-      subtitle="Real-time security telemetry, suspicious authentication alerts, and administrative session terminations."
-      icon={ShieldAlert}
-      maxWidthClass="max-w-6xl"
-    >
-      <div className="flex flex-col h-[75vh]">
+  const mainContent = (
+    <div className={isPage ? "flex flex-col" : "flex flex-col h-[75vh]"}>
         {/* Top Metric Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 border-b border-border-subtle bg-surface-base px-2 py-4">
           <div className="rounded-xl border border-border-default bg-surface-base p-3.5 shadow-2xs">
@@ -238,7 +232,7 @@ export function SecurityEventsModal({
         </div>
 
         {/* Events Feed Body */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3">
+        <div className={isPage ? "py-4 space-y-3" : "flex-1 overflow-y-auto p-4 space-y-3"}>
           {isLoading ? (
             <div className="flex h-64 flex-col items-center justify-center gap-3 text-text-muted">
               <RefreshCw className="h-8 w-8 animate-spin text-brand-primary" />
@@ -340,7 +334,46 @@ export function SecurityEventsModal({
         )}
 
         {/* Modal Footer */}
-        <div className="flex items-center justify-between border-t border-border-subtle bg-surface-base px-2 py-3 pt-4">
+        {!isPage && (
+          <div className="flex items-center justify-between border-t border-border-subtle bg-surface-base px-2 py-3 pt-4">
+            <div className="flex items-center gap-2 text-xs text-text-muted font-mono">
+              <span>Table: public.security_events • Realtime channel: gov_sec_events</span>
+              {isLiveActive && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-surface-subtle px-2 py-0.5 text-xs font-semibold text-text-primary">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand-primary animate-pulse" />
+                  Live
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg border border-border-default bg-surface-base px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover transition cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+        )}
+      </div>
+  );
+
+  if (isPage) {
+    return (
+      <div className="rounded-2xl border border-border-default bg-surface-primary p-5 sm:p-6 space-y-5 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-subtle pb-4">
+          <div className="flex items-start gap-3">
+            <div className="p-2.5 rounded-xl bg-surface-subtle text-text-primary shrink-0">
+              <ShieldAlert className="w-5 h-5 text-brand-primary" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold text-text-primary">
+                Security Events & Threat Stream
+              </h1>
+              <p className="text-xs text-text-muted mt-0.5">
+                Real-time security telemetry, suspicious authentication alerts, and administrative session terminations.
+              </p>
+            </div>
+          </div>
           <div className="flex items-center gap-2 text-xs text-text-muted font-mono">
             <span>Table: public.security_events • Realtime channel: gov_sec_events</span>
             {isLiveActive && (
@@ -350,15 +383,22 @@ export function SecurityEventsModal({
               </span>
             )}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-border-default bg-surface-base px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover transition cursor-pointer"
-          >
-            Close
-          </button>
         </div>
+        {mainContent}
       </div>
+    );
+  }
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Security Events & Threat Stream"
+      subtitle="Real-time security telemetry, suspicious authentication alerts, and administrative session terminations."
+      icon={ShieldAlert}
+      maxWidthClass="max-w-6xl"
+    >
+      {mainContent}
     </Modal>
   );
 }

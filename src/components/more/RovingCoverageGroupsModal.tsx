@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   Building2,
   Layers,
@@ -15,7 +16,6 @@ import {
   useCoverageGroupDetail,
 } from "@/lib/queries/more";
 import { Modal } from "@/components/shared/Modal";
-import { CreateCoverageGroupModal } from "@/components/modals/CreateCoverageGroupModal";
 
 export interface RovingCoverageGroupsModalProps {
   isOpen: boolean;
@@ -28,7 +28,6 @@ export function RovingCoverageGroupsModal({
 }: RovingCoverageGroupsModalProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const {
     data: coverageGroups = [],
@@ -80,14 +79,14 @@ export function RovingCoverageGroupsModal({
                   className="w-full pl-9 pr-3 py-1.5 text-xs border border-border-default rounded-lg bg-surface-base text-text-primary placeholder:text-text-muted focus:outline-hidden focus:border-brand-default focus:ring-1 focus:ring-brand-default"
                 />
               </div>
-              <button
-                type="button"
-                onClick={() => setIsCreateOpen(true)}
+              <Link
+                href="/more/coverage-groups/new"
+                onClick={onClose}
                 className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-button px-3 text-xs font-semibold text-brand-button-text shadow-2xs hover:bg-brand-button-hover transition cursor-pointer shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Create Group</span>
-              </button>
+              </Link>
             </div>
 
             {/* List */}
@@ -281,16 +280,6 @@ export function RovingCoverageGroupsModal({
           </button>
         </div>
       </div>
-
-      {isCreateOpen && (
-        <CreateCoverageGroupModal
-          isOpen={isCreateOpen}
-          onClose={() => setIsCreateOpen(false)}
-          onSuccess={() => {
-            refetch();
-          }}
-        />
-      )}
     </Modal>
   );
 }

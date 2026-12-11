@@ -24,18 +24,20 @@ import {
   type MasterPositionItem,
 } from "@/lib/queries/accountPositions";
 
-interface AccountPositionManagerModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+export interface AccountPositionManagerModalProps {
+  isOpen?: boolean;
+  onClose?: () => void;
   initialAccountId?: string | null;
   initialAccountName?: string | null;
+  isPage?: boolean;
 }
 
 export function AccountPositionManagerModal({
-  isOpen,
-  onClose,
+  isOpen = false,
+  onClose = () => {},
   initialAccountId,
   initialAccountName,
+  isPage = false,
 }: AccountPositionManagerModalProps) {
   const isFixedAccount = Boolean(initialAccountId);
 
@@ -231,22 +233,37 @@ export function AccountPositionManagerModal({
     }
   };
 
-  if (!isOpen) return null;
+  if (!isOpen && !isPage) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="relative flex flex-col w-full max-w-2xl max-h-[90vh] bg-surface-primary border border-border-default rounded-xl shadow-2xl overflow-hidden">
+  const cardContent = (
+    <div
+      className={
+        isPage
+          ? "flex flex-col w-full bg-surface-primary border border-border-default rounded-2xl shadow-xs"
+          : "relative flex flex-col w-full max-w-2xl max-h-[90vh] bg-surface-primary border border-border-default rounded-xl shadow-2xl overflow-hidden"
+      }
+    >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle bg-surface-base">
+        <div
+          className={`flex items-center justify-between px-6 py-4 border-b border-border-subtle bg-surface-base ${
+            isPage ? "rounded-t-2xl" : ""
+          }`}
+        >
           <div className="flex items-center gap-3 min-w-0">
             <div className="p-2.5 rounded-lg bg-brand-subtle text-brand-primary shrink-0">
               <Briefcase className="w-5 h-5 text-brand-600" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base font-bold text-text-primary">
-                  Manage Positions
-                </h2>
+                {isPage ? (
+                  <h1 className="text-lg font-bold text-text-primary">
+                    Manage Positions
+                  </h1>
+                ) : (
+                  <h2 className="text-base font-bold text-text-primary">
+                    Manage Positions
+                  </h2>
+                )}
                 {isFixedAccount && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-brand-subtle text-brand-primary text-xs font-semibold border border-brand-border">
                     <Building2 className="w-3.5 h-3.5" />
@@ -262,14 +279,16 @@ export function AccountPositionManagerModal({
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={handleClose}
-            className="p-1.5 text-text-muted hover:text-text-primary hover:bg-surface-hover rounded-lg transition shrink-0 cursor-pointer"
-            aria-label="Close"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          {!isPage && (
+            <button
+              type="button"
+              onClick={handleClose}
+              className="p-1.5 text-text-muted hover:text-text-primary hover:bg-surface-hover rounded-lg transition shrink-0 cursor-pointer"
+              aria-label="Close"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
         {/* Global Account Selector Bar: ONLY rendered when not locked to a specific account */}
@@ -334,7 +353,7 @@ export function AccountPositionManagerModal({
         )}
 
         {/* Modal Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-5">
+        <div className={isPage ? "p-6 space-y-5" : "flex-1 overflow-y-auto p-6 space-y-5"}>
           {/* Section 1: Simple Add Position Input */}
           <div
             ref={containerRef}
@@ -585,20 +604,33 @@ export function AccountPositionManagerModal({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3.5 border-t border-border-subtle bg-surface-base flex items-center justify-between">
+        <div
+          className={`px-6 py-3.5 border-t border-border-subtle bg-surface-base flex items-center justify-between ${
+            isPage ? "rounded-b-2xl" : ""
+          }`}
+        >
           <span className="text-3xs text-text-muted flex items-center gap-1.5">
             <Lock className="w-3 h-3 text-text-muted/70" />
             <span>Positions with active staff or open vacancies cannot be removed.</span>
           </span>
-          <button
-            type="button"
-            onClick={handleClose}
-            className="px-4 py-1.5 text-xs font-semibold rounded-lg border border-border-default bg-surface-primary text-text-primary hover:bg-surface-hover transition cursor-pointer"
-          >
-            Done
-          </button>
+          {!isPage && (
+            <button
+              type="button"
+              onClick={handleClose}
+              className="px-4 py-1.5 text-xs font-semibold rounded-lg border border-border-default bg-surface-primary text-text-primary hover:bg-surface-hover transition cursor-pointer"
+            >
+              Done
+            </button>
+          )}
         </div>
       </div>
+  );
+
+  if (isPage) return cardContent;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
+      {cardContent}
     </div>
   );
 }

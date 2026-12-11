@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import Link from "next/link";
 import { AdminPageHeader } from "@/components/shared/AdminPageHeader";
 import { AdminFilterBar } from "@/components/shared/AdminFilterBar";
 import { Modal } from "@/components/shared/Modal";
@@ -8,7 +9,6 @@ import { UsersTable } from "@/components/users/UsersTable";
 import { UserDetailModal } from "@/components/users/UserDetailDrawer";
 import { CreateUserModal } from "@/components/users/CreateUserModal";
 import { AccountRequestsModal } from "@/components/more/AccountRequestsModal";
-import { TempPermissionModal } from "@/components/users/TempPermissionModal";
 import { useCurrentUser } from "@/lib/auth";
 import {
   useUsersList,
@@ -66,7 +66,6 @@ export default function UsersPage() {
   const [selectedUser, setSelectedUser] = useState<UserProfileItem | null>(null);
   const [createUserOpen, setCreateUserOpen] = useState(false);
   const [accountRequestsOpen, setAccountRequestsOpen] = useState(false);
-  const [tempPermissionOpen, setTempPermissionOpen] = useState(false);
 
   // Kebab action confirmation modals
   const [statusTargetUser, setStatusTargetUser] = useState<UserProfileItem | null>(null);
@@ -403,9 +402,8 @@ export default function UsersPage() {
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setTempPermissionOpen(true)}
+            <Link
+              href="/users/temp-permissions"
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-default bg-surface px-3.5 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary shadow-2xs hover:bg-surface-hover transition cursor-pointer"
             >
               <Clock className="h-3.5 w-3.5 text-text-secondary" />
@@ -415,7 +413,7 @@ export default function UsersPage() {
                   {activeTempOverrides.length}
                 </span>
               )}
-            </button>
+            </Link>
             <button
               type="button"
               onClick={() => setAccountRequestsOpen(true)}
@@ -551,15 +549,6 @@ export default function UsersPage() {
         isOpen={accountRequestsOpen}
         onClose={() => setAccountRequestsOpen(false)}
         isSuperAdmin={isSuperAdmin}
-      />
-
-      {/* Temporary Permission Overrides Management Modal */}
-      <TempPermissionModal
-        isOpen={tempPermissionOpen}
-        onClose={() => {
-          setTempPermissionOpen(false);
-          refetch();
-        }}
       />
 
       {/* Kebab Action Modal 1: Toggle Status */}
