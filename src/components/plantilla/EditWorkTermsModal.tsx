@@ -82,16 +82,16 @@ function EditWorkTermsForm({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
-        <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
+      <div className="w-full max-w-md rounded-2xl border border-border-subtle bg-surface-elevated p-5 shadow-xl">
+        <div className="mb-4 flex items-center justify-between border-b border-border-subtle pb-3">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Edit Compensation & Coordinator</h3>
-            <p className="text-xs text-slate-500">{employeeName}</p>
+            <h3 className="text-sm font-bold text-text-primary">Edit Compensation & Coordinator</h3>
+            <p className="text-xs text-text-muted">{employeeName}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
+            className="rounded-lg border border-border-subtle px-2.5 py-1 text-xs font-medium text-text-secondary hover:bg-surface-hover"
           >
             Close
           </button>
@@ -99,7 +99,7 @@ function EditWorkTermsForm({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-semibold text-text-secondary">
               Daily Wage / Base Rate (₱)
             </label>
             <input
@@ -109,12 +109,12 @@ function EditWorkTermsForm({
               value={dailyRate}
               onChange={(e) => setDailyRate(e.target.value)}
               placeholder="e.g. 645.00"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-lg border border-border-subtle bg-surface-base px-3 py-2 text-sm text-text-primary focus:border-blue-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-semibold text-text-secondary">
               Daily Allowance (₱)
             </label>
             <input
@@ -124,21 +124,21 @@ function EditWorkTermsForm({
               value={allowance}
               onChange={(e) => setAllowance(e.target.value)}
               placeholder="0.00"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-lg border border-border-subtle bg-surface-base px-3 py-2 text-sm text-text-primary focus:border-blue-500 focus:outline-none"
             />
-            <p className="mt-1 text-[11px] text-slate-500">
+            <p className="mt-1 text-[11px] text-text-muted">
               Account, position, area, or city-specific allowance.
             </p>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-semibold text-text-secondary">
               Assigned Coordinator (coordinator_db)
             </label>
             <select
               value={selectedCoordinator}
               onChange={(e) => setSelectedCoordinator(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-lg border border-border-subtle bg-surface-base px-3 py-2 text-sm text-text-primary focus:border-blue-500 focus:outline-none"
             >
               <option value="">— Unassigned —</option>
               {initialCoordinator &&
@@ -161,14 +161,14 @@ function EditWorkTermsForm({
                 value={newCoordinatorName}
                 onChange={(e) => setNewCoordinatorName(e.target.value)}
                 placeholder="Enter new coordinator full name"
-                className="mt-2 w-full rounded-lg border border-blue-300 bg-blue-50/30 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                className="mt-2 w-full rounded-lg border border-blue-500/40 bg-surface-base px-3 py-2 text-sm text-text-primary focus:border-blue-500 focus:outline-none"
                 required
               />
             )}
           </div>
 
           {saveMutation.isError && (
-            <div className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
+            <div className="rounded-lg bg-status-danger-bg px-3 py-2 text-xs text-status-danger-text">
               {saveMutation.error instanceof Error
                 ? saveMutation.error.message
                 : 'Failed to update compensation & coordinator.'}
@@ -179,14 +179,14 @@ function EditWorkTermsForm({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              className="rounded-lg border border-border-subtle px-3.5 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saveMutation.isPending}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+              className="rounded-lg bg-brand-button px-4 py-2 text-xs font-semibold text-brand-button-text hover:bg-brand-button-hover disabled:opacity-50"
             >
               {saveMutation.isPending ? 'Saving...' : 'Save Changes'}
             </button>

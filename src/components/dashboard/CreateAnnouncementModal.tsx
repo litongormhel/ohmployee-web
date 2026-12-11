@@ -206,7 +206,7 @@ export function CreateAnnouncementModal({
               id="isPinnedCheck"
               checked={isPinned}
               onChange={(e) => setIsPinned(e.target.checked)}
-              className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              className="h-4 w-4 rounded border-[var(--line)] text-blue-600 focus:ring-blue-500"
             />
             <label htmlFor="isPinnedCheck" className="text-xs font-medium text-[var(--foreground)] cursor-pointer flex items-center gap-1.5">
               <Pin className="h-3.5 w-3.5 text-blue-500" />
@@ -266,7 +266,7 @@ export function CreateAnnouncementModal({
                       type="checkbox"
                       checked={selectedRoles.includes(role)}
                       onChange={() => toggleRole(role)}
-                      className="h-3.5 w-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                      className="h-3.5 w-3.5 rounded border-[var(--line)] text-blue-600 focus:ring-blue-500"
                     />
                     <span>{role}</span>
                   </label>
