@@ -5,7 +5,7 @@ import { fetchPlantillaCompensation } from "@/lib/queries/plantillaWorkTerms";
 import { useState, useMemo, Suspense } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
   ArrowRightLeft,
@@ -345,12 +345,27 @@ function PlantillaEmployeeDetailContent() {
     return q ? `/plantilla?${q}` : "/plantilla";
   }, [searchParams]);
 
+  const queryClient = useQueryClient();
+
   // Data queries
   const detailQuery = useQuery({
     queryKey: ["plantilla", "detail", plantillaId],
     queryFn: () => getWebPlantillaDetail(plantillaId),
     enabled: Boolean(plantillaId),
     retry: false,
+    placeholderData: () => {
+      if (!plantillaId) return undefined;
+      const cachedLists = queryClient.getQueriesData<{ rows?: Array<Record<string, unknown>> }>({
+        queryKey: ["plantilla"],
+      });
+      for (const [, data] of cachedLists) {
+        const match = data?.rows?.find((row) => row.id === plantillaId);
+        if (match) {
+          return match as unknown as ReturnType<typeof getWebPlantillaDetail> extends Promise<infer T> ? T : never;
+        }
+      }
+      return undefined;
+    },
   });
 
   const compensationQuery = useQuery({
@@ -530,12 +545,42 @@ function PlantillaEmployeeDetailContent() {
       <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-7xl w-full mx-auto">
         {/* Loading / Error States */}
         {detailQuery.isLoading && (
-          <div className="py-12">
-            <DataState
-              kind="loading"
-              title="Loading employee profile"
-              description="Fetching full employee details and category data through Supabase RPC."
-            />
+          <div className="space-y-6 animate-pulse" aria-label="Loading employee profile">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="h-14 w-14 rounded-full bg-[var(--surface-hover)]" />
+                  <div className="space-y-2">
+                    <div className="h-5 w-48 rounded bg-[var(--surface-hover)]" />
+                    <div className="h-3.5 w-32 rounded bg-[var(--surface-hover)]" />
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <div className="h-8 w-24 rounded-lg bg-[var(--surface-hover)]" />
+                  <div className="h-8 w-28 rounded-lg bg-[var(--surface-hover)]" />
+                </div>
+              </div>
+            </div>
+            <div className="flex gap-2 border-b border-[var(--border)] pb-2">
+              <div className="h-8 w-36 rounded-lg bg-[var(--surface-hover)]" />
+              <div className="h-8 w-40 rounded-lg bg-[var(--surface-hover)]" />
+              <div className="h-8 w-32 rounded-lg bg-[var(--surface-hover)]" />
+              <div className="h-8 w-36 rounded-lg bg-[var(--surface-hover)]" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="h-56 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+                <div className="h-4 w-36 rounded bg-[var(--surface-hover)]" />
+                <div className="h-3 w-full rounded bg-[var(--surface-hover)]" />
+                <div className="h-3 w-5/6 rounded bg-[var(--surface-hover)]" />
+                <div className="h-3 w-2/3 rounded bg-[var(--surface-hover)]" />
+              </div>
+              <div className="h-56 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+                <div className="h-4 w-40 rounded bg-[var(--surface-hover)]" />
+                <div className="h-3 w-full rounded bg-[var(--surface-hover)]" />
+                <div className="h-3 w-4/5 rounded bg-[var(--surface-hover)]" />
+                <div className="h-3 w-3/4 rounded bg-[var(--surface-hover)]" />
+              </div>
+            </div>
           </div>
         )}
 
