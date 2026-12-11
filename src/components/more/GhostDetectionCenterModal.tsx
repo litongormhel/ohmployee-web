@@ -241,92 +241,6 @@ export function GhostDetectionCenterModal({
   const content = (
     <>
     <div className="space-y-5">
-        {/* KPI Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-          <div
-            onClick={() => setActiveTab("open")}
-            className={`p-3 rounded-xl border transition cursor-pointer ${
-              activeTab === "open"
-                ? "bg-brand-primary/10 border-brand-primary/40 shadow-xs"
-                : "bg-surface-muted/50 border-border-subtle hover:bg-surface-hover/50"
-            }`}
-          >
-            <span className="text-xs text-text-secondary block font-medium">Open Cases</span>
-            <span className="text-xl font-bold font-mono text-text-primary mt-1 block">
-              {metrics.openCount}
-            </span>
-          </div>
-
-          <div
-            onClick={() => setActiveTab("type_a")}
-            className={`p-3 rounded-xl border transition cursor-pointer ${
-              activeTab === "type_a"
-                ? "bg-amber-500/10 border-amber-500/40 shadow-xs"
-                : "bg-surface-muted/50 border-border-subtle hover:bg-surface-hover/50"
-            }`}
-          >
-            <span className="text-xs text-amber-500 block font-medium">Type A (Unregistered)</span>
-            <span className="text-xl font-bold font-mono text-amber-500 mt-1 block">
-              {metrics.typeACount}
-            </span>
-          </div>
-
-          <div
-            onClick={() => setActiveTab("type_b")}
-            className={`p-3 rounded-xl border transition cursor-pointer ${
-              activeTab === "type_b"
-                ? "bg-rose-500/10 border-rose-500/40 shadow-xs"
-                : "bg-surface-muted/50 border-border-subtle hover:bg-surface-hover/50"
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-rose-500 font-medium">Type B (Inactive)</span>
-              <span className="rounded-full bg-rose-500/20 text-rose-400 text-[10px] px-1.5 py-0.2 font-bold">
-                CRITICAL
-              </span>
-            </div>
-            <span className="text-xl font-bold font-mono text-rose-500 mt-1 block">
-              {metrics.typeBCount}
-            </span>
-          </div>
-
-          <div
-            onClick={() => setActiveTab("breached")}
-            className={`p-3 rounded-xl border transition cursor-pointer ${
-              activeTab === "breached"
-                ? "bg-red-500/15 border-red-500/50 shadow-xs"
-                : "bg-surface-muted/50 border-border-subtle hover:bg-surface-hover/50"
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-red-400 font-medium">Breached SLA (&gt;7d)</span>
-              {metrics.breachedCount > 0 && (
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
-                </span>
-              )}
-            </div>
-            <span className="text-xl font-bold font-mono text-red-400 mt-1 block">
-              {metrics.breachedCount}
-            </span>
-          </div>
-
-          <div
-            onClick={() => setActiveTab("resolved")}
-            className={`p-3 rounded-xl border transition cursor-pointer ${
-              activeTab === "resolved"
-                ? "bg-emerald-500/10 border-emerald-500/40 shadow-xs"
-                : "bg-surface-muted/50 border-border-subtle hover:bg-surface-hover/50"
-            }`}
-          >
-            <span className="text-xs text-emerald-500 block font-medium">Resolved History</span>
-            <span className="text-xl font-bold font-mono text-emerald-500 mt-1 block">
-              {metrics.resolvedCount}
-            </span>
-          </div>
-        </div>
-
         {/* Filter Strip */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {/* Tabs */}
@@ -471,8 +385,8 @@ export function GhostDetectionCenterModal({
               <table className="w-full text-left text-sm">
                 <thead className="bg-surface-subtle border-b border-border-default sticky top-0 text-xs text-text-muted font-bold z-10">
                   <tr>
-                    <th className="py-2.5 px-4">Employee</th>
                     <th className="py-2.5 px-4">Account & Store</th>
+                    <th className="py-2.5 px-4">Employee</th>
                     <th className="py-2.5 px-4">Anomaly Type</th>
                     <th className="py-2.5 px-4">Status</th>
                     <th className="py-2.5 px-4">SLA / Age</th>
@@ -488,6 +402,15 @@ export function GhostDetectionCenterModal({
                     return (
                       <tr key={c.id} className="hover:bg-surface-hover/60 transition-colors">
                         <td className="py-3 px-4">
+                          <span className="font-semibold text-text-primary block">
+                            {c.account || "—"}
+                          </span>
+                          <span className="text-text-secondary text-[11px] block mt-0.5">
+                            {c.storeName || "Unassigned Store"}
+                          </span>
+                        </td>
+
+                        <td className="py-3 px-4">
                           <span className="font-mono font-bold text-text-primary block text-xs">
                             {c.employeeNo}
                           </span>
@@ -497,15 +420,6 @@ export function GhostDetectionCenterModal({
                           {c.position && (
                             <span className="text-[11px] text-text-muted block">{c.position}</span>
                           )}
-                        </td>
-
-                        <td className="py-3 px-4">
-                          <span className="font-semibold text-text-primary block">
-                            {c.account || "—"}
-                          </span>
-                          <span className="text-text-secondary text-[11px] block mt-0.5">
-                            {c.storeName || "Unassigned Store"}
-                          </span>
                         </td>
 
                         <td className="py-3 px-4">
