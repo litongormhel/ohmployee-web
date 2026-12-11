@@ -13,6 +13,32 @@ export interface PlantillaCompensation {
   coordinator: string | null;
 }
 
+function toTitleCase(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/\b[a-z]/g, (char) => char.toUpperCase());
+}
+
+export function formatCoordinatorName(raw: string): string {
+  const cleaned = raw.trim().replace(/\s+/g, ' ');
+  if (!cleaned) return '';
+
+  if (cleaned.includes(',')) {
+    const [lastPart, ...rest] = cleaned.split(',');
+    const lastName = toTitleCase(lastPart.trim());
+    const firstTokens = rest.join(' ').trim().split(/\s+/).filter(Boolean);
+    const firstName = firstTokens.length > 0 ? toTitleCase(firstTokens[0]) : '';
+    return firstName ? `${lastName}, ${firstName}` : lastName;
+  }
+
+  const tokens = cleaned.split(' ').filter(Boolean);
+  if (tokens.length === 1) return toTitleCase(tokens[0]);
+
+  const firstName = toTitleCase(tokens[0]);
+  const lastName = toTitleCase(tokens[tokens.length - 1]);
+  return `${lastName}, ${firstName}`;
+}
+
 export async function fetchCoordinatorDb(): Promise<CoordinatorRecord[]> {
   const supabase = createClient();
   const { data, error } = await supabase
@@ -25,7 +51,20 @@ export async function fetchCoordinatorDb(): Promise<CoordinatorRecord[]> {
     console.error('[PostgREST Schema Error] fetchCoordinatorDb:', error);
     throw error;
   }
-  return (data ?? []) as CoordinatorRecord[];
+
+  const deduped = new Map<string, CoordinatorRecord>();
+  for (const row of (data ?? []) as CoordinatorRecord[]) {
+    const formatted = formatCoordinatorName(row.name ?? '');
+    if (!formatted) continue;
+    const key = formatted.toLowerCase();
+    if (!deduped.has(key)) {
+      deduped.set(key, { ...row, name: formatted });
+    }
+  }
+
+  return Array.from(deduped.values()).sort((a, b) =>
+    a.name.localeCompare(b.name)
+  );
 }
 
 export async function fetchPlantillaCompensation(
