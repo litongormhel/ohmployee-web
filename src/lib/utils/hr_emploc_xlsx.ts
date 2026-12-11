@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { normalizeNameSuffix } from "./plantilla_normalization.ts";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants & Types
@@ -338,6 +339,7 @@ export function buildParsePreview(
     const lastName = (raw.LAST_NAME || raw.SURNAME || "").trim();
     const firstName = (raw.FIRST_NAME || raw.GIVEN_NAME || "").trim();
     const rawMiddle = (raw.MIDDLE_NAME || raw.MIDDLENAME || "").trim();
+    const suffix = normalizeNameSuffix(raw.SUFFIX || raw.NAME_SUFFIX || raw.EXT_NAME || "");
     let group = (raw.GROUP || raw.GROUP_NAME || "").trim();
     let dateHired = (raw.DATE_HIRED || raw.HIRE_DATE || "").trim();
 
@@ -417,9 +419,9 @@ export function buildParsePreview(
       }
     }
 
-    // In-file duplicate Candidate Identity
+    // In-file duplicate Candidate Identity (Suffix-aware)
     if (lastName && firstName && account) {
-      const identity = `${lastName.toUpperCase()}|${firstName.toUpperCase()}|${cleanMiddle.toUpperCase()}|${account.toUpperCase()}|${dateHired}`;
+      const identity = `${lastName.toUpperCase()}|${firstName.toUpperCase()}|${cleanMiddle.toUpperCase()}|${suffix}|${account.toUpperCase()}|${dateHired}`;
       if (seenIdentities.has(identity)) {
         clientErrors.push("Duplicate candidate within this file (same name, account, and date hired)");
       } else {
@@ -437,6 +439,7 @@ export function buildParsePreview(
         LAST_NAME: lastName,
         FIRST_NAME: firstName,
         MIDDLE_NAME: cleanMiddle,
+        ...(suffix ? { SUFFIX: suffix } : {}),
         DATE_HIRED: dateHired,
         STORE_NAME: storeName,
         POSITION: positionName,

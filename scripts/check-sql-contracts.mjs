@@ -350,6 +350,58 @@ const RPC_INVARIANT_CONTRACTS = [
         pattern: /db_name_conflict/i,
         description: "Cross-table reverse identity check against DB master records",
       },
+      {
+        pattern: /fn_normalize_name_suffix/i,
+        description: "ADR-002 Rule #16 canonical suffix normalization (JR/SR/II/III/IV/V)",
+      },
+      {
+        pattern: /same_name_distinct_dob/i,
+        description: "ADR-002 Rule #16 non-blocking namesake warning when distinct non-null DOBs verify distinct people",
+      },
+    ],
+  },
+  {
+    funcName: "fn_match_person_name",
+    module: "HR Emploc Registry Name Matching — Suffix Preservation (ADR-HREmploc Rule d)",
+    requiredPatterns: [
+      {
+        pattern: /DIFFERENT_SUFFIX/i,
+        description: "Distinct normalized suffixes (e.g. Father vs Jr.) must return match=false (DIFFERENT_SUFFIX)",
+      },
+    ],
+  },
+  {
+    funcName: "_assign_and_deploy_emploc_core",
+    module: "HR Emploc Registry Lock & Suffix/DOB Disambiguation (ADR-HREmploc Rules a-d)",
+    requiredPatterns: [
+      {
+        pattern: /employee_number_registry/i,
+        description: "Permanent 1:1 employee_number_registry lock & upsert",
+      },
+      {
+        pattern: /POSSIBLE_DUPLICATE_PERSON/i,
+        description: "Rule d duplicate person warning with DOB disambiguation",
+      },
+    ],
+  },
+  {
+    funcName: "confirm_applicant_onboard",
+    module: "Onboarding Option A Namesake Protection Guard",
+    requiredPatterns: [
+      {
+        pattern: /linked_plantilla_id/i,
+        description: "Option A fast-track requires explicit linkage or name+suffix+contact match (never name-only)",
+      },
+    ],
+  },
+  {
+    funcName: "confirm_coverage_group_onboarding",
+    module: "Coverage Onboarding Option A Namesake Protection Guard",
+    requiredPatterns: [
+      {
+        pattern: /linked_plantilla_id/i,
+        description: "Coverage Option A fast-track requires explicit linkage or name+suffix+contact match (never name-only)",
+      },
     ],
   },
   {

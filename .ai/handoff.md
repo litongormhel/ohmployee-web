@@ -1,3 +1,13 @@
+﻿## ohm#employee-suffix-and-dob-identity-disambiguation — 2026-12-11
+- **ADR basis:** ADR-Plantilla Invariant #16 (91a169d2), ADR-HREmploc Rules a–d (91a169d2), ADR-Core (261025df). Mirrors synced FRESH.
+- **Migrations pushed to Staging (qqiiznmqxfoamqytjica) & mirrored byte-identically to OHMployee:**
+  - supabase/migrations/20262701000086_add_employee_suffix_and_dob_identity_disambiguation.sql: Added optional suffix column (plantilla, employees, hr_emploc, pplicants, plantilla_import_rows, hr_emploc_import_rows), append-only _plantilla_safe.suffix, n_normalize_name_suffix, and updated _evaluate_plantilla_import_rows, alidate_plantilla_baseline_import, submit_plantilla_baseline_import, pprove_plantilla_import_batch with Suffix + DOB disambiguation (Choice 2A strict missing-DOB block; distinct DOB emits same_name_distinct_dob flag).
+  - supabase/migrations/20262701000087_harden_onboarding_and_registry_suffix_dob_parity.sql: Preserved suffix in n_normalize_person_name / n_match_person_name (DIFFERENT_SUFFIX), restored employee_number_registry Rules a–d with DOB disambiguation in _assign_and_deploy_emploc_core, hardened confirm_applicant_onboard & confirm_coverage_group_onboarding Option A fast-track against name-only namesake hijacking.
+- **Web updates:** src/lib/utils/plantilla_normalization.ts, src/lib/utils/data_control_xlsx.ts (append-only SUFFIX header), src/lib/utils/hr_emploc_xlsx.ts, src/lib/queries/dataControl.ts, src/components/more/PlantillaImportModal.tsx, src/lib/queries/vacancy/types.ts, src/lib/queries/vacancy/vacancyMutations.ts, src/components/vacancy/AddApplicantModal.tsx, scripts/check-sql-contracts.mjs (80 contracts), src/lib/utils/__tests__/all_imports_sanity.test.mjs, src/lib/utils/__tests__/plantilla_adr002_coalescing.test.mjs.
+- **Verification:** check:adr FRESH, check:sql OK (80 contracts), 	sc --noEmit 0 errors, 
+pm run lint 0 errors, 81/81 import tests passing, live Staging 8-row _evaluate_plantilla_import_rows & n_match_person_name probes verified, n_adr001_smoke() A1/A3/A4/A5/A6 passing.
+- **Mobile follow-up ([Flutter Sync Required]):** Add optional SUFFIX column to Flutter Plantilla/HR Emploc import templates & Add Applicant modal to mirror Web UI.
+
 ## 2026-12-09 — ohm#hr-emploc-deploy-hr-status-sync
 - **ADR basis:** docs/architecture/_mirror/adr/03_hr_emploc.md (deployment sets status + hr_status together); ADR_MIRROR_STATUS: FRESH (no ADR edits).
 - **Migration (Web SSOT):** Authored and pushed supabase/migrations/20262701000085_fix_emploc_deploy_hr_status_sync.sql to Staging (qqiiznmqxfoamqytjica, 796 live; Production rwxelulyapjgaarlwkus untouched — pending push). Mirrored byte-identical to OHMployee.

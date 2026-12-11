@@ -257,6 +257,22 @@ export function computeAgeAtHire(dateOfBirth: unknown, dateHired?: unknown): num
   return age;
 }
 
+export function normalizeNameSuffix(raw?: string | null): string {
+  if (!raw) return "";
+  const cleaned = String(raw)
+    .trim()
+    .toUpperCase()
+    .replace(/[.,]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned || ["NA", "N/A", "NONE", "-", "NULL"].includes(cleaned)) {
+    return "";
+  }
+  if (cleaned === "JUNIOR") return "JR";
+  if (cleaned === "SENIOR") return "SR";
+  return cleaned;
+}
+
 /**
  * Normalizes a single Plantilla import row before dry-run or submission validation.
  */
@@ -272,6 +288,10 @@ export function normalizePlantillaRow(row: Record<string, string>): Record<strin
   }
   if ("MIDDLE_NAME" in normalized) {
     normalized.MIDDLE_NAME = collapseAndUppercase(normalized.MIDDLE_NAME);
+  }
+  const rawSuffix = normalized.SUFFIX ?? normalized.NAME_SUFFIX ?? normalized.EXT_NAME;
+  if ("SUFFIX" in normalized || "NAME_SUFFIX" in normalized || "EXT_NAME" in normalized) {
+    normalized.SUFFIX = normalizeNameSuffix(rawSuffix);
   }
   if ("ADDRESS" in normalized) {
     normalized.ADDRESS = collapseAndUppercase(normalized.ADDRESS);
@@ -413,46 +433,13 @@ export function coalescePlantillaBatch(rawRows: Record<string, string>[]): Coale
     }
   });
 
-  // 1b. Bi-directional Core Identity: 1 Person (LAST_NAME + FIRST_NAME + MIDDLE_NAME) = 1 EMPLOYEE_NO
-  // A person with identical normalized names cannot be assigned multiple distinct EMPLOYEE_NOs in the batch.
-  const nameGroups = new Map<string, number[]>();
-  coalescedRows.forEach((row, idx) => {
-    const lastName = (row.LAST_NAME ?? "").trim().toUpperCase();
-    const firstName = (row.FIRST_NAME ?? "").trim().toUpperCase();
-    const middleName = (row.MIDDLE_NAME ?? "").trim().toUpperCase();
-    if (lastName && firstName && row.EMPLOYEE_NO) {
-      const nameKey = `${lastName}|${firstName}|${middleName}`;
-      if (!nameGroups.has(nameKey)) nameGroups.set(nameKey, []);
-      nameGroups.get(nameKey)!.push(idx);
-    }
-  });
-
-  for (const [nameKey, indices] of nameGroups.entries()) {
-    const empNos = new Set(
-      indices
-        .map((i) => (coalescedRows[i].EMPLOYEE_NO ?? "").trim().toUpperCase())
-        .filter(Boolean)
-    );
-    if (empNos.size > 1) {
-      const [lName, fName, mName] = nameKey.split("|");
-      const fullName = mName ? `${lName}, ${fName} ${mName}` : `${lName}, ${fName}`;
-      const empNoList = Array.from(empNos).join(", ");
-      for (const i of indices) {
-        errors.push({
-          rowNumber: i + 1,
-          field: "EMPLOYEE_NO",
-          conflictType: "duplicate_identity_distinct_emp_no",
-          msg: `Duplicate identity conflict across rows for "${fullName}": assigned multiple distinct EMPLOYEE_NO values (${empNoList}). Roving employees must share the exact same EMPLOYEE_NO.`,
-        });
-      }
-    }
-  }
-
+  // 1. Forward Core Identity + Employee-Level Coalescing per EMPLOYEE_NO
   for (const [empNo, indices] of empGroups.entries()) {
-    // 1. Core Identity Invariants: LAST_NAME, FIRST_NAME, MIDDLE_NAME, DATE_HIRED
+    // 1a. Core Identity Invariants: LAST_NAME, FIRST_NAME, MIDDLE_NAME, SUFFIX, DATE_HIRED
     const lastNames = new Set(indices.map((i) => coalescedRows[i].LAST_NAME).filter(Boolean));
     const firstNames = new Set(indices.map((i) => coalescedRows[i].FIRST_NAME).filter(Boolean));
     const middleNames = new Set(indices.map((i) => coalescedRows[i].MIDDLE_NAME).filter(Boolean));
+    const suffixes = new Set(indices.map((i) => normalizeNameSuffix(coalescedRows[i].SUFFIX)).filter(Boolean));
     const datesHired = new Set(indices.map((i) => coalescedRows[i].DATE_HIRED).filter(Boolean));
 
     if (lastNames.size > 1) {
@@ -485,6 +472,16 @@ export function coalescePlantillaBatch(rawRows: Record<string, string>[]): Coale
         });
       }
     }
+    if (suffixes.size > 1) {
+      for (const i of indices) {
+        errors.push({
+          rowNumber: i + 1,
+          field: "SUFFIX",
+          conflictType: "core_identity_mismatch_in_batch",
+          msg: `Core identity mismatch across rows for EMPLOYEE_NO ${empNo}: distinct SUFFIX values in batch`,
+        });
+      }
+    }
     if (datesHired.size > 1) {
       for (const i of indices) {
         errors.push({
@@ -493,6 +490,14 @@ export function coalescePlantillaBatch(rawRows: Record<string, string>[]): Coale
           conflictType: "core_identity_mismatch_in_batch",
           msg: `Core identity mismatch across rows for EMPLOYEE_NO ${empNo}: distinct DATE_HIRED values in batch`,
         });
+      }
+    }
+
+    // Coalesce single non-blank SUFFIX across roving rows of the same EMPLOYEE_NO
+    if (suffixes.size === 1) {
+      const coalescedSuffix = Array.from(suffixes)[0];
+      for (const i of indices) {
+        coalescedRows[i].SUFFIX = coalescedSuffix;
       }
     }
 
@@ -579,6 +584,75 @@ export function coalescePlantillaBatch(rawRows: Record<string, string>[]): Coale
             field: "DATE_OF_BIRTH",
             conflictType: "underage_employee_under_18",
             msg: `Underage employee: computed age as of DATE_HIRED (${row.DATE_HIRED}) is under 18 years old (DOB: ${dob}, age: ${age}). Minimum legal working age is 18.`,
+          });
+        }
+      }
+    }
+  }
+
+  // 5. Bi-directional Reverse Identity Invariant (ADR-002 Invariant #16: Name + Suffix + DOB Disambiguation)
+  // Evaluated AFTER per-EMPLOYEE_NO coalescing so roving rows inherit coalesced SUFFIX & DATE_OF_BIRTH.
+  interface EmpIdentity {
+    empNo: string;
+    indices: number[];
+    dob: string;
+    fullName: string;
+  }
+  const nameGroups = new Map<string, EmpIdentity[]>();
+  for (const [empNo, indices] of empGroups.entries()) {
+    const sample = coalescedRows[indices[0]];
+    const lastName = (sample.LAST_NAME ?? "").trim().toUpperCase();
+    const firstName = (sample.FIRST_NAME ?? "").trim().toUpperCase();
+    const middleName = (sample.MIDDLE_NAME ?? "").trim().toUpperCase();
+    const suffix = normalizeNameSuffix(sample.SUFFIX);
+    if (!lastName || !firstName) continue;
+
+    const dob = (sample.DATE_OF_BIRTH || sample.BIRTHDATE || "").trim();
+    const nameKey = `${lastName}|${firstName}|${middleName}|${suffix}`;
+    const fullName = [
+      `${lastName}, ${firstName}`,
+      middleName,
+      suffix,
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    if (!nameGroups.has(nameKey)) nameGroups.set(nameKey, []);
+    nameGroups.get(nameKey)!.push({ empNo, indices, dob, fullName });
+  }
+
+  for (const group of nameGroups.values()) {
+    if (group.length <= 1) continue;
+
+    for (const current of group) {
+      const others = group.filter((o) => o.empNo !== current.empNo);
+      const blockingOthers = others.filter((o) => !current.dob || !o.dob || current.dob === o.dob);
+
+      if (blockingOthers.length > 0) {
+        const hasSameDob = blockingOthers.some((o) => current.dob && o.dob && current.dob === o.dob);
+        const otherList = blockingOthers.map((o) => o.empNo).join(", ");
+        const msg = hasSameDob
+          ? `Duplicate identity conflict across rows for "${current.fullName}": assigned multiple distinct EMPLOYEE_NO values (${current.empNo}, ${otherList}) with identical Date of Birth. Roving employees must share the exact same EMPLOYEE_NO.`
+          : `Same full name "${current.fullName}" assigned multiple distinct EMPLOYEE_NO values (${current.empNo}, ${otherList}) without Date of Birth. Provide DATE_OF_BIRTH (or SUFFIX) on both rows to confirm distinct persons, or use the same EMPLOYEE_NO for roving.`;
+
+        for (const i of current.indices) {
+          errors.push({
+            rowNumber: i + 1,
+            field: "EMPLOYEE_NO",
+            conflictType: "duplicate_identity_distinct_emp_no",
+            msg,
+          });
+        }
+      } else {
+        const namesakeList = others.map((o) => o.empNo).join(", ");
+        const msg = `Namesake detected in batch: "${current.fullName}" shares full name with Emp No ${namesakeList} (different Date of Birth — verified distinct person). Verify in Review Queue.`;
+        for (const i of current.indices) {
+          flags.push({
+            rowNumber: i + 1,
+            field: "EMPLOYEE_NO",
+            flag: "same_name_distinct_dob",
+            conflictType: "same_name_distinct_dob",
+            msg,
           });
         }
       }

@@ -86,11 +86,13 @@ function getActualErrorEntries(errorSummary?: Record<string, number | unknown>):
 }
 
 export function formatFriendlyValidationMessage(
-  err: { field?: string; conflictType?: string; msg?: string }
+  err: { field?: string; conflictType?: string; conflictingEmpNo?: string; dobStatus?: string; msg?: string }
 ): string {
   const rawMsg = err.msg || "";
   const conflictType = err.conflictType || "";
   const field = err.field || "";
+  const conflictingEmp = err.conflictingEmpNo ? ` (${err.conflictingEmpNo})` : "";
+  const dobStatus = err.dobStatus || "";
 
   // 1. Underage employee
   if (conflictType === "underage_employee_under_18" || rawMsg.toLowerCase().includes("underage")) {
@@ -110,32 +112,56 @@ export function formatFriendlyValidationMessage(
     return "Hire date does not match master record in database.";
   }
 
-  // 4. Mismatched name across rows in batch
+  // 4. Mismatched name/suffix across rows in batch
   if (
-    ["LAST_NAME", "FIRST_NAME", "MIDDLE_NAME"].includes(field) &&
+    ["LAST_NAME", "FIRST_NAME", "MIDDLE_NAME", "SUFFIX"].includes(field) &&
     conflictType === "core_identity_mismatch_in_batch"
   ) {
-    return "Mismatched employee name across roving store rows.";
+    return field === "SUFFIX"
+      ? "Mismatched name suffix across roving store rows."
+      : "Mismatched employee name across roving store rows.";
   }
 
-  // 5. Mismatched name against DB
+  // 5. Mismatched name/suffix against DB
   if (
-    ["LAST_NAME", "FIRST_NAME", "MIDDLE_NAME"].includes(field) &&
+    ["LAST_NAME", "FIRST_NAME", "MIDDLE_NAME", "SUFFIX"].includes(field) &&
     conflictType === "core_identity_mismatch_with_db"
   ) {
-    return "Employee name does not match master record in database.";
+    return field === "SUFFIX"
+      ? "Name suffix does not match master record in database."
+      : "Employee name does not match master record in database.";
   }
 
   // 6. Duplicate identity (same person assigned multiple distinct employee numbers in batch)
   if (conflictType === "duplicate_identity_distinct_emp_no") {
     const empMatch = rawMsg.match(/\(([^)]+)\)/);
-    const empList = empMatch ? ` (${empMatch[1]})` : "";
-    return `Multiple employee numbers assigned to the same person${empList}. Roving employees must share the same Emp No.`;
+    const empList = empMatch ? ` (${empMatch[1]})` : conflictingEmp;
+    if (dobStatus === "missing_dob" || rawMsg.toLowerCase().includes("without date of birth")) {
+      return `Same full name assigned multiple Emp Nos${empList} without Date of Birth. Add DATE_OF_BIRTH (or SUFFIX) to confirm distinct persons, or use the same Emp No for roving.`;
+    }
+    return `Multiple employee numbers assigned to the same person${empList} with identical Date of Birth. Roving employees must share the same Emp No.`;
   }
 
-  // 7. Duplicate identity against DB
+  // 7. Duplicate identity against DB (Suffix + DOB disambiguation)
   if (conflictType === "duplicate_identity_db_mismatch") {
-    return "Employee already exists in database with a different Emp No.";
+    if (dobStatus === "same_dob") {
+      return `Employee already exists in database with a different Emp No${conflictingEmp} and the same Date of Birth.`;
+    }
+    if (dobStatus === "file_dob_missing") {
+      return `Same full name exists in database${conflictingEmp}. Add DATE_OF_BIRTH (or SUFFIX) in the file to verify this is a different person, or correct the Emp No.`;
+    }
+    if (dobStatus === "db_dob_missing") {
+      return `Same full name exists in database${conflictingEmp}, which has no Date of Birth on file. Update the existing employee's Date of Birth (or add SUFFIX) before uploading.`;
+    }
+    if (dobStatus === "both_dob_missing") {
+      return `Same full name exists in database${conflictingEmp} and both records lack Date of Birth. Populate Date of Birth (or SUFFIX) on the existing profile and file first.`;
+    }
+    return rawMsg || `Employee already exists in database with a different Emp No${conflictingEmp}.`;
+  }
+
+  // 7b. Namesake verified via distinct Date of Birth (non-blocking warning)
+  if (conflictType === "same_name_distinct_dob") {
+    return rawMsg || `Namesake detected${conflictingEmp} — distinct Date of Birth verified. Confirm in Review Queue.`;
   }
 
   // 8. Inactive plantilla status lock
@@ -214,7 +240,7 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
   // Dry-run Pre-Upload Validation state
   const [validationResult, setValidationResult] = useState<ValidatePlantillaImportResult | null>(null);
   const [isValidating, setIsValidating] = useState(false);
-  const [uploadPreviewFilter, setUploadPreviewFilter] = useState<"all" | "blocked" | "valid" | "skipped">("all");
+  const [uploadPreviewFilter, setUploadPreviewFilter] = useState<"all" | "blocked" | "flagged" | "valid" | "skipped">("all");
 
   // Review detail & action
   const [selectedBatchId, setSelectedBatchId] = useState<string | null>(null);
@@ -459,6 +485,37 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                 }
               }
             }
+          }
+
+          // Merge client-side non-blocking warning flags (e.g. same_name_distinct_dob)
+          let additionalFlagged = 0;
+          for (const flg of clientValidation.flags) {
+            const rowIndex = flg.rowNumber - 1;
+            const row = res.rows[rowIndex];
+            if (row && row.validationStatus !== "blocked") {
+              row.validationFlags = row.validationFlags || [];
+              const exists = row.validationFlags.some(
+                (f) => f.conflictType === flg.conflictType || (flg.flag && f.flag === flg.flag)
+              );
+              if (!exists) {
+                row.validationFlags.push({
+                  flag: flg.flag,
+                  conflictType: flg.conflictType,
+                  msg: flg.msg,
+                });
+                row.validationMessages = row.validationMessages || [];
+                row.validationMessages.push(`(Warning: ${flg.flag || "FLAG"}) ${flg.msg}`);
+                if (row.validationStatus === "valid") {
+                  res.validRows--;
+                  row.validationStatus = "flagged";
+                  additionalFlagged++;
+                }
+              }
+            }
+          }
+
+          if (additionalFlagged > 0) {
+            res.flaggedRows += additionalFlagged;
           }
 
           if (additionalBlocked > 0) {
@@ -881,6 +938,19 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                           >
                             Valid ({validationResult.validRows})
                           </button>
+                          {validationResult.flaggedRows > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setUploadPreviewFilter("flagged")}
+                              className={`px-2 py-0.5 rounded text-xs font-semibold transition ${
+                                uploadPreviewFilter === "flagged"
+                                  ? "bg-[var(--warning-bg)] text-[var(--warning-text)] border border-[var(--warning-border)] font-bold"
+                                  : "bg-[var(--warning-bg)]/50 text-[var(--warning-text)] hover:opacity-90"
+                              }`}
+                            >
+                              Flagged ({validationResult.flaggedRows})
+                            </button>
+                          )}
                           {validationResult.blockedRows > 0 && (
                             <button
                               type="button"
@@ -920,7 +990,7 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                       <div className="flex items-center gap-2">
                         <CheckCircle2 className="h-4 w-4 text-[var(--foreground)] shrink-0" />
                         <span className="text-xs font-semibold text-[var(--foreground)]">
-                          Validation Passed: {validationResult.validRows} valid rows ({validationResult.rows.filter((r) => r.isRoving).length} roving). Ready for HA/SA review.
+                          Validation Passed: {validationResult.validRows} valid{validationResult.flaggedRows > 0 ? ` · ${validationResult.flaggedRows} flagged for review` : ""} ({validationResult.rows.filter((r) => r.isRoving).length} roving). Ready for HA/SA review.
                         </span>
                       </div>
                       <span className="text-xs font-mono text-[var(--text-muted)]">0 blocked</span>
@@ -952,11 +1022,16 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                                 storeName: r.STORE_NAME || "",
                                 position: r.POSITION || "",
                                 employeeNo: r.EMPLOYEE_NO || "",
-                                employeeName: [r.LAST_NAME, r.FIRST_NAME, r.MIDDLE_NAME].filter(Boolean).join(", "),
+                                employeeName: [
+                                  [r.LAST_NAME, r.FIRST_NAME].filter(Boolean).join(", "),
+                                  r.MIDDLE_NAME,
+                                  r.SUFFIX,
+                                ].filter(Boolean).join(" "),
                                 employmentType: "stationary",
                                 validationStatus: "pending",
                                 validationMessages: [] as string[],
                                 validationErrors: [] as PlantillaRowValidationError[],
+                                validationFlags: [] as Array<{ flag?: string; msg?: string; conflictType?: string }>,
                                 isRoving: false,
                                 rovingStoreCount: 0,
                                 requiredHc: "1.00",
@@ -974,13 +1049,17 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
 
                           return rowsToDisplay.slice(0, 50).map((row, idx) => {
                             const isBlocked = row.validationStatus === "blocked";
+                            const isFlagged = row.validationStatus === "flagged";
                             const isRoving = row.isRoving || (row.rovingStoreCount && row.rovingStoreCount > 1);
+                            const namesakeFlags = (row.validationFlags || []).filter(
+                              (f) => f.conflictType === "same_name_distinct_dob" || f.flag === "same_name_distinct_dob"
+                            );
 
                             return (
                               <tr
                                 key={idx}
                                 className={`hover:bg-[var(--surface-muted)]/50 ${
-                                  isBlocked ? "bg-[var(--danger-bg)]/20" : ""
+                                  isBlocked ? "bg-[var(--danger-bg)]/20" : isFlagged ? "bg-[var(--warning-bg)]/15" : ""
                                 }`}
                               >
                                 <td className="py-2 px-3 text-[var(--text-muted)]">{row.rowNumber}</td>
@@ -989,6 +1068,8 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                                     className={`rounded px-1.5 py-0.5 text-xs font-bold leading-none uppercase ${
                                       isBlocked
                                         ? "bg-[var(--danger-bg)] text-[var(--danger-text)] border border-[var(--danger-border)]"
+                                        : isFlagged
+                                        ? "bg-[var(--warning-bg)] text-[var(--warning-text)] border border-[var(--warning-border)]"
                                         : row.validationStatus === "skipped"
                                         ? "bg-[var(--surface-muted)] text-[var(--text-muted)] border border-[var(--border-subtle)]"
                                         : "bg-[var(--surface-sunken)] text-[var(--foreground)] border border-[var(--border-subtle)]"
@@ -1030,12 +1111,24 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                                         ))
                                       )}
                                     </div>
-                                  ) : isRoving ? (
-                                    <span className="rounded px-1.5 py-0.5 text-xs font-medium whitespace-nowrap leading-none bg-[var(--surface-sunken)] text-[var(--foreground)] border border-[var(--border-subtle)]">
-                                      Roving · {row.rovingStoreCount || 2} stores · {row.requiredHc ? Number(row.requiredHc).toFixed(2) : "0.50"} HC
-                                    </span>
                                   ) : (
-                                    <span className="text-xs text-[var(--text-muted)]">Stationary · 1.00 HC</span>
+                                    <div className="space-y-1">
+                                      {isRoving ? (
+                                        <span className="inline-block rounded px-1.5 py-0.5 text-xs font-medium whitespace-nowrap leading-none bg-[var(--surface-sunken)] text-[var(--foreground)] border border-[var(--border-subtle)]">
+                                          Roving · {row.rovingStoreCount || 2} stores · {row.requiredHc ? Number(row.requiredHc).toFixed(2) : "0.50"} HC
+                                        </span>
+                                      ) : (
+                                        <span className="text-xs text-[var(--text-muted)]">Stationary · 1.00 HC</span>
+                                      )}
+                                      {namesakeFlags.map((flg, fIdx) => (
+                                        <div
+                                          key={fIdx}
+                                          className="text-xs font-medium text-[var(--warning-text)] leading-relaxed"
+                                        >
+                                          {formatFriendlyValidationMessage(flg)}
+                                        </div>
+                                      ))}
+                                    </div>
                                   )}
                                 </td>
                               </tr>

@@ -32,7 +32,7 @@ export const PLANTILLA_EMPLOYEE_HEADERS = [
 // The baseline required headers in any uploaded spreadsheet are the 8 store/slot columns.
 export const PLANTILLA_REQUIRED_HEADERS = PLANTILLA_BASELINE_STORE_HEADERS;
 
-// Optional Headers (ADR-002 Invariant 8: SCHEDULE_DAYS, SCHEDULE_TIME, DAYOFF)
+// Optional Headers (ADR-002 Invariant 8 & Invariant 16 Suffix Disambiguation — append-only order)
 export const PLANTILLA_OPTIONAL_HEADERS = [
   "CIVIL_STATUS",
   "RATE",
@@ -44,6 +44,7 @@ export const PLANTILLA_OPTIONAL_HEADERS = [
   "DAYOFF",
   "COORDINATOR",
   "HRCO_EMAIL",
+  "SUFFIX",
 ] as const;
 
 // Legacy headers accepted for backward compatibility
@@ -78,6 +79,7 @@ export const PLANTILLA_SAMPLE_ROW = [
   "SUN",
   "Operations Coordinator",
   "",
+  "",
 ];
 
 export const PLANTILLA_SAMPLE_ROW_2 = [
@@ -104,6 +106,7 @@ export const PLANTILLA_SAMPLE_ROW_2 = [
   "SUN",
   "Operations Coordinator",
   "",
+  "JR",
 ];
 
 export const PLANTILLA_SAMPLE_ROWS = [PLANTILLA_SAMPLE_ROW, PLANTILLA_SAMPLE_ROW_2];
@@ -266,6 +269,7 @@ export async function downloadPlantillaImportTemplate(): Promise<void> {
     ["FIRST_NAME", "CONDITIONAL", "Required if EMPLOYEE_NO is provided; blank for vacant slots."],
     ["MIDDLE_NAME", "CONDITIONAL (STRICT)", "Required if EMPLOYEE_NO is provided. >= 2 letters or explicit NA/N/A. Initials like 'S' or 'S.' are rejected."],
     ["DATE_HIRED", "CONDITIONAL", "Hiring date in YYYY-MM-DD. Required if EMPLOYEE_NO is provided; blank for vacant slots."],
+    ["SUFFIX", "NO", "Optional name suffix (e.g. JR, SR, II, III, IV, V). Leave blank if none. Disambiguates father/son records."],
     ["CIVIL_STATUS", "NO", "SINGLE, MARRIED, WIDOWED, etc."],
     ["RATE", "NO", "Daily wage rate (decimal number, e.g. 610.00)."],
     ["DATE_OF_BIRTH", "NO", "Birth date in YYYY-MM-DD format."],
@@ -293,7 +297,7 @@ export async function downloadPlantillaImportTemplate(): Promise<void> {
     ["13. Rollback Governance (72h Window)", "RULE", "Data Team uploader can request rollback within 72h of approval; HA and SA can approve or reject."],
     ["14. Strict Zero-Edit Immutability Lock", "RULE", "If any record was modified in Plantilla post-approval, rollback is HARD BLOCKED for all roles."],
     ["15. Downstream VCODE Enforcement", "RULE", "Vacancy and HR Emploc imports reject any VCODE not already established in Plantilla."],
-    ["16. Multi-Row Identity Invariant (Bi-Directional)", "RULE", "1 EMPLOYEE_NO = 1 Person, and 1 Person (LAST_NAME + FIRST_NAME + MIDDLE_NAME) = 1 EMPLOYEE_NO. Identity fields must strictly match across roving rows and DB master. Multiple employee numbers for the same person are hard-blocked."],
+    ["16. Multi-Row Identity Invariant (Bi-Directional + Suffix/DOB)", "RULE", "1 EMPLOYEE_NO = 1 Person (LAST, FIRST, MIDDLE, SUFFIX, DATE_HIRED must match). Reverse lock uses (LAST, FIRST, MIDDLE, SUFFIX) + DATE_OF_BIRTH: distinct SUFFIX is allowed; same full name + distinct DOB is allowed with Review Queue warning; same or missing DOB is hard-blocked."],
     ["17. Employee-Level Coalescing & Conflict Flag", "RULE", "Employee-level demographic, compensation, and rest day fields silently coalesce across blank rows for the same employee; conflicting non-blank values emit warning flags and apply last-row-wins."],
     ["18. Minimum Age Enforcement (18+)", "RULE", "Employees with birth dates must be at least 18 years old as of date hired (or current date); underage records are hard-blocked."],
     ["19. Canonical Schedule Day Expansion", "RULE", "Shorthand day ranges (e.g. MON-SAT, MON-FRI, SAT-TUE wrap-around) in SCHEDULE_DAYS and DAYOFF are expanded into discrete canonical 3-letter day codes strictly ordered MON to SUN."],

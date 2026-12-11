@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { formatPersonName } from "@/lib/utils/formatName";
+import { normalizeNameSuffix } from "@/lib/utils/plantilla_normalization";
 import {
   type CandidateDuplicateCheckResult,
   type UpdateApplicantProfileParams,
@@ -216,7 +217,9 @@ export async function endorseApplicant(
   const firstName = params.firstName.trim().toUpperCase();
   const lastName = params.lastName.trim().toUpperCase();
   const middleName = params.middleName?.trim().toUpperCase() || "";
-  const fullName = formatPersonName(firstName, lastName, middleName);
+  const suffix = normalizeNameSuffix(params.suffix);
+  const baseFullName = formatPersonName(firstName, lastName, middleName);
+  const fullName = suffix && baseFullName ? `${baseFullName} ${suffix}` : baseFullName;
   
   // Normalize contact number: must be 11 digits starting with 09
   const cleanContact = params.contactNumber.replace(/[^0-9]/g, "");
@@ -352,6 +355,7 @@ export async function endorseApplicant(
     first_name: firstName,
     last_name: lastName,
     middle_name: middleName,
+    suffix: suffix || null,
     full_name: fullName,
     contact_number: normalizedContact,
     status: params.status || "New",

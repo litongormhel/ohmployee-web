@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-HREmploc. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/03_hr_emploc.md
-source_commit: 8df2f621 2026-11-24T23:07:07+08:00
-source_sha256: 023b59f68aa11b3941b4705dbaef7a20393dd6694617227683fa4fa3b59cb14a
-synced_at: 2026-12-04T01:40:05.144Z
+source_commit: 91a169d2 2026-12-11T09:47:19+08:00
+source_sha256: 2607df1f1f3f05e70dd96862640ee8fb34933dfd614c9e85a4a190740083e6ee
+synced_at: 2026-12-11T01:47:34.939Z
 -->
 # HR Emploc Module Architecture (Onboarding Compliance & Import Lifecycle)
 
@@ -130,10 +130,10 @@ Vacancy represents the open demand surface for a Plantilla Slot. When HR Emploc 
    - Updates `public.hr_emploc` to `status = 'Moved to Plantilla'` and `hr_status = 'Transferred'`, recording `moved_to_plantilla_at = now()`.
    - Closes the corresponding vacancy slot and generates a unified audit trail entry.
 2. **Permanent Employee Number Registry Lock Rules (under `SELECT FOR UPDATE`)**:
-   - **Rule a (Hard Block)**: If the number is already assigned to a different person (evaluated via normalized full name) $\rightarrow$ raises `EMPLOYEE_NO_ALREADY_ASSIGNED` (`23505`).
+   - **Rule a (Hard Block)**: If the number is already assigned to a different person (evaluated via normalized full name + suffix) $\rightarrow$ raises `EMPLOYEE_NO_ALREADY_ASSIGNED` (`23505`).
    - **Rule b (Hard Block)**: If the same person already has an active placement or active Plantilla record with that number $\rightarrow$ raises `EMPLOYEE_ALREADY_ACTIVE` (`23505`).
    - **Rule c (Rehire Confirmation)**: If the same person was previously assigned that number but all prior records are inactive/resigned $\rightarrow$ raises `REHIRE_CONFIRM_REQUIRED` (`23505`) until `p_confirm_reuse = true` with a mandatory rehire justification is supplied.
-   - **Rule d (Duplicate Warning)**: If the same person already owns a different number in the registry $\rightarrow$ raises `POSSIBLE_DUPLICATE_PERSON` (`23505`) until confirmed with reason.
+   - **Rule d (Duplicate Warning)**: If the same person (same normalized full name + suffix, and matching or missing Date of Birth; distinct non-null Date of Birth separates true namesakes) already owns a different number in the registry $\rightarrow$ raises `POSSIBLE_DUPLICATE_PERSON` (`23505`) until confirmed with reason.
 3. **Strict Missing Required Fields Assertions (No Silent Defaults)**:
    - Moving to Plantilla strictly requires non-null `hired_date`, `position`, `account`/`account_id`, `store_name`/`store_id`, and applicant structured name. Silent fallbacks (`CURRENT_DATE` defaults, synthetic name splitting) are prohibited and raise `FIELD_REQUIRED_MISSING` (`23502`).
 

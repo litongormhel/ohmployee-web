@@ -61,6 +61,7 @@ function AddApplicantModalContent({
   const firstNameId = useId();
   const middleNameId = useId();
   const lastNameId = useId();
+  const suffixId = useId();
   const contactNumberId = useId();
   const targetOnboardDateId = useId();
   const hrcoRemarksId = useId();
@@ -122,6 +123,7 @@ function AddApplicantModalContent({
   const [firstName, setFirstName] = useState("");
   const [middleName, setMiddleName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [suffix, setSuffix] = useState("");
   const [contactNumber, setContactNumber] = useState("");
   const [targetOnboardDate, setTargetOnboardDate] = useState("");
   const [hrcoRemarks, setHrcoRemarks] = useState("");
@@ -222,6 +224,7 @@ function AddApplicantModalContent({
         firstName: trimmedFirstName,
         middleName: trimmedMiddleName,
         lastName: trimmedLastName,
+        suffix: suffix || null,
         contactNumber: normalizedContact,
         targetOnboardDate: targetOnboardDate || null,
         recruiterName: currentUser?.displayName || null,
@@ -377,9 +380,9 @@ function AddApplicantModalContent({
               Candidate information
             </h3>
 
-            {/* 3-Column Name Row: First Name *, Middle Name *, Last Name * */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
+            {/* 4-Column Name Row: First Name *, Middle Name *, Last Name *, Suffix (Optional) */}
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div className="sm:col-span-4">
                 <label
                   htmlFor={firstNameId}
                   className="block text-xs font-medium text-text-primary mb-1"
@@ -409,7 +412,7 @@ function AddApplicantModalContent({
                 )}
               </div>
 
-              <div>
+              <div className="sm:col-span-3">
                 <label
                   htmlFor={middleNameId}
                   className="block text-xs font-medium text-text-primary mb-1"
@@ -439,7 +442,7 @@ function AddApplicantModalContent({
                 )}
               </div>
 
-              <div>
+              <div className="sm:col-span-3">
                 <label
                   htmlFor={lastNameId}
                   className="block text-xs font-medium text-text-primary mb-1"
@@ -467,6 +470,29 @@ function AddApplicantModalContent({
                     Last name is required.
                   </p>
                 )}
+              </div>
+
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor={suffixId}
+                  className="block text-xs font-medium text-text-primary mb-1"
+                >
+                  Suffix
+                </label>
+                <select
+                  id={suffixId}
+                  value={suffix}
+                  onChange={(e) => setSuffix(e.target.value)}
+                  className="w-full h-9 rounded-md border border-border-subtle bg-surface-base px-2 text-xs text-text-primary outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors"
+                >
+                  <option value="">None</option>
+                  <option value="JR">JR</option>
+                  <option value="SR">SR</option>
+                  <option value="II">II</option>
+                  <option value="III">III</option>
+                  <option value="IV">IV</option>
+                  <option value="V">V</option>
+                </select>
               </div>
             </div>
 

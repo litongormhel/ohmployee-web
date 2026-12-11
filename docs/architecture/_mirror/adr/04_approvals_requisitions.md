@@ -3,7 +3,7 @@ ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Approvals. Edit in mobile repo, t
 source: OHMployee/docs/architecture/adr/04_approvals_requisitions.md
 source_commit: 80a3be84 2026-12-04T09:32:31+08:00
 source_sha256: 6ac87913e0821f9b3d9ff9628acf62e4b8a9e8d092f0d94042592fc9e01525f5
-synced_at: 2026-12-04T01:40:05.272Z
+synced_at: 2026-12-11T01:47:35.105Z
 -->
 # Approvals & Headcount Requisitions Architecture
 

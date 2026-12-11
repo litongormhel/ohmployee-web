@@ -25,6 +25,10 @@ import {
 import {
   reconcilePayroll,
 } from "../payroll_reconciliation.ts";
+import {
+  normalizeNameSuffix,
+  coalescePlantillaBatch,
+} from "../plantilla_normalization.ts";
 
 // Helper to create in-memory File from array-of-arrays
 async function createMockXlsxFile(sheetName, aoa, fileName = "import_test.xlsx") {
@@ -346,4 +350,77 @@ test("4. Payroll Import: reconcilePayroll executes 6-category classification mat
 
   assert.equal(result.duplicates.length, 2, "Should identify 2 duplicate entries for 10005");
   assert.equal(result.duplicates[0].employeeNumber, "10005");
+});
+
+// ============================================================================
+// 5. ADR-002 Invariant #16: Suffix & DOB Identity Disambiguation Tests
+// ============================================================================
+
+test("5. Plantilla Import: normalizeNameSuffix standardizes suffixes and nullifies NA/blank", () => {
+  assert.equal(normalizeNameSuffix("Jr."), "JR");
+  assert.equal(normalizeNameSuffix("junior"), "JR");
+  assert.equal(normalizeNameSuffix("Sr."), "SR");
+  assert.equal(normalizeNameSuffix("senior"), "SR");
+  assert.equal(normalizeNameSuffix("iii"), "III");
+  assert.equal(normalizeNameSuffix("N/A"), "");
+  assert.equal(normalizeNameSuffix("NA"), "");
+  assert.equal(normalizeNameSuffix(""), "");
+});
+
+test("5. Plantilla Import: Suffix + DOB disambiguation enforces all 4 matrix cases", () => {
+  const baseRow = {
+    VCODE: "PG-001",
+    STORE_NAME: "Super 8 Dau",
+    POSITION: "MERCHANDISER",
+    LAST_NAME: "DELA CRUZ",
+    FIRST_NAME: "JUAN",
+    MIDDLE_NAME: "SANTOS",
+    DATE_HIRED: "2026-01-15",
+  };
+
+  // Case 1: Distinct SUFFIX (blank vs JR) -> allowed with 0 errors and 0 namesake flags
+  const diffSuffix = coalescePlantillaBatch([
+    { ...baseRow, VCODE: "PG-001", EMPLOYEE_NO: "EMP-1", SUFFIX: "", DATE_OF_BIRTH: "1975-05-10" },
+    { ...baseRow, VCODE: "PG-002", EMPLOYEE_NO: "EMP-2", SUFFIX: "Jr.", DATE_OF_BIRTH: "2000-05-10" },
+  ]);
+  assert.equal(diffSuffix.errors.length, 0, "Father vs Jr should have 0 blocking errors");
+  assert.equal(
+    diffSuffix.flags.filter((f) => f.conflictType === "same_name_distinct_dob").length,
+    0,
+    "Distinct suffixes should not trigger namesake warning"
+  );
+
+  // Case 2: Same (Last, First, Middle, Suffix) + DISTINCT non-null DOB -> allowed with warning flag
+  const diffDob = coalescePlantillaBatch([
+    { ...baseRow, VCODE: "PG-001", EMPLOYEE_NO: "EMP-1", SUFFIX: "", DATE_OF_BIRTH: "1995-05-15" },
+    { ...baseRow, VCODE: "PG-002", EMPLOYEE_NO: "EMP-2", SUFFIX: "", DATE_OF_BIRTH: "1998-08-20" },
+  ]);
+  assert.equal(diffDob.errors.length, 0, "Namesakes with distinct DOBs must NOT be hard-blocked");
+  assert.equal(
+    diffDob.flags.filter((f) => f.conflictType === "same_name_distinct_dob").length,
+    2,
+    "Both namesake rows should emit same_name_distinct_dob warning flag"
+  );
+
+  // Case 3: Same (Last, First, Middle, Suffix) + IDENTICAL DOB -> HARD BLOCKED
+  const sameDob = coalescePlantillaBatch([
+    { ...baseRow, VCODE: "PG-001", EMPLOYEE_NO: "EMP-1", SUFFIX: "", DATE_OF_BIRTH: "1995-05-15" },
+    { ...baseRow, VCODE: "PG-002", EMPLOYEE_NO: "EMP-2", SUFFIX: "", DATE_OF_BIRTH: "1995-05-15" },
+  ]);
+  assert.equal(
+    sameDob.errors.filter((e) => e.conflictType === "duplicate_identity_distinct_emp_no").length,
+    2,
+    "Identical full name + suffix + DOB with different Emp Nos must be HARD BLOCKED"
+  );
+
+  // Case 4 (Choice 2A): Same (Last, First, Middle, Suffix) + MISSING DOB -> HARD BLOCKED
+  const missingDob = coalescePlantillaBatch([
+    { ...baseRow, VCODE: "PG-001", EMPLOYEE_NO: "EMP-1", SUFFIX: "", DATE_OF_BIRTH: "1995-05-15" },
+    { ...baseRow, VCODE: "PG-002", EMPLOYEE_NO: "EMP-2", SUFFIX: "", DATE_OF_BIRTH: "" },
+  ]);
+  assert.equal(
+    missingDob.errors.filter((e) => e.conflictType === "duplicate_identity_distinct_emp_no").length,
+    2,
+    "Identical full name + suffix with missing DOB on either side must be HARD BLOCKED (Choice 2A)"
+  );
 });

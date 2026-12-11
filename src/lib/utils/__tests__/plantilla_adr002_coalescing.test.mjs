@@ -1613,8 +1613,8 @@ test("F11 Tier 1.2: data_control_xlsx defines PLANTILLA_EMPLOYEE_HEADERS with 5 
   ]);
 });
 
-test("F11 Tier 1.3: data_control_xlsx defines PLANTILLA_OPTIONAL_HEADERS with 10 optional headers", () => {
-  assert.equal(PLANTILLA_OPTIONAL_HEADERS.length, 10);
+test("F11 Tier 1.3: data_control_xlsx defines PLANTILLA_OPTIONAL_HEADERS with 11 optional headers (including SUFFIX)", () => {
+  assert.equal(PLANTILLA_OPTIONAL_HEADERS.length, 11);
   assert.ok(PLANTILLA_OPTIONAL_HEADERS.includes("CIVIL_STATUS"));
   assert.ok(PLANTILLA_OPTIONAL_HEADERS.includes("RATE"));
   assert.ok(PLANTILLA_OPTIONAL_HEADERS.includes("DATE_OF_BIRTH"));
@@ -1623,6 +1623,7 @@ test("F11 Tier 1.3: data_control_xlsx defines PLANTILLA_OPTIONAL_HEADERS with 10
   assert.ok(PLANTILLA_OPTIONAL_HEADERS.includes("SCHEDULE_DAYS"));
   assert.ok(PLANTILLA_OPTIONAL_HEADERS.includes("SCHEDULE_TIME"));
   assert.ok(PLANTILLA_OPTIONAL_HEADERS.includes("DAYOFF"));
+  assert.ok(PLANTILLA_OPTIONAL_HEADERS.includes("SUFFIX"));
 });
 
 test("F11 Tier 1.4: PLANTILLA_SAMPLE_ROW has valid 18+ birthdate relative to hire date", () => {

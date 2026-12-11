@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Plantilla. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/01_plantilla.md
-source_commit: 587c5cdd 2026-12-01T19:30:49+08:00
-source_sha256: 9d93909ee592db05f0a31a737acc7fd9c9796bfc4c4aaf3f17067ff2b4f045c1
-synced_at: 2026-12-04T01:40:04.892Z
+source_commit: 91a169d2 2026-12-11T09:47:19+08:00
+source_sha256: d53fed592ecfa4d373f794ed70ca808f8aeeb8da1fc138b3924a6d6402b5d781
+synced_at: 2026-12-11T01:47:34.565Z
 -->
 # Plantilla Module Architecture & Headcount Governance
 
@@ -98,8 +98,11 @@ Whenever `EMPLOYEE_NO` is populated:
 
 ### Invariant 16 — Multi-Row & Bi-Directional Identity Invariant
 Employee identity mapping is strictly **bi-directional**:
-- **Forward Invariant (1 EMPLOYEE_NO = 1 Person):** For multi-row `EMPLOYEE_NO` (roving) within an import batch and against existing DB master records (`plantilla` / `employees`), normalized `LAST_NAME`, `FIRST_NAME`, `MIDDLE_NAME`, and `DATE_HIRED` must strictly match. Any mismatch is **HARD BLOCKED**.
-- **Reverse Invariant (1 Person = 1 EMPLOYEE_NO):** A human identity defined by normalized `(LAST_NAME, FIRST_NAME, MIDDLE_NAME)` CANNOT be assigned multiple distinct `EMPLOYEE_NO`s within the same batch or against existing DB master records. Any duplicate person assigned a differing employee number is **HARD BLOCKED** (e.g. preventing typo errors such as assigning `2060-001` on row 1 and `2060-005` on row 2 to the same individual). Roving employees must share the exact same `EMPLOYEE_NO` across all assigned stores.
+- **Forward Invariant (1 EMPLOYEE_NO = 1 Person):** For multi-row `EMPLOYEE_NO` (roving) within an import batch and against existing DB master records (`plantilla` / `employees`), normalized `LAST_NAME`, `FIRST_NAME`, `MIDDLE_NAME`, `SUFFIX`, and `DATE_HIRED` must strictly match. Any mismatch is **HARD BLOCKED**.
+- **Reverse Invariant (1 Person = 1 EMPLOYEE_NO with Suffix & DOB Disambiguation):** A human identity is keyed by normalized `(LAST_NAME, FIRST_NAME, MIDDLE_NAME, SUFFIX)` plus `DATE_OF_BIRTH` disambiguation:
+  1. Distinct normalized `SUFFIX` (e.g., `NULL` vs `JR`, `SR`, `II`, `III`, `IV`, `V`; blank/`NA` normalized to `NULL`) identifies distinct individuals and is **ALLOWED**.
+  2. Same `(LAST_NAME, FIRST_NAME, MIDDLE_NAME, SUFFIX)` with **distinct non-null `DATE_OF_BIRTH`** is **ALLOWED** with a non-blocking `same_name_distinct_dob` warning flag for Review Queue verification.
+  3. Same `(LAST_NAME, FIRST_NAME, MIDDLE_NAME, SUFFIX)` with **identical `DATE_OF_BIRTH`** OR **missing `DATE_OF_BIRTH` on either side** is **HARD BLOCKED** (preventing accidental typo `EMPLOYEE_NO` splits and unverified namesake collisions; Data Team must populate `DATE_OF_BIRTH` or `SUFFIX` before re-upload). Roving employees must share the exact same `EMPLOYEE_NO` across all assigned stores.
 
 ### Invariant 17 — Employee-Level Coalescing & Conflict Flag
 Employee-level fields (`POSITION`, `RATE`, `CIVIL_STATUS`, `DATE_OF_BIRTH`, `CONTACT_NO`, `ADDRESS`, `DAYOFF`) silently coalesce across blank rows sharing the same `EMPLOYEE_NO`. Conflicting non-blank values trigger a non-blocking **WARNING FLAG** and apply **Last-Row-Wins** persistence upon batch commit.

@@ -206,6 +206,8 @@ export interface PlantillaImportBatch {
 export interface PlantillaRowValidationError {
   field?: string;
   conflictType?: string;
+  conflictingEmpNo?: string;
+  dobStatus?: string;
   msg: string;
 }
 
@@ -371,6 +373,8 @@ export async function fetchPlantillaImportRows(batchId: string): Promise<Plantil
         return {
           field: item.field ? String(item.field) : undefined,
           conflictType: item.conflict_type ? String(item.conflict_type) : undefined,
+          conflictingEmpNo: item.conflicting_emp_no ? String(item.conflicting_emp_no) : undefined,
+          dobStatus: item.dob_status ? String(item.dob_status) : undefined,
           msg: String(item.msg ?? item.message ?? ""),
         };
       }
@@ -403,8 +407,12 @@ export async function fetchPlantillaImportRows(batchId: string): Promise<Plantil
     const firstName = row.first_name ? String(row.first_name) : null;
     const lastName = row.last_name ? String(row.last_name) : null;
     const middleName = row.middle_name ? String(row.middle_name) : null;
+    const suffix = row.suffix ? String(row.suffix).trim() : null;
     const rawFullName = row.employee_name ?? row.full_name ? String(row.employee_name ?? row.full_name) : null;
-    const employeeName = formatPersonName(firstName, lastName, middleName, rawFullName);
+    const baseName = formatPersonName(firstName, lastName, middleName, rawFullName);
+    const employeeName = suffix && baseName && !baseName.toUpperCase().endsWith(` ${suffix.toUpperCase()}`)
+      ? `${baseName} ${suffix}`
+      : baseName;
 
     return {
       rowNumber: Number(row.row_number ?? 0),
@@ -485,6 +493,8 @@ export async function validatePlantillaBaselineImport(params: {
         return {
           field: item.field ? String(item.field) : undefined,
           conflictType: item.conflict_type ? String(item.conflict_type) : undefined,
+          conflictingEmpNo: item.conflicting_emp_no ? String(item.conflicting_emp_no) : undefined,
+          dobStatus: item.dob_status ? String(item.dob_status) : undefined,
           msg: String(item.msg ?? item.message ?? ""),
         };
       }
@@ -512,8 +522,12 @@ export async function validatePlantillaBaselineImport(params: {
     const firstName = row.first_name ? String(row.first_name) : null;
     const lastName = row.last_name ? String(row.last_name) : null;
     const middleName = row.middle_name ? String(row.middle_name) : null;
+    const suffix = row.suffix ? String(row.suffix).trim() : null;
     const rawFullName = row.employee_name ?? row.full_name ? String(row.employee_name ?? row.full_name) : null;
-    const employeeName = formatPersonName(firstName, lastName, middleName, rawFullName);
+    const baseName = formatPersonName(firstName, lastName, middleName, rawFullName);
+    const employeeName = suffix && baseName && !baseName.toUpperCase().endsWith(` ${suffix.toUpperCase()}`)
+      ? `${baseName} ${suffix}`
+      : baseName;
 
     return {
       rowNumber: Number(row.row_number ?? 0),

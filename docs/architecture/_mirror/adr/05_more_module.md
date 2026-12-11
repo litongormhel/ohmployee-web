@@ -3,7 +3,7 @@ ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-More. Edit in mobile repo, then r
 source: OHMployee/docs/architecture/adr/05_more_module.md
 source_commit: 261025df 2026-12-04T09:39:54+08:00
 source_sha256: 7e8608faa0e85e015c531813265a7c0fa92a1281f84a4f94e528a30bfee90b63
-synced_at: 2026-12-04T01:40:05.396Z
+synced_at: 2026-12-11T01:47:35.292Z
 -->
 # More Module Architecture (Operations Hub & Administrative Governance)
 

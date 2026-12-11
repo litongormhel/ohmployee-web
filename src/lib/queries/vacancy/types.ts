@@ -340,6 +340,7 @@ export type EndorseApplicantParams = {
   firstName: string;
   middleName: string;
   lastName: string;
+  suffix?: string | null;
   contactNumber: string;
   targetOnboardDate?: string | null;
   recruiterName?: string | null;
