@@ -330,6 +330,10 @@ const RPC_INVARIANT_CONTRACTS = [
         pattern: /order\s+by\s+row_number\s+desc/i,
         description: "ADR-002 Rule #17 Last-Row-Wins coalescing (ORDER BY row_number DESC)",
       },
+      {
+        pattern: /update\s+public\.employee_store_allocations[\s\S]{0,220}plantilla_id\s*=\s*v_plantilla_id/i,
+        description: "Pre-insert ESA deactivation must include plantilla_id = v_plantilla_id (honors uq_esa_plantilla_store_active)",
+      },
     ],
     forbiddenPatterns: [
       {
@@ -419,6 +423,28 @@ const RPC_INVARIANT_CONTRACTS = [
       {
         pattern: /plantilla_import_commit_snapshots/i,
         description: "Snapshot-driven restoration from plantilla_import_commit_snapshots",
+      },
+      {
+        pattern: /from\s+public\.employee_store_allocations\s+a\s+join\s+public\.plantilla\s+p2/i,
+        description: "Store deactivation ESA guard must exclude archived/deleted plantilla rows (prevents D1 orphan stores)",
+      },
+      {
+        pattern: /set\s+source_import_id\s*=\s*null/i,
+        description: "Detach source_import_id from any batch-created store that legitimately remains active",
+      },
+    ],
+  },
+  {
+    funcName: "fn_archive_plantilla_data",
+    module: "Data Archival — Plantilla ESA & Slot Cascade (D2/D4 Guard)",
+    requiredPatterns: [
+      {
+        pattern: /update\s+public\.plantilla_slots\s+set[\s\S]{0,160}slot_status\s*=\s*'closed'/i,
+        description: "Must close non-closed plantilla_slots during plantilla archive",
+      },
+      {
+        pattern: /update\s+public\.employee_store_allocations\s+set[\s\S]{0,160}is_active\s*=\s*false/i,
+        description: "Must deactivate active employee_store_allocations for archived plantilla rows",
       },
     ],
   },
