@@ -464,6 +464,16 @@ function MorePageContent() {
         minRoleLevel: 100,
       },
       {
+        id: "data_archival_control",
+        title: "Data Archival & Recovery",
+        description: "Recover soft-deleted plantilla and vacancy records with audited reason logging",
+        icon: Archive,
+        href: "/more/data-archival",
+        badgeLabel: "LEVEL 100",
+        badgeVariant: "rose",
+        minRoleLevel: 100,
+      },
+      {
         id: "system_diagnostics",
         title: "System Diagnostics",
         description: "Real-time infrastructure health, PostgREST schema cache sync, and operational freeze flags",
@@ -622,16 +632,6 @@ function MorePageContent() {
         badgeLabel: "SECURITY",
         badgeVariant: "amber",
         minRoleLevel: 90,
-      },
-      {
-        id: "data_archival_control",
-        title: "Data Archival & Recovery",
-        description: "Recover soft-deleted plantilla and vacancy records with audited reason logging",
-        icon: Archive,
-        href: "/more/data-archival",
-        badgeLabel: "LEVEL 100",
-        badgeVariant: "rose",
-        minRoleLevel: 100,
       },
       {
         id: "global_store_transfer",
