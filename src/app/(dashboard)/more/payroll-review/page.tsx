@@ -2,8 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, FileText } from "lucide-react";
-import { AdminPageHeader } from "@/components/shared/AdminPageHeader";
+import { ArrowLeft } from "lucide-react";
 import { PayrollReviewCenterModal } from "@/components/more/PayrollReviewCenterModal";
 
 export default function PayrollReviewCenterPage() {
@@ -18,12 +17,6 @@ export default function PayrollReviewCenterPage() {
           <span>Back to Operations Hub</span>
         </Link>
       </div>
-
-      <AdminPageHeader
-        title="Payroll Review Center"
-        subtitle="Audit, track, and resolve payroll reconciliation discrepancies with Operations remarks."
-        icon={FileText}
-      />
 
       <div className="rounded-2xl border border-border-default bg-surface-primary p-5 shadow-xs">
         <PayrollReviewCenterModal isPage />

@@ -2,8 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, ShieldAlert } from "lucide-react";
-import { AdminPageHeader } from "@/components/shared/AdminPageHeader";
+import { ArrowLeft } from "lucide-react";
 import { GhostDetectionCenterModal } from "@/components/more/GhostDetectionCenterModal";
 
 export default function GhostDetectionCenterPage() {
@@ -18,12 +17,6 @@ export default function GhostDetectionCenterPage() {
           <span>Back to Operations Hub</span>
         </Link>
       </div>
-
-      <AdminPageHeader
-        title="Ghost Employees Detection Center"
-        subtitle="Weekly MIKA biometric discrepancy monitoring, Type A/B anomaly classification, and 1-week resolution SLA"
-        icon={ShieldAlert}
-      />
 
       <div className="rounded-2xl border border-border-default bg-surface-primary p-5 shadow-xs">
         <GhostDetectionCenterModal isPage />
