@@ -159,9 +159,12 @@ export function formatFriendlyValidationMessage(
     return rawMsg || `Employee already exists in database with a different Emp No${conflictingEmp}.`;
   }
 
-  // 7b. Namesake verified via distinct Date of Birth (non-blocking warning)
+  // 7b. Namesake verified via distinct Date of Birth or DB missing DOB (non-blocking warnings)
   if (conflictType === "same_name_distinct_dob") {
     return rawMsg || `Namesake detected${conflictingEmp} — distinct Date of Birth verified. Confirm in Review Queue.`;
+  }
+  if (conflictType === "same_name_db_dob_missing") {
+    return rawMsg || `Same full name exists in database${conflictingEmp} with no Date of Birth on file. Verify in Review Queue.`;
   }
 
   // 8. Inactive plantilla status lock
@@ -1052,7 +1055,11 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                             const isFlagged = row.validationStatus === "flagged";
                             const isRoving = row.isRoving || (row.rovingStoreCount && row.rovingStoreCount > 1);
                             const namesakeFlags = (row.validationFlags || []).filter(
-                              (f) => f.conflictType === "same_name_distinct_dob" || f.flag === "same_name_distinct_dob"
+                              (f) =>
+                                f.conflictType === "same_name_distinct_dob" ||
+                                f.flag === "same_name_distinct_dob" ||
+                                f.conflictType === "same_name_db_dob_missing" ||
+                                f.flag === "same_name_db_dob_missing"
                             );
 
                             return (

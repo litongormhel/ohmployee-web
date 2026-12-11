@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Plantilla. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/01_plantilla.md
-source_commit: 91a169d2 2026-12-11T09:47:19+08:00
-source_sha256: d53fed592ecfa4d373f794ed70ca808f8aeeb8da1fc138b3924a6d6402b5d781
-synced_at: 2026-12-11T01:47:34.565Z
+source_commit: b0fe0453 2026-12-11T10:22:53+08:00
+source_sha256: 703747c0a4d2777cadf80fda9b68e55a47efdecbe9c99220f79ef8a827f32b75
+synced_at: 2026-12-11T02:22:57.075Z
 -->
 # Plantilla Module Architecture & Headcount Governance
 
@@ -102,7 +102,8 @@ Employee identity mapping is strictly **bi-directional**:
 - **Reverse Invariant (1 Person = 1 EMPLOYEE_NO with Suffix & DOB Disambiguation):** A human identity is keyed by normalized `(LAST_NAME, FIRST_NAME, MIDDLE_NAME, SUFFIX)` plus `DATE_OF_BIRTH` disambiguation:
   1. Distinct normalized `SUFFIX` (e.g., `NULL` vs `JR`, `SR`, `II`, `III`, `IV`, `V`; blank/`NA` normalized to `NULL`) identifies distinct individuals and is **ALLOWED**.
   2. Same `(LAST_NAME, FIRST_NAME, MIDDLE_NAME, SUFFIX)` with **distinct non-null `DATE_OF_BIRTH`** is **ALLOWED** with a non-blocking `same_name_distinct_dob` warning flag for Review Queue verification.
-  3. Same `(LAST_NAME, FIRST_NAME, MIDDLE_NAME, SUFFIX)` with **identical `DATE_OF_BIRTH`** OR **missing `DATE_OF_BIRTH` on either side** is **HARD BLOCKED** (preventing accidental typo `EMPLOYEE_NO` splits and unverified namesake collisions; Data Team must populate `DATE_OF_BIRTH` or `SUFFIX` before re-upload). Roving employees must share the exact same `EMPLOYEE_NO` across all assigned stores.
+  3. Same `(LAST_NAME, FIRST_NAME, MIDDLE_NAME, SUFFIX)` where the **uploaded row has `DATE_OF_BIRTH` but the existing DB record has `NULL` `DATE_OF_BIRTH`** (`db_dob_missing`) is **ALLOWED** with a non-blocking `same_name_db_dob_missing` warning flag for Review Queue verification.
+  4. Same `(LAST_NAME, FIRST_NAME, MIDDLE_NAME, SUFFIX)` with **identical `DATE_OF_BIRTH`** OR **missing `DATE_OF_BIRTH` in the uploaded file** (`file_dob_missing` / `both_dob_missing`) is **HARD BLOCKED** (preventing accidental typo `EMPLOYEE_NO` splits and unverified namesake collisions; Data Team must populate `DATE_OF_BIRTH` or `SUFFIX` before re-upload). Roving employees must share the exact same `EMPLOYEE_NO` across all assigned stores.
 
 ### Invariant 17 — Employee-Level Coalescing & Conflict Flag
 Employee-level fields (`POSITION`, `RATE`, `CIVIL_STATUS`, `DATE_OF_BIRTH`, `CONTACT_NO`, `ADDRESS`, `DAYOFF`) silently coalesce across blank rows sharing the same `EMPLOYEE_NO`. Conflicting non-blank values trigger a non-blocking **WARNING FLAG** and apply **Last-Row-Wins** persistence upon batch commit.
