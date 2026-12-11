@@ -548,7 +548,6 @@ BEGIN
         AND pl.employee_no <> p.emp_no
         AND (
           ea.coalesced_dob_date IS NULL
-          OR COALESCE(pl.date_of_birth, pl.birthdate) IS NULL
           OR ea.coalesced_dob_date = COALESCE(pl.date_of_birth, pl.birthdate)
         )
         AND NOT (
@@ -621,7 +620,6 @@ BEGIN
         AND e.employee_no <> p.emp_no
         AND (
           ea.coalesced_dob_date IS NULL
-          OR e.birthdate IS NULL
           OR ea.coalesced_dob_date = e.birthdate
         )
       ORDER BY
@@ -702,5 +700,6 @@ $func$;
 
 REVOKE ALL ON FUNCTION public._evaluate_plantilla_import_rows(uuid, uuid, jsonb) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public._evaluate_plantilla_import_rows(uuid, uuid, jsonb) TO authenticated, service_role;
+
 
 
