@@ -285,6 +285,14 @@ function AddApplicantModalContent({
             </div>
           </div>
 
+          {/* Full-Capacity Warning (Single- or Multi-Position) */}
+          {!isLoadingRequirements && requirements.length > 0 && isAllRequirementsFull && (
+            <div className="flex items-center gap-2 p-2.5 rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-xs">
+              <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
+              <span>All position requirements are currently filled (0 available slots). No additional applicant can be added unless an active candidate backs out.</span>
+            </div>
+          )}
+
           {/* Multi-Position Requirement Selector */}
           {isLoadingRequirements && requirements.length === 0 ? (
             <div className="flex items-center gap-2 p-3 rounded-lg border border-border-subtle bg-surface-subtle text-xs text-text-secondary">
@@ -302,13 +310,6 @@ function AddApplicantModalContent({
                   Choose the position this applicant fills
                 </span>
               </div>
-
-              {isAllRequirementsFull && (
-                <div className="flex items-center gap-2 p-2.5 rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-xs">
-                  <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
-                  <span>All position requirements are currently filled (0 available slots). No additional applicant can be added unless an active candidate backs out.</span>
-                </div>
-              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {requirements.map((req) => {
