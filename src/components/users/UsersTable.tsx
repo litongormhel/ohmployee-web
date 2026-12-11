@@ -226,6 +226,18 @@ export function UsersTable({
                   <td className="px-4 py-2.5 whitespace-nowrap">
                     {(() => {
                       const raw = lastLoginMap?.[user.id];
+                      const isDataTeamTarget = [
+                        "SA",
+                        "HA",
+                        "Encoder",
+                        "Super Admin",
+                        "Head Admin",
+                        "Data Encoder",
+                      ].includes(user.roleName ?? "");
+                      const notifyLabel = isDataTeamTarget ? "Notify HA" : "Notify OM";
+                      const notifyTitle = isDataTeamTarget
+                        ? "Send 1-time dormant alert to HA & SA"
+                        : "Send 1-time dormant alert to OM, SA & Data Team";
                       if (!raw) {
                         return (
                           <div className="flex items-center gap-1.5">
@@ -237,11 +249,11 @@ export function UsersTable({
                                   e.stopPropagation();
                                   onNotifyDormant(user);
                                 }}
-                                title="Send 1-time dormant alert to OM, SA & Data Team"
+                                title={notifyTitle}
                                 className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 hover:bg-amber-200 dark:bg-amber-900/40 dark:text-amber-300 transition cursor-pointer"
                               >
                                 <Bell size={10} />
-                                <span>Notify OM</span>
+                                <span>{notifyLabel}</span>
                               </button>
                             )}
                           </div>
@@ -273,11 +285,11 @@ export function UsersTable({
                                     e.stopPropagation();
                                     onNotifyDormant(user);
                                   }}
-                                  title="Send 1-time dormant alert to OM, SA & Data Team"
+                                  title={notifyTitle}
                                   className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-surface-base px-2 py-0.5 text-[10px] font-semibold text-amber-800 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-300 transition cursor-pointer"
                                 >
                                   <Bell size={10} />
-                                  <span>Notify OM</span>
+                                  <span>{notifyLabel}</span>
                                 </button>
                               )}
                             </>
