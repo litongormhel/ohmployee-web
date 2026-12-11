@@ -501,7 +501,7 @@ export function CreateCoverageGroupModal({
             <button
               type="button"
               onClick={handleResetAndClose}
-              className="inline-flex h-9 items-center justify-center rounded-lg bg-brand-button px-5 text-xs font-semibold text-white shadow-xs hover:bg-brand-button-hover transition cursor-pointer"
+              className="inline-flex h-9 items-center justify-center rounded-lg bg-brand-button px-5 text-xs font-semibold text-brand-button-text shadow-xs hover:bg-brand-button-hover transition cursor-pointer"
             >
               Done
             </button>
@@ -1346,7 +1346,7 @@ export function CreateCoverageGroupModal({
                   className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-xs font-semibold shadow-xs transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                     isDirect
                       ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                      : "bg-brand-button hover:bg-brand-button-hover text-white"
+                      : "bg-brand-button hover:bg-brand-button-hover text-brand-button-text"
                   }`}
                 >
                   {operationMutation.isPending ? (

@@ -270,7 +270,7 @@ export function ReportsCatalogTab({
             onClick={() => setActiveCategory("all")}
             className={`px-2.5 py-1 text-xs font-medium rounded-md transition cursor-pointer whitespace-nowrap ${
               activeCategory === "all"
-                ? "bg-brand-primary text-white shadow-2xs"
+                ? "bg-brand-primary text-brand-button-text shadow-2xs"
                 : "text-text-secondary hover:text-text-primary hover:bg-surface-hover bg-surface-subtle border border-border-subtle"
             }`}
           >
@@ -281,7 +281,7 @@ export function ReportsCatalogTab({
             onClick={() => setActiveCategory("separation")}
             className={`px-2.5 py-1 text-xs font-medium rounded-md transition cursor-pointer whitespace-nowrap ${
               activeCategory === "separation"
-                ? "bg-brand-primary text-white shadow-2xs"
+                ? "bg-brand-primary text-brand-button-text shadow-2xs"
                 : "text-text-secondary hover:text-text-primary hover:bg-surface-hover bg-surface-subtle border border-border-subtle"
             }`}
           >
@@ -292,7 +292,7 @@ export function ReportsCatalogTab({
             onClick={() => setActiveCategory("velocity")}
             className={`px-2.5 py-1 text-xs font-medium rounded-md transition cursor-pointer whitespace-nowrap ${
               activeCategory === "velocity"
-                ? "bg-brand-primary text-white shadow-2xs"
+                ? "bg-brand-primary text-brand-button-text shadow-2xs"
                 : "text-text-secondary hover:text-text-primary hover:bg-surface-hover bg-surface-subtle border border-border-subtle"
             }`}
           >
@@ -303,7 +303,7 @@ export function ReportsCatalogTab({
             onClick={() => setActiveCategory("operations")}
             className={`px-2.5 py-1 text-xs font-medium rounded-md transition cursor-pointer whitespace-nowrap ${
               activeCategory === "operations"
-                ? "bg-brand-primary text-white shadow-2xs"
+                ? "bg-brand-primary text-brand-button-text shadow-2xs"
                 : "text-text-secondary hover:text-text-primary hover:bg-surface-hover bg-surface-subtle border border-border-subtle"
             }`}
           >

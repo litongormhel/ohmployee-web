@@ -39,6 +39,8 @@ Dense feature tables (Vacancy, HR Emploc) are now fully tokenized (OHM2026_1098)
 | `--mono-pill-surface` | `#f8fafc` | `#16181D` | `bg-mono-pill-surface` |
 | `--mono-pill-ink` | `#374151` | `#F4F4F5` | `text-mono-pill-ink` |
 | `--mono-pill-ring` | `#e2e8f0` | `#262930` | `border-mono-pill-ring` |
+| `--brand-button-text` | `#ffffff` | `#09090B` | `text-brand-button-text` |
+| `--status-success-text` | `#047857` | `#34d399` | `text-status-success-text` |
 
 ---
 

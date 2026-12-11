@@ -694,7 +694,7 @@ function PlantillaEmployeeDetailContent() {
                       type="button"
                       onClick={() => setIsStatusModalOpen(true)}
                       disabled={!isAuthorized || isInactive || isDeactivated}
-                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-brand-primary hover:bg-brand-secondary text-white text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-text-muted disabled:border disabled:border-border-default"
+                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-brand-primary hover:bg-brand-secondary text-brand-button-text text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-text-muted disabled:border disabled:border-border-default"
                       title={
                         isDeactivated
                           ? "Employee is deactivated and offboarded."
@@ -1118,7 +1118,7 @@ function PlantillaEmployeeDetailContent() {
                         type="button"
                         onClick={() => setIsWorkTermsModalOpen(true)}
                         disabled={isDeactivated || isInactive}
-                        className="p-2 rounded-lg bg-brand-primary hover:bg-brand-secondary text-white transition shadow-xs cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-text-muted disabled:border disabled:border-border-default"
+                        className="p-2 rounded-lg bg-brand-primary hover:bg-brand-secondary text-brand-button-text transition shadow-xs cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-text-muted disabled:border disabled:border-border-default"
                         title={
                           isDeactivated
                             ? "Cannot edit work terms for a deactivated employee."
@@ -1229,7 +1229,7 @@ function PlantillaEmployeeDetailContent() {
                           type="button"
                           onClick={() => setIsScheduleModalOpen(true)}
                           disabled={isDeactivated || isInactive}
-                          className="p-2 rounded-lg bg-brand-primary hover:bg-brand-secondary text-white transition shadow-xs cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-text-muted disabled:border disabled:border-border-default"
+                          className="p-2 rounded-lg bg-brand-primary hover:bg-brand-secondary text-brand-button-text transition shadow-xs cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-text-muted disabled:border disabled:border-border-default"
                           title={
                             isDeactivated
                               ? "Cannot edit schedule for a deactivated employee."

@@ -565,7 +565,7 @@ export function ReportDetailView({ reportId, onBack }: ReportDetailViewProps) {
                 }}
                 className={`px-2 py-0.5 text-xs font-medium rounded-md transition cursor-pointer ${
                   datePreset === key && !customStart
-                    ? "bg-brand-primary text-white font-semibold shadow-2xs"
+                    ? "bg-brand-primary text-brand-button-text font-semibold shadow-2xs"
                     : "text-text-secondary hover:bg-surface-hover bg-surface-subtle border border-border-subtle"
                 }`}
               >

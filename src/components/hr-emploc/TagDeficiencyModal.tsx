@@ -268,7 +268,7 @@ export function TagDeficiencyModal({
             Cancel
           </button>
           <button
-            className="inline-flex items-center gap-1.5 rounded-md bg-brand-button px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-primary-hover transition disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md bg-brand-button px-4 py-1.5 text-xs font-semibold text-brand-button-text hover:bg-brand-primary-hover transition disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs cursor-pointer"
             disabled={!canSubmit}
             onClick={handleSubmit}
             type="button"

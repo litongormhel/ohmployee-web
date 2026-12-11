@@ -225,7 +225,7 @@ export function AccountArchiveDataTable({
                           setErrorMessage(null);
                           setSelectedApproveItem(item);
                         }}
-                        className="rounded-lg bg-brand-button px-2.5 py-1 text-xs font-semibold text-white shadow-2xs hover:bg-brand-button-hover transition cursor-pointer"
+                        className="rounded-lg bg-brand-button px-2.5 py-1 text-xs font-semibold text-brand-button-text shadow-2xs hover:bg-brand-button-hover transition cursor-pointer"
                       >
                         Approve
                       </button>

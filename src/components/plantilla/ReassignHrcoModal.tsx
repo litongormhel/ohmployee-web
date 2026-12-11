@@ -208,7 +208,7 @@ export function ReassignHrcoModal({
           <button
             type="submit"
             disabled={mutation.isPending || !selectedHrco || isCurrentHrco(selectedHrco)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-primary text-white text-xs font-bold hover:bg-brand-secondary transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-primary text-brand-button-text text-xs font-bold hover:bg-brand-secondary transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
           >
             {mutation.isPending ? (
               <>

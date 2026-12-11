@@ -75,7 +75,7 @@
   /* Semantic badge tokens — runtime */
   --status-success-bg: #eaf6ef;      /* soft green */
   --status-success-border: #bce3cb;  
-  --status-success-text: var(--ok);  /* #1a8a5a */
+  --status-success-text: #047857;    /* Emerald 700 — WCAG AA >= 4.5:1 on #eaf6ef */
 
   --status-warning-bg: #fdf6eb;      /* soft amber */
   --status-warning-border: #f9e2b8;  
@@ -124,6 +124,7 @@
   --brand-primary: #2b4fd6;
   --brand-button: #2b4fd6;
   --brand-button-hover: #1d4ed8;
+  --brand-button-text: #ffffff;
   --danger-button: #b91c1c;
   --danger-button-hover: #991b1b;
 
@@ -636,6 +637,7 @@
   --color-brand-primary: var(--brand-primary);
   --color-brand-button: var(--brand-button);
   --color-brand-button-hover: var(--brand-button-hover);
+  --color-brand-button-text: var(--brand-button-text);
   --color-accent-primary: var(--brand-button);
   --color-accent-primary-hover: var(--brand-button-hover);
   --color-danger-button: var(--danger-button);

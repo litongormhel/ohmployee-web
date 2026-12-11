@@ -1210,7 +1210,7 @@ function NewStoreRequestModalDialog({
               <button
                 type="submit"
                 disabled={isPending}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-button hover:bg-brand-button-hover px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-button hover:bg-brand-button-hover px-4 py-2 text-xs font-semibold text-brand-button-text shadow-xs transition-colors disabled:opacity-50"
               >
                 <Store className="h-3.5 w-3.5" />
                 <span>

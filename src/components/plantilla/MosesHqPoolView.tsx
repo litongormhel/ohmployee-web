@@ -181,7 +181,7 @@ export function MosesHqPoolView() {
             <button
               type="button"
               onClick={() => setIsHeadcountModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-brand-button rounded-lg hover:bg-brand-secondary transition-colors cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-brand-button-text bg-brand-button rounded-lg hover:bg-brand-secondary transition-colors cursor-pointer shadow-xs"
             >
               <Plus className="h-3.5 w-3.5" /> Request Pool Headcount
             </button>
@@ -280,7 +280,7 @@ export function MosesHqPoolView() {
             }}
             className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
               selectedPoolType === "all"
-                ? "bg-brand-button text-white shadow-xs"
+                ? "bg-brand-button text-brand-button-text shadow-xs"
                 : "bg-surface-muted text-text-secondary hover:bg-surface-hover hover:text-text-primary"
             }`}
           >
@@ -299,7 +299,7 @@ export function MosesHqPoolView() {
                 }}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                   selectedPoolType === pt.id
-                    ? "bg-brand-button text-white shadow-xs"
+                    ? "bg-brand-button text-brand-button-text shadow-xs"
                     : "bg-surface-muted text-text-secondary hover:bg-surface-hover hover:text-text-primary"
                 }`}
               >

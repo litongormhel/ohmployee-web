@@ -190,7 +190,7 @@ function HrEmplocSavedViewsModalContent({
                 </button>
                 <button
                   type="submit"
-                  className="h-9 px-4 text-xs font-semibold rounded-lg bg-brand-button hover:bg-brand-primary-hover text-white shadow-2xs transition-colors cursor-pointer"
+                  className="h-9 px-4 text-xs font-semibold rounded-lg bg-brand-button hover:bg-brand-primary-hover text-brand-button-text shadow-2xs transition-colors cursor-pointer"
                 >
                   Save Preset
                 </button>
@@ -227,7 +227,7 @@ function HrEmplocSavedViewsModalContent({
                     <button
                       type="button"
                       onClick={() => setActiveTab("create")}
-                      className="mt-4 inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-brand-button hover:bg-brand-primary-hover text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+                      className="mt-4 inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-brand-button hover:bg-brand-primary-hover text-brand-button-text text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Save Current View
@@ -283,7 +283,7 @@ function HrEmplocSavedViewsModalContent({
                                 onApplyView(view);
                                 onClose();
                               }}
-                              className="h-7 px-2.5 rounded-md bg-brand-button hover:bg-brand-primary-hover text-white text-xs font-semibold shadow-2xs flex items-center gap-1 transition-colors cursor-pointer"
+                              className="h-7 px-2.5 rounded-md bg-brand-button hover:bg-brand-primary-hover text-brand-button-text text-xs font-semibold shadow-2xs flex items-center gap-1 transition-colors cursor-pointer"
                               title="Apply this saved view"
                             >
                               <Check className="h-3 w-3" />

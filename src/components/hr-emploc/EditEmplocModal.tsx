@@ -312,7 +312,7 @@ export function EditEmplocModal({
               <button
                 type="submit"
                 disabled={isSubmitting || !newEmployeeNo.trim()}
-                className="inline-flex items-center gap-1.5 rounded-md bg-brand-button px-4 py-2 text-xs font-semibold text-white hover:bg-brand-button-hover transition shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 rounded-md bg-brand-button px-4 py-2 text-xs font-semibold text-brand-button-text hover:bg-brand-button-hover transition shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {isSubmitting ? "Updating..." : "Update Employee ID"}

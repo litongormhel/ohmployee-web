@@ -391,7 +391,7 @@ export function BatchDetailsModal({
                 </button>
 
                 <button
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-brand-button px-5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-primary-hover transition disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-brand-button px-5 py-2 text-xs font-semibold text-brand-button-text shadow-xs hover:bg-brand-primary-hover transition disabled:opacity-50 cursor-pointer"
                   disabled={
                     approveMutation.isPending || (summary?.validRows ?? batch.validRows) === 0
                   }

@@ -357,7 +357,7 @@ export function VacancyPenaltyRatesMatrix({
               <button
                 type="submit"
                 disabled={saveMutation.isPending || !effectiveAccountId}
-                className="w-full cursor-pointer rounded-md bg-brand-button px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-button-hover disabled:cursor-not-allowed disabled:opacity-50 dark:text-zinc-950"
+                className="w-full cursor-pointer rounded-md bg-brand-button px-3 py-1.5 text-xs font-semibold text-brand-button-text transition hover:bg-brand-button-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saveMutation.isPending ? 'Saving...' : '+ Save'}
               </button>

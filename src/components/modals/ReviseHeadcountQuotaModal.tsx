@@ -289,7 +289,7 @@ export function ReviseHeadcountQuotaModal({
           <button
             type="submit"
             disabled={!canSubmit}
-            className="inline-flex items-center gap-1.5 rounded-md bg-brand-button hover:bg-brand-button-hover px-4 py-2 text-xs font-semibold text-white shadow-xs disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md bg-brand-button hover:bg-brand-button-hover px-4 py-2 text-xs font-semibold text-brand-button-text shadow-xs disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             {reviseMutation.isPending ? "Applying..." : "Confirm Revision"}
           </button>

@@ -52,10 +52,10 @@ export function CapabilityActionBar({
                 "border border-border-default bg-surface-base text-text-primary hover:bg-surface-muted";
               if (action.variant === "primary") {
                 buttonStyle =
-                  "border border-transparent bg-brand-button text-white hover:bg-brand-button-hover shadow-xs";
+                  "border border-transparent bg-brand-button text-brand-button-text hover:bg-brand-button-hover shadow-xs";
               } else if (action.variant === "success") {
                 buttonStyle =
-                  "border border-transparent bg-brand-button text-white hover:bg-brand-button-hover shadow-xs";
+                  "border border-transparent bg-brand-button text-brand-button-text hover:bg-brand-button-hover shadow-xs";
               } else if (action.variant === "danger") {
                 buttonStyle =
                   "border border-danger-border bg-danger-bg text-danger-text hover:bg-danger-bg/80";

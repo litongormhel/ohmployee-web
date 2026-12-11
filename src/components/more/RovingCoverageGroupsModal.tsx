@@ -83,7 +83,7 @@ export function RovingCoverageGroupsModal({
               <button
                 type="button"
                 onClick={() => setIsCreateOpen(true)}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-button px-3 text-xs font-semibold text-white shadow-2xs hover:bg-brand-button-hover transition cursor-pointer shrink-0"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-button px-3 text-xs font-semibold text-brand-button-text shadow-2xs hover:bg-brand-button-hover transition cursor-pointer shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Create Group</span>

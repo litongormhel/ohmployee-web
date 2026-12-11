@@ -97,7 +97,7 @@ export function PlantillaFilterToolbar({
               <span
                 className={`ml-1 shrink-0 rounded-full px-1.5 py-0.2 font-sans tabular-nums text-[11px] font-semibold shadow-2xs transition-colors ${
                   statusTab === "active"
-                    ? "bg-brand-button text-white"
+                    ? "bg-brand-button text-brand-button-text"
                     : "bg-surface-muted text-text-secondary border border-border-default"
                 }`}
               >
@@ -122,7 +122,7 @@ export function PlantillaFilterToolbar({
               <span
                 className={`ml-1 shrink-0 rounded-full px-1.5 py-0.2 font-sans tabular-nums text-[11px] font-semibold shadow-2xs transition-colors ${
                   statusTab === "on_leave"
-                    ? "bg-brand-button text-white"
+                    ? "bg-brand-button text-brand-button-text"
                     : "bg-surface-muted text-text-secondary border border-border-default"
                 }`}
               >
@@ -147,7 +147,7 @@ export function PlantillaFilterToolbar({
               <span
                 className={`ml-1 shrink-0 rounded-full px-1.5 py-0.2 font-sans tabular-nums text-[11px] font-semibold shadow-2xs transition-colors ${
                   statusTab === "vacancy"
-                    ? "bg-brand-button text-white"
+                    ? "bg-brand-button text-brand-button-text"
                     : "bg-surface-muted text-text-secondary border border-border-default"
                 }`}
               >
@@ -172,7 +172,7 @@ export function PlantillaFilterToolbar({
               <span
                 className={`ml-1 shrink-0 rounded-full px-1.5 py-0.2 font-sans tabular-nums text-[11px] font-semibold shadow-2xs transition-colors ${
                   statusTab === "pipeline"
-                    ? "bg-brand-button text-white"
+                    ? "bg-brand-button text-brand-button-text"
                     : "bg-surface-muted text-text-secondary border border-border-default"
                 }`}
               >
@@ -197,7 +197,7 @@ export function PlantillaFilterToolbar({
               <span
                 className={`ml-1 shrink-0 rounded-full px-1.5 py-0.2 font-sans tabular-nums text-[11px] font-semibold shadow-2xs transition-colors ${
                   statusTab === "floating"
-                    ? "bg-brand-button text-white"
+                    ? "bg-brand-button text-brand-button-text"
                     : "bg-surface-muted text-text-secondary border border-border-default"
                 }`}
               >
@@ -222,7 +222,7 @@ export function PlantillaFilterToolbar({
               <span
                 className={`ml-1 shrink-0 rounded-full px-1.5 py-0.2 font-sans tabular-nums text-[11px] font-semibold shadow-2xs transition-colors ${
                   statusTab === "deactivation"
-                    ? "bg-brand-button text-white"
+                    ? "bg-brand-button text-brand-button-text"
                     : "bg-surface-muted text-text-secondary border border-border-default"
                 }`}
               >
@@ -247,7 +247,7 @@ export function PlantillaFilterToolbar({
               <span
                 className={`ml-1 shrink-0 rounded-full px-1.5 py-0.2 font-sans tabular-nums text-[11px] font-semibold shadow-2xs transition-colors ${
                   statusTab === "inactive"
-                    ? "bg-brand-button text-white"
+                    ? "bg-brand-button text-brand-button-text"
                     : "bg-surface-muted text-text-secondary border border-border-default"
                 }`}
               >

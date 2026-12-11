@@ -256,7 +256,7 @@ export function TransferAccountGroupModal({
             type="button"
             onClick={handleConfirm}
             disabled={!selectedGroupId || isSubmitting || isSimulating}
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-primary/90 disabled:opacity-50 transition cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-primary px-4 py-2 text-sm font-semibold text-brand-button-text shadow-sm hover:bg-brand-primary/90 disabled:opacity-50 transition cursor-pointer"
           >
             {isSubmitting ? (
               <>

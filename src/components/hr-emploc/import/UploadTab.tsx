@@ -503,7 +503,7 @@ export function UploadTab({ onSuccess }: UploadTabProps) {
             </p>
 
             <button
-              className="inline-flex items-center gap-2 rounded-lg bg-brand-button px-5 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-brand-primary-hover transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-button px-5 py-2.5 text-xs font-semibold text-brand-button-text shadow-xs hover:bg-brand-primary-hover transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               disabled={!canSubmit}
               onClick={handleSubmit}
               type="button"

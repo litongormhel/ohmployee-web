@@ -253,7 +253,7 @@ export function GhostDetectionCenterModal({
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                 activeTab === "open"
-                  ? "bg-brand-primary text-white shadow-2xs"
+                  ? "bg-brand-primary text-brand-button-text shadow-2xs"
                   : "text-text-secondary hover:text-text-primary hover:bg-surface-hover"
               }`}
             >
@@ -533,7 +533,7 @@ export function GhostDetectionCenterModal({
                 type="button"
                 onClick={handleExecuteAction}
                 disabled={isSubmittingAction}
-                className="rounded-xl bg-brand-primary text-white px-5 py-2 text-xs font-semibold shadow-xs hover:bg-brand-primary/90 transition cursor-pointer disabled:opacity-50 inline-flex items-center gap-2"
+                className="rounded-xl bg-brand-primary text-brand-button-text px-5 py-2 text-xs font-semibold shadow-xs hover:bg-brand-primary/90 transition cursor-pointer disabled:opacity-50 inline-flex items-center gap-2"
               >
                 {isSubmittingAction && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {canMutateStatus ? "Save Triage Action" : "Submit Verification Note"}

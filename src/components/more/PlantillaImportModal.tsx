@@ -1179,10 +1179,10 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                         !validationResult ||
                         validationResult.blockedRows > 0
                       }
-                      className={`inline-flex items-center gap-2 rounded-xl text-white font-semibold text-sm px-5 py-2.5 transition shadow-xs cursor-pointer ${
+                      className={`inline-flex items-center gap-2 rounded-xl font-semibold text-sm px-5 py-2.5 transition shadow-xs cursor-pointer ${
                         validationResult && validationResult.blockedRows > 0
                           ? "bg-surface-muted text-text-muted cursor-not-allowed opacity-50"
-                          : "bg-brand-button hover:bg-brand-button-hover disabled:opacity-50"
+                          : "bg-brand-button text-brand-button-text hover:bg-brand-button-hover disabled:opacity-50"
                       }`}
                       title={
                         validationResult && validationResult.blockedRows > 0
@@ -1361,7 +1361,7 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                                     className={`h-9 px-3 rounded-lg text-sm font-semibold transition ${
                                       !isApprovable
                                         ? "bg-surface-muted text-text-muted cursor-not-allowed opacity-50"
-                                        : "bg-brand-button text-white hover:bg-brand-button-hover disabled:opacity-50 cursor-pointer"
+                                        : "bg-brand-button text-brand-button-text hover:bg-brand-button-hover disabled:opacity-50 cursor-pointer"
                                     }`}
                                   >
                                     Approve & Apply

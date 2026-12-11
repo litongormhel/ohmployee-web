@@ -512,7 +512,7 @@ export function VacancyImportModal({ isOpen = true, onClose }: VacancyImportModa
                       type="button"
                       onClick={handleSubmit}
                       disabled={isSubmitting || !selectedGroupId || !selectedAccountId}
-                      className="inline-flex items-center gap-2 rounded-xl bg-brand-button hover:bg-brand-button-hover text-white font-semibold text-sm px-5 py-2.5 transition shadow-xs disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-2 rounded-xl bg-brand-button hover:bg-brand-button-hover text-brand-button-text font-semibold text-sm px-5 py-2.5 transition shadow-xs disabled:opacity-50 cursor-pointer"
                     >
                       {isSubmitting ? (
                         <>
@@ -600,7 +600,7 @@ export function VacancyImportModal({ isOpen = true, onClose }: VacancyImportModa
                               type="button"
                               onClick={() => handleApproveBatch(batch.id)}
                               disabled={isActionPending}
-                              className="h-9 px-3 rounded-lg bg-brand-button hover:bg-brand-button-hover text-white text-sm font-semibold transition disabled:opacity-50"
+                              className="h-9 px-3 rounded-lg bg-brand-button hover:bg-brand-button-hover text-brand-button-text text-sm font-semibold transition disabled:opacity-50"
                             >
                               Approve & Migrate
                             </button>

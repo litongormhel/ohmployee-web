@@ -15,7 +15,7 @@ export function EmptyTabState({
       <div className="relative mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 border border-brand-100 shadow-xs dark:bg-brand-950/40 dark:border-brand-900">
         <Users className="h-8 w-8 text-brand-600 dark:text-brand-400" />
         {hasActiveFilters && (
-          <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand-button text-xs font-bold text-white shadow-xs">
+          <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand-button text-xs font-bold text-brand-button-text shadow-xs">
             !
           </span>
         )}

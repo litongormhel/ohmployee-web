@@ -468,7 +468,7 @@ export function DataArchivalCenterModal({
                         className={`w-full py-2 px-3 rounded-lg text-sm font-bold transition-colors ${
                           action.actionType === "qa_reset"
                             ? "bg-danger-button text-white hover:bg-danger-button-hover"
-                            : "bg-brand-button text-white hover:bg-brand-button-hover"
+                            : "bg-brand-button text-brand-button-text hover:bg-brand-button-hover"
                         }`}
                       >
                         Launch Archive Wizard

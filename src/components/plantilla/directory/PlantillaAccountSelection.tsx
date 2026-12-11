@@ -146,7 +146,7 @@ export function PlantillaAccountSelection({
           <button
             type="button"
             onClick={onAddAccountClick}
-            className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand-button px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-button-hover transition cursor-pointer"
+            className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand-button px-3.5 py-2 text-xs font-semibold text-brand-button-text shadow-xs hover:bg-brand-button-hover transition cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5 shrink-0" />
             <span>Add Account</span>

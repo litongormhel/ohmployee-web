@@ -200,7 +200,7 @@ export function ReviewBatchesTab({
                       Reject
                     </button>
                     <button
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-brand-button px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-primary-hover transition disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-brand-button px-4 py-2 text-xs font-semibold text-brand-button-text shadow-xs hover:bg-brand-primary-hover transition disabled:opacity-50 cursor-pointer"
                       disabled={
                         approveMutation.isPending ||
                         rejectMutation.isPending ||

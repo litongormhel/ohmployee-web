@@ -424,7 +424,7 @@ export function AccountPositionManagerModal({
                 <button
                   type="submit"
                   disabled={positionInput.trim().length < 2 || manageMutation.isPending}
-                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-brand-button hover:bg-brand-button-hover disabled:opacity-50 text-white text-xs font-semibold shadow-2xs transition cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-brand-button hover:bg-brand-button-hover disabled:opacity-50 text-brand-button-text text-xs font-semibold shadow-2xs transition cursor-pointer shrink-0"
                 >
                   {manageMutation.isPending ? (
                     <>

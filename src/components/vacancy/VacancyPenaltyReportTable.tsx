@@ -224,7 +224,7 @@ export function VacancyPenaltyReportTable({
             <button
               type="button"
               onClick={() => setRatesModalOpen(true)}
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-brand-button px-3 text-xs font-semibold text-white transition hover:bg-brand-button-hover dark:text-zinc-950"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-brand-button px-3 text-xs font-semibold text-brand-button-text transition hover:bg-brand-button-hover"
             >
               <Settings2 className="h-3.5 w-3.5" />
               <span>Manage Penalty Rates</span>

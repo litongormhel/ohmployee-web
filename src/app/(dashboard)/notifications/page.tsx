@@ -614,7 +614,7 @@ function NotificationsPageContent() {
                   <span
                     className={`ml-1.5 shrink-0 rounded-full px-1.5 py-0.5 font-sans tabular-nums text-xs font-semibold shadow-2xs transition-colors ${
                       isActive
-                        ? "bg-brand-button text-white"
+                        ? "bg-brand-button text-brand-button-text"
                         : tab.key === "unread" && tab.count > 0
                         ? "border border-border-default bg-surface-subtle text-text-primary"
                         : "border border-border-default bg-surface-subtle text-text-secondary"

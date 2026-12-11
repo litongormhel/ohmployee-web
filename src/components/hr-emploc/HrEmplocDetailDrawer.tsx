@@ -433,7 +433,7 @@ export function HrEmplocDetailDrawer({
                   <button
                     type="button"
                     onClick={() => onUploadDocs(asListItem(detail))}
-                    className="inline-flex items-center gap-1 rounded bg-brand-button hover:bg-brand-button-hover px-2.5 py-1 text-xs font-semibold text-white shadow-2xs transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded bg-brand-button hover:bg-brand-button-hover px-2.5 py-1 text-xs font-semibold text-brand-button-text shadow-2xs transition-colors cursor-pointer"
                     title="Upload Requirements"
                   >
                     <Upload className="h-3.5 w-3.5" />
@@ -729,7 +729,7 @@ export function HrEmplocDetailDrawer({
                       <button
                         type="button"
                         onClick={() => onUploadDocs(asListItem(detail))}
-                        className="inline-flex items-center gap-1 rounded bg-brand-button hover:bg-brand-button-hover px-2.5 py-1 text-xs font-semibold text-white shadow-2xs transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded bg-brand-button hover:bg-brand-button-hover px-2.5 py-1 text-xs font-semibold text-brand-button-text shadow-2xs transition-colors cursor-pointer"
                         title="Upload Documents"
                       >
                         <Upload className="h-3.5 w-3.5" />
@@ -1002,7 +1002,7 @@ export function HrEmplocDetailDrawer({
                     type="button"
                     onClick={handleConfirmDeletionRequest}
                     disabled={requestDeletionMutation.isPending}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-danger-text text-white text-xs font-semibold hover:opacity-90 transition cursor-pointer disabled:opacity-50 shadow-2xs"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-danger-button text-white text-xs font-semibold hover:bg-danger-button-hover transition cursor-pointer disabled:opacity-50 shadow-2xs"
                   >
                     {requestDeletionMutation.isPending && (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
