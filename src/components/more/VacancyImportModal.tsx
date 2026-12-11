@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Modal } from "@/components/shared/Modal";
+import { TablePagination } from "@/components/shared/TablePagination";
 import { BatchImportPageShell } from "@/components/more/BatchImportPageShell";
 import { useCurrentUser } from "@/lib/auth";
 import {
@@ -277,6 +278,14 @@ export function VacancyImportModal({ isOpen = true, onClose }: VacancyImportModa
 
   const pendingBatches = batches.filter((b) => b.status === "pending_approval" || b.status === "draft_uploaded");
   const historyBatches = batches.filter((b) => b.status !== "pending_approval" && b.status !== "draft_uploaded");
+  const [historyPage, setHistoryPage] = useState(1);
+  const HISTORY_PAGE_SIZE = 15;
+  const totalHistoryPages = Math.max(1, Math.ceil(historyBatches.length / HISTORY_PAGE_SIZE));
+  const safeHistoryPage = Math.min(historyPage, totalHistoryPages);
+  const paginatedHistoryBatches = useMemo(() => {
+    const startIndex = (safeHistoryPage - 1) * HISTORY_PAGE_SIZE;
+    return historyBatches.slice(startIndex, startIndex + HISTORY_PAGE_SIZE);
+  }, [historyBatches, safeHistoryPage]);
   if (!isOpen) return null;
 
   return (
@@ -695,7 +704,7 @@ export function VacancyImportModal({ isOpen = true, onClose }: VacancyImportModa
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--border-subtle)]">
-                      {historyBatches.map((b) => {
+                      {paginatedHistoryBatches.map((b) => {
                         const isSelected = historySelectedBatch?.id === b.id;
                         const isApproved = b.status.toLowerCase().includes("approved");
 
@@ -768,6 +777,12 @@ export function VacancyImportModal({ isOpen = true, onClose }: VacancyImportModa
                       })}
                     </tbody>
                   </table>
+                  <TablePagination
+                    page={safeHistoryPage}
+                    pageSize={HISTORY_PAGE_SIZE}
+                    totalCount={historyBatches.length}
+                    onPageChange={setHistoryPage}
+                  />
                 </div>
               )}
 

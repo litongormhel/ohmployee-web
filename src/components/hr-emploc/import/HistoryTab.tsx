@@ -15,6 +15,7 @@ import {
 } from "@/lib/queries/hr_emploc_import";
 import { BatchDetailsModal } from "./BatchDetailsModal";
 import { RollbackBatchModal } from "./RollbackBatchModal";
+import { TablePagination } from "@/components/shared/TablePagination";
 
 interface HistoryTabProps {
   canAct: boolean;
@@ -28,6 +29,8 @@ export function HistoryTab({ canAct }: HistoryTabProps) {
   const [rollingBackBatch, setRollingBackBatch] =
     useState<HrEmplocImportBatch | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [historyPage, setHistoryPage] = useState(1);
+  const HISTORY_PAGE_SIZE = 15;
 
   const { data: batches = [], isLoading, refetch, isFetching } = useImportBatches();
   const rollbackMutation = useRollbackImportBatch();
@@ -48,6 +51,13 @@ export function HistoryTab({ canAct }: HistoryTabProps) {
         (b.rejectedByName && b.rejectedByName.toLowerCase().includes(q)),
     );
   }, [historyBatches, search]);
+
+  const totalHistoryPages = Math.max(1, Math.ceil(filteredBatches.length / HISTORY_PAGE_SIZE));
+  const safeHistoryPage = Math.min(historyPage, totalHistoryPages);
+  const paginatedBatches = useMemo(() => {
+    const startIndex = (safeHistoryPage - 1) * HISTORY_PAGE_SIZE;
+    return filteredBatches.slice(startIndex, startIndex + HISTORY_PAGE_SIZE);
+  }, [filteredBatches, safeHistoryPage]);
 
   return (
     <div className="space-y-4 text-xs">
@@ -123,7 +133,7 @@ export function HistoryTab({ canAct }: HistoryTabProps) {
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
-              {filteredBatches.map((batch) => {
+              {paginatedBatches.map((batch) => {
                 const isApproved = batch.status === "approved";
                 const isRejected = batch.status === "rejected";
                 const isRolledBack = batch.status === "rolled_back";
@@ -216,6 +226,12 @@ export function HistoryTab({ canAct }: HistoryTabProps) {
               })}
             </tbody>
           </table>
+          <TablePagination
+            page={safeHistoryPage}
+            pageSize={HISTORY_PAGE_SIZE}
+            totalCount={filteredBatches.length}
+            onPageChange={setHistoryPage}
+          />
         </div>
       )}
 
