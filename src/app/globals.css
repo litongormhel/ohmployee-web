@@ -805,7 +805,11 @@
   }
   to {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    /* End with `none` (identity), not `scale(1)`/`translateY(0)`. A persisted
+       non-none transform on a modal card would become the containing block for
+       any nested `fixed` modal, trapping it (and clipping its footer) inside
+       the parent card. */
+    transform: none;
   }
 }
 

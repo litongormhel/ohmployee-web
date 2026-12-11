@@ -609,6 +609,12 @@ Standardized all job positions across vacancies, applicants, and requisitions ([
 
 ---
 
+## Nested Sub-Modal Containment Fix — Edit Applicant Details (`ohm#fix-edit-applicant-modal-nested-fixed`)
+
+The `EditApplicantModal` opened from `VacancyDetailDrawer` no longer loses its `Cancel` / `Review & Save` footer. Root cause: the parent drawer `Modal` retained a non-`none` `transform` because `@keyframes modalIn` ended at `transform: scale(1) translateY(0)` with `forwards`, making the drawer card the containing block for the nested `position: fixed` edit modal and clipping it inside the drawer. The keyframe now ends at `transform: none`, so nested modals render full-viewport fixed app-wide. Sibling sub-modals (`AdvancePipelineModal`, `MarkHiredModal`, `FailBackoutModal`, `EditHiredDateModal`, `AddApplicantModal`) benefit from the same fix.
+
+---
+
 > [!NOTE]
 > **Historical Assessment & Implementation Phases Archive:**
 > Historical pre-implementation assessments and phase checklists have been archived to [`docs/state/archive/vacancy_web_state_historical.md`](archive/vacancy_web_state_historical.md) to keep this live specification token-optimized.

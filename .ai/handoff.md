@@ -1,3 +1,10 @@
+## ohm#fix-edit-applicant-modal-nested-fixed — 2026-12-11
+- **ADR basis:** ADR-Core (`261025df`), ADR-Vacancy (`261025df`). Mirrors FRESH. UI-only slice (zero DB/RPC/migration changes).
+- **Bug:** Edit Applicant Details modal lost its `Cancel` / `Review & Save` footer when opened from `VacancyDetailDrawer` (the only entry point — `VacancyTable.onEditApplicant` is declared but unused). The modal opened "naka-fixed" and its action buttons were unreachable.
+- **Root cause:** `@keyframes modalIn` ended at `transform: scale(1) translateY(0)` under `animation-fill-mode: forwards`, leaving a non-`none` transform on the parent drawer `Modal` card. A transformed ancestor becomes the containing block for `position: fixed` descendants, so the nested `fixed inset-0` edit modal was trapped inside the drawer card and clipped by its `overflow-hidden` (cutting off the footer). Confirmed the edit modal is only rendered as a child of the drawer `Modal`.
+- **Fix:** Changed `@keyframes modalIn` `to { transform: none; }` in `src/app/globals.css` (visually identical final state), so no residual transform is persisted and nested `fixed` modals render relative to the viewport app-wide.
+- **Verification:** `check:adr` FRESH, `npx tsc --noEmit` 0 errors, `npm run lint` 0 errors (26 pre-existing warnings elsewhere), Web Staging deployed (`npm run deploy:staging`).
+
 ## ohm#web-vacancy-skeleton-loading-standard — 2026-12-11
 - **ADR basis:** ADR-Vacancy (`261025df`) — presentation-only loading states; no capacity/tab/RPC semantics touched. Mirrors FRESH. UI-only slice (zero DB/RPC/migration changes).
 - **Scope:**
