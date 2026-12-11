@@ -92,6 +92,8 @@ Recommended columns:
 
 The table supports loading, empty, retryable error, blocked/read-denied, selected-row, and paginated states. Empty states are real no-record states, not mocked data.
 
+- **Loading State (Skeleton)**: While the list query is fetching, the table renders the shared `TablePageSkeleton` (from `src/components/shared/PageSkeleton.tsx`) with `showToolbar={false}` (the real `VacancyFilterToolbar` already sits above it), using row count capped at 10 to avoid layout shift. No spinner-only state.
+
 ### Detail Modal UX Structure (Multi-Tab Modal & Comprehensive Activity History)
 
 The Vacancy Detail Modal (`VacancyDetailDrawer.tsx`, rendered via centered `Modal` with `maxWidthClass="max-w-3xl"`) is a desktop-first, admin-oriented command center surface. When a vacancy is selected from the dense table, the modal opens with an always-visible top summary and 4 segmented navigation tabs (`SegmentedTabs`):

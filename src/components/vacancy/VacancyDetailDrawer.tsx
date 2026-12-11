@@ -1828,10 +1828,32 @@ export function VacancyDetailDrawer({
 // Sub-components for states
 function LoadingSkeleton() {
   return (
-    <div className="space-y-4 animate-pulse">
-      <div className="h-16 rounded-lg bg-surface-muted" />
-      <div className="h-10 rounded-md bg-surface-muted" />
-      <div className="h-44 rounded-lg bg-surface-muted" />
+    <div className="space-y-3.5 animate-pulse" aria-label="Loading vacancy details">
+      {/* KPI strip */}
+      <div className="rounded-lg border border-border-subtle bg-surface-base p-3 shadow-2xs">
+        <div className="grid grid-cols-4 gap-2 divide-x divide-border-subtle">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="flex flex-col items-center gap-1.5 px-1">
+              <div className="h-2.5 w-12 rounded bg-surface-muted" />
+              <div className="h-4 w-9 rounded bg-surface-muted" />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Segmented tab bar */}
+      <div className="grid grid-cols-4 gap-1.5 rounded-lg border border-border-subtle bg-surface-base p-1 shadow-2xs">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="h-8 rounded-md bg-surface-muted" />
+        ))}
+      </div>
+
+      {/* Tab content card */}
+      <div className="space-y-2.5 rounded-lg border border-border-subtle bg-surface-base p-3.5 shadow-2xs">
+        <div className="h-5 w-40 rounded bg-surface-muted" />
+        <div className="h-16 rounded-md bg-surface-muted" />
+        <div className="h-16 rounded-md bg-surface-muted" />
+      </div>
     </div>
   );
 }

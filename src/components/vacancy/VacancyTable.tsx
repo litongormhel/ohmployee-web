@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { StatusBadge, type BadgeVariant } from "@/components/ui/StatusBadge";
 import { TablePagination } from "@/components/shared/TablePagination";
+import { TablePageSkeleton } from "@/components/shared/PageSkeleton";
 import {
   formatGroupName,
   type VacancyDataErrorKind,
@@ -270,7 +271,6 @@ function formatDropoutDate(value: string | null | undefined): string {
 
 export function VacancyTable({
   status,
-  statusDescription = status,
   rows,
   selectedId,
   totalCount,
@@ -297,6 +297,10 @@ export function VacancyTable({
   const errorCopy = getErrorCopy(errorKind);
   const activeColumns = getTableColumns(status, canSeeClosureActions);
 
+  if (isLoading) {
+    return <TablePageSkeleton rows={Math.min(pageSize || 8, 10)} showToolbar={false} />;
+  }
+
   return (
     <section className="flex min-h-[520px] flex-col rounded-md border border-table-rule-section bg-table-row">
       <div className="min-h-0 flex-1 overflow-auto">
@@ -315,24 +319,7 @@ export function VacancyTable({
             </tr>
           </thead>
           <tbody>
-            {isLoading ? (
-              <tr>
-                <td className="px-3 py-12 text-center" colSpan={activeColumns.length}>
-                  <div className="mx-auto flex max-w-md flex-col items-center gap-2">
-                    <RefreshCw
-                      className="h-5 w-5 animate-spin text-brand-500"
-                      aria-hidden="true"
-                    />
-                    <div className="text-sm font-medium text-table-text-sub">
-                      Loading vacancies
-                    </div>
-                    <div className="text-sm text-table-text-muted">
-                      Fetching {statusDescription.toLowerCase()} requisitions...
-                    </div>
-                  </div>
-                </td>
-              </tr>
-            ) : errorKind ? (
+            {errorKind ? (
               <tr>
                 <td className="px-3 py-12 text-center" colSpan={activeColumns.length}>
                   <div className="mx-auto flex max-w-md flex-col items-center gap-2">

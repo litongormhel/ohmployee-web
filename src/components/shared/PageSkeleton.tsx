@@ -1,13 +1,21 @@
-export function TablePageSkeleton({ rows = 6 }: { rows?: number }) {
+export function TablePageSkeleton({
+  rows = 6,
+  showToolbar = true,
+}: {
+  rows?: number;
+  showToolbar?: boolean;
+}) {
   return (
     <div className="space-y-4 animate-pulse" aria-label="Loading data">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="h-9 w-64 rounded-lg bg-[var(--surface-hover)]" />
-        <div className="flex gap-2">
-          <div className="h-9 w-28 rounded-lg bg-[var(--surface-hover)]" />
-          <div className="h-9 w-28 rounded-lg bg-[var(--surface-hover)]" />
+      {showToolbar && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="h-9 w-64 rounded-lg bg-[var(--surface-hover)]" />
+          <div className="flex gap-2">
+            <div className="h-9 w-28 rounded-lg bg-[var(--surface-hover)]" />
+            <div className="h-9 w-28 rounded-lg bg-[var(--surface-hover)]" />
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
         <div className="border-b border-[var(--border)] px-4 py-3 flex gap-4">

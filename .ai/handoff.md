@@ -1,3 +1,11 @@
+## ohm#web-vacancy-skeleton-loading-standard — 2026-12-11
+- **ADR basis:** ADR-Vacancy (`261025df`) — presentation-only loading states; no capacity/tab/RPC semantics touched. Mirrors FRESH. UI-only slice (zero DB/RPC/migration changes).
+- **Scope:**
+  - `src/components/shared/PageSkeleton.tsx`: `TablePageSkeleton` gained an optional `showToolbar` prop (default `true`; Plantilla behavior unchanged) so consumers that already render a real filter toolbar can suppress the duplicate skeleton toolbar.
+  - `src/components/vacancy/VacancyTable.tsx`: Replaced the spinner loading row with an early-return `<TablePageSkeleton rows={Math.min(pageSize || 8, 10)} showToolbar={false} />`; removed the now-unused `statusDescription` destructuring and the spinner markup.
+  - `src/components/vacancy/VacancyDetailDrawer.tsx`: Rebuilt `LoadingSkeleton` to mirror the real panel — 4-column KPI strip, 4-segment tab bar, and content card (semantic tokens `surface-base`, `surface-muted`, `border-subtle`) instead of 3 generic blocks.
+- **Verification:** `check:adr` FRESH, `npx tsc --noEmit` 0 errors, `npx eslint` on all 3 modified files 0 errors / 0 warnings, full `npm run lint` 0 errors (26 pre-existing warnings elsewhere), Web Staging deployed (`npm run deploy:staging` -> `git push origin main:staging`).
+
 ## ohm#db-cron-temp-overrides-and-roving-esa-repair — 2026-12-11
 - **ADR basis:** ADR-Core Rule 7 (#9) (`261025df`), ADR-Plantilla (`b0fe0453`). Mirrors FRESH.
 - **Scope (Slice 7 of `docs/audit/visual-dirty-data-audit-2026-12-11.md` — D9 4f + D8 + D10 V1):**
