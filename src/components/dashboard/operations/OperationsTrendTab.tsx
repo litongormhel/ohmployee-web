@@ -106,21 +106,21 @@ export function OperationsTrendTab({
               y1="64"
               x2="564"
               y2="64"
-              stroke="#F59E0B"
+              stroke="var(--pct-warn-bar)"
               strokeOpacity="0.35"
               strokeDasharray="4 4"
             />
             <text x="6" y="30" fontSize="10" fill="currentColor" opacity="0.55">
               100%
             </text>
-            <text x="8" y="68" fontSize="10" fill="#D97706" opacity="0.85">
+            <text x="8" y="68" fontSize="10" fill="var(--pct-warn-text)" opacity="0.85">
               95%
             </text>
 
             {/* Line */}
             <polyline
               fill="none"
-              stroke="#0EA5E9"
+              stroke="var(--brand-primary)"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -130,7 +130,7 @@ export function OperationsTrendTab({
             {/* Data points & date labels */}
             {svgPoints.map((pt) => (
               <g key={pt.label}>
-                <circle cx={pt.x} cy={pt.y} r="4" fill="#0EA5E9" stroke="#ffffff" strokeWidth="1.5" />
+                <circle cx={pt.x} cy={pt.y} r="4" fill="var(--brand-primary)" stroke="var(--surface-base)" strokeWidth="1.5" />
                 <text
                   x={pt.x}
                   y={pt.y - 10}

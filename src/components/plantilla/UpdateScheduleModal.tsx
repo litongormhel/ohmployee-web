@@ -49,16 +49,64 @@ const DAY_SHORT_NAMES: Record<DayCode, string> = {
   SUN: "Sun",
 };
 
-// Exact COL palette from interactive HTML mockup
+// Dark-aware 8-store categorical palette (static Tailwind utilities)
 export const STORE_COLORS = [
-  { solid: "#1d4ed8", tint: "#e6edff", ink: "#12338f" }, // Store 1: Blue
-  { solid: "#a14d00", tint: "#fff0d9", ink: "#6b3300" }, // Store 2: Amber
-  { solid: "#0b6b5f", tint: "#dcf5f0", ink: "#08493f" }, // Store 3: Teal
-  { solid: "#7a22b8", tint: "#f2e6fb", ink: "#521579" }, // Store 4: Purple
-  { solid: "#c026d3", tint: "#fae8ff", ink: "#701a75" }, // Store 5: Fuchsia
-  { solid: "#0284c7", tint: "#e0f2fe", ink: "#0369a1" }, // Store 6: Sky
-  { solid: "#ea580c", tint: "#ffedd5", ink: "#9a3412" }, // Store 7: Orange
-  { solid: "#4b5563", tint: "#f3f4f6", ink: "#1f2937" }, // Store 8: Slate
+  {
+    solidBg: "bg-blue-700 dark:bg-blue-500",
+    border: "border-blue-700 dark:border-blue-500",
+    vcodeBorder: "border-blue-700/40 dark:border-blue-400/40",
+    tintBg: "bg-blue-50 dark:bg-blue-950/40",
+    inkText: "text-blue-900 dark:text-blue-200",
+  },
+  {
+    solidBg: "bg-amber-700 dark:bg-amber-500",
+    border: "border-amber-700 dark:border-amber-500",
+    vcodeBorder: "border-amber-700/40 dark:border-amber-400/40",
+    tintBg: "bg-amber-50 dark:bg-amber-950/40",
+    inkText: "text-amber-900 dark:text-amber-200",
+  },
+  {
+    solidBg: "bg-teal-700 dark:bg-teal-500",
+    border: "border-teal-700 dark:border-teal-500",
+    vcodeBorder: "border-teal-700/40 dark:border-teal-400/40",
+    tintBg: "bg-teal-50 dark:bg-teal-950/40",
+    inkText: "text-teal-900 dark:text-teal-200",
+  },
+  {
+    solidBg: "bg-purple-700 dark:bg-purple-500",
+    border: "border-purple-700 dark:border-purple-500",
+    vcodeBorder: "border-purple-700/40 dark:border-purple-400/40",
+    tintBg: "bg-purple-50 dark:bg-purple-950/40",
+    inkText: "text-purple-900 dark:text-purple-200",
+  },
+  {
+    solidBg: "bg-fuchsia-700 dark:bg-fuchsia-500",
+    border: "border-fuchsia-700 dark:border-fuchsia-500",
+    vcodeBorder: "border-fuchsia-700/40 dark:border-fuchsia-400/40",
+    tintBg: "bg-fuchsia-50 dark:bg-fuchsia-950/40",
+    inkText: "text-fuchsia-900 dark:text-fuchsia-200",
+  },
+  {
+    solidBg: "bg-sky-700 dark:bg-sky-500",
+    border: "border-sky-700 dark:border-sky-500",
+    vcodeBorder: "border-sky-700/40 dark:border-sky-400/40",
+    tintBg: "bg-sky-50 dark:bg-sky-950/40",
+    inkText: "text-sky-900 dark:text-sky-200",
+  },
+  {
+    solidBg: "bg-orange-700 dark:bg-orange-500",
+    border: "border-orange-700 dark:border-orange-500",
+    vcodeBorder: "border-orange-700/40 dark:border-orange-400/40",
+    tintBg: "bg-orange-50 dark:bg-orange-950/40",
+    inkText: "text-orange-900 dark:text-orange-200",
+  },
+  {
+    solidBg: "bg-zinc-600 dark:bg-zinc-500",
+    border: "border-zinc-600 dark:border-zinc-500",
+    vcodeBorder: "border-zinc-600/40 dark:border-zinc-400/40",
+    tintBg: "bg-zinc-100 dark:bg-zinc-800/60",
+    inkText: "text-zinc-900 dark:text-zinc-200",
+  },
 ];
 
 export function getStoreColor(index: number) {
@@ -444,14 +492,12 @@ export function UpdateScheduleModal({
       ? `${unassignedGapsCount} day${unassignedGapsCount > 1 ? "s" : ""} without a store · ${fmtH(totalWeeklyHours)}/week`
       : `Ready to save · ${fmtH(totalWeeklyHours)}/week`;
 
-  const statusColor =
+  const statusTone =
     timeErrorsCount > 0 || !hasRestDay
-      ? "#a3141f"
-      : overlappingDays.length > 0
-      ? "#b45309"
-      : unassignedGapsCount > 0
-      ? "#8a4300"
-      : "#0b6b3a";
+      ? { text: "text-danger-text", dot: "bg-pct-bad-bar" }
+      : overlappingDays.length > 0 || unassignedGapsCount > 0
+      ? { text: "text-pct-warn-text", dot: "bg-pct-warn-bar" }
+      : { text: "text-status-success-text", dot: "bg-pct-good-bar" };
 
   const canSave = timeErrorsCount === 0 && isHcValid && hasRestDay && !isSubmitting;
 
@@ -562,10 +608,10 @@ export function UpdateScheduleModal({
         )}
 
         {/* REST DAY SELECTOR */}
-        <div className="bg-[#f8f9fb] dark:bg-slate-900/60 p-3.5 rounded-xl border border-[#dfe2e8] dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-surface-subtle p-3.5 rounded-xl border border-border-default flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#1b1f28] dark:text-slate-200 mr-2">
-              <Calendar className="w-4 h-4 text-[#1d4ed8]" />
+            <div className="flex items-center gap-1.5 text-xs font-bold text-text-primary mr-2">
+              <Calendar className="w-4 h-4 text-brand-primary" />
               <span>Rest Day:</span>
             </div>
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -578,8 +624,8 @@ export function UpdateScheduleModal({
                     onClick={() => handleToggleRestDay(day)}
                     className={`px-3 py-1.5 text-xs font-bold rounded-lg transition cursor-pointer select-none ${
                       isSelected
-                        ? "bg-[#1d4ed8] text-white shadow-xs"
-                        : "bg-white dark:bg-slate-800 text-[#3a4150] dark:text-slate-300 border border-[#cfd4dc] dark:border-slate-700 hover:bg-[#f1f2f5] dark:hover:bg-slate-700"
+                        ? "bg-brand-button text-brand-button-text hover:bg-brand-button-hover shadow-xs"
+                        : "bg-surface-base text-text-secondary border border-border-default hover:bg-surface-hover"
                     }`}
                   >
                     {day}
@@ -588,7 +634,7 @@ export function UpdateScheduleModal({
               })}
             </div>
           </div>
-          <div className="text-xs font-semibold text-[#5a6272] dark:text-slate-400 shrink-0">
+          <div className="text-xs font-semibold text-text-muted shrink-0">
             {selectedDayoffs.length} Rest {selectedDayoffs.length === 1 ? "Day" : "Days"}
           </div>
         </div>
@@ -596,10 +642,10 @@ export function UpdateScheduleModal({
         {/* WEEKLY COVERAGE PREVIEW */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold text-[#1b1f28] dark:text-slate-200 uppercase tracking-wide">
+            <h4 className="text-xs font-bold text-text-primary uppercase tracking-wide">
               WEEKLY COVERAGE PREVIEW
             </h4>
-            <span className="text-[11px] font-medium text-[#5a6272] dark:text-slate-400">
+            <span className="text-[11px] font-medium text-text-muted">
               Live sync
             </span>
           </div>
@@ -620,12 +666,12 @@ export function UpdateScheduleModal({
                 return (
                   <div
                     key={day}
-                    className="p-2 rounded-xl border border-[#dfe2e8] dark:border-slate-800 bg-[#f8f9fb] dark:bg-slate-900/60 flex flex-col items-center justify-center min-h-[78px] gap-1 select-none"
+                    className="p-2 rounded-xl border border-border-default bg-surface-subtle flex flex-col items-center justify-center min-h-[78px] gap-1 select-none"
                   >
-                    <span className="text-xs font-bold text-[#5a6272] dark:text-slate-400">
+                    <span className="text-xs font-bold text-text-muted">
                       {day}
                     </span>
-                    <span className="text-[10px] font-bold text-[#5a6272] dark:text-slate-400 bg-[#e6e8ed] dark:bg-slate-800 px-2 py-0.5 rounded-md">
+                    <span className="text-[10px] font-bold text-text-muted bg-surface-muted px-2 py-0.5 rounded-md">
                       Rest
                     </span>
                   </div>
@@ -636,19 +682,19 @@ export function UpdateScheduleModal({
                 return (
                   <div
                     key={day}
-                    className="p-2 rounded-xl border-2 border-amber-500 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 transition flex flex-col items-center justify-between min-h-[78px] gap-1 shadow-2xs select-none"
+                    className="p-2 rounded-xl border-2 border-amber-500 bg-pct-warn-bg text-pct-warn-text transition flex flex-col items-center justify-between min-h-[78px] gap-1 shadow-2xs select-none"
                     title={`Overlapping assignments: ${assignedStoreIndices.map((i) => allocations[i]?.storeName || `Store ${i + 1}`).join(", ")}`}
                   >
                     <div className="flex items-center gap-1">
-                      <span className="text-xs font-bold text-amber-800 dark:text-amber-300">
+                      <span className="text-xs font-bold text-pct-warn-text">
                         {day}
                       </span>
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                      <AlertTriangle className="w-3.5 h-3.5 text-pct-warn-text shrink-0" />
                     </div>
                     <span className="text-[10px] font-extrabold bg-amber-200 dark:bg-amber-800/60 px-1.5 py-0.5 rounded text-amber-900 dark:text-amber-100 whitespace-nowrap">
                       {assignedStoreIndices.length} Stores
                     </span>
-                    <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400">
+                    <span className="text-[10px] font-bold text-pct-warn-text">
                       Overlap
                     </span>
                   </div>
@@ -659,36 +705,26 @@ export function UpdateScheduleModal({
                 return (
                   <div
                     key={day}
-                    className="p-2 rounded-xl border transition flex flex-col items-center justify-between min-h-[78px] gap-1 shadow-2xs select-none"
-                    style={{
-                      backgroundColor: storeColor.tint,
-                      borderColor: storeColor.solid,
-                    }}
+                    className={`p-2 rounded-xl border transition flex flex-col items-center justify-between min-h-[78px] gap-1 shadow-2xs select-none ${storeColor.tintBg} ${storeColor.border}`}
                   >
                     <div className="flex items-center gap-1">
-                      <span
-                        className="text-xs font-bold"
-                        style={{ color: storeColor.ink }}
-                      >
+                      <span className={`text-xs font-bold ${storeColor.inkText}`}>
                         {day}
                       </span>
                       <span
-                        className="w-4 h-4 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0"
-                        style={{ backgroundColor: storeColor.solid }}
+                        className={`w-4 h-4 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0 ${storeColor.solidBg}`}
                       >
                         {ownerIdx + 1}
                       </span>
                     </div>
                     <span
-                      className="font-mono text-[11px] font-bold truncate max-w-full"
-                      style={{ color: storeColor.ink }}
+                      className={`font-mono text-[11px] font-bold truncate max-w-full ${storeColor.inkText}`}
                       title={storeAlloc.vcode || storeAlloc.storeName}
                     >
                       {storeAlloc.vcode || `Store ${ownerIdx + 1}`}
                     </span>
                     <span
-                      className="text-[10px] font-medium leading-none whitespace-nowrap"
-                      style={{ color: storeColor.ink }}
+                      className={`text-[10px] font-medium leading-none whitespace-nowrap ${storeColor.inkText}`}
                     >
                       {shiftTimeStr}
                     </span>
@@ -700,12 +736,12 @@ export function UpdateScheduleModal({
               return (
                 <div
                   key={day}
-                  className="p-2 rounded-xl border border-dashed border-[#cfd4dc] dark:border-slate-700 bg-white dark:bg-slate-900 flex flex-col items-center justify-center min-h-[78px] gap-1 select-none"
+                  className="p-2 rounded-xl border border-dashed border-border-default bg-surface-base flex flex-col items-center justify-center min-h-[78px] gap-1 select-none"
                 >
-                  <span className="text-xs font-bold text-[#8a919e]">
+                  <span className="text-xs font-bold text-text-muted">
                     {day}
                   </span>
-                  <span className="text-[10px] font-medium text-[#8a919e]">
+                  <span className="text-[10px] font-medium text-text-muted">
                     Unassigned
                   </span>
                 </div>
@@ -717,11 +753,11 @@ export function UpdateScheduleModal({
         {/* ASSIGNED STORES & SHIFT WINDOWS (ACCORDIONS) */}
         <div className="space-y-3 pt-1">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold text-[#1b1f28] dark:text-slate-200 flex items-center gap-2 uppercase tracking-wide">
-              <Building2 className="w-4 h-4 text-[#1d4ed8]" />
+            <h4 className="text-xs font-bold text-text-primary flex items-center gap-2 uppercase tracking-wide">
+              <Building2 className="w-4 h-4 text-brand-primary" />
               <span>Assigned Stores & Shift Windows</span>
             </h4>
-            <span className="text-[11px] font-medium text-[#5a6272] dark:text-slate-400">
+            <span className="text-[11px] font-medium text-text-muted">
               Click header to expand or collapse
             </span>
           </div>
@@ -751,10 +787,13 @@ export function UpdateScheduleModal({
               return (
                 <div
                   key={idx}
-                  className="rounded-[14px] border transition overflow-hidden bg-white dark:bg-slate-900 shadow-2xs"
-                  style={{
-                    borderColor: isExpanded ? color.solid : storeHasOverlap ? "#f59e0b" : "#dfe2e8",
-                  }}
+                  className={`rounded-[14px] border transition overflow-hidden bg-surface-base shadow-2xs ${
+                    isExpanded
+                      ? color.border
+                      : storeHasOverlap
+                      ? "border-amber-500"
+                      : "border-border-default"
+                  }`}
                 >
                   {/* Card Header (Accordion Toggle) */}
                   <button
@@ -763,12 +802,11 @@ export function UpdateScheduleModal({
                       dismissNotice();
                       setExpandedStoreIdx((prev) => (prev === idx ? null : idx));
                     }}
-                    className="w-full text-left p-3 flex items-center gap-3 cursor-pointer bg-white dark:bg-slate-900 hover:bg-[#f6f7f9]/60 dark:hover:bg-slate-800/40 transition"
+                    className="w-full text-left p-3 flex items-center gap-3 cursor-pointer bg-surface-base hover:bg-surface-hover transition"
                   >
                     {/* Numbered Badge Circle */}
                     <span
-                      className="w-[26px] h-[26px] rounded-full text-white text-[13px] font-bold flex items-center justify-center shrink-0 select-none shadow-xs"
-                      style={{ backgroundColor: color.solid }}
+                      className={`w-[26px] h-[26px] rounded-full text-white text-[13px] font-bold flex items-center justify-center shrink-0 select-none shadow-xs ${color.solidBg}`}
                     >
                       {idx + 1}
                     </span>
@@ -776,52 +814,47 @@ export function UpdateScheduleModal({
                     {/* Store Info Column */}
                     <div className="flex flex-col gap-0.5 flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-[#1b1f28] dark:text-slate-100 text-sm truncate">
+                        <span className="font-bold text-text-primary text-sm truncate">
                           {alloc.storeName}
                         </span>
                         {alloc.vcode && (
                           <span
-                            className="font-mono text-[11px] font-medium px-1.5 py-0.5 rounded-[5px] border shrink-0"
-                            style={{
-                              color: color.ink,
-                              borderColor: color.solid + "66",
-                              backgroundColor: color.tint,
-                            }}
+                            className={`font-mono text-[11px] font-medium px-1.5 py-0.5 rounded-[5px] border shrink-0 ${color.inkText} ${color.vcodeBorder} ${color.tintBg}`}
                           >
                             {alloc.vcode}
                           </span>
                         )}
                         {storeHasOverlap && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 shrink-0">
-                            <AlertTriangle className="w-3 h-3 text-amber-600 shrink-0" />
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-pct-warn-bg text-pct-warn-text border border-pct-warn-border shrink-0">
+                            <AlertTriangle className="w-3 h-3 shrink-0" />
                             <span>Overlapping</span>
                           </span>
                         )}
                       </div>
-                      <span className="text-[12.5px] text-[#3f4757] dark:text-slate-400">
+                      <span className="text-[12.5px] text-text-secondary">
                         {summaryText}
                       </span>
                     </div>
 
                     {/* HC text */}
-                    <span className="text-xs text-[#5a6272] dark:text-slate-400 whitespace-nowrap">
+                    <span className="text-xs text-text-muted whitespace-nowrap">
                       {hcFraction} HC · {alloc.allocationPercent}%
                     </span>
 
                     {/* Chevron */}
                     <ChevronDown
-                      className="w-4 h-4 text-[#3a4150] dark:text-slate-400 shrink-0 transition-transform duration-150"
+                      className="w-4 h-4 text-text-secondary shrink-0 transition-transform duration-150"
                       style={{ transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)" }}
                     />
                   </button>
 
                   {/* Expanded Store Body */}
                   {isExpanded && (
-                    <div className="border-t border-[#e6e8ed] dark:border-slate-800 p-3.5 space-y-3.5 bg-white dark:bg-slate-900">
+                    <div className="border-t border-border-subtle p-3.5 space-y-3.5 bg-surface-base">
                       {/* Sub-header info */}
-                      <div className="flex items-center justify-between text-xs text-[#5a6272] dark:text-slate-400 pb-1">
+                      <div className="flex items-center justify-between text-xs text-text-muted pb-1">
                         <span>Duty days and shift hours for {alloc.storeName}</span>
-                        <span className="font-semibold text-[#1b1f28] dark:text-slate-200">
+                        <span className="font-semibold text-text-primary">
                           HC Share: {hcFraction} ({alloc.allocationPercent}%)
                         </span>
                       </div>
@@ -829,10 +862,10 @@ export function UpdateScheduleModal({
                       {/* DUTY DAYS CHIPS */}
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <label className="text-xs font-bold tracking-[0.05em] text-[#3a4150] dark:text-slate-300">
+                          <label className="text-xs font-bold tracking-[0.05em] text-text-secondary">
                             DUTY DAYS
                           </label>
-                          <span className="text-[11px] font-medium text-[#5a6272] dark:text-slate-400">
+                          <span className="text-[11px] font-medium text-text-muted">
                             {currentDaySet.size} {currentDaySet.size === 1 ? "day" : "days"} assigned
                           </span>
                         </div>
@@ -847,30 +880,20 @@ export function UpdateScheduleModal({
                             const isOverlapping = isMine && isOther;
                             const isRest = selectedDayoffs.includes(day);
 
-                            let chipBg = "#fff";
-                            let chipBorder = "#cfd4dc";
-                            let chipColor = "#3a4150";
+                            let chipClass = "bg-surface-base border-border-default text-text-secondary hover:bg-surface-hover";
                             let subText = "";
 
                             if (isRest) {
-                              chipBg = "#f1f2f5";
-                              chipBorder = "#e3e6eb";
-                              chipColor = "#5f6675";
+                              chipClass = "bg-surface-muted border-border-subtle text-text-muted";
                               subText = "Rest";
                             } else if (isOverlapping) {
-                              chipBg = "#fffbeb";
-                              chipBorder = "#f59e0b";
-                              chipColor = "#b45309";
+                              chipClass = "bg-pct-warn-bg border-amber-500 text-pct-warn-text";
                               subText = "⚠️ Overlap";
                             } else if (isMine) {
-                              chipBg = color.tint;
-                              chipBorder = color.solid;
-                              chipColor = color.ink;
+                              chipClass = `${color.tintBg} ${color.border} ${color.inkText}`;
                               subText = "✓";
                             } else if (isOther) {
-                              chipBg = "#f1f2f5";
-                              chipBorder = "#e3e6eb";
-                              chipColor = "#5f6675";
+                              chipClass = "bg-surface-muted border-border-subtle text-text-muted hover:bg-surface-hover";
                               subText = `In ${otherOwnerIdx + 1}`;
                             }
 
@@ -880,12 +903,7 @@ export function UpdateScheduleModal({
                                 type="button"
                                 disabled={isRest}
                                 onClick={() => handleToggleDutyDay(idx, day)}
-                                className="h-[52px] rounded-[10px] border flex flex-col items-center justify-center gap-0.5 text-xs font-bold transition cursor-pointer select-none disabled:cursor-not-allowed"
-                                style={{
-                                  backgroundColor: chipBg,
-                                  borderColor: chipBorder,
-                                  color: chipColor,
-                                }}
+                                className={`h-[52px] rounded-[10px] border flex flex-col items-center justify-center gap-0.5 text-xs font-bold transition cursor-pointer select-none disabled:cursor-not-allowed ${chipClass}`}
                               >
                                 <span>{day}</span>
                                 <span className="text-[10px] font-semibold min-h-[12px]">
@@ -899,26 +917,26 @@ export function UpdateScheduleModal({
 
                       {/* SHIFT TIME WINDOW (STEPPERS WITH − AND +) */}
                       <div className="space-y-2">
-                        <div className="text-xs font-bold tracking-[0.05em] text-[#3a4150] dark:text-slate-300">
+                        <div className="text-xs font-bold tracking-[0.05em] text-text-secondary">
                           SHIFT TIME WINDOW
                         </div>
 
                         <div className="flex items-center gap-2.5 flex-wrap">
                           {/* TIME-IN BOX */}
-                          <div className="flex items-center border border-[#cfd4dc] dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-800">
+                          <div className="flex items-center border border-border-default rounded-xl overflow-hidden bg-surface-base">
                             <button
                               type="button"
                               aria-label="Time-in 30 minutes earlier"
                               onClick={() => adjustShift(idx, "start", -0.5)}
-                              className="w-11 h-11 border-0 bg-[#f6f7f9] hover:bg-[#eef0f4] dark:bg-slate-700 dark:hover:bg-slate-600 text-lg font-bold text-[#1b1f28] dark:text-white flex items-center justify-center cursor-pointer transition select-none"
+                              className="w-11 h-11 border-0 bg-surface-subtle hover:bg-surface-hover text-lg font-bold text-text-primary flex items-center justify-center cursor-pointer transition select-none"
                             >
                               −
                             </button>
                             <div className="px-3.5 text-center min-w-[96px]">
-                              <div className="text-[10px] text-[#5a6272] dark:text-slate-400 font-semibold tracking-wider">
+                              <div className="text-[10px] text-text-muted font-semibold tracking-wider">
                                 TIME-IN
                               </div>
-                              <div className="font-mono text-sm font-bold text-[#1b1f28] dark:text-white">
+                              <div className="font-mono text-sm font-bold text-text-primary">
                                 {fmtLong(start)}
                               </div>
                             </div>
@@ -926,30 +944,30 @@ export function UpdateScheduleModal({
                               type="button"
                               aria-label="Time-in 30 minutes later"
                               onClick={() => adjustShift(idx, "start", 0.5)}
-                              className="w-11 h-11 border-0 bg-[#f6f7f9] hover:bg-[#eef0f4] dark:bg-slate-700 dark:hover:bg-slate-600 text-lg font-bold text-[#1b1f28] dark:text-white flex items-center justify-center cursor-pointer transition select-none"
+                              className="w-11 h-11 border-0 bg-surface-subtle hover:bg-surface-hover text-lg font-bold text-text-primary flex items-center justify-center cursor-pointer transition select-none"
                             >
                               +
                             </button>
                           </div>
 
                           {/* ARROW */}
-                          <span className="text-[#5a6272] dark:text-slate-400 font-bold">→</span>
+                          <span className="text-text-muted font-bold">→</span>
 
                           {/* TIME-OUT BOX */}
-                          <div className="flex items-center border border-[#cfd4dc] dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-800">
+                          <div className="flex items-center border border-border-default rounded-xl overflow-hidden bg-surface-base">
                             <button
                               type="button"
                               aria-label="Time-out 30 minutes earlier"
                               onClick={() => adjustShift(idx, "end", -0.5)}
-                              className="w-11 h-11 border-0 bg-[#f6f7f9] hover:bg-[#eef0f4] dark:bg-slate-700 dark:hover:bg-slate-600 text-lg font-bold text-[#1b1f28] dark:text-white flex items-center justify-center cursor-pointer transition select-none"
+                              className="w-11 h-11 border-0 bg-surface-subtle hover:bg-surface-hover text-lg font-bold text-text-primary flex items-center justify-center cursor-pointer transition select-none"
                             >
                               −
                             </button>
                             <div className="px-3.5 text-center min-w-[96px]">
-                              <div className="text-[10px] text-[#5a6272] dark:text-slate-400 font-semibold tracking-wider">
+                              <div className="text-[10px] text-text-muted font-semibold tracking-wider">
                                 TIME-OUT
                               </div>
-                              <div className="font-mono text-sm font-bold text-[#1b1f28] dark:text-white">
+                              <div className="font-mono text-sm font-bold text-text-primary">
                                 {fmtLong(end)}
                               </div>
                             </div>
@@ -957,7 +975,7 @@ export function UpdateScheduleModal({
                               type="button"
                               aria-label="Time-out 30 minutes later"
                               onClick={() => adjustShift(idx, "end", 0.5)}
-                              className="w-11 h-11 border-0 bg-[#f6f7f9] hover:bg-[#eef0f4] dark:bg-slate-700 dark:hover:bg-slate-600 text-lg font-bold text-[#1b1f28] dark:text-white flex items-center justify-center cursor-pointer transition select-none"
+                              className="w-11 h-11 border-0 bg-surface-subtle hover:bg-surface-hover text-lg font-bold text-text-primary flex items-center justify-center cursor-pointer transition select-none"
                             >
                               +
                             </button>
@@ -966,7 +984,7 @@ export function UpdateScheduleModal({
                           {/* DURATION BADGE */}
                           <span
                             className={`text-[12.5px] font-bold ${
-                              isBadTime ? "text-[#a3141f]" : "text-[#3f4757] dark:text-slate-300"
+                              isBadTime ? "text-danger-text" : "text-text-secondary"
                             }`}
                           >
                             {isBadTime ? "Invalid" : `${fmtH(durationHours)}/day${isOvernight ? " (Overnight)" : ""}`}
@@ -975,7 +993,7 @@ export function UpdateScheduleModal({
 
                         {/* ERROR NOTICE */}
                         {timeError && (
-                          <div className="text-[12.5px] text-[#a3141f] font-semibold flex items-center gap-1.5">
+                          <div className="text-[12.5px] text-danger-text font-semibold flex items-center gap-1.5">
                             <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                             <span>{timeError}</span>
                           </div>
@@ -987,7 +1005,7 @@ export function UpdateScheduleModal({
                             <button
                               type="button"
                               onClick={() => handleApplyTimeToAll(idx)}
-                              className="border-0 bg-transparent text-[#1d4ed8] hover:text-[#12338f] text-[12.5px] font-semibold p-0 cursor-pointer underline transition"
+                              className="border-0 bg-transparent text-brand-primary hover:opacity-80 text-[12.5px] font-semibold p-0 cursor-pointer underline transition"
                             >
                               Apply this time to all stores
                             </button>
@@ -1003,21 +1021,21 @@ export function UpdateScheduleModal({
         </div>
 
         {/* Total HC Share & Invariant Notice */}
-        <div className="pt-2 border-t border-[#e6e8ed] dark:border-slate-800 space-y-2">
+        <div className="pt-2 border-t border-border-subtle space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#1b1f28] dark:text-slate-200">
+            <span className="font-semibold text-text-primary">
               Total Headcount Share:{" "}
-              <span className={`font-mono font-bold ${isHcValid ? "text-[#0b6b3a]" : "text-[#a3141f]"}`}>
+              <span className={`font-mono font-bold ${isHcValid ? "text-status-success-text" : "text-danger-text"}`}>
                 {isHcValid ? `${Math.round(totalHc / 100)} HC` : `${(totalHc / 100).toFixed(2)} HC`}
               </span>
             </span>
-            <span className="text-[#5a6272] dark:text-slate-400">
+            <span className="text-text-muted">
               {allocations.length} {allocations.length === 1 ? "store allocation" : "store allocations"}
             </span>
           </div>
 
-          <div className="p-2.5 rounded-lg bg-[#f8f9fb] dark:bg-slate-900 border border-[#dfe2e8] dark:border-slate-800 text-[11px] text-[#5a6272] dark:text-slate-400 flex items-center gap-2">
-            <Lock className="w-3.5 h-3.5 text-[#5a6272] dark:text-slate-400 shrink-0" />
+          <div className="p-2.5 rounded-lg bg-surface-subtle border border-border-default text-[11px] text-text-muted flex items-center gap-2">
+            <Lock className="w-3.5 h-3.5 text-text-muted shrink-0" />
             <span>
               Store assignments, VCodes, and Headcount (HC) Shares are governed strictly by official Plantilla and Movement approvals.
             </span>
@@ -1026,30 +1044,27 @@ export function UpdateScheduleModal({
 
         {/* Error message */}
         {errorMessage && (
-          <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-xl text-rose-800 dark:text-rose-300 text-xs flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+          <div className="p-3 bg-danger-bg border border-danger-border rounded-xl text-danger-text text-xs flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-danger-text shrink-0" />
             <span>{errorMessage}</span>
           </div>
         )}
 
         {/* MODAL FOOTER */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[#e6e8ed] dark:border-slate-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-border-subtle">
           <button
             type="button"
             onClick={resetAll}
             title="Clear all schedule"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#cfd4dc] dark:border-slate-700 hover:bg-[#f6f7f9] dark:hover:bg-slate-800 text-[#5a6272] dark:text-slate-300 transition cursor-pointer self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-border-default hover:bg-surface-hover text-text-secondary transition cursor-pointer self-start sm:self-auto"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset</span>
           </button>
 
           {/* Status badge */}
-          <div className="flex items-center gap-2 text-xs font-bold" style={{ color: statusColor }}>
-            <span
-              className="w-2 h-2 rounded-full shrink-0"
-              style={{ backgroundColor: statusColor }}
-            />
+          <div className={`flex items-center gap-2 text-xs font-bold ${statusTone.text}`}>
+            <span className={`w-2 h-2 rounded-full shrink-0 ${statusTone.dot}`} />
             <span>{statusText}</span>
           </div>
 
@@ -1058,14 +1073,14 @@ export function UpdateScheduleModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-semibold rounded-xl border border-[#cfd4dc] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#f6f7f9] dark:hover:bg-slate-700 text-[#3a4150] dark:text-slate-300 transition cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 text-xs font-semibold rounded-xl border border-border-default bg-surface-base hover:bg-surface-hover text-text-secondary transition cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!canSave}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl bg-[#1d4ed8] hover:bg-[#12338f] text-white shadow-xs transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl bg-brand-button hover:bg-brand-button-hover text-brand-button-text shadow-xs transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>Save Schedule & Work Terms</span>

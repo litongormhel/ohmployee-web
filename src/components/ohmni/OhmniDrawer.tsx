@@ -1738,7 +1738,7 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
               >
                 {isUser ? (
                   /* User Bubble */
-                  <div className="bg-brand-button text-brand-button-text dark:bg-[#18181B] dark:text-[#F4F4F5] dark:border dark:border-[#27272A] text-sm px-4 py-2.5 rounded-2xl max-w-[80%] shadow-2xs break-words whitespace-pre-wrap leading-relaxed">
+                  <div className="bg-brand-button text-brand-button-text dark:bg-surface-hover dark:text-text-primary dark:border dark:border-border-default text-sm px-4 py-2.5 rounded-2xl max-w-[80%] shadow-2xs break-words whitespace-pre-wrap leading-relaxed">
                     {textParts.map((t) => t.text).join("")}
                   </div>
                 ) : (
