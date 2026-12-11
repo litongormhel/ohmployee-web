@@ -336,25 +336,7 @@ function VacancyPageContent() {
 
   const tabCounts: Record<VacancyStatus, number> = useMemo(() => {
     const summary = summaryQuery.data;
-    let openCount = summary?.open ?? 0;
-    if (
-      status === "open" &&
-      listQuery.data &&
-      page === 1 &&
-      listQuery.data.data.length < pageSize
-    ) {
-      openCount = listQuery.data.data.reduce(
-        (sum, item) =>
-          sum +
-          Math.max(
-            0,
-            (item.hcTotal ?? 1) -
-              (item.hcFilled ?? 0) -
-              (item.activeApplicantCount ?? 0),
-          ),
-        0,
-      );
-    }
+    const openCount = summary?.open ?? 0;
     return {
       open: openCount,
       pipeline: summary?.pipeline ?? 0,
