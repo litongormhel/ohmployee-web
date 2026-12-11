@@ -18,9 +18,7 @@ export default function PayrollReviewCenterPage() {
         </Link>
       </div>
 
-      <div className="rounded-2xl border border-border-default bg-surface-primary p-5 shadow-xs">
-        <PayrollReviewCenterModal isPage />
-      </div>
+      <PayrollReviewCenterModal isPage />
     </div>
   );
 }

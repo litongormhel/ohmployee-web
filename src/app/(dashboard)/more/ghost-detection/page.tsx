@@ -18,9 +18,7 @@ export default function GhostDetectionCenterPage() {
         </Link>
       </div>
 
-      <div className="rounded-2xl border border-border-default bg-surface-primary p-5 shadow-xs">
-        <GhostDetectionCenterModal isPage />
-      </div>
+      <GhostDetectionCenterModal isPage />
     </div>
   );
 }
