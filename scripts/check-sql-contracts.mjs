@@ -336,6 +336,10 @@ const RPC_INVARIANT_CONTRACTS = [
         pattern: /\bapproval_notes\b/i,
         description: "Non-existent column approval_notes on plantilla_import_batches",
       },
+      {
+        pattern: /update\s+public\.coverage_groups\s+set[\s\S]{0,220}updated_at\s*=/i,
+        description: "Non-existent column updated_at on public.coverage_groups (causes 42703 COMMIT_FAILED on roving re-upload)",
+      },
     ],
   },
   {
