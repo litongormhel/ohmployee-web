@@ -494,6 +494,18 @@ const RPC_INVARIANT_CONTRACTS = [
         pattern: /row_capabilities/i,
         description: "Role-scoped row_capabilities payload for Vacancy UI",
       },
+      {
+        pattern: /get_my_role_level\s*\(/i,
+        description: "Resolves effective acting role level via get_my_role_level()",
+      },
+      {
+        pattern: /i_have_full_access\s*\(/i,
+        description: "Respects acting session via i_have_full_access()",
+      },
+      {
+        pattern: /coverage_group_stores/i,
+        description: "Excludes stationary stores covered by active/approved Coverage Groups per ADR-002",
+      },
     ],
   },
   {
