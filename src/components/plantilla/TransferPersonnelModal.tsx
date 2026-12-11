@@ -276,6 +276,7 @@ export function TransferPersonnelModal({
       icon={mode === "transfer" ? ArrowRightLeft : ArrowLeftRight}
       isSubmitting={isSubmitting}
       isDirty={isDirty}
+      disableBackdropClick
       maxWidthClass="max-w-2xl"
     >
       <form onSubmit={handleSubmit} className="space-y-5">

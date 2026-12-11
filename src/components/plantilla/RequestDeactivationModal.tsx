@@ -76,6 +76,7 @@ export function RequestDeactivationModal({
       icon={ShieldAlert}
       isSubmitting={mutation.isPending}
       isDirty={isDirty}
+      disableBackdropClick
       maxWidthClass="max-w-lg"
     >
       <form onSubmit={handleSubmit} className="space-y-5">

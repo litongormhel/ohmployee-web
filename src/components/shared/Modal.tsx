@@ -89,7 +89,7 @@ export function Modal({
       <div
         className="fixed inset-0 bg-surface-overlay transition-opacity"
         onClick={() => {
-          if (isSubmitting || disableBackdropClick) return;
+          if (isSubmitting || isDirty || disableBackdropClick) return;
           onClose();
         }}
         aria-hidden="true"

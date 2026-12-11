@@ -108,6 +108,7 @@ export function RequestPoolConversionModal({
       icon={ArrowRightLeft}
       isSubmitting={mutation.isPending}
       isDirty={isDirty}
+      disableBackdropClick
       maxWidthClass="max-w-lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4">

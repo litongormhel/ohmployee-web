@@ -8,7 +8,7 @@
 
 | # | File | Type | Wrapper | disableBackdropClick | isSubmitting | dirty-Esc |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: |
-| 1 | `src/app/(dashboard)/hr-emploc/page.tsx` | Modal | Shared Modal | No | No | No |
+| 1 | `src/app/(dashboard)/hr-emploc/page.tsx` | Modal (Bulk Deploy Summary) | Shared Modal | Read-Only / N/A | Read-Only / N/A | Read-Only / N/A |
 | 2 | `src/components/IdleWarningModal.tsx` | Modal | Custom Overlay (Security Lockout) | No | No | No |
 | 3 | `src/components/approvals/AccountRequestDataTable.tsx` | Modal | Shared Modal | Yes | Yes | Yes |
 | 4 | `src/components/approvals/AccountTransferDataTable.tsx` | Modal | Shared Modal | Yes | Yes | Yes |
@@ -71,22 +71,22 @@
 | 61 | `src/components/more/SwitchRoleModal.tsx` | Modal | Shared Modal | Yes | Yes | Yes |
 | 62 | `src/components/more/TempPermissionModal.tsx` | Modal | Shared Modal | Yes | Yes | Yes |
 | 63 | `src/components/more/VacancyImportModal.tsx` | Modal | Shared Modal | Yes | Yes | Yes |
-| 64 | `src/components/plantilla/InitiateSeparationModal.tsx` | Modal | Shared Modal | No | Yes | Yes |
+| 64 | `src/components/plantilla/InitiateSeparationModal.tsx` | Modal | Shared Modal | Yes | Yes | Yes |
 | 65 | `src/components/plantilla/PlantillaDetailDrawer.tsx` | Drawer | Shared DetailDrawer | Read-Only / N/A | Read-Only / N/A | Read-Only / N/A |
 | 66 | `src/components/plantilla/PoolEmployeeDetailDrawer.tsx` | Drawer | Shared DetailDrawer | Read-Only / N/A | Read-Only / N/A | Read-Only / N/A |
 | 67 | `src/components/plantilla/PoolOpenSlotsDrawer.tsx` | Drawer | Shared DetailDrawer | Read-Only / N/A | Read-Only / N/A | Read-Only / N/A |
 | 68 | `src/components/plantilla/PoolRequestHistoryDrawer.tsx` | Drawer | Shared DetailDrawer | Read-Only / N/A | Read-Only / N/A | Read-Only / N/A |
 | 69 | `src/components/plantilla/PoolReviewQueueDrawer.tsx` | Drawer | Shared DetailDrawer | Read-Only / N/A | Read-Only / N/A | Read-Only / N/A |
-| 70 | `src/components/plantilla/RequestDeactivationModal.tsx` | Modal | Shared Modal | No | Yes | Yes |
-| 71 | `src/components/plantilla/RequestPoolConversionModal.tsx` | Modal | Shared Modal | No | Yes | Yes |
-| 72 | `src/components/plantilla/RequestPoolHeadcountModal.tsx` | Modal | Shared Modal | No | Yes | Yes |
-| 73 | `src/components/plantilla/RequestRelieverCoverageModal.tsx` | Modal | Shared Modal | No | Yes | Yes |
+| 70 | `src/components/plantilla/RequestDeactivationModal.tsx` | Modal | Shared Modal | Yes | Yes | Yes |
+| 71 | `src/components/plantilla/RequestPoolConversionModal.tsx` | Modal | Shared Modal | Yes | Yes | Yes |
+| 72 | `src/components/plantilla/RequestPoolHeadcountModal.tsx` | Modal | Shared Modal | Yes | Yes | Yes |
+| 73 | `src/components/plantilla/RequestRelieverCoverageModal.tsx` | Modal | Shared Modal | Yes | Yes | Yes |
 | 74 | `src/components/plantilla/SlotDetailDrawer.tsx` | Drawer | Shared DetailDrawer | Read-Only / N/A | Read-Only / N/A | Read-Only / N/A |
 | 75 | `src/components/plantilla/StoreStaffingDrawer.tsx` | Drawer | Shared DetailDrawer | Read-Only / N/A | Read-Only / N/A | Read-Only / N/A |
 | 76 | `src/components/plantilla/StoreStaffingOverviewDrawer.tsx` | Drawer | Shared DetailDrawer | Read-Only / N/A | Read-Only / N/A | Read-Only / N/A |
-| 77 | `src/components/plantilla/TransferPersonnelModal.tsx` | Modal | Shared Modal | No | Yes | Yes |
-| 78 | `src/components/plantilla/UpdateEmploymentStatusModal.tsx` | Modal | Shared Modal | No | Yes | Yes |
-| 79 | `src/components/plantilla/UpdateScheduleModal.tsx` | Modal | Shared Modal | No | Yes | Yes |
+| 77 | `src/components/plantilla/TransferPersonnelModal.tsx` | Modal | Shared Modal | Yes | Yes | Yes |
+| 78 | `src/components/plantilla/UpdateEmploymentStatusModal.tsx` | Modal | Shared Modal | Yes | Yes | Yes |
+| 79 | `src/components/plantilla/UpdateScheduleModal.tsx` | Modal | Shared Modal | Yes | Yes | Yes |
 | 80 | `src/components/reports/AttritionDrilldownModal.tsx` | Modal | Shared Modal | No | No | No |
 | 81 | `src/components/reports/DataIntegrityDetailModal.tsx` | Modal | Shared Modal | No | No | No |
 | 82 | `src/components/reports/TeamPerformanceIssuesModal.tsx` | Modal | Shared Modal | No | No | No |

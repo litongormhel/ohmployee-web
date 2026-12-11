@@ -547,6 +547,8 @@ export function UpdateScheduleModal({
       onClose={onClose}
       title="Edit Schedule & Work Terms"
       subtitle="Configuring rest days, per-store duty days, and shift time windows"
+      isSubmitting={isSubmitting}
+      disableBackdropClick
       maxWidthClass="max-w-4xl"
     >
       <form onSubmit={handleSave} className="space-y-4">
