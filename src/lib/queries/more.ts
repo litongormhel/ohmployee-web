@@ -2080,9 +2080,20 @@ export interface ArchiveBatchRecordItem {
   rolledBackAt: string | null;
 }
 
-export async function fetchArchiveImpactPreview(): Promise<ArchiveImpactPreviewItem> {
+export async function fetchArchiveImpactPreview(
+  scope?: { groupId?: string | null; accountId?: string | null }
+): Promise<ArchiveImpactPreviewItem> {
   const supabase = createClient();
-  const { data, error } = await supabase.rpc("fn_get_archive_impact_preview");
+  const groupId = scope?.groupId ?? null;
+  const accountId = scope?.accountId ?? null;
+
+  const { data, error } = await supabase.rpc("fn_get_archive_impact_preview", {
+    p_group_id: groupId,
+    p_account_id: accountId,
+  });
+  if (error) {
+    console.error("[PostgREST Schema Error] fn_get_archive_impact_preview", error);
+  }
   if (error || !data) {
     return {
       plantillaCount: 0,
@@ -2154,9 +2165,13 @@ export async function fetchArchiveBatchHistory(): Promise<ArchiveBatchRecordItem
 export async function executeBulkArchive({
   actionType,
   reason,
+  groupId = null,
+  accountId = null,
 }: {
   actionType: "qa_reset" | "plantilla" | "vacancy" | "hr_emploc" | "moses_hq";
   reason: string;
+  groupId?: string | null;
+  accountId?: string | null;
 }) {
   const supabase = createClient();
   let rpcName = "fn_archive_all_operational_data";
@@ -2167,8 +2182,13 @@ export async function executeBulkArchive({
 
   const { data, error } = await supabase.rpc(rpcName, {
     p_reason: reason.trim(),
+    p_group_id: groupId ?? null,
+    p_account_id: accountId ?? null,
   });
-  if (error) throw new Error(error.message);
+  if (error) {
+    console.error(`[PostgREST Schema Error] ${rpcName}`, error);
+    throw new Error(error.message);
+  }
   return data;
 }
 
@@ -2188,10 +2208,15 @@ export async function rollbackArchiveBatch({
   return data;
 }
 
-export function useArchiveImpactPreview() {
+export function useArchiveImpactPreview(
+  scope?: { groupId?: string | null; accountId?: string | null }
+) {
+  const groupId = scope?.groupId ?? null;
+  const accountId = scope?.accountId ?? null;
+
   return useQuery({
-    queryKey: ["archive-impact-preview"],
-    queryFn: fetchArchiveImpactPreview,
+    queryKey: ["archive-impact-preview", groupId, accountId],
+    queryFn: () => fetchArchiveImpactPreview({ groupId, accountId }),
   });
 }
 

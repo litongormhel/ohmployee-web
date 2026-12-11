@@ -19,12 +19,15 @@ import {
   useArchiveBatchHistory,
   useExecuteBulkArchive,
   useRollbackArchiveBatch,
+  useScopeGroups,
+  useScopeAccounts,
 } from "@/lib/queries/more";
 
 export interface DataArchivalCenterModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+  isOpen?: boolean;
+  onClose?: () => void;
   canRestore: boolean;
+  isPage?: boolean;
 }
 
 type ArchivalTab = "plantilla" | "vacancies" | "audit" | "execute_archive" | "batch_history";
@@ -75,12 +78,15 @@ const ARCHIVE_ACTIONS: ArchiveConfig[] = [
 ];
 
 export function DataArchivalCenterModal({
-  isOpen,
-  onClose,
+  isOpen = false,
+  onClose = () => {},
   canRestore,
+  isPage = false,
 }: DataArchivalCenterModalProps) {
   const [activeTab, setActiveTab] = useState<ArchivalTab>("execute_archive");
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedGroupId, setSelectedGroupId] = useState<string>("");
+  const [selectedAccountId, setSelectedAccountId] = useState<string>("");
 
   // Restore prompt state (for Plantilla / Vacancy tabs)
   const [restorePrompt, setRestorePrompt] = useState<{
@@ -103,10 +109,17 @@ export function DataArchivalCenterModal({
   const [rollbackError, setRollbackError] = useState<string | null>(null);
 
   // Queries & Mutations
+  const { data: scopeGroups = [] } = useScopeGroups();
+  const { data: scopeAccounts = [] } = useScopeAccounts(
+    selectedGroupId ? [selectedGroupId] : undefined
+  );
   const { data: snapshot, refetch: refetchSnapshot, isFetching: snapshotFetching } =
     useArchiveSnapshot();
   const { data: impactPreview, isLoading: impactLoading, refetch: refetchImpact } =
-    useArchiveImpactPreview();
+    useArchiveImpactPreview({
+      groupId: selectedGroupId || null,
+      accountId: selectedAccountId || null,
+    });
   const { data: batchHistory = [], isLoading: historyLoading, refetch: refetchHistory, isFetching: historyFetching } =
     useArchiveBatchHistory();
 
@@ -198,6 +211,8 @@ export function DataArchivalCenterModal({
       await bulkArchiveMutation.mutateAsync({
         actionType: activeArchiveWizard.actionType,
         reason: archiveReason.trim(),
+        groupId: selectedGroupId || null,
+        accountId: selectedAccountId || null,
       });
       setActiveArchiveWizard(null);
       setTypedConfirmation("");
@@ -241,52 +256,8 @@ export function DataArchivalCenterModal({
   const isBusy =
     isRestoring || bulkArchiveMutation.isPending || rollbackMutation.isPending;
 
-  return (
-    <>
-      <Modal
-        isOpen={isOpen}
-        onClose={onClose}
-        title={
-          <span className="flex items-center gap-2">
-            <span>Data Archival & Recovery Center</span>
-            <span className="rounded-md bg-[var(--danger-bg)] text-[var(--danger)] text-xs font-semibold px-2 py-0.5 border border-[var(--danger-border)]">
-              Level 100 Super Admin
-            </span>
-          </span>
-        }
-        subtitle="Bulk archive execution, QA reset triggers, soft-deleted recycle bin, and 72-hour batch rollback controls"
-        icon={Archive}
-        maxWidthClass="max-w-5xl"
-        disableBackdropClick={isBusy}
-        isSubmitting={isBusy}
-        footer={
-          <div className="flex items-center justify-between w-full">
-            <button
-              type="button"
-              onClick={() => {
-                refetchSnapshot();
-                refetchHistory();
-                refetchImpact();
-              }}
-              disabled={snapshotFetching || historyFetching}
-              className="flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--foreground)]"
-            >
-              <RefreshCw
-                className={`w-3.5 h-3.5 ${snapshotFetching || historyFetching ? "animate-spin" : ""}`}
-              />
-              <span>Refresh All Data</span>
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-[var(--foreground)] bg-[var(--card)] border border-[var(--border-subtle)] rounded-xl hover:bg-[var(--surface-muted)] transition-colors"
-            >
-              Close
-            </button>
-          </div>
-        }
-      >
-        <div className="space-y-4">
+  const mainContent = (
+    <div className="space-y-4">
           {/* High Risk Notice */}
           <div className="p-3 bg-[var(--danger-bg)] border border-[var(--danger-border)] text-[var(--danger)] text-sm rounded-xl flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -393,6 +364,71 @@ export function DataArchivalCenterModal({
           {/* TAB 1: EXECUTE ARCHIVE & QA RESET */}
           {activeTab === "execute_archive" && (
             <div className="space-y-6">
+              {/* Scope Selector: All vs Group vs Account */}
+              <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-sm font-semibold text-[var(--foreground)]">
+                      Archive Scope (Optional)
+                    </h4>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      Target all operational data or scope archival to a specific Group and/or Account.
+                    </p>
+                  </div>
+                  {(selectedGroupId || selectedAccountId) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedGroupId("");
+                        setSelectedAccountId("");
+                      }}
+                      className="text-xs font-medium text-[var(--primary)] hover:underline self-start sm:self-center"
+                    >
+                      Reset Scope (All)
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
+                      Operational Group
+                    </label>
+                    <select
+                      value={selectedGroupId}
+                      onChange={(e) => {
+                        setSelectedGroupId(e.target.value);
+                        setSelectedAccountId("");
+                      }}
+                      className="w-full px-3 py-2 text-sm rounded-xl border border-[var(--border-subtle)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+                    >
+                      <option value="">All Groups</option>
+                      {scopeGroups.map((g) => (
+                        <option key={g.id} value={g.id}>
+                          {g.groupName}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
+                      Account
+                    </label>
+                    <select
+                      value={selectedAccountId}
+                      onChange={(e) => setSelectedAccountId(e.target.value)}
+                      className="w-full px-3 py-2 text-sm rounded-xl border border-[var(--border-subtle)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+                    >
+                      <option value="">All Accounts</option>
+                      {scopeAccounts.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.accountName}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
               {/* Impact summary counters */}
               <div className="p-4 rounded-xl bg-[var(--surface-muted)] border border-[var(--border-subtle)]">
                 <div className="flex items-center justify-between mb-3">
@@ -709,8 +745,97 @@ export function DataArchivalCenterModal({
               )}
             </div>
           )}
+    </div>
+  );
+
+  return (
+    <>
+      {isPage ? (
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--card)] p-5 sm:p-6 space-y-5 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--foreground)] shrink-0">
+                <Archive className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-lg font-bold text-[var(--foreground)]">
+                    Data Archival & Recovery Center
+                  </h1>
+                  <span className="rounded-md bg-[var(--danger-bg)] text-[var(--danger)] text-xs font-semibold px-2 py-0.5 border border-[var(--danger-border)]">
+                    Level 100 Super Admin
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                  Bulk archive execution, QA reset triggers, soft-deleted recycle bin, and 72-hour batch rollback controls
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                refetchSnapshot();
+                refetchHistory();
+                refetchImpact();
+              }}
+              disabled={snapshotFetching || historyFetching}
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[var(--foreground)] bg-[var(--surface-muted)] border border-[var(--border-subtle)] rounded-xl hover:opacity-90 transition-opacity self-start sm:self-center"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${snapshotFetching || historyFetching ? "animate-spin" : ""}`}
+              />
+              <span>Refresh All Data</span>
+            </button>
+          </div>
+          {mainContent}
         </div>
-      </Modal>
+      ) : (
+        <Modal
+          isOpen={isOpen}
+          onClose={onClose}
+          title={
+            <span className="flex items-center gap-2">
+              <span>Data Archival & Recovery Center</span>
+              <span className="rounded-md bg-[var(--danger-bg)] text-[var(--danger)] text-xs font-semibold px-2 py-0.5 border border-[var(--danger-border)]">
+                Level 100 Super Admin
+              </span>
+            </span>
+          }
+          subtitle="Bulk archive execution, QA reset triggers, soft-deleted recycle bin, and 72-hour batch rollback controls"
+          icon={Archive}
+          maxWidthClass="max-w-5xl"
+          disableBackdropClick={isBusy}
+          isSubmitting={isBusy}
+          footer={
+            <div className="flex items-center justify-between w-full">
+              <button
+                type="button"
+                onClick={() => {
+                  refetchSnapshot();
+                  refetchHistory();
+                  refetchImpact();
+                }}
+                disabled={snapshotFetching || historyFetching}
+                className="flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--foreground)]"
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${snapshotFetching || historyFetching ? "animate-spin" : ""}`}
+                />
+                <span>Refresh All Data</span>
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 text-sm font-medium text-[var(--foreground)] bg-[var(--card)] border border-[var(--border-subtle)] rounded-xl hover:bg-[var(--surface-muted)] transition-colors"
+              >
+                Close
+              </button>
+            </div>
+          }
+        >
+          {mainContent}
+        </Modal>
+      )}
 
       {/* SUB-MODAL 1: Individual Restore Confirmation */}
       {restorePrompt && (

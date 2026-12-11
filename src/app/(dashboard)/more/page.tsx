@@ -628,7 +628,7 @@ function MorePageContent() {
         title: "Data Archival & Recovery",
         description: "Recover soft-deleted plantilla and vacancy records with audited reason logging",
         icon: Archive,
-        onClick: () => setDataArchivalOpen(true),
+        href: "/more/data-archival",
         badgeLabel: "LEVEL 100",
         badgeVariant: "rose",
         minRoleLevel: 100,
