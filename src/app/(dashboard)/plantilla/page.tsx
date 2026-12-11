@@ -21,6 +21,7 @@ import { computeAnchorHcShare } from "@/lib/utils/headcountFormatting";
 import { createClient } from "@/lib/supabase/client";
 import { AdminPageHeader } from "@/components/shared/AdminPageHeader";
 import { DataState } from "@/components/shared/DataState";
+import { TablePageSkeleton } from "@/components/shared/PageSkeleton";
 import { TablePagination } from "@/components/shared/TablePagination";
 import type { ToastVariant } from "@/components/shared/Toast";
 import {
@@ -2524,13 +2525,7 @@ function PlantillaPageContent() {
             {/* 3. Main Data Area: Employee 5 Tabs View OR Store Capacity Table */}
             <div className="flex-1 min-h-0 flex flex-col">
               {employeeQuery.isLoading ? (
-                <div className="rounded-xl border border-border-default bg-surface-base p-8">
-                  <DataState
-                    kind="loading"
-                    title="Loading plantilla records"
-                    description="Fetching roster personnel through Supabase RPCs..."
-                  />
-                </div>
+                <TablePageSkeleton rows={8} />
               ) : employeeQuery.isError ? (
                 <div className="rounded-xl border border-border-default bg-surface-base p-8">
                   <DataState
