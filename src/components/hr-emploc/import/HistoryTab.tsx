@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from "react";
 import {
-  FileSpreadsheet,
   History,
   Loader2,
   RefreshCw,
@@ -108,94 +107,115 @@ export function HistoryTab({ canAct }: HistoryTabProps) {
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
-          {filteredBatches.map((batch) => {
-            const isApproved = batch.status === "approved";
-            const isRejected = batch.status === "rejected";
-            const isRolledBack = batch.status === "rolled_back";
+        <div className="rounded-xl border border-border-subtle bg-surface overflow-x-auto">
+          <table className="w-full min-w-[920px] table-fixed text-left text-sm">
+            <thead className="bg-surface-muted border-b border-border-subtle">
+              <tr>
+                <th className="text-xs font-semibold px-2.5 py-1.5 text-text-muted w-20">Batch #</th>
+                <th className="text-xs font-semibold px-2.5 py-1.5 text-text-muted w-48">File Name</th>
+                <th className="text-xs font-semibold px-2.5 py-1.5 text-text-muted w-28">Status</th>
+                <th className="text-xs font-semibold px-2.5 py-1.5 text-text-muted w-20">Records</th>
+                <th className="text-xs font-semibold px-2.5 py-1.5 text-text-muted w-28">Group</th>
+                <th className="text-xs font-semibold px-2.5 py-1.5 text-text-muted w-32">Uploaded By</th>
+                <th className="text-xs font-semibold px-2.5 py-1.5 text-text-muted w-40">Approved / Rejected By</th>
+                <th className="text-xs font-semibold px-2.5 py-1.5 text-text-muted w-24">Date</th>
+                <th className="text-xs font-semibold px-2.5 py-1.5 text-text-muted w-40 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border-subtle">
+              {filteredBatches.map((batch) => {
+                const isApproved = batch.status === "approved";
+                const isRejected = batch.status === "rejected";
+                const isRolledBack = batch.status === "rolled_back";
+                const actorName = isRejected
+                  ? `[Rej] ${batch.rejectedByName || "Admin"}`
+                  : isRolledBack
+                  ? `[RB] ${batch.rolledBackByName || "Admin"}`
+                  : isApproved
+                  ? batch.approvedByName || "Admin"
+                  : "—";
+                const reasonTitle = isRejected
+                  ? `Rejected by ${batch.rejectedByName || "Admin"} • Reason: ${batch.rejectionReasonCode || "—"}${batch.rejectionReasonNote ? ` (${batch.rejectionReasonNote})` : ""}`
+                  : isRolledBack
+                  ? `Rolled back by ${batch.rolledBackByName || "Admin"}${batch.rollbackReason ? ` • Reason: "${batch.rollbackReason}"` : ""}`
+                  : isApproved
+                  ? `${batch.createdRows} record(s) created • Approved by ${batch.approvedByName || "Admin"}`
+                  : "";
 
-            return (
-              <div
-                key={batch.id}
-                className="flex flex-col gap-4 rounded-xl border border-border-default bg-surface p-4.5 shadow-xs transition hover:border-border-strong md:flex-row md:items-center md:justify-between"
-              >
-                <div className="flex items-start gap-3.5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-muted text-brand-primary shrink-0 mt-0.5 border border-border-subtle">
-                    <FileSpreadsheet className="h-5 w-5" />
-                  </div>
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="text-sm font-bold text-text-primary">{batch.fileName}</h4>
-                      <span
-                        className="inline-flex items-center rounded-full border border-border-default bg-surface-muted px-2.5 py-0.5 text-[10px] font-bold text-text-primary font-mono"
-                      >
-                        {batch.status.replace("_", " ").toUpperCase()}
-                      </span>
-                    </div>
-
-                    <p className="text-xs text-text-muted">
-                      Group: <span className="font-semibold text-text-primary">{batch.groupName || "—"}</span>
-                      {" • "}Uploaded by {batch.uploadedByName || "Encoder"} on{" "}
-                      {batch.uploadedAt ? new Date(batch.uploadedAt).toLocaleString() : "—"}
-                    </p>
-
-                    {/* Status specific audit detail */}
-                    <div className="text-xs text-text-muted pt-0.5 space-y-0.5">
-                      {isApproved && (
-                        <p className="text-text-primary font-medium">
-                          ✓ {batch.createdRows} record(s) created • Approved by{" "}
-                          <span className="font-semibold text-text-primary">{batch.approvedByName || "Admin"}</span>
-                          {batch.approvedAt && ` on ${new Date(batch.approvedAt).toLocaleString()}`}
-                        </p>
-                      )}
-
-                      {isRejected && (
-                        <p className="text-[var(--danger-text)]">
-                          ✕ Rejected by{" "}
-                          <span className="font-semibold">{batch.rejectedByName || "Admin"}</span>
-                          {" • Reason: "}{batch.rejectionReasonCode || "—"}
-                          {batch.rejectionReasonNote && ` (${batch.rejectionReasonNote})`}
-                        </p>
-                      )}
-
-                      {isRolledBack && (
-                        <p className="text-text-primary">
-                          ↺ Rolled back by{" "}
-                          <span className="font-semibold">{batch.rolledBackByName || "Admin"}</span>
-                          {batch.rolledBackAt && ` on ${new Date(batch.rolledBackAt).toLocaleString()}`}
-                          {batch.rollbackReason && ` • Reason: "${batch.rollbackReason}"`}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="flex flex-wrap items-center gap-2 border-t border-border-subtle pt-3 md:border-t-0 md:pt-0">
-                  <button
-                    className="rounded-lg border border-border-default bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover transition shadow-2xs cursor-pointer"
+                return (
+                  <tr
+                    key={batch.id}
                     onClick={() => setSelectedBatch(batch)}
-                    type="button"
+                    className="cursor-pointer transition hover:bg-surface-muted/50"
                   >
-                    View Batch Rows
-                  </button>
-
-                  {/* Rollback button: approved batches only for Head Admin / Super Admin */}
-                  {isApproved && canAct && (
-                    <button
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--danger-border)] bg-[var(--danger-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--danger-text)] hover:opacity-90 transition shadow-2xs cursor-pointer"
-                      disabled={rollbackMutation.isPending}
-                      onClick={() => setRollingBackBatch(batch)}
-                      type="button"
+                    <td className="px-2.5 py-1.5 align-middle font-mono text-xs font-semibold text-text-primary whitespace-nowrap">
+                      #{batch.id.slice(0, 8)}
+                    </td>
+                    <td className="px-2.5 py-1.5 align-middle font-medium text-text-primary text-xs" title={batch.fileName}>
+                      <span className="truncate block">{batch.fileName}</span>
+                    </td>
+                    <td className="px-2.5 py-1.5 align-middle whitespace-nowrap" title={reasonTitle}>
+                      <span
+                        className={`inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap leading-none ${
+                          isRejected || isRolledBack
+                            ? "bg-[var(--danger-bg)] text-[var(--danger-text)] border border-[var(--danger-border)]"
+                            : "bg-surface-muted text-text-primary border border-border-default"
+                        }`}
+                      >
+                        {batch.status.replace("_", " ")}
+                      </span>
+                    </td>
+                    <td className="px-2.5 py-1.5 align-middle font-mono text-xs font-medium text-text-primary whitespace-nowrap">
+                      {batch.createdRows ?? 0}
+                    </td>
+                    <td className="px-2.5 py-1.5 align-middle text-text-muted text-xs" title={batch.groupName || "—"}>
+                      <span className="truncate block">{batch.groupName || "—"}</span>
+                    </td>
+                    <td className="px-2.5 py-1.5 align-middle text-text-muted text-xs" title={batch.uploadedByName || "Encoder"}>
+                      <span className="truncate block">{batch.uploadedByName || "Encoder"}</span>
+                    </td>
+                    <td className="px-2.5 py-1.5 align-middle text-text-muted text-xs" title={reasonTitle || actorName}>
+                      <span className="truncate block">{actorName}</span>
+                    </td>
+                    <td
+                      className="px-2.5 py-1.5 align-middle text-text-muted text-xs whitespace-nowrap"
+                      title={batch.uploadedAt ? new Date(batch.uploadedAt).toLocaleString() : "—"}
                     >
-                      <Undo2 className="h-3.5 w-3.5" />
-                      <span>Rollback Import</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+                      {batch.uploadedAt ? new Date(batch.uploadedAt).toLocaleDateString() : "—"}
+                    </td>
+                    <td className="px-2.5 py-1.5 align-middle whitespace-nowrap text-right">
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <button
+                          className="rounded-md border border-border-default bg-surface px-2.5 py-1 text-[11px] font-semibold text-text-primary hover:bg-surface-hover transition cursor-pointer"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedBatch(batch);
+                          }}
+                          type="button"
+                        >
+                          View Rows
+                        </button>
+                        {isApproved && canAct && (
+                          <button
+                            className="inline-flex items-center gap-1 rounded-md border border-[var(--danger-border)] bg-[var(--danger-bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--danger-text)] hover:opacity-90 transition cursor-pointer"
+                            disabled={rollbackMutation.isPending}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setRollingBackBatch(batch);
+                            }}
+                            type="button"
+                          >
+                            <Undo2 className="h-3 w-3" />
+                            <span>Rollback</span>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
 

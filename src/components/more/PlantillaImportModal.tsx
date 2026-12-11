@@ -338,7 +338,7 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
 
   const { data: groups = [] } = useDataControlGroups();
   const { data: accounts = [], isLoading: isLoadingAccounts } = useDataControlAccounts(selectedGroupId || null);
-  const { data: batches = [], refetch: refetchBatches, isLoading: isLoadingBatches } = usePlantillaImportBatches();
+  const { data: batches = [], refetch: refetchBatches, isLoading: isLoadingBatches, isFetching: isFetchingBatches } = usePlantillaImportBatches();
   const { data: previewRows = [], isLoading: isLoadingPreviewRows } = usePlantillaImportRows(selectedBatchId);
   const { data: historyRows = [], isLoading: isLoadingHistoryRows } = usePlantillaImportRows(historySelectedBatch?.id || null);
 
@@ -395,20 +395,36 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
     () => batches.filter((b) => reviewableStatuses.has(b.status)),
     [batches, reviewableStatuses]
   );
+  const [historySearch, setHistorySearch] = useState("");
   const historyBatches = useMemo(
     () => batches.filter((b) => !reviewableStatuses.has(b.status)),
     [batches, reviewableStatuses]
   );
 
+  const filteredHistoryBatches = useMemo(() => {
+    if (!historySearch.trim()) return historyBatches;
+    const q = historySearch.toLowerCase();
+    return historyBatches.filter(
+      (b) =>
+        b.id.toLowerCase().includes(q) ||
+        b.fileName.toLowerCase().includes(q) ||
+        (b.groupName && b.groupName.toLowerCase().includes(q)) ||
+        (b.accountName && b.accountName.toLowerCase().includes(q)) ||
+        (b.uploadedBy && b.uploadedBy.toLowerCase().includes(q)) ||
+        (b.approvedByName && b.approvedByName.toLowerCase().includes(q)) ||
+        (b.rejectedByName && b.rejectedByName.toLowerCase().includes(q))
+    );
+  }, [historyBatches, historySearch]);
+
   const historyPagination = usePagination({
     initialPage: 1,
     initialLimit: 10,
-    totalCount: historyBatches.length,
+    totalCount: filteredHistoryBatches.length,
   });
 
   const paginatedHistoryBatches = useMemo(() => {
-    return historyPagination.paginate(historyBatches);
-  }, [historyPagination, historyBatches]);
+    return historyPagination.paginate(filteredHistoryBatches);
+  }, [historyPagination, filteredHistoryBatches]);
 
   const handleGroupSelect = (gId: string) => {
     setSelectedGroupId(gId);
@@ -1650,9 +1666,35 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
           {/* Tab 3: History */}
           {activeTab === "history" && (
             <div className="space-y-4">
-              {historyBatches.length === 0 ? (
+              {/* Search and refresh toolbar */}
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="relative w-full sm:w-72">
+                  <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[var(--text-muted)]" />
+                  <input
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--card)] pl-8 pr-3 py-1.5 text-xs text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:border-[var(--brand-primary)] focus:outline-hidden focus:ring-1 focus:ring-[var(--brand-primary)] shadow-2xs"
+                    onChange={(e) => setHistorySearch(e.target.value)}
+                    placeholder="Search processed batches..."
+                    type="text"
+                    value={historySearch}
+                  />
+                </div>
+
+                <button
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--foreground)] hover:bg-[var(--surface-muted)] transition shadow-2xs self-start sm:self-auto cursor-pointer"
+                  disabled={isFetchingBatches}
+                  onClick={() => void refetchBatches()}
+                  type="button"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${isFetchingBatches ? "animate-spin" : ""}`} />
+                  <span>Refresh History</span>
+                </button>
+              </div>
+
+              {filteredHistoryBatches.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-[var(--border-subtle)] p-8 text-center text-sm text-[var(--text-muted)]">
-                  No historical import logs recorded yet.
+                  {historySearch.trim()
+                    ? "No history records match your search criteria."
+                    : "No historical import logs recorded yet."}
                 </div>
               ) : (
                 <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] overflow-x-auto">
@@ -1668,6 +1710,7 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                         <th className="text-xs font-semibold px-2.5 py-1.5 text-[var(--text-muted)] w-32">Uploaded By</th>
                         <th className="text-xs font-semibold px-2.5 py-1.5 text-[var(--text-muted)] w-36">Approved / Rejected By</th>
                         <th className="text-xs font-semibold px-2.5 py-1.5 text-[var(--text-muted)] w-24">Date</th>
+                        <th className="text-xs font-semibold px-2.5 py-1.5 text-[var(--text-muted)] w-28 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -1773,6 +1816,18 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                             >
                               {b.uploadedAt ? new Date(b.uploadedAt).toLocaleDateString() : "—"}
                             </td>
+                            <td className="px-2.5 py-1.5 align-middle whitespace-nowrap text-right">
+                              <button
+                                className="rounded-md border border-[var(--border-subtle)] bg-[var(--card)] px-2.5 py-1 text-xs font-semibold text-[var(--foreground)] hover:bg-[var(--surface-muted)] transition cursor-pointer"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setHistorySelectedBatch(b);
+                                }}
+                                type="button"
+                              >
+                                View Rows
+                              </button>
+                            </td>
                           </tr>
                         );
                       })}
@@ -1781,7 +1836,7 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                   <Pagination
                     page={historyPagination.page}
                     limit={historyPagination.limit}
-                    totalCount={historyBatches.length}
+                    totalCount={filteredHistoryBatches.length}
                     onPageChange={historyPagination.handlePageChange}
                     onLimitChange={historyPagination.handleLimitChange}
                   />
