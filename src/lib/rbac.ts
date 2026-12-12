@@ -300,24 +300,23 @@ export function canRequestVacancyClosure(userOrRole?: RoleIdentifiable | string 
 
 /**
  * Can submit headcount quota adjustment request.
- * Restricted strictly to Super Admin (hasFullAccess / level 100).
- * Hidden from Data Team (Head Admin, Encoder), Ops, and Recruitment.
+ * Restricted strictly to Ops (OM, TL, ATL, HRCO).
+ * Hidden from Super Admin, Data Team (Head Admin, Encoder), and Recruitment.
  */
 export function canRequestHeadcountAdjustment(userOrRole?: RoleIdentifiable | string | null): boolean {
-  return isOwner(userOrRole) || getRoleLevel(userOrRole) >= 100;
+  return isOpsTeam(userOrRole);
 }
 
 /**
  * Can directly adjust/revise headcount quota.
- * Allowed for Data Team (Head Admin, Encoder), Ops (OM, TL, ATL, HRCO), and Super Admin.
- * Hidden from Recruitment, HR Personnel, Viewer, etc.
+ * Restricted to Super Admin (level >= 100 / owner), unless overridden by dynamic capability.
+ * Hidden from Data Team (Head Admin, Encoder), Ops, Recruitment, HR Personnel, Viewer, etc.
  */
 export function canReviseHeadcountQuota(userOrRole?: RoleIdentifiable | string | null): boolean {
   const dyn = checkUserCapability(userOrRole, "vacancy", "revise_quota");
   if (dyn !== null) return dyn;
 
-  if (isOwner(userOrRole) || getRoleLevel(userOrRole) >= 100) return true;
-  return isDataTeam(userOrRole) || isOpsTeam(userOrRole);
+  return isOwner(userOrRole) || getRoleLevel(userOrRole) >= 100;
 }
 
 function extractRoleString(userOrRole?: RoleIdentifiable | string | null): string | null {
