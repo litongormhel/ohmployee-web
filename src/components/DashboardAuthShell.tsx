@@ -8,6 +8,7 @@ import { Sidebar } from "@/components/Sidebar";
 import { IdleWarningModal } from "@/components/IdleWarningModal";
 import { OhmniDrawer } from "@/components/ohmni/OhmniDrawer";
 import { GlobalSearchModal } from "@/components/global-search/GlobalSearchModal";
+import { ForceChangePasswordModal } from "@/components/settings/ForceChangePasswordModal";
 import { useIdleTimer } from "@/hooks/useIdleTimer";
 import { useMotionLevel } from "@/hooks/useMotionLevel";
 import {
@@ -41,6 +42,9 @@ function AuthenticatedShell({
   const [idleWarningOpen, setIdleWarningOpen] = useState(false);
   const [isOhmniOpen, setIsOhmniOpen] = useState(false);
   const [isGlobalSearchOpen, setIsGlobalSearchOpen] = useState(false);
+  const [mustChangePassword, setMustChangePassword] = useState(
+    Boolean(currentUser.mustChangePassword)
+  );
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -284,6 +288,10 @@ function AuthenticatedShell({
             setIsGlobalSearchOpen(false);
             setIsOhmniOpen(true);
           }}
+        />
+        <ForceChangePasswordModal
+          isOpen={mustChangePassword}
+          onSuccess={() => setMustChangePassword(false)}
         />
       </div>
     </>

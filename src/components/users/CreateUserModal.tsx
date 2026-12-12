@@ -6,7 +6,12 @@ import {
   CheckCircle,
   AlertTriangle,
   Check,
+  Eye,
+  EyeOff,
+  KeyRound,
 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { createClient } from "@/lib/supabase/client";
 import { Modal } from "@/components/shared/Modal";
 import { RequiredAsterisk } from "@/components/shared/RequiredAsterisk";
 import {
@@ -26,7 +31,12 @@ export interface CreateUserModalProps {
 export function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUserModalProps) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [requirePasswordChange, setRequirePasswordChange] = useState(true);
+  const [isCreating, setIsCreating] = useState(false);
   const [selectedRoleId, setSelectedRoleId] = useState("");
+  const queryClient = useQueryClient();
   const [selectedGroupIds, setSelectedGroupIds] = useState<string[]>([]);
   const [selectedAccountIds, setSelectedAccountIds] = useState<string[]>([]);
   const [accountSearch, setAccountSearch] = useState("");
@@ -98,11 +108,24 @@ export function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUserModalP
   const handleReset = () => {
     setFullName("");
     setEmail("");
+    setPassword("");
+    setShowPassword(false);
+    setRequirePasswordChange(true);
     setSelectedRoleId("");
     setSelectedGroupIds([]);
     setSelectedAccountIds([]);
     setAccountSearch("");
     setErrorMessage(null);
+  };
+
+  const handleGeneratePassword = () => {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+    let generated = "";
+    for (let i = 0; i < 10; i++) {
+      generated += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    setPassword(generated + "1a");
+    setShowPassword(true);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -121,6 +144,16 @@ export function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUserModalP
       setErrorMessage("Please select a role.");
       return;
     }
+    if (
+      password.length < 8 ||
+      !/[a-zA-Z]/.test(password) ||
+      !/[0-9]/.test(password)
+    ) {
+      setErrorMessage(
+        "Temporary password must be at least 8 characters and include a letter and a number."
+      );
+      return;
+    }
 
     const sanitizedAccountIds = isGlobalHQSelected
       ? []
@@ -129,28 +162,52 @@ export function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUserModalP
           return gid ? selectedGroupIds.includes(gid) : accounts.some((a) => a.id === aid);
         });
 
+    setIsCreating(true);
     try {
-      await upsertMutation.mutateAsync({
-        fullName: fullName.trim(),
-        email: email.trim(),
-        roleId: selectedRoleId,
-        groupIds: selectedGroupIds,
-        accountIds: sanitizedAccountIds,
-        existingProfileId: null, // Creation mode
+      const supabase = createClient();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      const res = await fetch("/api/users/create", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(session?.access_token
+            ? { Authorization: `Bearer ${session.access_token}` }
+            : {}),
+        },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          email: email.trim(),
+          password,
+          requirePasswordChange,
+          roleId: selectedRoleId,
+          groupIds: selectedGroupIds,
+          accountIds: sanitizedAccountIds,
+        }),
       });
 
+      const result = await res.json();
+      if (!res.ok) {
+        throw new Error(result?.error || "Failed to create user.");
+      }
+
+      await queryClient.invalidateQueries({ queryKey: ["users"] });
       handleReset();
       onSuccess?.();
       onClose();
     } catch (err) {
       setErrorMessage(friendlyUserError(err));
+    } finally {
+      setIsCreating(false);
     }
   };
 
   const isDirty = Boolean(
-    fullName || email || selectedRoleId || selectedGroupIds.length || selectedAccountIds.length
+    fullName || email || password || selectedRoleId || selectedGroupIds.length || selectedAccountIds.length
   );
-  const isBusy = upsertMutation.isPending;
+  const isBusy = upsertMutation.isPending || isCreating;
 
   return (
     <Modal
@@ -223,6 +280,49 @@ export function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUserModalP
                 </option>
               ))}
             </select>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-semibold text-text-primary">
+                Temporary Password <RequiredAsterisk />
+              </label>
+              <button
+                type="button"
+                onClick={handleGeneratePassword}
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-brand hover:underline"
+              >
+                <KeyRound className="h-3 w-3" />
+                Generate
+              </button>
+            </div>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                placeholder="Min 8 chars (letter + number)"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-md border border-border-default bg-surface py-2 pl-3 pr-10 text-sm text-text-primary outline-none focus:border-brand-500"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+            <label className="flex items-center gap-2 text-xs text-text-secondary cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={requirePasswordChange}
+                onChange={(e) => setRequirePasswordChange(e.target.checked)}
+                className="h-3.5 w-3.5 rounded border-border-default text-brand focus:ring-brand"
+              />
+              <span>Require user to change password on first login</span>
+            </label>
           </div>
         </div>
 

@@ -32,6 +32,7 @@ export type WebCurrentUserContext = {
   moduleCapabilities: Record<string, string[]>;
   moduleAccess: Record<string, WebModuleAccess>;
   accessStatus: "allowed";
+  mustChangePassword?: boolean;
   source: "get_web_current_user_context";
 };
 
@@ -390,30 +391,38 @@ export async function loadCurrentUserContext(): Promise<{
       `[auth] Workspace context loaded successfully. Role: ${rpcRow.role_name || rpcRow.role_key || "unknown"} (Level ${derivedRoleLevel}), Modules: [${allowedModuleKeys.join(", ")}]`
     );
 
-    return {
-      currentUser: {
-        authUserId: rpcRow.auth_user_id ?? user.id,
-        profileId: rpcRow.profile_id ?? null,
-        displayName: rpcRow.full_name ?? rpcRow.display_name ?? getDisplayName(user),
-        email: rpcRow.email ?? user.email ?? null,
-        roleKey: rpcRow.role_key ?? (isSuperAdminUser ? "super_admin" : null),
-        roleName: rpcRow.role_name ?? (isSuperAdminUser ? "Super Admin" : null),
-        roleLevel: derivedRoleLevel,
-        role_level: derivedRoleLevel,
-        groupScope: {
-          mode: groupScopeMode,
-          ids: groupScopeIds,
-        },
-        accountScope: {
-          mode: accountScopeMode,
-          ids: accountScopeIds,
-        },
-        allowedModuleKeys,
-        moduleCapabilities,
-        moduleAccess: buildModuleAccess(allowedModuleKeys),
-        accessStatus: "allowed",
-        source: "get_web_current_user_context",
-      } satisfies WebCurrentUserContext,
+  const { data: mustChangeData, error: mustChangeErr } = await supabase.rpc(
+    "get_my_must_change_password",
+  );
+  if (mustChangeErr) {
+    console.warn("[auth] get_my_must_change_password warning:", mustChangeErr);
+  }
+
+  return {
+    currentUser: {
+      authUserId: rpcRow.auth_user_id ?? user.id,
+      profileId: rpcRow.profile_id ?? null,
+      displayName: rpcRow.full_name ?? rpcRow.display_name ?? getDisplayName(user),
+      email: rpcRow.email ?? user.email ?? null,
+      roleKey: rpcRow.role_key ?? (isSuperAdminUser ? "super_admin" : null),
+      roleName: rpcRow.role_name ?? (isSuperAdminUser ? "Super Admin" : null),
+      roleLevel: derivedRoleLevel,
+      role_level: derivedRoleLevel,
+      groupScope: {
+        mode: groupScopeMode,
+        ids: groupScopeIds,
+      },
+      accountScope: {
+        mode: accountScopeMode,
+        ids: accountScopeIds,
+      },
+      allowedModuleKeys,
+      moduleCapabilities,
+      moduleAccess: buildModuleAccess(allowedModuleKeys),
+      accessStatus: "allowed",
+      mustChangePassword: Boolean(mustChangeData),
+      source: "get_web_current_user_context",
+    } satisfies WebCurrentUserContext,
       error: null,
       blockedAccess: null,
     };
