@@ -25,28 +25,28 @@
     "sync:adr": "node scripts/adr-mirror.mjs sync"
   },
   "dependencies": {
-    "@ai-sdk/google": "^4.0.109",
-    "@ai-sdk/openai-compatible": "^3.0.98",
-    "@ai-sdk/react": "^4.0.163",
-    "@supabase/supabase-js": "^2.106.1",
-    "@tanstack/react-query": "^5.100.13",
-    "@tanstack/react-virtual": "^3.14.31",
-    "ai": "^7.0.159",
+    "@ai-sdk/google": "^4.0.139",
+    "@ai-sdk/openai-compatible": "^3.0.105",
+    "@ai-sdk/react": "^4.0.201",
+    "@supabase/supabase-js": "^2.120.0",
+    "@tanstack/react-query": "^5.108.7",
+    "@tanstack/react-virtual": "^3.14.34",
+    "ai": "^7.1.5",
     "exceljs": "^4.4.0",
-    "lucide-react": "^1.16.0",
-    "next": "^16.4.6",
+    "lucide-react": "^1.90.0",
+    "next": "^16.5.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "^16.4.6",
-    "tailwindcss": "^4",
-    "typescript": "^5"
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^20.19.43",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
   }
 }

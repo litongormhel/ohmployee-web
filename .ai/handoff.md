@@ -1,3 +1,17 @@
+## ohm#monthly-deps-phase1-2026-12 — 2026-12-12
+- **ADR basis:** Read-only ADR check (check:adr FRESH); zero DB/RPC/schema/code logic changes.
+- **Scope:**
+  - **Web (D:\Projects\ohmployee-web):** Ran pnpm update to apply Phase 1 non-breaking patch/minor updates in package.json & pnpm-lock.yaml (
+ext & eslint-config-next 16.4.6 -> 16.5.1, @supabase/supabase-js 2.106.1 -> 2.120.0, i 7.0.159 -> 7.1.5, @ai-sdk/*, @tanstack/*, 	ailwindcss & @tailwindcss/postcss 4.2.4 -> 4.3.5, lucide-react 1.16.0 -> 1.90.0, @types/*, eslint 9.39.5). Held exceljs@4.4.0 (already latest; 
+pm audit --omit=dev shows 8 transitive advisories in unzipper/glob/uuid with 0 non-breaking fixes). Held Phase 2 major/pinned bumps (eact/eact-dom 19.2.4, 	ypescript 5.9.3, eslint 10.x, @types/node 26.x).
+  - **Mobile (D:\Projects\OHMployee):** Ran lutter pub upgrade (pubspec.lock: 81 dependencies updated including supabase_flutter 2.12.4 -> 2.18.5, irebase_core 4.9.0 -> 4.15.2, irebase_messaging 16.2.2 -> 16.7.1, lutter_secure_storage 10.3.0 -> 10.3.4, local_auth 3.0.1 -> 3.0.3; pp_links: 6.4.1 override preserved). Local commit skipped in OHMployee due to pre-existing uncommitted work in working tree.
+- **Verification:**
+  - Web: check:adr FRESH, 
+px tsc --noEmit 0 errors, 
+pm run lint 0 errors (26 pre-existing warnings), 
+pm test 277/278 passed (1 pre-existing bac_sanity.test.mjs missing canReopenVacancySlot), 
+pm run build 0 errors (41 static pages).
+  - Mobile: lutter analyze --no-pub 0 errors (12 info deprecation notices on nonKey -> publishableKey), lutter test --no-pub 193 passed / 6 pre-existing UI/layout failures (pp_settings_test, dashboard_resilience_test, operations_dashboard_view_test x3, widget_test).
 ## ohm#fix-edit-applicant-modal-nested-fixed — 2026-12-11
 - **ADR basis:** ADR-Core (`261025df`), ADR-Vacancy (`261025df`). Mirrors FRESH. UI-only slice (zero DB/RPC/migration changes).
 - **Bug:** Edit Applicant Details modal lost its `Cancel` / `Review & Save` footer when opened from `VacancyDetailDrawer` (the only entry point — `VacancyTable.onEditApplicant` is declared but unused). The modal opened "naka-fixed" and its action buttons were unreachable.
