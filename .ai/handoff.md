@@ -1,3 +1,20 @@
+## ohm#db-perf-index-and-rpc-tuning-2026-12 — 2026-12-12
+- **ADR basis:** ADR-Core (`261025df`), ADR-Plantilla (`b0fe0453`), ADR-Vacancy (`261025df`). Mirrors FRESH. Web SSOT (`OHMployee/supabase/migrations/` does not exist per cross-repo SSOT rule).
+- **Staging Audit Findings (`qqiiznmqxfoamqytjica`):**
+  - `rpc_mika_cross_check` (`70.123 ms` outer / `8.344 ms` inner) and `rpc_payroll_cross_check` (`187.615 ms` outer / `8.050 ms` inner) already used `idx_plantilla_employee_no` cleanly.
+  - `list_web_plantilla_employees` (`407.180 ms` for `'SAN'`; `1,273.68 ms` mean / `7,764.26 ms` max in `pg_stat_statements`) queried `v_plantilla_safe` (11+ correlated subqueries per row) before filtering/paginating and OR'd unindexed `position`/`store_name`/`account_name` `ILIKE` predicates, forcing a `Seq Scan on plantilla`.
+  - `search_global_index` (`553.418 ms`, `62,667` buffer hits) wrapped columns in `upper(replace(...))`, defeating raw `gin_trgm_ops` indexes, and ran a 50,424-row `Nested Loop Anti Join` / `SubPlan` in `applicant_match`.
+  - `get_vacancy_penalties` (`448.495 ms`, `25,543` buffer hits) ran 3–4 `slot_history` scans per slot, `BitmapOr` `vacancies` scans, and 2,496 `Seq Scan`s on `workforce_assignments` bypassing `idx_wa_active_*`.
+- **Migrations Authored & Pushed to Staging (`808` live vs `806` Prod):**
+  - `supabase/migrations/20262701000097_perf_index_and_rpc_tuning.sql`: Added `gin_trgm_ops` indexes (`idx_plantilla_position_trgm`, `idx_plantilla_store_name_trgm`, `idx_plantilla_emp_name_norm_trgm`, `idx_plantilla_emp_no_norm_trgm`, `idx_plantilla_emploc_no_norm_trgm`, `idx_accounts_account_name_trgm`, `idx_stores_store_name_trgm`, `idx_stores_vcode_trgm`, `idx_hr_emploc_applicant_name_norm_trgm`), `idx_plantilla_slots_active_not_archived`, `idx_vacancies_store_account_active`; dropped 3 confirmed-unused indexes (`idx_plantilla_first_name_trgm`, `idx_plantilla_last_name_trgm`, `idx_possible_ghost_employees_is_archived`); refactored `list_web_plantilla_employees` (queries `public.plantilla` directly and computes `roving_store_count`/JSON payloads after `LIMIT`/`OFFSET`), `search_global_index`, and `get_vacancy_penalties` (single-pass `slot_history` aggregation, split `vacancies` LATERAL `UNION ALL`, split `workforce_assignments` into 3 partial-index `EXISTS` branches).
+  - `supabase/migrations/20262701000098_optimize_search_global_index_antijoin.sql`: Added `idx_plantilla_emp_name_upper_trim` and `idx_plantilla_emploc_no`, and split OR-joined `NOT EXISTS` anti-joins in `search_global_index` (`emploc_exact`, `emploc_name`, `applicant_match`).
+  - Anti-regression contracts added to `scripts/check-sql-contracts.mjs` (`83` contracts).
+- **Verification:**
+  - `VACUUM ANALYZE` on `hr_emploc`, `slot_history`, `plantilla`, `plantilla_slots` (`0` dead tuples on `hr_emploc`/`slot_history`/`plantilla_slots`).
+  - 100% MD5 row-set parity verified pre vs post (`list_san` `5db58247707b02d894507642c7941e73`, `list_active` `41d5b81d7016b01561278b7fcdc0d4ab`, `global_san` `dfaec1f49e9f8b2cf75bbbced0ffac02`, `penalties_all` `e1b9e36b74d02c610e18d17342de7344`).
+  - Post-migration `EXPLAIN (ANALYZE, BUFFERS)`: `list_web_plantilla_employees('SAN')` `407.18 ms -> 45.57 ms`; `list_web_plantilla_employees(NULL)` `66.68 ms -> 25.99 ms`; `search_global_index('SAN')` `553.42 ms / 62,667 buffers -> 56.91 ms / 4,718 buffers`; `get_vacancy_penalties(NULL, '2026-12', true)` `448.50 ms -> 111.68 ms`.
+  - `check:adr` FRESH, `check:sql` OK (`83` contracts / `808` migrations), live `pg_get_functiondef` verified.
+
 ## ohm#monthly-deps-phase1-2026-12 — 2026-12-12
 - **ADR basis:** Read-only ADR check (check:adr FRESH); zero DB/RPC/schema/code logic changes.
 - **Scope:**

@@ -694,6 +694,10 @@ const RPC_INVARIANT_CONTRACTS = [
         pattern: /hc_share/i,
         description: "Pro-rates roving coverage groups using canonical hc_share",
       },
+      {
+        pattern: /wa\.covered_vacancy_id\s+IS\s+NOT\s+NULL/i,
+        description: "Splits workforce_assignments EXISTS checks into indexable partial-index branches",
+      },
     ],
     forbiddenPatterns: [
       {
@@ -1221,6 +1225,29 @@ const RPC_INVARIANT_CONTRACTS = [
     requiredPatterns: [
       { pattern: /Invalid role_id/i, description: "Rejects nonexistent NEW.role_id" },
       { pattern: /role text must match role_id/i, description: "Prevents NEW.role text desync from NEW.role_id" },
+    ],
+  },
+  {
+    funcName: "list_web_plantilla_employees",
+    module: "Performance & Index Health — Direct Plantilla Query + Pre-Pagination",
+    requiredPatterns: [
+      { pattern: /FROM\s+public\.plantilla\s+p/i, description: "Queries public.plantilla directly instead of v_plantilla_safe correlated subqueries" },
+      { pattern: /p\.is_deleted\s*=\s*false/i, description: "Preserves non-deleted filter parity with v_plantilla_safe" },
+      { pattern: /i_have_full_access\s*\(/i, description: "Preserves acting-session full access check" },
+    ],
+    forbiddenPatterns: [
+      { pattern: /FROM\s+public\.v_plantilla_safe\b/i, description: "Regresses to v_plantilla_safe 11-subquery view per row before pagination" },
+    ],
+  },
+  {
+    funcName: "search_global_index",
+    module: "Performance & Index Health — Trigram-Indexable Global Search & Split Anti-Joins",
+    requiredPatterns: [
+      { pattern: /replace\s*\(\s*COALESCE\s*\(\s*p\.employee_name/i, description: "Matches idx_plantilla_emp_name_norm_trgm expression" },
+      { pattern: /he\.applicant_name\s+IS\s+NULL\s+OR\s+NOT\s+EXISTS/i, description: "Splits NOT EXISTS anti-joins into indexable predicates" },
+    ],
+    forbiddenPatterns: [
+      { pattern: /upper\s*\(\s*replace\s*\(\s*COALESCE\s*\(\s*p\.employee_name/i, description: "Breaks gin_trgm_ops index matching with redundant upper() wrapper" },
     ],
   },
 ];
