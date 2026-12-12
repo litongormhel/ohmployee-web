@@ -7,7 +7,10 @@
 - **Data Team**: Administrative data management roles comprising `SA` (Super Admin), `HA` (Head Admin), and `Encoder` (Data Encoder).
 
 ## Shared Cross-Repo Rules
-- **Pre-Execution Model Tier Gate:** Tier 3 (`gemini-4-neon`, `high`) for migrations/SQL/RLS/architecture; Tier 2 (`gemini-4-hydrogen`, `medium`) for CRUD/forms/bug fixes; Tier 1 (`opencode/deepseek-v4.1-flash-free`, fallback: `opencode/nemotron-3.5-super-vl-free`) for UI/copy/single-file minor edits.
+- **Pre-Execution Model Tier Gate:** Tier 3 (`gemini-4-neon`, `thought_level: high`) for migrations/SQL/RLS/architecture. *Uses your highest-tier model: Gemini 4 Neon.*
+- **Tier 2 (`gemini-4-carbon`, `thought_level: medium`)**: CRUD/forms/bug fixes. *Uses your mid-tier model: Gemini 4 Carbon.*
+- **Tier 1**: UI, copy, CSS/Tailwind layout tweaks, single-file minor edits. *Fallback model available.*
+- **Read-Only vs Write Model Gate:** Read-only prompts (keywords: "check", "view", "list", "read", "status", "audit" — no write intent) use **free tier LLMs**. Write prompts (keywords: "create", "update", "migrate", "insert", "modify", "write", "edit", "save", "add", "delete", "remove", "change") use **paid tier LLM** (`gemini-4-hydrogen`, `thought_level: high`). Before starting any prompt, identify if it is read-only or write-type and select the appropriate model tier.
 - **Diagnostic & Inspection Gate (Read-Only Mode):** Prompts with "Check", "Investigate", "Audit", "Inspect", "Suriin", "Alamin" are strictly read-only.
 - **SQL Function Surgical-Diff & Contract Gate:** Never rewrite SQL functions from memory; diff from the latest migration and run `npm run check:sql`.
 - **Cross-Repo Migration & ADR Parity (Web ↔ Mobile):** Any migration or ADR update in either repo MUST be mirrored to the sibling repo (`supabase/migrations/` and `docs/architecture/adr/`).

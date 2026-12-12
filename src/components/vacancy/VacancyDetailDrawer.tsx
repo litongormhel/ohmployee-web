@@ -648,15 +648,6 @@ export function VacancyDetailDrawer({
                   variant: "primary",
                 },
                 {
-                  label: "Approve Vacancy",
-                  isAvailable:
-                    userCanReviewClosures &&
-                    !isPendingClosure &&
-                    detail.rowCapabilities?.canApprove === true,
-                  icon: CheckCheck,
-                  variant: "success",
-                },
-                {
                   label: "Edit Hired Date",
                   isAvailable:
                     userCanEditHiredDate &&

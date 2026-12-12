@@ -9,10 +9,13 @@
 
 ### Pre-Execution Model Tier Gate (Check First Before Any Implementation)
 Before executing ANY approved plan, migration, or code change, **immediately check the active model against the 3-Tier Routing Rule**:
-- **Tier 3 (`opencode/deepseek-v4.1-flash-free`, fallback: `opencode/nemotron-3.5-super-vl-free`)**: Any task touching `supabase/migrations/`, SQL RPCs/views/triggers, schema DDL, RLS, security, or cross-repo architecture. *Free tier default: use opencode free models first.*
-- **Tier 2 (`gemini-3.8-flash`, fallback: `gemini-3.7-flash`)** Standard CRUD, forms, table filtering/sorting, pagination, routine single-module bug fixes. *Free tier default: use Gemini 3.8/3.7 flash (free) first.*
-- **Tier 1 (`opencode/deepseek-v4.1-flash-free`, fallback: `opencode/nemotron-3.5-super-vl-free`)**: UI, copy, CSS/Tailwind layout tweaks, single-file minor edits. *Free tier default: use opencode free models first.*
+- **Tier 3 (`gemini-4-neon`, `thought_level: high`)**: Any task touching `supabase/migrations/`, SQL RPCs/views/triggers, schema DDL, RLS, security, or cross-repo architecture. *Uses your highest-tier model: Gemini 4 Neon.*
+- **Tier 2 (`gemini-4-carbon`, `thought_level: medium`)**: Standard CRUD, forms, table filtering/sorting, pagination, routine single-module bug fixes. *Uses your mid-tier model: Gemini 4 Carbon.*
+- **Tier 1**: UI, copy, CSS/Tailwind layout tweaks, single-file minor edits. *Fallback model available.*
 If the current thread model does not match the required tier (especially on user approval of a Tier 2/Tier 3 plan), **immediately call `t3_thread_configure`** to switch to the required model and `thought_level` BEFORE writing any migration or code.
+
+### Read-Only vs Write Model Gate
+**Read-only prompts** (keywords: "check", "view", "list", "read", "status", "audit" — with no write/creation intent) MUST use **free tier LLMs** (Tier 1, 2, or 3 free models). **Write prompts** (keywords: "create", "update", "migrate", "insert", "modify", "write", "edit", "save", "add", "delete", "remove", "change") MUST use **paid tier LLM** (`gemini-4-hydrogen`, `thought_level: high`). Before starting any prompt, identify if it is read-only or write-type and select the appropriate model tier.
 
 ### Autonomous Single-Turn Execution Rule (Default Mode)
 - **Single-Turn by Default**: The agent automatically executes and verifies tasks end-to-end in a **single turn** (Plan -> Implement -> Verify -> Test/Lint -> Commit -> Staging Auto-Push) without requiring the user to type "Direct" or "Proceed".
