@@ -53,20 +53,26 @@ export function UsersTable({
   lastLoginMap,
   onNotifyDormant,
 }: UsersTableProps) {
-  // Track open kebab menu for specific user id
-  const [openKebabUserId, setOpenKebabUserId] = useState<string | null>(null);
+  // Track open kebab menu for specific user id + fixed viewport coordinates
+  const [openKebab, setOpenKebab] = useState<{
+    id: string;
+    top: number;
+    right: number;
+    openUpward: boolean;
+  } | null>(null);
+  const openKebabUserId = openKebab?.id ?? null;
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Close kebab menu on outside click or escape
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setOpenKebabUserId(null);
+        setOpenKebab(null);
       }
     }
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
-        setOpenKebabUserId(null);
+        setOpenKebab(null);
       }
     }
     if (openKebabUserId) {
@@ -308,7 +314,18 @@ export function UsersTable({
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            setOpenKebabUserId((prev) => (prev === user.id ? null : user.id));
+                            if (isKebabOpen) {
+                              setOpenKebab(null);
+                              return;
+                            }
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            const shouldOpenUpward = window.innerHeight - rect.bottom < 180;
+                            setOpenKebab({
+                              id: user.id,
+                              top: shouldOpenUpward ? rect.top - 6 : rect.bottom + 6,
+                              right: window.innerWidth - rect.right,
+                              openUpward: shouldOpenUpward,
+                            });
                           }}
                           aria-label={`Actions for ${displayName}`}
                           aria-expanded={isKebabOpen}
@@ -317,19 +334,22 @@ export function UsersTable({
                           <MoreVertical className="h-4 w-4" />
                         </button>
 
-                        {isKebabOpen && (
+                        {isKebabOpen && openKebab && (
                           <div
                             onClick={(e) => e.stopPropagation()}
-                            className={`absolute right-0 z-30 w-48 rounded-xl border border-border-default bg-surface-base p-1.5 shadow-md focus:outline-none animate-fade-in ${
-                              openUpward ? "bottom-full mb-1.5" : "top-full mt-1.5"
-                            }`}
+                            style={{
+                              top: openKebab.top,
+                              right: openKebab.right,
+                              transform: openKebab.openUpward ? "translateY(-100%)" : undefined,
+                            }}
+                            className="fixed z-50 w-48 rounded-xl border border-border-default bg-surface-base p-1.5 shadow-lg focus:outline-none animate-fade-in"
                             role="menu"
                             aria-orientation="vertical"
                           >
                             <button
                               type="button"
                               onClick={() => {
-                                setOpenKebabUserId(null);
+                                setOpenKebab(null);
                                 onToggleStatus?.(user);
                               }}
                               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover transition-colors cursor-pointer text-left"
@@ -342,7 +362,7 @@ export function UsersTable({
                             <button
                               type="button"
                               onClick={() => {
-                                setOpenKebabUserId(null);
+                                setOpenKebab(null);
                                 onResetPassword?.(user);
                               }}
                               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover transition-colors cursor-pointer text-left"
@@ -356,7 +376,7 @@ export function UsersTable({
                               <button
                                 type="button"
                                 onClick={() => {
-                                  setOpenKebabUserId(null);
+                                  setOpenKebab(null);
                                   onArchiveUser?.(user);
                                 }}
                                 className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-danger-text hover:bg-danger-subtle transition-colors cursor-pointer text-left"
