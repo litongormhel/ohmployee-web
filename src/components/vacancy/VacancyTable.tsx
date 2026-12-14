@@ -37,9 +37,9 @@ import {
 
 export type { VacancyStatus } from "@/lib/queries/vacancy";
 
-function getTableColumns(status: VacancyStatus, showClosureActions = false): string[] {
+function getTableColumns(status: VacancyStatus, showActions = false): string[] {
   if (status === "open") {
-    return [
+    const cols = [
       "VCODE",
       "Position",
       "Account / group",
@@ -47,8 +47,11 @@ function getTableColumns(status: VacancyStatus, showClosureActions = false): str
       "HRCO",
       "Aging",
       "HC",
-      "Actions",
     ];
+    if (showActions) {
+      cols.push("Actions");
+    }
+    return cols;
   }
   if (status === "closure") {
     const cols = [
@@ -61,7 +64,7 @@ function getTableColumns(status: VacancyStatus, showClosureActions = false): str
       "Requested by",
       "Aging",
     ];
-    if (showClosureActions) {
+    if (showActions) {
       cols.push("Actions");
     }
     return cols;
@@ -92,7 +95,7 @@ function getTableColumns(status: VacancyStatus, showClosureActions = false): str
     ];
   }
   if (status === "pipeline") {
-    return [
+    const cols = [
       "VCODE",
       "Position",
       "Account / group",
@@ -101,10 +104,13 @@ function getTableColumns(status: VacancyStatus, showClosureActions = false): str
       "Applicant",
       "Status",
       "Aging",
-      "Actions",
     ];
+    if (showActions) {
+      cols.push("Actions");
+    }
+    return cols;
   }
-  return [
+  const cols = [
     "VCODE",
     "Position",
     "Account / group",
@@ -114,8 +120,11 @@ function getTableColumns(status: VacancyStatus, showClosureActions = false): str
     "Status",
     "Aging",
     "HC",
-    "Actions",
   ];
+  if (showActions) {
+    cols.push("Actions");
+  }
+  return cols;
 }
 
 
@@ -293,9 +302,18 @@ export function VacancyTable({
   const userIsOps = isOpsTeam(currentUser);
   const canSeeClosureActions =
     status === "closure" && (userIsOps || currentUser?.roleKey === "super_admin");
+  const showActions =
+    (status === "open" && userCanAddApplicant) ||
+    (status === "pipeline" && userCanManagePipeline) ||
+    (status === "closure" && canSeeClosureActions) ||
+    (status !== "open" &&
+      status !== "pipeline" &&
+      status !== "closure" &&
+      status !== "hired" &&
+      status !== "failed_backout");
 
   const errorCopy = getErrorCopy(errorKind);
-  const activeColumns = getTableColumns(status, canSeeClosureActions);
+  const activeColumns = getTableColumns(status, showActions);
 
   if (isLoading) {
     return <TablePageSkeleton rows={Math.min(pageSize || 8, 10)} showToolbar={false} />;
@@ -667,8 +685,8 @@ export function VacancyTable({
                           );
                         })()}
 
-                        {/* 10. ACTIONS (In Closure tab, visible only to Ops + SA for Withdraw) */}
-                        {(status !== "closure" || canSeeClosureActions) && (
+                        {/* 10. ACTIONS (Hidden when the active role has zero available actions on this tab) */}
+                        {showActions && (
                         <td className="border-b border-table-rule px-4 py-2.5 text-right">
                           <div className="flex items-center justify-end gap-1.5">
                             {status === "open" && userCanAddApplicant && (
