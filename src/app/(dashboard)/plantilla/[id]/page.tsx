@@ -672,7 +672,7 @@ function PlantillaEmployeeDetailContent() {
                       )}
                     </div>
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-text-secondary mt-1.5 font-medium">
-                      <span className="flex items-center gap-1 font-mono text-text-primary">
+                      <span className="flex items-center gap-1 text-text-primary">
                         <IdCard className="w-3.5 h-3.5 text-brand-primary shrink-0" />
                         ID: {data.employeeNo || "—"}
                       </span>
@@ -761,15 +761,31 @@ function PlantillaEmployeeDetailContent() {
                   </div>
 
                   {/* Destructive / Separation Actions (Right-aligned / Last) */}
+                  {(() => {
+                    const empRecord = data as {
+                      isArchived?: boolean;
+                      is_archived?: boolean;
+                      emplocNo?: string;
+                      emploc_no?: string;
+                    } | null;
+                    const isArchivedOrPlaceholder = Boolean(
+                      empRecord?.isArchived ||
+                        empRecord?.is_archived ||
+                        empRecord?.emplocNo === "(PENDING)" ||
+                        empRecord?.emploc_no === "(PENDING)"
+                    );
+                    return (
                   <div className="flex flex-wrap items-center gap-2">
                     {/* Request Deactivation */}
                     <button
                       type="button"
                       onClick={() => setIsDeactivationModalOpen(true)}
-                      disabled={!isAuthorized || isPendingDeactivation || isDeactivated || !isDeactivationEligible}
+                      disabled={!isAuthorized || isPendingDeactivation || isDeactivated || !isDeactivationEligible || isArchivedOrPlaceholder}
                       className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-muted hover:bg-surface-base border border-border-default text-text-primary text-xs font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:text-text-muted shadow-2xs"
                       title={
-                        isDeactivated
+                        isArchivedOrPlaceholder
+                          ? "Archived or vacant placeholder records cannot be deactivated."
+                          : isDeactivated
                           ? "Employee is already deactivated."
                           : isPendingDeactivation
                           ? "A deactivation request is already pending review."
@@ -798,10 +814,12 @@ function PlantillaEmployeeDetailContent() {
                             message: "Deletion request logged and routed to operations queue.",
                           });
                         }}
-                        disabled={!isAuthorized || isDeactivated}
+                        disabled={!isAuthorized || isDeactivated || isArchivedOrPlaceholder}
                         className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-danger-bg/40 hover:bg-danger-bg text-danger-text border border-danger-border text-xs font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-text-muted disabled:border-border-default shadow-2xs"
                         title={
-                          isDeactivated
+                          isArchivedOrPlaceholder
+                            ? "Cannot request deletion for an archived or vacant placeholder record."
+                            : isDeactivated
                             ? "Cannot request deletion for a deactivated employee."
                             : undefined
                         }
@@ -811,6 +829,8 @@ function PlantillaEmployeeDetailContent() {
                       </button>
                     )}
                   </div>
+                    );
+                  })()}
                 </div>
               </div>
 
@@ -957,7 +977,7 @@ function PlantillaEmployeeDetailContent() {
                         {resolvedPlacementCode ? (
                           <>
                             <span
-                              className="font-bold text-text-primary text-sm font-mono truncate"
+                              className="font-bold text-text-primary text-sm truncate"
                               title={resolvedPlacementCode}
                             >
                               {resolvedPlacementCode}
@@ -990,7 +1010,7 @@ function PlantillaEmployeeDetailContent() {
                       </span>
                       <div className="flex items-center justify-between gap-1.5 mt-1">
                         <span
-                          className="font-bold text-text-primary text-sm font-mono truncate"
+                          className="font-bold text-text-primary text-sm truncate"
                           title={data.vcode ? `VCODE: ${data.vcode}` : undefined}
                         >
                           {displayStores.length} {displayStores.length === 1 ? "Store" : "Stores"}
@@ -1087,7 +1107,7 @@ function PlantillaEmployeeDetailContent() {
                     </div>
                     <div className="p-3.5 rounded-xl bg-surface-muted/50 border border-border-subtle">
                       <span className="text-text-secondary font-medium">Contact Number</span>
-                      <p className="font-bold text-text-primary text-sm mt-1 font-mono">
+                      <p className="font-bold text-text-primary text-sm mt-1">
                         {data.contactNumber || data.maskedFields?.contactNumber || "—"}
                       </p>
                     </div>
@@ -1164,7 +1184,7 @@ function PlantillaEmployeeDetailContent() {
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                         <div className="p-4 rounded-xl bg-surface-muted/50 border border-border-subtle">
                           <span className="text-text-secondary font-medium">Daily Wage / Base Rate</span>
-                          <p className="font-bold text-text-primary text-base mt-1 font-mono">
+                          <p className="font-bold text-text-primary text-base mt-1">
                             {formattedRate}
                           </p>
                           <span className="text-[11px] text-text-muted mt-1 block">
@@ -1174,7 +1194,7 @@ function PlantillaEmployeeDetailContent() {
 
                         <div className="p-4 rounded-xl bg-surface-muted/50 border border-border-subtle">
                           <span className="text-text-secondary font-medium">Daily Allowance</span>
-                          <p className="font-bold text-text-primary text-base mt-1 font-mono">
+                          <p className="font-bold text-text-primary text-base mt-1">
                             ₱{Number(liveAllowance).toFixed(2)}
                           </p>
                           <span className="text-[11px] text-text-muted mt-1 block">
@@ -1228,7 +1248,7 @@ function PlantillaEmployeeDetailContent() {
                       {/* Total HC Meter */}
                       <div className="flex items-center gap-2 bg-surface-muted px-3 py-1.5 rounded-lg border border-border-default shrink-0">
                         <span className="text-xs text-text-secondary font-medium">Total Allocation:</span>
-                        <span className="font-mono font-bold text-xs text-brand-primary">
+                        <span className="font-bold text-xs text-brand-primary">
                           {displayStores.length} {displayStores.length === 1 ? "Store" : "Stores"} / {Math.round(Number(totalAllocation)) || 1} HC
                         </span>
                       </div>
@@ -1322,7 +1342,7 @@ function PlantillaEmployeeDetailContent() {
                                 {store.storeName}
                               </h4>
                               {store.vcode && (
-                                <span className="font-mono text-xs font-bold text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-950/60 border border-brand-200 dark:border-brand-800 px-2 py-0.5 rounded">
+                                <span className="text-xs font-bold text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-950/60 border border-brand-200 dark:border-brand-800 px-2 py-0.5 rounded">
                                   {store.vcode}
                                 </span>
                               )}
@@ -1360,7 +1380,7 @@ function PlantillaEmployeeDetailContent() {
                               <span className="text-[11px] font-medium text-text-muted block">
                                 Shift Window
                               </span>
-                              <span className="font-mono font-semibold text-text-primary">
+                              <span className="font-semibold text-text-primary">
                                 {storeTime}
                               </span>
                             </div>
@@ -1368,7 +1388,7 @@ function PlantillaEmployeeDetailContent() {
                               <span className="text-[11px] font-semibold text-text-muted block">
                                 HC Share
                               </span>
-                              <p className="font-mono font-extrabold text-brand-primary text-base leading-none mt-0.5">
+                              <p className="font-extrabold text-brand-primary text-base leading-none mt-0.5">
                                 {hcShare}
                               </p>
                             </div>
@@ -1430,7 +1450,7 @@ function PlantillaEmployeeDetailContent() {
                         </div>
                         <div>
                           <p className="text-xs font-semibold text-text-secondary">Social Security System (SSS)</p>
-                          <p className="text-sm font-bold text-text-primary font-mono mt-0.5">
+                          <p className="text-sm font-bold text-text-primary mt-0.5">
                             {formatBenefitValue(data.maskedFields?.governmentIds?.sss, isMasked)}
                           </p>
                         </div>
@@ -1445,7 +1465,7 @@ function PlantillaEmployeeDetailContent() {
                         </div>
                         <div>
                           <p className="text-xs font-semibold text-text-secondary">PhilHealth Number</p>
-                          <p className="text-sm font-bold text-text-primary font-mono mt-0.5">
+                          <p className="text-sm font-bold text-text-primary mt-0.5">
                             {formatBenefitValue(data.maskedFields?.governmentIds?.philhealth, isMasked)}
                           </p>
                         </div>
@@ -1460,7 +1480,7 @@ function PlantillaEmployeeDetailContent() {
                         </div>
                         <div>
                           <p className="text-xs font-semibold text-text-secondary">Pag-IBIG (HDMF) Number</p>
-                          <p className="text-sm font-bold text-text-primary font-mono mt-0.5">
+                          <p className="text-sm font-bold text-text-primary mt-0.5">
                             {formatBenefitValue(data.maskedFields?.governmentIds?.pagibig, isMasked)}
                           </p>
                         </div>
@@ -1475,7 +1495,7 @@ function PlantillaEmployeeDetailContent() {
                         </div>
                         <div>
                           <p className="text-xs font-semibold text-text-secondary">Tax Identification No. (TIN)</p>
-                          <p className="text-sm font-bold text-text-primary font-mono mt-0.5">
+                          <p className="text-sm font-bold text-text-primary mt-0.5">
                             {formatBenefitValue(data.maskedFields?.governmentIds?.tin, isMasked)}
                           </p>
                         </div>
@@ -1490,7 +1510,7 @@ function PlantillaEmployeeDetailContent() {
                         </div>
                         <div>
                           <p className="text-xs font-semibold text-text-secondary">Payroll ATM Account</p>
-                          <p className="text-sm font-bold text-text-primary font-mono mt-0.5">
+                          <p className="text-sm font-bold text-text-primary mt-0.5">
                             {formatBenefitValue(
                               data.maskedFields?.governmentIds?.atmNumber ||
                                 data.maskedFields?.governmentIds?.atmNumberMasked,
@@ -1586,7 +1606,7 @@ function PlantillaEmployeeDetailContent() {
                                   <span className="font-semibold text-text-primary">{actor}</span>{" "}
                                   <span className="text-text-secondary">{action}</span>
                                 </p>
-                                <span className="text-[11px] text-text-muted font-mono whitespace-nowrap ml-auto">
+                                <span className="text-[11px] text-text-muted whitespace-nowrap ml-auto">
                                   {formatEventDate(item.createdAt)}
                                 </span>
                               </div>
@@ -1623,7 +1643,7 @@ function PlantillaEmployeeDetailContent() {
                             <span className="font-semibold text-text-primary">{data.coordinator || data.hrcoName || "Operations"}</span>{" "}
                             <span className="text-text-secondary">deploy employee to {data.primaryStoreName || "Store"}</span>
                           </p>
-                          <span className="text-[11px] text-text-muted font-mono whitespace-nowrap ml-auto">
+                          <span className="text-[11px] text-text-muted whitespace-nowrap ml-auto">
                             {formatEventDate(data.dateDeployed || data.dateHired)}
                           </span>
                         </div>
