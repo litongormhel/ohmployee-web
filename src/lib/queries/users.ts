@@ -557,7 +557,7 @@ export async function upsertUserProfileAndScopes({
   if (error) {
     throw new UserDataError(
       error.code === "42501" ? "access_denied" : "validation",
-      friendlyUserError(error),
+      error.code === "23503" ? error.message : friendlyUserError(error),
       error.code,
     );
   }
@@ -578,7 +578,7 @@ export async function setUserActive(
   if (error) {
     throw new UserDataError(
       error.code === "42501" ? "access_denied" : "validation",
-      friendlyUserError(error),
+      error.code === "23503" ? error.message : friendlyUserError(error),
       error.code,
     );
   }
@@ -593,7 +593,7 @@ export async function archiveUserAccount(profileId: string): Promise<void> {
   if (error) {
     throw new UserDataError(
       error.code === "42501" ? "access_denied" : "validation",
-      friendlyUserError(error),
+      error.code === "23503" ? error.message : friendlyUserError(error),
       error.code,
     );
   }
@@ -608,7 +608,7 @@ export async function hardDeleteUserAccount(profileId: string): Promise<void> {
   if (error) {
     throw new UserDataError(
       error.code === "42501" ? "access_denied" : "validation",
-      friendlyUserError(error),
+      error.code === "23503" ? error.message : friendlyUserError(error),
       error.code,
     );
   }
@@ -662,7 +662,7 @@ export async function setHrcoGlobalVisibility(
   if (error) {
     throw new UserDataError(
       error.code === "42501" ? "access_denied" : "validation",
-      friendlyUserError(error),
+      error.code === "23503" ? error.message : friendlyUserError(error),
       error.code,
     );
   }
