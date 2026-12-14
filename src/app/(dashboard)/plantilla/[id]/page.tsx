@@ -45,6 +45,7 @@ import {
   type PlantillaAuditTimelineItem,
 } from "@/lib/queries/plantilla";
 import { useCurrentUser, isPlantillaLifecycleRole } from "@/lib/auth";
+import { isOpsTeam } from "@/lib/rbac";
 import { DataState } from "@/components/shared/DataState";
 import { StatusBadge, type BadgeVariant } from "@/components/ui/StatusBadge";
 import { InitiateSeparationModal } from "@/components/plantilla/InitiateSeparationModal";
@@ -425,6 +426,8 @@ function PlantillaEmployeeDetailContent() {
 
   const currentUser = useCurrentUser();
   const isAuthorized = isPlantillaLifecycleRole(currentUser?.roleKey);
+  const canManageStatusOrDeletion =
+    isOpsTeam(currentUser) || currentUser?.roleKey === "super_admin";
 
   const status = (data?.plantillaStatus ?? "").trim().toLowerCase();
   const isDeactivated = status === "deactivated" || status.includes("deactivated");
@@ -691,23 +694,25 @@ function PlantillaEmployeeDetailContent() {
                 <div className="pt-4 border-t border-border-subtle flex flex-wrap items-center justify-between gap-2.5 w-full">
                   {/* Primary & Secondary Personnel Actions */}
                   <div className="flex flex-wrap items-center gap-2">
-                    {/* Primary: Update Employment Status */}
-                    <button
-                      type="button"
-                      onClick={() => setIsStatusModalOpen(true)}
-                      disabled={!isAuthorized || isInactive || isDeactivated}
-                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-brand-primary hover:bg-brand-secondary text-brand-button-text text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-text-muted disabled:border disabled:border-border-default"
-                      title={
-                        isDeactivated
-                          ? "Employee is deactivated and offboarded."
-                          : isInactive
-                          ? "Employee is already inactive."
-                          : undefined
-                      }
-                    >
-                      <UserCheck className="w-4 h-4" />
-                      <span>Update Employment Status</span>
-                    </button>
+                    {/* Primary: Update Employment Status (SA and Ops only) */}
+                    {canManageStatusOrDeletion && (
+                      <button
+                        type="button"
+                        onClick={() => setIsStatusModalOpen(true)}
+                        disabled={!isAuthorized || isInactive || isDeactivated}
+                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-brand-primary hover:bg-brand-secondary text-brand-button-text text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-text-muted disabled:border disabled:border-border-default"
+                        title={
+                          isDeactivated
+                            ? "Employee is deactivated and offboarded."
+                            : isInactive
+                            ? "Employee is already inactive."
+                            : undefined
+                        }
+                      >
+                        <UserCheck className="w-4 h-4" />
+                        <span>Update Employment Status</span>
+                      </button>
+                    )}
 
                     {/* Secondary: Transfer / Swap Employee */}
                     <button
@@ -783,26 +788,28 @@ function PlantillaEmployeeDetailContent() {
                       </span>
                     </button>
 
-                    {/* Request Deletion */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActionFeedback({
-                          type: "info",
-                          message: "Deletion request logged and routed to operations queue.",
-                        });
-                      }}
-                      disabled={!isAuthorized || isDeactivated}
-                      className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-danger-bg/40 hover:bg-danger-bg text-danger-text border border-danger-border text-xs font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-text-muted disabled:border-border-default shadow-2xs"
-                      title={
-                        isDeactivated
-                          ? "Cannot request deletion for a deactivated employee."
-                          : undefined
-                      }
-                    >
-                      <Trash2 className="w-3.5 h-3.5 text-danger-text" />
-                      <span>Request Deletion</span>
-                    </button>
+                    {/* Request Deletion (SA and Ops only) */}
+                    {canManageStatusOrDeletion && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActionFeedback({
+                            type: "info",
+                            message: "Deletion request logged and routed to operations queue.",
+                          });
+                        }}
+                        disabled={!isAuthorized || isDeactivated}
+                        className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-danger-bg/40 hover:bg-danger-bg text-danger-text border border-danger-border text-xs font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-text-muted disabled:border-border-default shadow-2xs"
+                        title={
+                          isDeactivated
+                            ? "Cannot request deletion for a deactivated employee."
+                            : undefined
+                        }
+                      >
+                        <Trash2 className="w-3.5 h-3.5 text-danger-text" />
+                        <span>Request Deletion</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
