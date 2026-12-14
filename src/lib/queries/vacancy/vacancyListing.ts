@@ -39,6 +39,13 @@ import {
 } from "./vacancyHelpers";
 
 const TERMINAL_DROPOUT_STATUSES: string[] = [
+  "Backout",
+  "Rejected",
+  "Rejected by Ops",
+  "Rejected by HR",
+  "Failed",
+  "Did Not Report",
+  "Withdrew",
   "rejected",
   "rejected_by_ops",
   "rejected_by_hr",
