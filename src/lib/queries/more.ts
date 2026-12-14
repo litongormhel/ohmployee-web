@@ -102,7 +102,20 @@ export interface ArchivalAuditLogItem {
 export interface ArchiveObservationSnapshot {
   plantilla: ArchivedPlantillaItem[];
   vacancies: ArchivedVacancyItem[];
+  hrEmploc: ArchivedHrEmplocItem[];
   auditLogs: ArchivalAuditLogItem[];
+}
+
+export interface ArchivedHrEmplocItem {
+  id: string;
+  employeeName: string;
+  vcode: string;
+  account: string;
+  storeName: string;
+  position: string;
+  status: string;
+  archiveReason: string | null;
+  archivedAt: string | null;
 }
 
 // ============================================================================
@@ -340,7 +353,7 @@ type ArchivalAuditDbRow = {
 export async function fetchArchiveSnapshot(limit = 80): Promise<ArchiveObservationSnapshot> {
   const supabase = createClient();
 
-  const [plantillaRes, vacanciesRes, auditRes] = await Promise.allSettled([
+  const [plantillaRes, vacanciesRes, hrEmplocRes, auditRes] = await Promise.allSettled([
     supabase
       .from("vw_archived_plantilla")
       .select("*")
@@ -349,6 +362,13 @@ export async function fetchArchiveSnapshot(limit = 80): Promise<ArchiveObservati
     supabase
       .from("vw_archived_vacancies")
       .select("*")
+      .order("archived_at", { ascending: false })
+      .limit(limit),
+    supabase
+      .from("hr_emploc")
+      .select("id, full_name, first_name, last_name, vcode, account, store_name, position, status, archive_reason, archived_at")
+      .eq("is_archived", true)
+      .eq("is_deleted", false)
       .order("archived_at", { ascending: false })
       .limit(limit),
     supabase
@@ -406,7 +426,37 @@ export async function fetchArchiveSnapshot(limit = 80): Promise<ArchiveObservati
         }))
       : [];
 
-  return { plantilla, vacancies, auditLogs };
+  const hrEmploc: ArchivedHrEmplocItem[] =
+    hrEmplocRes.status === "fulfilled" && hrEmplocRes.value.data
+      ? (hrEmplocRes.value.data as Array<{
+          id: string;
+          full_name?: string | null;
+          first_name?: string | null;
+          last_name?: string | null;
+          vcode?: string | null;
+          account?: string | null;
+          store_name?: string | null;
+          position?: string | null;
+          status?: string | null;
+          archive_reason?: string | null;
+          archived_at?: string | null;
+        }>).map((r) => ({
+          id: String(r.id),
+          employeeName:
+            r.full_name ||
+            [r.last_name, r.first_name].filter(Boolean).join(", ") ||
+            "Unnamed candidate",
+          vcode: r.vcode || "No VCODE",
+          account: r.account || "No account",
+          storeName: r.store_name || "No store",
+          position: r.position || "No position",
+          status: r.status || "Archived",
+          archiveReason: r.archive_reason ?? null,
+          archivedAt: r.archived_at ?? null,
+        }))
+      : [];
+
+  return { plantilla, vacancies, hrEmploc, auditLogs };
 }
 
 // ============================================================================
@@ -656,6 +706,33 @@ export function useRestoreVacancy() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["archive-observation-snapshot"] });
       queryClient.invalidateQueries({ queryKey: ["vacancies"] });
+    },
+  });
+}
+
+export async function restoreArchivedHrEmploc({
+  hrEmplocId,
+  reason,
+}: {
+  hrEmplocId: string;
+  reason: string;
+}) {
+  const supabase = createClient();
+  const { data, error } = await supabase.rpc("restore_hr_emploc_record", {
+    p_hr_emploc_id: hrEmplocId,
+    p_reason: reason.trim(),
+  });
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export function useRestoreHrEmploc() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: restoreArchivedHrEmploc,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["archive-observation-snapshot"] });
+      queryClient.invalidateQueries({ queryKey: ["hr-emploc"] });
     },
   });
 }

@@ -1169,6 +1169,7 @@ function MorePageContent() {
         isOpen={dataArchivalOpen}
         onClose={() => setDataArchivalOpen(false)}
         canRestore={isSuperAdmin || isHeadAdmin}
+        isSuperAdmin={isSuperAdmin}
       />
 
       <EditLockControlModal

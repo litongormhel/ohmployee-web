@@ -15,6 +15,7 @@ import {
   useArchiveSnapshot,
   useRestorePlantilla,
   useRestoreVacancy,
+  useRestoreHrEmploc,
   useArchiveImpactPreview,
   useArchiveBatchHistory,
   useExecuteBulkArchive,
@@ -27,10 +28,11 @@ export interface DataArchivalCenterModalProps {
   isOpen?: boolean;
   onClose?: () => void;
   canRestore: boolean;
+  isSuperAdmin?: boolean;
   isPage?: boolean;
 }
 
-type ArchivalTab = "plantilla" | "vacancies" | "audit" | "execute_archive" | "batch_history";
+type ArchivalTab = "plantilla" | "vacancies" | "hr_emploc" | "audit" | "execute_archive" | "batch_history";
 
 interface ArchiveConfig {
   title: string;
@@ -81,16 +83,17 @@ export function DataArchivalCenterModal({
   isOpen = false,
   onClose = () => {},
   canRestore,
+  isSuperAdmin = false,
   isPage = false,
 }: DataArchivalCenterModalProps) {
-  const [activeTab, setActiveTab] = useState<ArchivalTab>("execute_archive");
+  const [activeTab, setActiveTab] = useState<ArchivalTab>(isSuperAdmin ? "execute_archive" : "plantilla");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedGroupId, setSelectedGroupId] = useState<string>("");
   const [selectedAccountId, setSelectedAccountId] = useState<string>("");
 
-  // Restore prompt state (for Plantilla / Vacancy tabs)
+  // Restore prompt state (for Plantilla / Vacancy / HR Emploc tabs)
   const [restorePrompt, setRestorePrompt] = useState<{
-    type: "plantilla" | "vacancy";
+    type: "plantilla" | "vacancy" | "hr_emploc";
     id: string;
     label: string;
   } | null>(null);
@@ -125,6 +128,7 @@ export function DataArchivalCenterModal({
 
   const restorePlantillaMutation = useRestorePlantilla();
   const restoreVacancyMutation = useRestoreVacancy();
+  const restoreHrEmplocMutation = useRestoreHrEmploc();
   const bulkArchiveMutation = useExecuteBulkArchive();
   const rollbackMutation = useRollbackArchiveBatch();
 
@@ -156,7 +160,18 @@ export function DataArchivalCenterModal({
 
   const auditLogs = snapshot?.auditLogs ?? [];
 
-  const handleOpenRestore = (type: "plantilla" | "vacancy", id: string, label: string) => {
+  const hrEmplocList = (snapshot?.hrEmploc ?? []).filter((h) => {
+    if (!searchQuery) return true;
+    const q = searchQuery.toLowerCase();
+    return (
+      h.employeeName.toLowerCase().includes(q) ||
+      h.vcode.toLowerCase().includes(q) ||
+      h.storeName.toLowerCase().includes(q) ||
+      h.account.toLowerCase().includes(q)
+    );
+  });
+
+  const handleOpenRestore = (type: "plantilla" | "vacancy" | "hr_emploc", id: string, label: string) => {
     setRestorePrompt({ type, id, label });
     setReason("");
     setErrorMessage(null);
@@ -175,6 +190,11 @@ export function DataArchivalCenterModal({
       if (restorePrompt.type === "plantilla") {
         await restorePlantillaMutation.mutateAsync({
           plantillaId: restorePrompt.id,
+          reason,
+        });
+      } else if (restorePrompt.type === "hr_emploc") {
+        await restoreHrEmplocMutation.mutateAsync({
+          hrEmplocId: restorePrompt.id,
           reason,
         });
       } else {
@@ -252,7 +272,9 @@ export function DataArchivalCenterModal({
   };
 
   const isRestoring =
-    restorePlantillaMutation.isPending || restoreVacancyMutation.isPending;
+    restorePlantillaMutation.isPending ||
+    restoreVacancyMutation.isPending ||
+    restoreHrEmplocMutation.isPending;
   const isBusy =
     isRestoring || bulkArchiveMutation.isPending || rollbackMutation.isPending;
 
@@ -276,33 +298,37 @@ export function DataArchivalCenterModal({
           {/* Navigation Tabs */}
           <div className="border-b border-[var(--border-subtle)] pb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar scrollbar-none">
-              <button
-                type="button"
-                onClick={() => setActiveTab("execute_archive")}
-                className={`pb-2 px-3 text-sm font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
-                  activeTab === "execute_archive"
-                    ? "border-[var(--danger)] text-[var(--danger)]"
-                    : "border-transparent text-[var(--text-muted)] hover:text-[var(--foreground)]"
-                }`}
-              >
-                <AlertTriangle className="w-4 h-4 text-[var(--danger)]" />
-                <span>Execute Archive / QA Reset</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("batch_history")}
-                className={`pb-2 px-3 text-sm font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
-                  activeTab === "batch_history"
-                    ? "border-[var(--primary)] text-[var(--foreground)]"
-                    : "border-transparent text-[var(--text-muted)] hover:text-[var(--foreground)]"
-                }`}
-              >
-                <Clock className="w-4 h-4" />
-                <span>Batch History & Rollback</span>
-                <span className="px-1.5 py-0.5 rounded-full text-xs bg-[var(--surface-sunken)] text-[var(--text-muted)] font-bold">
-                  {batchHistory.length}
-                </span>
-              </button>
+              {isSuperAdmin && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("execute_archive")}
+                    className={`pb-2 px-3 text-sm font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
+                      activeTab === "execute_archive"
+                        ? "border-[var(--danger)] text-[var(--danger)]"
+                        : "border-transparent text-[var(--text-muted)] hover:text-[var(--foreground)]"
+                    }`}
+                  >
+                    <AlertTriangle className="w-4 h-4 text-[var(--danger)]" />
+                    <span>Execute Archive / QA Reset</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("batch_history")}
+                    className={`pb-2 px-3 text-sm font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
+                      activeTab === "batch_history"
+                        ? "border-[var(--primary)] text-[var(--foreground)]"
+                        : "border-transparent text-[var(--text-muted)] hover:text-[var(--foreground)]"
+                    }`}
+                  >
+                    <Clock className="w-4 h-4" />
+                    <span>Batch History & Rollback</span>
+                    <span className="px-1.5 py-0.5 rounded-full text-xs bg-[var(--surface-sunken)] text-[var(--text-muted)] font-bold">
+                      {batchHistory.length}
+                    </span>
+                  </button>
+                </>
+              )}
               <button
                 type="button"
                 onClick={() => setActiveTab("plantilla")}
@@ -333,6 +359,20 @@ export function DataArchivalCenterModal({
               </button>
               <button
                 type="button"
+                onClick={() => setActiveTab("hr_emploc")}
+                className={`pb-2 px-3 text-sm font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
+                  activeTab === "hr_emploc"
+                    ? "border-[var(--primary)] text-[var(--foreground)]"
+                    : "border-transparent text-[var(--text-muted)] hover:text-[var(--foreground)]"
+                }`}
+              >
+                <span>Archived HR Emploc</span>
+                <span className="px-1.5 py-0.5 rounded-full text-xs bg-[var(--surface-sunken)] text-[var(--text-muted)] font-bold">
+                  {snapshot?.hrEmploc?.length ?? 0}
+                </span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setActiveTab("audit")}
                 className={`pb-2 px-3 text-sm font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
                   activeTab === "audit"
@@ -347,7 +387,7 @@ export function DataArchivalCenterModal({
               </button>
             </div>
 
-            {(activeTab === "plantilla" || activeTab === "vacancies") && (
+            {(activeTab === "plantilla" || activeTab === "vacancies" || activeTab === "hr_emploc") && (
               <div className="relative w-full sm:w-64">
                 <Search className="w-4 h-4 absolute left-3 top-2.5 text-[var(--text-subtle)]" />
                 <input
@@ -362,7 +402,7 @@ export function DataArchivalCenterModal({
           </div>
 
           {/* TAB 1: EXECUTE ARCHIVE & QA RESET */}
-          {activeTab === "execute_archive" && (
+          {isSuperAdmin && activeTab === "execute_archive" && (
             <div className="space-y-6">
               {/* Scope Selector: All vs Group vs Account */}
               <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] space-y-3">
@@ -517,7 +557,7 @@ export function DataArchivalCenterModal({
           )}
 
           {/* TAB 2: BATCH HISTORY & ROLLBACK */}
-          {activeTab === "batch_history" && (
+          {isSuperAdmin && activeTab === "batch_history" && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
@@ -698,6 +738,63 @@ export function DataArchivalCenterModal({
                             <button
                               type="button"
                               onClick={() => handleOpenRestore("vacancy", row.id, row.vcode)}
+                              className="px-2.5 py-1 text-sm font-semibold text-[var(--foreground)] bg-[var(--surface-muted)] hover:bg-[var(--surface-sunken)] rounded-lg border border-[var(--border-subtle)] transition-colors inline-flex items-center gap-1"
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" />
+                              <span>Restore</span>
+                            </button>
+                          ) : (
+                            <span className="text-sm text-[var(--text-subtle)]">Read-only</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* TAB 4B: ARCHIVED HR EMPLOC */}
+          {activeTab === "hr_emploc" && (
+            <div className="overflow-x-auto border border-[var(--border-subtle)] rounded-xl">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead className="bg-[var(--surface-muted)] text-[var(--text-muted)] border-b border-[var(--border-subtle)]">
+                  <tr>
+                    <th className="px-4 py-2.5 font-semibold">Candidate</th>
+                    <th className="px-4 py-2.5 font-semibold">VCODE / Store</th>
+                    <th className="px-4 py-2.5 font-semibold">Position</th>
+                    <th className="px-4 py-2.5 font-semibold">Reason & Date</th>
+                    <th className="px-4 py-2.5 font-semibold text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)]">
+                  {hrEmplocList.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-4 py-8 text-center text-[var(--text-muted)]">
+                        No archived HR Emploc records found.
+                      </td>
+                    </tr>
+                  ) : (
+                    hrEmplocList.map((row) => (
+                      <tr key={row.id} className="hover:bg-[var(--surface-hover)]">
+                        <td className="px-4 py-3 font-medium text-[var(--foreground)]">{row.employeeName}</td>
+                        <td className="px-4 py-3">
+                          <div className="font-mono text-xs text-[var(--foreground)]">{row.vcode}</div>
+                          <div className="text-xs text-[var(--text-muted)]">{row.account} • {row.storeName}</div>
+                        </td>
+                        <td className="px-4 py-3 text-[var(--text-secondary)]">{row.position}</td>
+                        <td className="px-4 py-3">
+                          <div className="text-xs text-[var(--foreground)]">{row.archiveReason || "—"}</div>
+                          <div className="text-xs text-[var(--text-muted)]">
+                            {row.archivedAt ? new Date(row.archivedAt).toLocaleString() : "—"}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          {canRestore ? (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenRestore("hr_emploc", row.id, row.employeeName)}
                               className="px-2.5 py-1 text-sm font-semibold text-[var(--foreground)] bg-[var(--surface-muted)] hover:bg-[var(--surface-sunken)] rounded-lg border border-[var(--border-subtle)] transition-colors inline-flex items-center gap-1"
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
