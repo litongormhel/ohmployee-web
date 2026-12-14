@@ -63,8 +63,9 @@ Whenever a prompt modifies Web application code (`src/`, `public/`, `next.config
 ### Auto-Numbered Migration Generation Rule
 Never guess or manually concoct migration timestamps. Always generate new migrations using `npm run db:new <migration_name>` (`scripts/new-migration.mjs`), which automatically increments the highest numeric version prefix across Web and Mobile, guaranteeing zero duplicate version prefix collisions.
 
-### Cross-Repo Migration & ADR Parity (Web ↔ Mobile)
-Because `ohmployee-web` (Web) and `OHMployee` (Mobile) share the same Supabase database and system architecture, any migration or ADR update created/modified in either repo MUST be mirrored to the sibling repo (`D:\Projects\OHMployee\supabase\migrations\` and `D:\Projects\OHMployee\docs\architecture\adr\`) before finishing the prompt.
+### Web-Only Migrations & Cross-Repo ADR Parity (Web ↔ Mobile)
+- **Migrations (Web-Only — Hard Lock):** `ohmployee-web` (`supabase/migrations/`) is the **sole** owner and runner of all Supabase migrations. **NEVER** create, edit, or mirror migration files in `OHMployee` (`D:\Projects\OHMployee\supabase\migrations\`). Block any attempt to author or place migrations in the Mobile repo.
+- **ADR Parity (Mobile Source of Truth):** Architectural Decision Records (`docs/architecture/adr/`) remain authored in `D:\Projects\OHMployee\docs\architecture\adr\` and mirrored to `ohmployee-web` via `npm run sync:adr`.
 
 ### Conclude Turn Sign-off (Migration Status)
 Conclude every response with an explicit **Next Steps** section, a **Migration Status (Staging vs Prod)** summary (e.g., `Staging & Prod: 0 pending migrations; both environments are in sync.` or exact pending counts), a `> [!TIP]` callout, and this exact compact footer line right above `**Turn Telemetry**`:
