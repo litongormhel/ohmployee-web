@@ -140,7 +140,7 @@ export function AddAccountModal({ isOpen, onClose, onSuccess }: AddAccountModalP
             onChange={(e) => setAccountCode(e.target.value.toUpperCase())}
             disabled={isSubmitting}
             maxLength={10}
-            className="w-full rounded-lg border border-border-default bg-surface-base px-3 py-2 text-sm font-mono uppercase text-text-primary placeholder:text-text-muted focus:border-brand-500 focus:outline-none transition-colors"
+            className="w-full rounded-lg border border-border-default bg-surface-base px-3 py-2 text-sm uppercase text-text-primary placeholder:text-text-muted focus:border-brand-500 focus:outline-none transition-colors"
           />
           <p className="mt-1 text-[11px] text-text-muted">
             Short identifier used for billing and system reference codes.

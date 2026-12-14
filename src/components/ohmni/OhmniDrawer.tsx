@@ -605,7 +605,7 @@ function renderFallbackBody(output: GenericToolOutput): React.ReactNode {
           <p className="text-xs font-semibold text-text-primary">
             🔍 Slot Details: <code className="tech-token">{slot.slotCode}</code>
           </p>
-          <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-surface-elevated text-text-secondary font-semibold">
+          <span className="text-[10px] uppercase px-2 py-0.5 rounded-full bg-surface-elevated text-text-secondary font-semibold">
             {slot.status || "—"}
           </span>
         </div>
@@ -772,7 +772,7 @@ function renderFallbackBody(output: GenericToolOutput): React.ReactNode {
                     {anom.title}
                   </span>
                   {anom.daysStale !== undefined && (
-                    <span className="text-[10px] font-mono text-text-muted shrink-0">
+                    <span className="text-[10px] text-text-muted shrink-0">
                       {anom.daysStale}d overdue
                     </span>
                   )}
@@ -875,7 +875,7 @@ function ActionDraftCard({
               <CheckCircle2 className="h-4 w-4 text-emerald-500" />
               <span>Headcount Request Submitted!</span>
             </div>
-            <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 font-bold">
+            <span className="text-[10px] uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 font-bold">
               Pending Review
             </span>
           </div>
@@ -919,7 +919,7 @@ function ActionDraftCard({
             <Bot className="h-4 w-4" />
             <span>Action Ready: Headcount Request Draft</span>
           </div>
-          <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium">
+          <span className="text-[10px] uppercase px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium">
             Draft Ready
           </span>
         </div>
@@ -994,7 +994,7 @@ function ActionDraftCard({
               <CheckCircle2 className="h-4 w-4 text-amber-500" />
               <span>Vacancy Closure Request Submitted!</span>
             </div>
-            <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 font-bold">
+            <span className="text-[10px] uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 font-bold">
               Pending Review
             </span>
           </div>
@@ -1036,7 +1036,7 @@ function ActionDraftCard({
             <Bot className="h-4 w-4" />
             <span>Action Ready: Vacancy Closure Draft</span>
           </div>
-          <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium">
+          <span className="text-[10px] uppercase px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium">
             Draft Ready
           </span>
         </div>
@@ -1699,7 +1699,7 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
                         onClick={() => handleSend(promptText)}
                         className="text-left rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-base)] px-3.5 py-2 text-xs text-text-secondary shadow-2xs hover:border-emerald-500/50 hover:bg-surface-hover transition-all cursor-pointer flex items-center gap-2 group"
                       >
-                        <span className="text-emerald-500 font-mono text-[11px] font-bold group-hover:translate-x-0.5 transition-transform">
+                        <span className="text-emerald-500 text-[11px] font-bold group-hover:translate-x-0.5 transition-transform">
                           →
                         </span>
                         <span className="leading-snug">{promptText}</span>

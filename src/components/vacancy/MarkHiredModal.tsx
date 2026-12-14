@@ -556,7 +556,7 @@ function MarkHiredModalContent({
               disabled
               value={contactNumber}
               title="Candidate identity fields are read-only at onboarding. Edit via candidate profile if corrections are needed."
-              className="w-full rounded-lg border border-border-default bg-gray-100 dark:bg-surface-muted px-3 py-2 text-sm text-text-secondary cursor-not-allowed select-none opacity-90 shadow-none focus:outline-none font-mono"
+              className="w-full rounded-lg border border-border-default bg-gray-100 dark:bg-surface-muted px-3 py-2 text-sm text-text-secondary cursor-not-allowed select-none opacity-90 shadow-none focus:outline-none"
             />
           </div>
         </div>
@@ -577,7 +577,7 @@ function MarkHiredModalContent({
                 </span>
                 <RequiredAsterisk />
                 {coverageFootprintData?.cgCode && (
-                  <span className="rounded bg-brand-100 dark:bg-brand-900/60 px-1.5 py-0.5 text-[10px] font-mono font-bold text-brand-700 dark:text-brand-300">
+                  <span className="rounded bg-brand-100 dark:bg-brand-900/60 px-1.5 py-0.5 text-[10px] font-bold text-brand-700 dark:text-brand-300">
                     {coverageFootprintData.cgCode}
                   </span>
                 )}
@@ -623,7 +623,7 @@ function MarkHiredModalContent({
                             {st.storeName}
                           </span>
                           {st.vcode && (
-                            <span className="text-[10px] font-mono text-text-muted">
+                            <span className="text-[10px] text-text-muted">
                               ({st.vcode})
                             </span>
                           )}

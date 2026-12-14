@@ -242,7 +242,7 @@ export function TeamPerformanceIssuesModal({
                         {issue.employeeName ? (
                           <span className="text-text-primary font-medium">{issue.employeeName}</span>
                         ) : issue.vcode ? (
-                          <span className="font-mono text-[11px] text-brand-700 bg-brand-50 px-1.5 py-0.5 rounded border border-brand-200">
+                          <span className="text-[11px] text-brand-700 bg-brand-50 px-1.5 py-0.5 rounded border border-brand-200">
                             {issue.vcode}
                           </span>
                         ) : (

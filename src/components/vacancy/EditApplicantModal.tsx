@@ -388,7 +388,7 @@ function EditApplicantModalContent({
                 onBlur={() => setTouched((p) => ({ ...p, contactNumber: true }))}
                 placeholder="09171234567"
                 maxLength={11}
-                className={`w-full rounded-lg border px-3 py-2 font-mono text-text-primary focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 ${
+                className={`w-full rounded-lg border px-3 py-2 text-text-primary focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 ${
                   touched.contactNumber && !isContactValid
                     ? "border-border-strong bg-surface-muted/30"
                     : "border-border-default bg-surface-base"
@@ -465,7 +465,7 @@ function EditApplicantModalContent({
                   <p>
                     Applicant details can be edited <strong>only once</strong>. Please confirm that all details are correct to avoid downstream correction issues in HR Emploc:
                   </p>
-                  <div className="p-3 rounded-lg bg-surface-muted border border-border-default font-mono text-[11px] space-y-1 text-text-primary">
+                  <div className="p-3 rounded-lg bg-surface-muted border border-border-default text-[11px] space-y-1 text-text-primary">
                     <div><strong>Name:</strong> {trimmedLastName.toUpperCase()}, {trimmedFirstName.toUpperCase()} {trimmedMiddleName.toUpperCase()}</div>
                     <div><strong>Mobile:</strong> {normalizedContact}</div>
                     <div><strong>Reason:</strong> {trimmedReason}</div>

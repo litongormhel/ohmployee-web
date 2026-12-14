@@ -123,7 +123,7 @@ export const RecentActivityFeed = memo(function RecentActivityFeed({
                   </div>
 
                   {/* Right: Relative time right-aligned */}
-                  <div className="shrink-0 text-[11px] font-mono text-text-muted text-right">
+                  <div className="shrink-0 text-[11px] text-text-muted text-right">
                     {formatRelativeTime(item.timestamp)}
                   </div>
                 </div>

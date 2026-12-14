@@ -111,7 +111,7 @@ export function StoreStaffingDrawer({
         onClose={onClose}
         widthClass="w-[var(--drawer-width-lg)] max-w-full"
         badge={
-          <Badge className="font-mono text-xs font-semibold bg-surface border border-border-default text-text-primary py-1 px-2.5">
+          <Badge className="text-xs font-semibold bg-surface border border-border-default text-text-primary py-1 px-2.5">
             {storeRow.storeCode ?? "STORE"}
           </Badge>
         }
@@ -133,7 +133,7 @@ export function StoreStaffingDrawer({
                 <Building2 className="h-4 w-4 text-text-muted" />
                 Store Staffing Metrics
               </span>
-              <span className="font-mono text-[11px] text-text-muted">
+              <span className="text-[11px] text-text-muted">
                 MFR: {formatFillRate(storeRow.fillRate)}
               </span>
             </div>
@@ -141,19 +141,19 @@ export function StoreStaffingDrawer({
             <div className="grid grid-cols-4 gap-2 text-center">
               <div className="rounded border border-border-subtle bg-surface-base p-2.5">
                 <div className="text-[10px] font-semibold text-text-muted">Actual</div>
-                <div className="text-lg font-bold font-mono text-text-primary">{storeRow.onboardCount}</div>
+                <div className="text-lg font-bold text-text-primary">{storeRow.onboardCount}</div>
               </div>
               <div className="rounded border border-border-subtle bg-surface-base p-2.5">
                 <div className="text-[10px] font-semibold text-text-muted">Pipeline</div>
-                <div className="text-lg font-bold font-mono text-text-primary">{storeRow.hrPipelineCount}</div>
+                <div className="text-lg font-bold text-text-primary">{storeRow.hrPipelineCount}</div>
               </div>
               <div className="rounded border border-border-subtle bg-surface-base p-2.5">
                 <div className="text-[10px] font-semibold text-text-muted">Open Vacancy</div>
-                <div className="text-lg font-bold font-mono text-text-primary">{storeRow.openHeadcount}</div>
+                <div className="text-lg font-bold text-text-primary">{storeRow.openHeadcount}</div>
               </div>
               <div className="rounded border border-border-subtle bg-surface-base p-2.5">
                 <div className="text-[10px] font-semibold text-text-muted">Required</div>
-                <div className="text-lg font-bold font-mono text-text-primary">{storeRow.requiredHeadcount}</div>
+                <div className="text-lg font-bold text-text-primary">{storeRow.requiredHeadcount}</div>
               </div>
             </div>
 
@@ -250,10 +250,10 @@ export function StoreStaffingDrawer({
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-mono text-xs font-semibold text-text-primary bg-mono-pill-surface border border-mono-pill-ring rounded px-1.5 py-0.5">
+                            <span className="text-xs font-semibold text-text-primary bg-mono-pill-surface border border-mono-pill-ring rounded px-1.5 py-0.5">
                               {slot.legacyVcode || "NO VCODE"}
                             </span>
-                            <span className="font-mono text-[11px] text-text-muted">
+                            <span className="text-[11px] text-text-muted">
                               #{slot.slotOrdinal}
                             </span>
                             <span className="text-xs font-semibold text-text-primary truncate">
@@ -266,7 +266,7 @@ export function StoreStaffingDrawer({
                               <span className="flex items-center gap-1 font-medium text-text-primary">
                                 <User className="h-3 w-3 text-text-muted" />
                                 {slot.occupant.employeeName}
-                                <span className="font-mono text-[11px] text-text-muted">
+                                <span className="text-[11px] text-text-muted">
                                   ({slot.occupant.employeeNo})
                                 </span>
                               </span>
@@ -380,7 +380,7 @@ export function StoreStaffingDrawer({
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-semibold text-text-primary bg-mono-pill-surface border border-mono-pill-ring rounded px-1.5 py-0.5">
+                            <span className="text-xs font-semibold text-text-primary bg-mono-pill-surface border border-mono-pill-ring rounded px-1.5 py-0.5">
                               {vac.vcode}
                             </span>
                             <span className="text-xs font-semibold text-text-primary">
@@ -394,7 +394,7 @@ export function StoreStaffingDrawer({
 
                         <div className="text-right">
                           <div className="text-[10px] font-semibold text-text-muted">Required</div>
-                          <div className="font-mono text-base font-bold text-text-primary">
+                          <div className="text-base font-bold text-text-primary">
                             {vac.requiredHeadcount} slot{vac.requiredHeadcount !== 1 ? "s" : ""}
                           </div>
                         </div>

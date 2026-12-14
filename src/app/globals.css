@@ -668,7 +668,7 @@
   --color-pillbg: var(--pillbg);
 
   --font-sans: var(--font-active-sans, var(--font-inter), Arial, Helvetica, sans-serif);
-  --font-mono: var(--font-jetbrains-mono), var(--font-roboto-mono), var(--font-dm-mono), "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --: var(--font-jetbrains-mono), var(--font-roboto-mono), var(--font-dm-mono), "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
 /*
@@ -709,7 +709,7 @@
 .mono-pill {
   display: inline-flex;
   align-items: center;
-  font-family: var(--font-mono);
+  font-family: var(--);
   font-size: 0.75rem;
   line-height: 1rem;
   font-weight: 500;

@@ -646,7 +646,7 @@ function HrEmplocPageContent() {
                       <span className="text-xs font-semibold group-hover:text-brand-700">
                         Export Current View
                       </span>
-                      <span className="font-mono text-[11px] font-medium text-text-muted bg-surface-muted border border-border-subtle rounded px-1.5 py-0.5">
+                      <span className="text-[11px] font-medium text-text-muted bg-surface-muted border border-border-subtle rounded px-1.5 py-0.5">
                         {summaryQuery.isLoading ? "–" : (tabCounts[queue] ?? 0)}
                       </span>
                     </div>
@@ -668,7 +668,7 @@ function HrEmplocPageContent() {
                       <span className="text-xs font-semibold group-hover:text-brand-700">
                         Export Masterlist
                       </span>
-                      <span className="font-mono text-[11px] font-medium text-text-muted bg-surface-muted border border-border-subtle rounded px-1.5 py-0.5">
+                      <span className="text-[11px] font-medium text-text-muted bg-surface-muted border border-border-subtle rounded px-1.5 py-0.5">
                         {summaryQuery.isLoading ? "–" : totalMasterlistCount}
                       </span>
                     </div>
@@ -1030,7 +1030,7 @@ function HrEmplocPageContent() {
                     key={r.hrEmplocId || `res-${idx}`}
                     className="flex justify-between items-center py-1 border-b border-border-subtle/50 last:border-none"
                   >
-                    <span className="font-mono text-text-secondary truncate max-w-[200px]">{r.hrEmplocId}</span>
+                    <span className="text-text-secondary truncate max-w-[200px]">{r.hrEmplocId}</span>
                     <span className="font-semibold capitalize text-text-primary">
                       {r.result} {r.error ? `(${r.error})` : ""}
                     </span>

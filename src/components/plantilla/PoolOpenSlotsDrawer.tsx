@@ -105,7 +105,7 @@ export function PoolOpenSlotsDrawer({ isOpen, onClose }: PoolOpenSlotsDrawerProp
                 <div key={slot.id} className="p-4 hover:bg-surface-hover transition flex items-center justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-text-primary bg-surface-muted px-2 py-0.5 rounded border border-border-default">
+                      <span className="text-xs font-bold text-text-primary bg-surface-muted px-2 py-0.5 rounded border border-border-default">
                         {slot.vcode}
                       </span>
                       <span className="text-sm font-semibold text-text-primary">
@@ -120,7 +120,7 @@ export function PoolOpenSlotsDrawer({ isOpen, onClose }: PoolOpenSlotsDrawerProp
 
                   <div className="flex items-center gap-3 shrink-0">
                     {daysOld !== null && (
-                      <span className="flex items-center gap-1 text-xs text-text-muted font-mono">
+                      <span className="flex items-center gap-1 text-xs text-text-muted">
                         <Clock className="h-3.5 w-3.5" />
                         {daysOld}d open
                       </span>

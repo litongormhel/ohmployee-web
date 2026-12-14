@@ -492,7 +492,7 @@ export function VacancyDetailDrawer({
             <span className="text-base font-bold text-text-primary truncate">
               {detail.storeName ? formatStoreName(detail.storeName) : "Vacancy Detail"}
             </span>
-            <Badge className="font-mono text-xs font-semibold bg-surface-muted text-text-primary border border-border-default py-0.5 px-2">
+            <Badge className="text-xs font-semibold bg-surface-muted text-text-primary border border-border-default py-0.5 px-2">
               {detail.vcode}
             </Badge>
           </div>
@@ -1241,7 +1241,7 @@ export function VacancyDetailDrawer({
                                 Assigned Stores ({detail.assignedStoreDetails.length})
                               </span>
                               {detail.cgCode && (
-                                <span className="font-mono text-[10px] font-semibold text-brand-700 dark:text-brand-300">
+                                <span className="text-[10px] font-semibold text-brand-700 dark:text-brand-300">
                                   {detail.cgCode}
                                 </span>
                               )}
@@ -1264,7 +1264,7 @@ export function VacancyDetailDrawer({
                                   </div>
                                   <div className="flex items-center gap-2 shrink-0">
                                     {st.vcode && (
-                                      <span className="font-mono text-[11px] text-text-muted font-medium">
+                                      <span className="text-[11px] text-text-muted font-medium">
                                         {st.vcode}
                                       </span>
                                     )}
@@ -1411,7 +1411,7 @@ export function VacancyDetailDrawer({
                           {detail.headcountRequestId && (
                             <div className="flex justify-between border-b border-border-subtle/50 pb-1.5">
                               <span className="text-[11px] text-text-muted">Headcount Request ID</span>
-                              <span className="font-mono text-xs text-text-primary truncate max-w-[240px]">
+                              <span className="text-xs text-text-primary truncate max-w-[240px]">
                                 {detail.headcountRequestId}
                               </span>
                             </div>
@@ -1564,7 +1564,7 @@ export function VacancyDetailDrawer({
                                   <span className="font-semibold text-text-primary leading-tight">
                                     {formatted.title}
                                   </span>
-                                  <span className="text-[10px] font-mono text-text-muted shrink-0">
+                                  <span className="text-[10px] text-text-muted shrink-0">
                                     {formatDateTime(item.createdAt)}
                                   </span>
                                 </div>

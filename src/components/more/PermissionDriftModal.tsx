@@ -204,7 +204,7 @@ export function PermissionDriftModal({
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-xs text-text-muted font-mono">
+            <span className="text-xs text-text-muted">
               Showing {filteredFindings.length} findings
             </span>
             <button
@@ -253,10 +253,10 @@ export function PermissionDriftModal({
                       <span className="rounded-md px-2 py-0.5 text-xs font-bold bg-surface-subtle text-text-primary border border-border-default">
                         {finding.severity}
                       </span>
-                      <span className="font-mono text-sm font-bold text-text-primary">
+                      <span className="text-sm font-bold text-text-primary">
                         {finding.findingCode}
                       </span>
-                      <span className="rounded-md bg-surface-subtle px-2 py-0.5 font-mono text-xs font-semibold text-text-muted border border-border-subtle">
+                      <span className="rounded-md bg-surface-subtle px-2 py-0.5 text-xs font-semibold text-text-muted border border-border-subtle">
                         {finding.moduleKey}
                       </span>
                       <span className="text-xs font-medium text-text-secondary">
@@ -295,7 +295,7 @@ export function PermissionDriftModal({
                         <span className="text-xs font-bold text-text-secondary">
                           Expected Enforcement:
                         </span>
-                        <p className="mt-1 font-mono text-xs text-text-primary font-medium">
+                        <p className="mt-1 text-xs text-text-primary font-medium">
                           {finding.expectedEnforcement}
                         </p>
                       </div>
@@ -304,7 +304,7 @@ export function PermissionDriftModal({
                         <span className="text-xs font-bold text-text-secondary">
                           Observed / Code Enforcement:
                         </span>
-                        <p className="mt-1 font-mono text-xs text-text-primary font-medium">
+                        <p className="mt-1 text-xs text-text-primary font-medium">
                           {finding.observedEnforcement}
                         </p>
                       </div>
@@ -340,7 +340,7 @@ export function PermissionDriftModal({
                             {finding.evidence.map((ev, i) => (
                               <div
                                 key={i}
-                                className="rounded-lg bg-surface-subtle p-2.5 border border-border-default font-mono text-xs space-y-1"
+                                className="rounded-lg bg-surface-subtle p-2.5 border border-border-default text-xs space-y-1"
                               >
                                 <div className="flex items-center justify-between text-text-muted">
                                   <span className="font-bold text-text-primary">{ev.evidenceType}</span>
@@ -358,7 +358,7 @@ export function PermissionDriftModal({
                         )}
 
                         <div className="flex flex-wrap items-center justify-between text-xs text-text-muted pt-2 border-t border-border-subtle">
-                          <span>Target Resource: <code className="font-mono">{finding.resourceKey}</code> ({finding.actionKey})</span>
+                          <span>Target Resource: <code className="">{finding.resourceKey}</code> ({finding.actionKey})</span>
                           <span>Detected: {new Date(finding.createdAt).toLocaleString()}</span>
                         </div>
                       </div>
@@ -372,7 +372,7 @@ export function PermissionDriftModal({
 
         {/* Modal Footer */}
         <div className="flex items-center justify-between border-t border-border-subtle bg-surface-base px-2 py-3 pt-4">
-          <span className="text-xs text-text-muted font-mono">
+          <span className="text-xs text-text-muted">
             Detector: fn_get_permission_drift_findings • fn_get_permission_drift_summary
           </span>
           <button

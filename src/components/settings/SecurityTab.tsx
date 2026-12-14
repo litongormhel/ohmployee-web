@@ -218,7 +218,7 @@ export function SecurityTab() {
                 )}
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-text-secondary">
-                <span className="font-mono">IP: {currentDevice?.ipAddress ?? "Current Session"}</span>
+                <span className="">IP: {currentDevice?.ipAddress ?? "Current Session"}</span>
                 <span>•</span>
                 <span>Version: {currentDevice?.appVersion ?? "1.0.0-web"}</span>
                 <span>•</span>
@@ -286,7 +286,7 @@ export function SecurityTab() {
                         )}
                       </div>
                       <div className="mt-0.5 flex flex-wrap items-center gap-2.5 text-xs text-text-muted">
-                        <span className="font-mono">IP: {session.ipAddress ?? "Unknown"}</span>
+                        <span className="">IP: {session.ipAddress ?? "Unknown"}</span>
                         <span>•</span>
                         <span>Logged in: {new Date(session.loginAt).toLocaleDateString()}</span>
                         <span>•</span>
@@ -376,19 +376,19 @@ export function SecurityTab() {
                           {log.devicePlatform ?? "Web Device"}
                         </span>
                         {log.ipAddress && (
-                          <span className="font-mono text-text-muted">
+                          <span className="text-text-muted">
                             (IP: {log.ipAddress})
                           </span>
                         )}
                       </div>
-                      <span className="text-text-muted font-mono flex items-center gap-1">
+                      <span className="text-text-muted flex items-center gap-1">
                         <Clock className="h-3 w-3" />
                         {new Date(log.createdAt).toLocaleString()}
                       </span>
                     </div>
 
                     {log.details && Object.keys(log.details).length > 0 && (
-                      <div className="mt-1 text-xs text-text-secondary bg-surface-subtle px-2 py-1 rounded-md border border-border-default font-mono">
+                      <div className="mt-1 text-xs text-text-secondary bg-surface-subtle px-2 py-1 rounded-md border border-border-default">
                         {JSON.stringify(log.details)}
                       </div>
                     )}
@@ -429,7 +429,7 @@ export function SecurityTab() {
           <p className="text-xs leading-relaxed text-text-secondary">
             This will instantly terminate the session on{" "}
             <strong>{selectedSessionForRevoke?.devicePlatform}</strong> (IP:{" "}
-            <code className="font-mono">{selectedSessionForRevoke?.ipAddress ?? "Unknown"}</code>
+            <code className="">{selectedSessionForRevoke?.ipAddress ?? "Unknown"}</code>
             ). The user will be required to authenticate again.
           </p>
 

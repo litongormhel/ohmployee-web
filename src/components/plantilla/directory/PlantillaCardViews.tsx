@@ -88,7 +88,7 @@ export function EmployeeCard({
             </h4>
 
             <div className="flex items-center gap-1.5 text-xs text-text-muted mt-0.5 truncate">
-              <span className="font-mono text-text-secondary">
+              <span className="text-text-secondary">
                 {row.cgCode || row.vcode ? `${row.cgCode || row.vcode} • ${row.employeeNo}` : row.employeeNo || "—"}
               </span>
               <span className="text-text-muted/40">•</span>
@@ -188,7 +188,7 @@ export function EmployeeOnLeaveCard({
             </h4>
 
             <div className="flex items-center gap-1.5 text-xs text-text-muted mt-0.5 truncate">
-              <span className="font-mono text-text-secondary">{row.employeeNo || "—"}</span>
+              <span className="text-text-secondary">{row.employeeNo || "—"}</span>
               <span className="text-text-muted/40">•</span>
               <span className="font-semibold text-text-secondary truncate">
                 {row.positionTitle ? formatPosition(row.positionTitle) : "General Staff"}
@@ -221,7 +221,7 @@ export function EmployeeOnLeaveCard({
             </div>
           )}
           {leaveInfo.edr && (
-            <div className="flex items-center gap-1.5 text-[11px] font-mono shrink-0">
+            <div className="flex items-center gap-1.5 text-[11px] shrink-0">
               <span className="text-text-muted">EDR:</span>
               <span
                 className={`font-semibold ${
@@ -339,11 +339,11 @@ export function VacancyCard({
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-text-primary">
+              <span className="text-xs font-bold text-text-primary">
                 {codeDisplay}
               </span>
               {row.cgCode && row.vcode && row.cgCode !== row.vcode && (
-                <span className="font-mono text-[10px] text-text-muted">
+                <span className="text-[10px] text-text-muted">
                   ({row.vcode})
                 </span>
               )}
@@ -407,7 +407,7 @@ export function VacancyCard({
         <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted text-text-secondary border border-border-default">
           {stage}
         </span>
-        <span className="text-[11px] text-text-muted font-mono">
+        <span className="text-[11px] text-text-muted">
           HC Capacity: {rowHcTotal}
         </span>
       </div>
@@ -444,7 +444,7 @@ export function PipelineCard({
               {displayName}
             </h4>
             <div className="flex items-center gap-1.5 text-[11px] text-text-secondary">
-              <span className="font-mono">{row.vcode || "—"}</span>
+              <span className="">{row.vcode || "—"}</span>
               <span>•</span>
               <span className="truncate">{row.position ? formatPosition(row.position) : "Staff"}</span>
             </div>
@@ -529,7 +529,7 @@ export function EmployeeFloatingCard({
             </h4>
 
             <div className="flex items-center gap-1.5 text-xs text-text-muted mt-0.5 truncate">
-              <span className="font-mono text-text-secondary">{row.employeeNo || "—"}</span>
+              <span className="text-text-secondary">{row.employeeNo || "—"}</span>
               <span className="text-text-muted/40">•</span>
               <span className="font-semibold text-text-secondary truncate">
                 {row.positionTitle ? formatPosition(row.positionTitle) : "General Staff"}
@@ -550,7 +550,7 @@ export function EmployeeFloatingCard({
       </div>
 
       <div className="mt-3.5 pt-2.5 border-t border-border-subtle flex items-center justify-between gap-2 text-xs text-text-secondary">
-        <span className="font-mono text-[11px] text-text-muted">
+        <span className="text-[11px] text-text-muted">
           {row.vcode || row.cgCode || "No VCode"}
         </span>
 
@@ -624,9 +624,9 @@ export function EmployeeDeactivationCard({
             </h4>
 
             <div className="flex items-center gap-1.5 text-xs text-text-muted mt-0.5 truncate">
-              <span className="font-mono text-text-secondary">{row.employeeNo || "—"}</span>
+              <span className="text-text-secondary">{row.employeeNo || "—"}</span>
               <span className="text-text-muted/40">•</span>
-              <span className="font-mono text-text-muted">{row.vcode || row.cgCode || "—"}</span>
+              <span className="text-text-muted">{row.vcode || row.cgCode || "—"}</span>
             </div>
           </div>
 
@@ -756,7 +756,7 @@ export function EmployeeInactiveCard({
             </h4>
 
             <div className="flex items-center gap-1.5 text-xs text-text-muted mt-0.5 truncate">
-              <span className="font-mono text-text-secondary font-medium">{row.employeeNo || "—"}</span>
+              <span className="text-text-secondary font-medium">{row.employeeNo || "—"}</span>
               {row.positionTitle && (
                 <>
                   <span className="text-text-muted/40">•</span>
@@ -804,7 +804,7 @@ export function EmployeeInactiveCard({
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 text-[11px] font-mono text-text-muted">
+          <div className="flex items-center gap-1 text-[11px] text-text-muted">
             <Calendar className="h-3.5 w-3.5 text-text-muted shrink-0" />
             <span>{formattedDate}</span>
           </div>

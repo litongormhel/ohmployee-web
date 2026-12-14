@@ -720,7 +720,7 @@ export function UpdateScheduleModal({
                       </span>
                     </div>
                     <span
-                      className={`font-mono text-[11px] font-bold truncate max-w-full ${storeColor.inkText}`}
+                      className={`text-[11px] font-bold truncate max-w-full ${storeColor.inkText}`}
                       title={storeAlloc.vcode || storeAlloc.storeName}
                     >
                       {storeAlloc.vcode || `Store ${ownerIdx + 1}`}
@@ -821,7 +821,7 @@ export function UpdateScheduleModal({
                         </span>
                         {alloc.vcode && (
                           <span
-                            className={`font-mono text-[11px] font-medium px-1.5 py-0.5 rounded-[5px] border shrink-0 ${color.inkText} ${color.vcodeBorder} ${color.tintBg}`}
+                            className={`text-[11px] font-medium px-1.5 py-0.5 rounded-[5px] border shrink-0 ${color.inkText} ${color.vcodeBorder} ${color.tintBg}`}
                           >
                             {alloc.vcode}
                           </span>
@@ -938,7 +938,7 @@ export function UpdateScheduleModal({
                               <div className="text-[10px] text-text-muted font-semibold tracking-wider">
                                 TIME-IN
                               </div>
-                              <div className="font-mono text-sm font-bold text-text-primary">
+                              <div className="text-sm font-bold text-text-primary">
                                 {fmtLong(start)}
                               </div>
                             </div>
@@ -969,7 +969,7 @@ export function UpdateScheduleModal({
                               <div className="text-[10px] text-text-muted font-semibold tracking-wider">
                                 TIME-OUT
                               </div>
-                              <div className="font-mono text-sm font-bold text-text-primary">
+                              <div className="text-sm font-bold text-text-primary">
                                 {fmtLong(end)}
                               </div>
                             </div>
@@ -1027,7 +1027,7 @@ export function UpdateScheduleModal({
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-text-primary">
               Total Headcount Share:{" "}
-              <span className={`font-mono font-bold ${isHcValid ? "text-status-success-text" : "text-danger-text"}`}>
+              <span className={`font-bold ${isHcValid ? "text-status-success-text" : "text-danger-text"}`}>
                 {isHcValid ? `${Math.round(totalHc / 100)} HC` : `${(totalHc / 100).toFixed(2)} HC`}
               </span>
             </span>

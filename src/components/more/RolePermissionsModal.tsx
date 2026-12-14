@@ -112,7 +112,7 @@ export function RolePermissionsModal({
               >
                 <span>{r.name}</span>
                 <span
-                  className={`rounded-full px-1.5 py-0.2 text-xs font-mono ${
+                  className={`rounded-full px-1.5 py-0.2 text-xs ${
                     isSelected ? "bg-[var(--surface-overlay)] text-[var(--foreground)]" : "bg-surface-subtle text-text-muted"
                   }`}
                 >
@@ -182,7 +182,7 @@ export function RolePermissionsModal({
             <span className="text-danger font-semibold bg-danger-subtle px-2 py-0.5 rounded-md border border-danger-border">
               {deniedCount} Denied
             </span>
-            <span className="text-text-muted font-mono text-xs">
+            <span className="text-text-muted text-xs">
               Showing {filteredItems.length} rules
             </span>
             <button
@@ -236,7 +236,7 @@ export function RolePermissionsModal({
                       <span className="text-xs font-bold text-text-primary">
                         {moduleKey}
                       </span>
-                      <span className="rounded-full bg-surface-subtle px-2 py-0.5 text-xs font-mono font-semibold text-text-muted">
+                      <span className="rounded-full bg-surface-subtle px-2 py-0.5 text-xs font-semibold text-text-muted">
                         {rows.length} actions
                       </span>
                     </div>
@@ -257,10 +257,10 @@ export function RolePermissionsModal({
                         >
                           <div className="space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-mono text-sm font-bold text-text-primary">
+                              <span className="text-sm font-bold text-text-primary">
                                 {row.resourceKey}
                               </span>
-                              <span className="rounded-md bg-surface-subtle px-1.5 py-0.5 font-mono text-xs font-bold text-text-muted border border-border-subtle">
+                              <span className="rounded-md bg-surface-subtle px-1.5 py-0.5 text-xs font-bold text-text-muted border border-border-subtle">
                                 {row.actionKey}
                               </span>
 
@@ -282,11 +282,11 @@ export function RolePermissionsModal({
                             )}
 
                             <div className="flex flex-wrap items-center gap-3 text-xs text-text-muted">
-                              <span>Enforcement: <code className="font-mono">{row.enforcementType}</code></span>
+                              <span>Enforcement: <code className="">{row.enforcementType}</code></span>
                               <span>•</span>
-                              <span>Scope: <code className="font-mono">{row.scopeMode}</code></span>
+                              <span>Scope: <code className="">{row.scopeMode}</code></span>
                               <span>•</span>
-                              <span>Source: <code className="font-mono">{row.sourceType}</code></span>
+                              <span>Source: <code className="">{row.sourceType}</code></span>
                             </div>
                           </div>
 
@@ -323,7 +323,7 @@ export function RolePermissionsModal({
 
         {/* Modal Footer */}
         <div className="flex items-center justify-between border-t border-border-subtle bg-surface-base px-2 py-3 pt-4">
-          <span className="text-xs text-text-muted font-mono">
+          <span className="text-xs text-text-muted">
             Direct database authority: public.fn_get_permission_matrix(p_role_id)
           </span>
           <button

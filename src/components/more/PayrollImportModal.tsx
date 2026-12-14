@@ -306,7 +306,7 @@ export function PayrollImportModal({
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-surface-subtle border border-border-default rounded-xl p-3">
               <div className="flex items-center gap-3">
-                <div className="rounded-lg bg-surface-primary border border-border-default text-text-primary px-2.5 py-1.5 font-mono text-xs font-semibold">
+                <div className="rounded-lg bg-surface-primary border border-border-default text-text-primary px-2.5 py-1.5 text-xs font-semibold">
                   {file?.name}
                 </div>
                 <div className="text-xs text-text-secondary">
@@ -409,7 +409,7 @@ export function PayrollImportModal({
                   }`}
                 >
                   <span>{tab.label}</span>
-                  <span className="font-mono text-xs font-bold rounded-full px-1.5 py-0.2 bg-surface-subtle text-text-primary border border-border-default">
+                  <span className="text-xs font-bold rounded-full px-1.5 py-0.2 bg-surface-subtle text-text-primary border border-border-default">
                     {tab.count}
                   </span>
                 </button>
@@ -436,7 +436,7 @@ export function PayrollImportModal({
                   <tbody className="divide-y divide-border-subtle bg-surface-primary">
                     {currentFindings.map((f, i) => (
                       <tr key={i} className="hover:bg-surface-hover/50">
-                        <td className="py-2.5 px-3.5 font-mono font-semibold text-text-primary">
+                        <td className="py-2.5 px-3.5 font-semibold text-text-primary">
                           {f.employeeNumber}
                         </td>
                         <td className="py-2.5 px-3.5 font-medium text-text-primary">

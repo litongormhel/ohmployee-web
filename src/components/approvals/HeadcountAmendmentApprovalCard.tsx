@@ -118,7 +118,7 @@ export function HeadcountAmendmentApprovalCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-md border border-border-default bg-surface-subtle px-2 py-0.5 font-mono text-xs font-semibold text-text-primary">
+            <span className="inline-flex items-center gap-1 rounded-md border border-border-default bg-surface-subtle px-2 py-0.5 text-xs font-semibold text-text-primary">
               {request.targetVcode ?? "NO-VCODE"}
             </span>
             <span className="inline-flex items-center gap-1 rounded-md border border-border-default bg-surface-subtle px-2 py-0.5 text-xs font-medium text-text-secondary">
@@ -144,7 +144,7 @@ export function HeadcountAmendmentApprovalCard({
         {/* Quota Change Pill */}
         <div className="flex items-center">
           {isExpansion && (
-            <div className="inline-flex items-center gap-2 rounded-md border border-border-default bg-surface-subtle px-3 py-1 font-mono text-xs font-semibold text-text-primary shadow-2xs">
+            <div className="inline-flex items-center gap-2 rounded-md border border-border-default bg-surface-subtle px-3 py-1 text-xs font-semibold text-text-primary shadow-2xs">
               <TrendingUp className="h-3.5 w-3.5 text-text-primary" />
               <span>
                 {previousTarget} → {proposedTarget}
@@ -156,7 +156,7 @@ export function HeadcountAmendmentApprovalCard({
           )}
 
           {isReduction && (
-            <div className="inline-flex items-center gap-2 rounded-md border border-border-default bg-surface-subtle px-3 py-1 font-mono text-xs font-semibold text-text-primary shadow-2xs">
+            <div className="inline-flex items-center gap-2 rounded-md border border-border-default bg-surface-subtle px-3 py-1 text-xs font-semibold text-text-primary shadow-2xs">
               <TrendingDown className="h-3.5 w-3.5 text-text-primary" />
               <span>
                 {previousTarget} → {proposedTarget}
@@ -168,7 +168,7 @@ export function HeadcountAmendmentApprovalCard({
           )}
 
           {!isExpansion && !isReduction && (
-            <div className="inline-flex items-center gap-2 rounded-md border border-border-default bg-surface-subtle px-3 py-1 font-mono text-xs font-medium text-text-secondary shadow-2xs">
+            <div className="inline-flex items-center gap-2 rounded-md border border-border-default bg-surface-subtle px-3 py-1 text-xs font-medium text-text-secondary shadow-2xs">
               <span>
                 {previousTarget} → {proposedTarget}
               </span>
@@ -198,7 +198,7 @@ export function HeadcountAmendmentApprovalCard({
           </div>
 
           {vcodeDetails && (
-            <div className="flex items-center gap-3 font-mono text-2xs text-text-muted">
+            <div className="flex items-center gap-3 text-2xs text-text-muted">
               <span>Occupied: {vcodeDetails.occupied}</span>
               <span>HR: {vcodeDetails.hrProcessing}</span>
               <span>Pipeline: {vcodeDetails.pipeline}</span>
@@ -280,7 +280,7 @@ export function HeadcountAmendmentApprovalCard({
           <div className="space-y-3 text-xs text-text-secondary">
             <p>
               Approving this request will immediately execute the authoritative quota revision RPC on{" "}
-              <span className="font-mono font-semibold text-text-primary">
+              <span className="font-semibold text-text-primary">
                 {request.targetVcode}
               </span>{" "}
               at <span className="font-medium text-text-primary">{request.storeName}</span>.
@@ -289,7 +289,7 @@ export function HeadcountAmendmentApprovalCard({
             <div className="rounded-lg border border-border-default bg-surface-subtle p-3">
               <div className="flex items-center justify-between">
                 <span className="text-text-muted">Quota Transition:</span>
-                <div className="flex items-center gap-2 font-mono font-semibold">
+                <div className="flex items-center gap-2 font-semibold">
                   <span>{previousTarget}</span>
                   <ArrowRight className="h-3.5 w-3.5 text-text-muted" />
                   <span className="text-text-brand-bold">{proposedTarget} slots</span>
@@ -371,11 +371,11 @@ export function HeadcountAmendmentApprovalCard({
           <div className="space-y-3 text-xs text-text-secondary">
             <p>
               Are you sure you want to reject the quota amendment request for{" "}
-              <span className="font-mono font-semibold text-text-primary">
+              <span className="font-semibold text-text-primary">
                 {request.targetVcode}
               </span>{" "}
               ({request.storeName})? The target quota will remain unchanged at{" "}
-              <span className="font-mono font-semibold text-text-primary">
+              <span className="font-semibold text-text-primary">
                 {previousTarget}
               </span>{" "}
               slots.

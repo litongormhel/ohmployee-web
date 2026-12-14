@@ -478,7 +478,7 @@ export function VacancyPenaltyRatesMatrix({
                     <td className="px-3 py-2 font-medium text-text-primary">{rate.account_name}</td>
                     <td className="px-3 py-2">
                       {rate.mother_account ? (
-                        <span className="inline-flex items-center rounded-md border border-border-default bg-surface-muted px-2 py-0.5 font-mono text-[11px] font-semibold text-text-primary">
+                        <span className="inline-flex items-center rounded-md border border-border-default bg-surface-muted px-2 py-0.5 text-[11px] font-semibold text-text-primary">
                           {rate.mother_account}
                         </span>
                       ) : (

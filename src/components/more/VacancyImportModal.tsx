@@ -498,7 +498,7 @@ export function VacancyImportModal({ isOpen = true, onClose }: VacancyImportModa
                             <td className="py-2 px-3 font-semibold text-[var(--foreground)]">{row.VCODE || "—"}</td>
                             <td className="py-2 px-3 text-[var(--foreground)]">{row.STORE_NAME || "—"}</td>
                             <td className="py-2 px-3 text-[var(--text-muted)]">{row.POSITION || "—"}</td>
-                            <td className="py-2 px-3 font-mono font-bold text-[var(--foreground)]">{row.HC || "1"}</td>
+                            <td className="py-2 px-3 font-bold text-[var(--foreground)]">{row.HC || "1"}</td>
                             <td className="py-2 px-3 text-[var(--text-muted)]">{row.REQUEST_TYPE || "—"}</td>
                             <td className="py-2 px-3 text-[var(--text-subtle)]">{row.VACANT_DATE || "—"}</td>
                           </tr>

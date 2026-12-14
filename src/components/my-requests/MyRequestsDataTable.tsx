@@ -168,7 +168,7 @@ export function MyRequestsDataTable({
                       >
                         {item.categoryLabel}
                       </span>
-                      <div className="text-[10px] text-[var(--muted)] font-mono">
+                      <div className="text-[10px] text-[var(--muted)]">
                         {relativeTime}
                       </div>
                     </div>
@@ -181,7 +181,7 @@ export function MyRequestsDataTable({
                         {item.title}
                       </div>
                       {item.subtitle && (
-                        <div className="text-xs text-[var(--muted)] font-mono">
+                        <div className="text-xs text-[var(--muted)]">
                           {item.subtitle}
                         </div>
                       )}
@@ -226,7 +226,7 @@ export function MyRequestsDataTable({
                         <Calendar size={11} className="text-[var(--muted)] shrink-0" />
                         <span>{date}</span>
                       </div>
-                      <div className="text-[11px] font-mono text-[var(--muted)] pl-3.5">
+                      <div className="text-[11px] text-[var(--muted)] pl-3.5">
                         {time}
                       </div>
                     </div>

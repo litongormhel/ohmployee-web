@@ -92,13 +92,13 @@ export function QaRunHistoryTable({
                     </div>
                     {r.summary ? (
                       <div
-                        className="text-xs text-text-secondary truncate mt-0.5 font-mono"
+                        className="text-xs text-text-secondary truncate mt-0.5"
                         title={r.summary}
                       >
                         {r.summary}
                       </div>
                     ) : (
-                      <div className="text-xs text-text-muted mt-0.5 font-mono">
+                      <div className="text-xs text-text-muted mt-0.5">
                         Run ID: {r.id.slice(0, 8)}...
                       </div>
                     )}
@@ -106,7 +106,7 @@ export function QaRunHistoryTable({
 
                   {/* Target Module */}
                   <td className="py-3 px-4">
-                    <span className="font-mono text-xs bg-surface-subtle px-2 py-0.5 rounded-full border border-border-default text-text-secondary">
+                    <span className="text-xs bg-surface-subtle px-2 py-0.5 rounded-full border border-border-default text-text-secondary">
                       {r.targetModule}
                     </span>
                   </td>
@@ -129,7 +129,7 @@ export function QaRunHistoryTable({
                   {/* Steps Count */}
                   <td className="py-3 px-4">
                     {stepsCount ? (
-                      <span className="font-mono text-xs font-semibold text-text-secondary bg-surface-subtle px-2 py-0.5 rounded-md border border-border-default">
+                      <span className="text-xs font-semibold text-text-secondary bg-surface-subtle px-2 py-0.5 rounded-md border border-border-default">
                         {stepsCount} steps
                       </span>
                     ) : (
@@ -176,7 +176,7 @@ export function QaRunHistoryTable({
                   </td>
 
                   {/* Started At */}
-                  <td className="py-3 px-4 font-mono text-xs text-text-muted">
+                  <td className="py-3 px-4 text-xs text-text-muted">
                     {r.startedAt ? new Date(r.startedAt).toLocaleString() : "-"}
                   </td>
 
@@ -191,7 +191,7 @@ export function QaRunHistoryTable({
                         Findings ({r.findingCount})
                       </button>
                     ) : (
-                      <span className="text-xs text-text-muted font-mono">0 defects</span>
+                      <span className="text-xs text-text-muted">0 defects</span>
                     )}
                   </td>
                 </tr>

@@ -220,7 +220,7 @@ export function CoverageGroupApprovalCard({
                 <div className="text-sm font-semibold text-text-primary truncate">
                   {groupName}
                 </div>
-                <div className="font-mono text-2xs text-text-secondary">
+                <div className="text-2xs text-text-secondary">
                   {groupCode ? `Code: ${groupCode}` : "New Cluster Definition"}
                 </div>
               </div>
@@ -241,7 +241,7 @@ export function CoverageGroupApprovalCard({
                 <div className="text-2xs text-text-secondary">
                   {storeIds.length > 0 ? (
                     <span>
-                      <strong className="font-mono text-text-primary">{storeIds.length}</strong> store
+                      <strong className="text-text-primary">{storeIds.length}</strong> store
                       {storeIds.length !== 1 ? "s" : ""} impacted
                     </span>
                   ) : (
@@ -281,7 +281,7 @@ export function CoverageGroupApprovalCard({
         {/* Card Actions Footer */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border-default pt-3.5">
           <div className="text-2xs text-text-muted">
-            Coverage Request ID: <span className="font-mono">{request.id.slice(0, 8)}</span>
+            Coverage Request ID: <span className="">{request.id.slice(0, 8)}</span>
           </div>
 
           <div className="flex items-center gap-2">

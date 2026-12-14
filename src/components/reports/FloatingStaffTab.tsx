@@ -391,7 +391,7 @@ export function FloatingStaffTab() {
                     <tr key={r.plantillaId} className="hover:bg-surface-hover/50 transition">
                       <td className="py-2.5 px-3">
                         <div className="font-semibold text-text-primary text-xs">{r.employeeName}</div>
-                        <div className="text-[10px] font-mono text-text-muted">
+                        <div className="text-[10px] text-text-muted">
                           {r.employeeNo ? `#${r.employeeNo}` : "No Emp #"}
                         </div>
                       </td>
@@ -403,7 +403,7 @@ export function FloatingStaffTab() {
                       <td className="py-2.5 px-3 text-text-secondary text-xs">
                         {r.storeName || "Unassigned"}
                       </td>
-                      <td className="py-2.5 px-3 font-mono text-xs text-text-secondary">
+                      <td className="py-2.5 px-3 text-xs text-text-secondary">
                         {r.floatingSince ? r.floatingSince.substring(0, 10) : "—"}
                       </td>
                       <td className="py-2.5 px-3">
@@ -436,7 +436,7 @@ export function FloatingStaffTab() {
             <span>
               Aging breakdown: {under30} &lt;30d • {between30And60} 30–60d • {over60} &gt;60d (DOLE Art. 301 compliance)
             </span>
-            <span className="font-mono text-[11px]">
+            <span className="text-[11px]">
               Total Active Floating: {rows.length}
             </span>
           </div>

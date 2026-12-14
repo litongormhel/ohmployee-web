@@ -225,7 +225,7 @@ export function AccountRequestDataTable({
                       <div className="font-semibold text-text-primary text-sm">
                         {request.fullName}
                       </div>
-                      <div className="text-xs text-text-muted font-mono">
+                      <div className="text-xs text-text-muted">
                         ID: {request.id.slice(0, 8)}…
                       </div>
                     </td>

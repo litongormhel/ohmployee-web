@@ -521,7 +521,7 @@ export function NewStoreDataTable({
                           )}
                           {request.existingVcode && (
                             <span
-                              className="inline-flex items-center rounded border border-blue-200 bg-blue-50 px-1.5 py-0.2 font-mono text-[10px] font-semibold text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
+                              className="inline-flex items-center rounded border border-blue-200 bg-blue-50 px-1.5 py-0.2 text-[10px] font-semibold text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
                               title="Original VCode (Anti-Recycle Invariant)"
                             >
                               Old: {request.existingVcode}
@@ -556,7 +556,7 @@ export function NewStoreDataTable({
                     </td>
 
                     {/* HC */}
-                    <td className="px-4 py-2.5 font-mono text-sm text-text-primary whitespace-nowrap align-middle">
+                    <td className="px-4 py-2.5 text-sm text-text-primary whitespace-nowrap align-middle">
                       {request.requestedHc ?? 1}
                     </td>
 
@@ -569,7 +569,7 @@ export function NewStoreDataTable({
 
                     {/* DATE AND TIME */}
                     <td className="px-4 py-2.5 whitespace-nowrap align-middle">
-                      <span className="text-xs text-text-muted font-mono">
+                      <span className="text-xs text-text-muted">
                         {formatDate(request.createdAt)}
                       </span>
                     </td>
@@ -582,7 +582,7 @@ export function NewStoreDataTable({
                             {request.reviewReason || "No rejection reason provided"}
                           </span>
                           {request.reviewedAt && (
-                            <span className="text-xs text-text-muted mt-1 font-mono">
+                            <span className="text-xs text-text-muted mt-1">
                               {formatDate(request.reviewedAt)}
                             </span>
                           )}
@@ -767,14 +767,14 @@ export function NewStoreDataTable({
               )}
               <div className="flex justify-between">
                 <span className="text-text-secondary">Initial Quota:</span>
-                <span className="font-bold font-mono text-text-primary">
+                <span className="font-bold text-text-primary">
                   {selectedApproveRequest.requestedHc ?? 1} Headcount
                 </span>
               </div>
               {selectedApproveRequest.requestType === "reactivation" && (
                 <div className="flex justify-between">
                   <span className="text-text-secondary">VCode Policy:</span>
-                  <span className="font-mono font-bold text-text-primary">
+                  <span className="font-bold text-text-primary">
                     {selectedApproveRequest.existingVcode
                       ? `Keeps ${selectedApproveRequest.existingVcode}`
                       : "Will mint canonical VCode"}

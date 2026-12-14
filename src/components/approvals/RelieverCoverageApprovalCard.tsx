@@ -198,7 +198,7 @@ export function RelieverCoverageApprovalCard({
                 <div className="text-sm font-semibold text-text-primary truncate">
                   {request.employeeName || "Unnamed Employee"}
                 </div>
-                <div className="font-mono text-2xs text-text-secondary">
+                <div className="text-2xs text-text-secondary">
                   {request.employeeNumber ? `ID: ${request.employeeNumber}` : "No Employee Number"}
                 </div>
               </div>
@@ -283,7 +283,7 @@ export function RelieverCoverageApprovalCard({
         {/* Card Actions Footer */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border-default pt-3.5">
           <div className="text-2xs text-text-muted">
-            Request ID: <span className="font-mono">{request.requestId.slice(0, 8)}</span>
+            Request ID: <span className="">{request.requestId.slice(0, 8)}</span>
           </div>
 
           <div className="flex items-center gap-2">

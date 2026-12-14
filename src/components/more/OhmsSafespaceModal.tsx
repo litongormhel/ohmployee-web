@@ -186,7 +186,7 @@ export function OhmsSafespaceModal({
                 Restricted to Super Admin. All toggle operations are strictly validated against backend RPC gates and audit-logged.
               </span>
             </div>
-            <div className="text-xs text-text-muted font-mono shrink-0">
+            <div className="text-xs text-text-muted shrink-0">
               {currentUser?.email || "Unknown Admin"}
             </div>
           </div>
@@ -429,7 +429,7 @@ export function OhmsSafespaceModal({
                       >
                         <div>
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-semibold text-text-primary font-mono">
+                            <span className="text-sm font-semibold text-text-primary">
                               {c.controlKey.toUpperCase()}
                             </span>
                             <span
@@ -499,7 +499,7 @@ export function OhmsSafespaceModal({
                       >
                         <div>
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-semibold text-text-primary font-mono">
+                            <span className="text-sm font-semibold text-text-primary">
                               {c.controlKey.replace("risk_", "").toUpperCase()}
                             </span>
                             <span
@@ -577,7 +577,7 @@ export function OhmsSafespaceModal({
                       >
                         <div>
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-semibold text-text-primary font-mono">
+                            <span className="text-sm font-semibold text-text-primary">
                               {c.controlKey.toUpperCase()}
                             </span>
                             <span
@@ -694,7 +694,7 @@ export function OhmsSafespaceModal({
                 <div className="p-4 rounded-xl bg-surface-subtle border border-border-default text-xs space-y-2">
                   <div className="flex justify-between">
                     <span className="text-text-muted">Last Telemetry Run:</span>
-                    <span className="font-mono text-text-secondary">
+                    <span className="text-text-secondary">
                       {lastDiagCheck ? lastDiagCheck.toLocaleTimeString() : "Pending"}
                     </span>
                   </div>
@@ -744,7 +744,7 @@ export function OhmsSafespaceModal({
                       >
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-text-primary font-mono">
+                            <span className="font-bold text-text-primary">
                               [{log.controlKey.toUpperCase()}]
                             </span>
                             <span className="px-1.5 py-0.2 rounded text-xs font-semibold bg-surface-primary border border-border-default text-text-secondary">

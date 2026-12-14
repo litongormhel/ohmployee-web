@@ -578,7 +578,7 @@ export function MikaImportModal({ isOpen = true, onClose }: MikaImportModalProps
                                 {row.flagType}
                               </span>
                             </td>
-                            <td className="py-2.5 px-3 font-mono text-text-primary font-semibold">{row.employeeNo}</td>
+                            <td className="py-2.5 px-3 text-text-primary font-semibold">{row.employeeNo}</td>
                             <td className="py-2.5 px-3 font-medium text-text-primary">
                               {[row.lastName, row.firstName, row.middleName].filter(Boolean).join(", ")}
                             </td>
@@ -739,7 +739,7 @@ export function MikaImportModal({ isOpen = true, onClose }: MikaImportModalProps
                             <tbody className="divide-y divide-border-subtle bg-surface-primary">
                               {inspectRows.map((r, i) => (
                                 <tr key={i} className="hover:bg-surface-hover/50">
-                                  <td className="py-2 px-3 font-mono font-semibold text-text-primary">{r.employeeNo}</td>
+                                  <td className="py-2 px-3 font-semibold text-text-primary">{r.employeeNo}</td>
                                   <td className="py-2 px-3 font-medium text-text-primary">{[r.lastName, r.firstName].filter(Boolean).join(", ")}</td>
                                   <td className="py-2 px-3 text-sm text-text-secondary">{r.account}</td>
                                   <td className="py-2 px-3">
@@ -800,7 +800,7 @@ export function MikaImportModal({ isOpen = true, onClose }: MikaImportModalProps
                             <td className="py-2.5 px-4 font-semibold text-text-primary group-hover:text-brand-primary transition-colors">
                               {l.fileName}
                             </td>
-                            <td className="py-2.5 px-4 font-mono text-xs font-semibold text-text-primary">
+                            <td className="py-2.5 px-4 text-xs font-semibold text-text-primary">
                               {l.totalRows} {l.totalRows === 1 ? "row" : "rows"}
                             </td>
                             <td className="py-2.5 px-4">
@@ -902,19 +902,19 @@ export function MikaImportModal({ isOpen = true, onClose }: MikaImportModalProps
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div className="p-3 rounded-xl bg-surface-muted/50 border border-border-subtle">
                 <span className="text-xs text-text-secondary block">Total Uploaded</span>
-                <span className="text-lg font-bold font-mono text-text-primary">{viewingHistoryLog.totalRows}</span>
+                <span className="text-lg font-bold text-text-primary">{viewingHistoryLog.totalRows}</span>
               </div>
               <div className="p-3 rounded-xl bg-surface-muted/50 border border-border-subtle">
                 <span className="text-xs text-text-secondary block">Matched Clean</span>
-                <span className="text-lg font-bold font-mono text-text-primary">{viewingHistoryLog.matchedCount}</span>
+                <span className="text-lg font-bold text-text-primary">{viewingHistoryLog.matchedCount}</span>
               </div>
               <div className="p-3 rounded-xl bg-surface-muted/50 border border-border-subtle">
                 <span className="text-xs text-text-secondary block">Possible Ghost</span>
-                <span className="text-lg font-bold font-mono text-text-primary">{viewingHistoryLog.ghostCount}</span>
+                <span className="text-lg font-bold text-text-primary">{viewingHistoryLog.ghostCount}</span>
               </div>
               <div className="p-3 rounded-xl bg-surface-muted/50 border border-border-subtle">
                 <span className="text-xs text-text-secondary block">Blocked Mismatch</span>
-                <span className="text-lg font-bold font-mono text-text-primary">{viewingHistoryLog.blockedCount}</span>
+                <span className="text-lg font-bold text-text-primary">{viewingHistoryLog.blockedCount}</span>
               </div>
             </div>
 
@@ -943,7 +943,7 @@ export function MikaImportModal({ isOpen = true, onClose }: MikaImportModalProps
                   <tbody className="divide-y divide-border-subtle bg-surface-primary text-xs">
                     {historyRows.map((r, i) => (
                       <tr key={i} className="hover:bg-surface-hover/50">
-                        <td className="py-2 px-3 font-mono font-semibold text-text-primary">{r.employeeNo}</td>
+                        <td className="py-2 px-3 font-semibold text-text-primary">{r.employeeNo}</td>
                         <td className="py-2 px-3 font-medium text-text-primary">
                           {[r.lastName, r.firstName, r.middleName].filter(Boolean).join(", ")}
                         </td>

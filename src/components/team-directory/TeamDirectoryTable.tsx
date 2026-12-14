@@ -109,7 +109,7 @@ export function TeamDirectoryTable({
           <h2 className="text-base font-semibold text-table-text">
             Team Directory Roster
           </h2>
-          <Badge className="font-mono text-[10px] text-table-text-muted bg-surface-muted hover:bg-surface-muted border-none">
+          <Badge className="text-[10px] text-table-text-muted bg-surface-muted hover:bg-surface-muted border-none">
             {totalCount} Active Members
           </Badge>
         </div>
@@ -259,7 +259,7 @@ export function TeamDirectoryTable({
                           <RoleIconBadge role={user.roleName} level={user.roleLevel} className="h-3 w-3 text-text-muted shrink-0" />
                           <span>{user.roleName}</span>
                           {user.roleLevel !== null && (
-                            <span className="font-mono text-[10px] text-text-muted border-l border-border-subtle pl-1.5">
+                            <span className="text-[10px] text-text-muted border-l border-border-subtle pl-1.5">
                               L{user.roleLevel}
                             </span>
                           )}

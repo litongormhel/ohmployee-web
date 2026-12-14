@@ -374,7 +374,7 @@ export function PdcaPenaltyDashboard({ accounts }: { accounts: { id: string; nam
         <tbody>
           {rows.map((r) => (
             <tr key={r.id} className="border-b">
-              <td className="py-2 font-mono">{r.vcode}</td>
+              <td className="py-2">{r.vcode}</td>
               <td>{r.store_name}</td>
               <td>{r.accountName}</td>
               <td>

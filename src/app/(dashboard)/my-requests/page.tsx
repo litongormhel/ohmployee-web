@@ -398,7 +398,7 @@ function MyRequestsContent() {
                         {item.categoryLabel}
                       </span>
                       <span className="text-xs text-[var(--muted)]">·</span>
-                      <span className="text-xs font-mono text-[var(--muted)]">
+                      <span className="text-xs text-[var(--muted)]">
                         {formatRelativeTime(item.createdAt)}
                       </span>
                     </div>
@@ -445,7 +445,7 @@ function MyRequestsContent() {
                     {item.details.vcode && (
                       <span className="flex items-center gap-1.5">
                         <FileText size={12} className="text-amber-500" />
-                        <span>VCODE: <strong className="text-[var(--text)] font-mono font-medium">{item.details.vcode}</strong></span>
+                        <span>VCODE: <strong className="text-[var(--text)] font-medium">{item.details.vcode}</strong></span>
                       </span>
                     )}
                     {item.details.employeeName && (
@@ -497,7 +497,7 @@ function MyRequestsContent() {
                           )}
                         </div>
                         {item.reviewerRemarks ? (
-                          <p className="leading-relaxed font-mono text-[11px]">
+                          <p className="leading-relaxed text-[11px]">
                             Feedback: {item.reviewerRemarks}
                           </p>
                         ) : (
@@ -520,7 +520,7 @@ function MyRequestsContent() {
                         </span>
                       </div>
                       {item.reviewedAt && (
-                        <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-mono">
+                        <span className="text-[11px] text-emerald-700 dark:text-emerald-400">
                           {formatRelativeTime(item.reviewedAt)}
                         </span>
                       )}

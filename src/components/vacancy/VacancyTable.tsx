@@ -401,7 +401,7 @@ export function VacancyTable({
                     }}
                   >
                     {/* 1. VCODE */}
-                    <td className="border-b border-table-rule px-4 py-2.5 font-mono text-sm font-semibold text-table-text-sub">
+                    <td className="border-b border-table-rule px-4 py-2.5 text-sm font-semibold text-table-text-sub">
                       {row.cgCode || row.vcode || "Uncoded"}
                     </td>
 
@@ -549,7 +549,7 @@ export function VacancyTable({
                         </td>
 
                         {/* 7. DATE OF BACKOUT */}
-                        <td className="border-b border-table-rule px-4 py-2.5 text-sm text-table-text-muted font-mono">
+                        <td className="border-b border-table-rule px-4 py-2.5 text-sm text-table-text-muted">
                           {formatDropoutDate(row.dropoutDate)}
                         </td>
 
@@ -591,7 +591,7 @@ export function VacancyTable({
                                   {row.applicantName ? formatPersonName(null, null, null, row.applicantName) : "Assigned Candidate"}
                                 </div>
                                 {row.contactNumber ? (
-                                  <div className="inline-flex items-center gap-1 font-mono text-[11px] text-table-text-muted">
+                                  <div className="inline-flex items-center gap-1 text-[11px] text-table-text-muted">
                                     <Phone className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
                                     <span>{row.contactNumber}</span>
                                   </div>
@@ -671,7 +671,7 @@ export function VacancyTable({
                           return (
                             <td className="border-b border-table-rule px-4 py-2.5 text-xs text-table-text-sub">
                               <div className="flex flex-col gap-0.5">
-                                <div className="font-mono text-sm font-medium text-table-text-primary">
+                                <div className="text-sm font-medium text-table-text-primary">
                                   {row.hcDisplay || `${hired}/${quota}`}
                                 </div>
                                 {status === "open" && inProcess > 0 && quota > 1 && (

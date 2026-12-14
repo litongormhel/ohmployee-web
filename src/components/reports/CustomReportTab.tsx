@@ -719,7 +719,7 @@ export function CustomReportTab() {
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold text-brand-700 bg-brand-50 border border-brand-200 rounded">
                   <Calendar className="w-3 h-3 text-brand-600" />
                   <span>{activeRangeLabel}:</span>
-                  <span className="font-mono text-[10px] text-brand-800">
+                  <span className="text-[10px] text-brand-800">
                     {computedDateRange.start} → {computedDateRange.end}
                   </span>
                 </span>

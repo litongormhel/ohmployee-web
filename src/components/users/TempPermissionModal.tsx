@@ -432,7 +432,7 @@ export function TempPermissionModal({
                   <Clock className="w-3.5 h-3.5" />
                   <span>Active Overrides</span>
                   <span
-                    className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
+                    className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] ${
                       activeTab === "active"
                         ? "bg-brand-100 text-brand-700"
                         : "bg-surface-muted text-text-secondary"
@@ -459,7 +459,7 @@ export function TempPermissionModal({
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>History & Revocations</span>
                   <span
-                    className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
+                    className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] ${
                       activeTab === "history"
                         ? "bg-brand-100 text-brand-700"
                         : "bg-surface-muted text-text-secondary"

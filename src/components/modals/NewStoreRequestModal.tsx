@@ -620,7 +620,7 @@ function NewStoreRequestModalDialog({
               <div className="flex justify-between">
                 <span className="text-text-muted font-medium">Request Reference:</span>
                 <span
-                  className="font-mono text-[11px] font-semibold text-text-secondary tracking-wider"
+                  className="text-[11px] font-semibold text-text-secondary tracking-wider"
                   title={submittedInfo.requestId}
                 >
                   {submittedInfo.requestId.replace(/-/g, "").slice(0, 8).toUpperCase()}
@@ -800,7 +800,7 @@ function NewStoreRequestModalDialog({
                         Province <RequiredAsterisk />
                       </label>
                       {stationaryIslandGroup && (
-                        <span className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] font-semibold text-text-secondary border border-border-subtle">
+                        <span className="rounded bg-surface-muted px-1.5 py-0.5 text-[10px] font-semibold text-text-secondary border border-border-subtle">
                           {stationaryIslandGroup}
                         </span>
                       )}
@@ -900,7 +900,7 @@ function NewStoreRequestModalDialog({
                             New Store
                           </span>
                         )}
-                        <span className="text-[10px] font-mono text-text-muted">
+                        <span className="text-[10px] text-text-muted">
                           {[d.area_city, d.island_group].filter(Boolean).join(" • ")}
                         </span>
                         <button
@@ -926,7 +926,7 @@ function NewStoreRequestModalDialog({
                       Add New Opening Store Door
                     </span>
                     {newDoorIslandGroup && (
-                      <span className="rounded bg-surface-base px-2 py-0.5 border border-border-default font-mono text-[10px] text-text-secondary">
+                      <span className="rounded bg-surface-base px-2 py-0.5 border border-border-default text-[10px] text-text-secondary">
                         {newDoorIslandGroup}
                       </span>
                     )}
@@ -1118,7 +1118,7 @@ function NewStoreRequestModalDialog({
                           setRequestedHc(val);
                         }
                       }}
-                      className="h-9 w-16 rounded-md border border-border-default bg-surface-muted text-center font-mono text-sm font-bold text-text-primary outline-none focus:border-brand-500"
+                      className="h-9 w-16 rounded-md border border-border-default bg-surface-muted text-center text-sm font-bold text-text-primary outline-none focus:border-brand-500"
                     />
                     <button
                       type="button"

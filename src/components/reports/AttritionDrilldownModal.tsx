@@ -261,12 +261,12 @@ export function AttritionDrilldownModal({
                         <td className="py-2 px-3">
                           <div className="font-semibold text-text-primary">{emp.employeeName}</div>
                           {emp.employeeNo && (
-                            <div className="text-[10px] text-text-muted font-mono">#{emp.employeeNo}</div>
+                            <div className="text-[10px] text-text-muted">#{emp.employeeNo}</div>
                           )}
                         </td>
                         <td className="py-2 px-3 text-text-secondary">{emp.position}</td>
                         <td className="py-2 px-3 text-text-secondary">{emp.storeName}</td>
-                        <td className="py-2 px-3 text-text-secondary font-mono text-xs">
+                        <td className="py-2 px-3 text-text-secondary text-xs">
                           {emp.separationDate ? emp.separationDate.substring(0, 10) : "—"}
                         </td>
                         <td className="py-2 px-3 text-text-secondary max-w-xs truncate" title={emp.reason}>

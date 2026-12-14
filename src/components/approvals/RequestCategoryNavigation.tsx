@@ -108,7 +108,7 @@ export function RequestCategoryNavigation({
             {/* Dynamic Pill Badge */}
             {showBadge && (
               <span
-                className={`ml-1.5 shrink-0 rounded-full px-1.5 py-0.5 font-mono text-xs font-semibold shadow-2xs transition-colors ${
+                className={`ml-1.5 shrink-0 rounded-full px-1.5 py-0.5 text-xs font-semibold shadow-2xs transition-colors ${
                   isSelected
                     ? "bg-brand-500 text-white"
                     : "bg-surface-subtle text-text-secondary border border-border-default"

@@ -408,7 +408,7 @@ export function WorkforceAnalyticsView() {
                           <div key={pt.poolTypeId} className="p-4 rounded-xl border border-border-default bg-surface-muted/50 space-y-3">
                             <div className="flex items-center justify-between border-b border-border-subtle pb-2">
                               <span className="font-bold text-sm text-text-primary">{pt.poolTypeName}</span>
-                              <span className="text-xs font-mono font-semibold text-accent bg-status-accent-bg border border-status-accent-border px-2 py-0.5 rounded">
+                              <span className="text-xs font-semibold text-accent bg-status-accent-bg border border-status-accent-border px-2 py-0.5 rounded">
                                 {pt.total} total
                               </span>
                             </div>
@@ -773,7 +773,7 @@ export function WorkforceAnalyticsView() {
                             >
                               [{inc.incidentType}] {inc.message}
                             </span>
-                            <span className="text-[11px] text-text-muted font-mono">
+                            <span className="text-[11px] text-text-muted">
                               {inc.createdAt ? new Date(inc.createdAt).toLocaleString("en-PH") : "—"}
                             </span>
                           </div>

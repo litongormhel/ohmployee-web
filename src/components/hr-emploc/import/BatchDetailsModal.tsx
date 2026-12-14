@@ -114,7 +114,7 @@ export function BatchDetailsModal({
         title={
           <span className="flex items-center gap-2">
             <span>{batch.fileName}</span>
-            <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold border border-border-default bg-surface-muted text-text-primary font-mono">
+            <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold border border-border-default bg-surface-muted text-text-primary">
               {batch.status.replace("_", " ").toUpperCase()}
             </span>
           </span>
@@ -299,7 +299,7 @@ export function BatchDetailsModal({
                             !isValid ? "bg-[var(--danger-bg)]/20" : ""
                           }`}
                         >
-                          <td className="py-2 px-3 font-mono text-sm text-text-muted">
+                          <td className="py-2 px-3 text-sm text-text-muted">
                             {row.rowNumber}
                           </td>
                           <td className="py-2 px-3">
@@ -317,7 +317,7 @@ export function BatchDetailsModal({
                           <td className="py-2 px-3 font-semibold text-text-primary">
                             {row.displayName}
                           </td>
-                          <td className="py-2 px-3 font-mono text-text-primary">
+                          <td className="py-2 px-3 text-text-primary">
                             {row.vcode || "—"}
                           </td>
                           <td className="py-2 px-3 text-text-primary">

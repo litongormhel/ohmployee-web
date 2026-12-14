@@ -388,7 +388,7 @@ export function AbsorbEmployeesModal({
                         </td>
                         <td className="p-2.5">
                           <p className="font-semibold text-text-primary truncate">{name}</p>
-                          <p className="text-[10px] font-mono text-text-muted">{emp.employeeNo}</p>
+                          <p className="text-[10px] text-text-muted">{emp.employeeNo}</p>
                         </td>
                         <td className="p-2.5 text-text-secondary truncate">
                           {emp.positionTitle || "—"}

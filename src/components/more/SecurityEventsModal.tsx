@@ -212,7 +212,7 @@ export function SecurityEventsModal({
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-xs text-text-muted font-mono">
+            <span className="text-xs text-text-muted">
               Showing {paginatedEvents.length} of {totalFilteredEvents} events
             </span>
             <button
@@ -272,12 +272,12 @@ export function SecurityEventsModal({
                         {ev.severity}
                       </span>
                       <h4 className="text-sm font-bold text-text-primary">{ev.action}</h4>
-                      <span className="font-mono text-xs bg-surface-subtle px-2 py-0.5 rounded-md border border-border-subtle text-text-muted">
+                      <span className="text-xs bg-surface-subtle px-2 py-0.5 rounded-md border border-border-subtle text-text-muted">
                         {ev.eventType}
                       </span>
                     </div>
 
-                    <span className="text-xs font-mono text-text-muted flex items-center gap-1">
+                    <span className="text-xs text-text-muted flex items-center gap-1">
                       <Clock className="h-3 w-3" />
                       {new Date(ev.happenedAt).toLocaleString()}
                     </span>
@@ -291,7 +291,7 @@ export function SecurityEventsModal({
                     )}
                     {ev.targetId && (
                       <span>
-                        Target: <code className="font-mono text-text-muted">{ev.targetId.slice(0, 8)}...</code>
+                        Target: <code className="text-text-muted">{ev.targetId.slice(0, 8)}...</code>
                       </span>
                     )}
                     {ev.details && Object.keys(ev.details).length > 0 && (
@@ -306,7 +306,7 @@ export function SecurityEventsModal({
                   </div>
 
                   {isExpanded && ev.details && (
-                    <pre className="mt-3 rounded-lg bg-surface-subtle p-3 font-mono text-xs text-text-secondary border border-border-subtle overflow-x-auto">
+                    <pre className="mt-3 rounded-lg bg-surface-subtle p-3 text-xs text-text-secondary border border-border-subtle overflow-x-auto">
                       {JSON.stringify(ev.details, null, 2)}
                     </pre>
                   )}
@@ -336,7 +336,7 @@ export function SecurityEventsModal({
         {/* Modal Footer */}
         {!isPage && (
           <div className="flex items-center justify-between border-t border-border-subtle bg-surface-base px-2 py-3 pt-4">
-            <div className="flex items-center gap-2 text-xs text-text-muted font-mono">
+            <div className="flex items-center gap-2 text-xs text-text-muted">
               <span>Table: public.security_events • Realtime channel: gov_sec_events</span>
               {isLiveActive && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-surface-subtle px-2 py-0.5 text-xs font-semibold text-text-primary">
@@ -374,7 +374,7 @@ export function SecurityEventsModal({
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 text-xs text-text-muted font-mono">
+          <div className="flex items-center gap-2 text-xs text-text-muted">
             <span>Table: public.security_events • Realtime channel: gov_sec_events</span>
             {isLiveActive && (
               <span className="inline-flex items-center gap-1 rounded-full bg-surface-subtle px-2 py-0.5 text-xs font-semibold text-text-primary">

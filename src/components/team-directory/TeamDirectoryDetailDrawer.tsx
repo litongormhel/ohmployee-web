@@ -122,7 +122,7 @@ export function TeamDirectoryDetailDrawer({
           {user.roleLevel !== null && (
             <>
               <span>•</span>
-              <span className="font-mono">Tier {user.roleLevel}</span>
+              <span className="">Tier {user.roleLevel}</span>
             </>
           )}
         </span>
@@ -193,7 +193,7 @@ export function TeamDirectoryDetailDrawer({
                   <RoleIconBadge role={user.roleName} level={user.roleLevel} className="h-3.5 w-3.5 text-text-muted shrink-0" />
                   <span>{user.roleName}</span>
                   {user.roleLevel !== null && (
-                    <span className="font-mono text-[10px] text-text-muted border-l border-border-subtle pl-1.5">
+                    <span className="text-[10px] text-text-muted border-l border-border-subtle pl-1.5">
                       L{user.roleLevel}
                     </span>
                   )}

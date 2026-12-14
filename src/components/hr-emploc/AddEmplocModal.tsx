@@ -246,7 +246,7 @@ export function AddEmplocModal({
               </div>
               <div>
                 <span className="text-text-muted">VCode:</span>{" "}
-                <span className="font-mono font-medium text-text-primary">{row.vcode}</span>
+                <span className="font-medium text-text-primary">{row.vcode}</span>
               </div>
               <div>
                 <span className="text-text-muted">Assignment:</span>{" "}
@@ -273,7 +273,7 @@ export function AddEmplocModal({
                 value={employeeNo}
                 onChange={(e) => setEmployeeNo(e.target.value.toUpperCase())}
                 placeholder="e.g. 2026-00001 or 12345"
-                className="w-full rounded-lg border border-border-default bg-surface-base pl-8 pr-3 py-2 text-xs font-mono text-text-primary placeholder:text-text-muted focus:border-accent-primary focus:outline-hidden"
+                className="w-full rounded-lg border border-border-default bg-surface-base pl-8 pr-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-accent-primary focus:outline-hidden"
               />
             </div>
             <p className="text-3xs text-text-muted">

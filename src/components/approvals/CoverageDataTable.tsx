@@ -460,7 +460,7 @@ export function CoverageDataTable({
                           {request.targetCoverageGroupName || "Coverage Group"}
                         </span>
                         {request.targetCoverageGroupCode && (
-                          <span className="font-mono text-xs text-text-muted">
+                          <span className="text-xs text-text-muted">
                             Code: {request.targetCoverageGroupCode}
                           </span>
                         )}

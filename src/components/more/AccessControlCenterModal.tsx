@@ -284,7 +284,7 @@ export function AccessControlCenterModal({
                             <div className="space-y-1">
                               <div className="flex items-center gap-2">
                                 <span className="text-sm font-semibold text-text-primary">{label}</span>
-                                <span className="text-xs text-text-muted font-mono">({key})</span>
+                                <span className="text-xs text-text-muted">({key})</span>
                                 {overrideState !== "inherit" && (
                                   <span
                                     className={`px-2 py-0.5 rounded-full text-xs font-semibold  ${
@@ -398,11 +398,11 @@ export function AccessControlCenterModal({
                           <div className="flex items-center gap-2 text-xs text-text-secondary">
                             <span>
                               Transition:{" "}
-                              <span className="font-mono text-text-muted">
+                              <span className="text-text-muted">
                                 {item.previousValue}
                               </span>{" "}
                               ➔{" "}
-                              <span className="font-mono font-bold text-text-primary">
+                              <span className="font-bold text-text-primary">
                                 {item.newValue}
                               </span>
                             </span>
@@ -443,7 +443,7 @@ export function AccessControlCenterModal({
                 </p>
               </div>
             </div>
-            <span className="text-xs text-text-muted font-mono">
+            <span className="text-xs text-text-muted">
               Target: module_visibility_overrides
             </span>
           </div>

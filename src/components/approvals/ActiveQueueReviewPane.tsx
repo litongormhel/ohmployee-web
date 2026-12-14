@@ -105,14 +105,14 @@ function QueueToolbar<T extends string = ApprovalStatusTab>({
   const renderBadge = (count: number | undefined, tabName: T) => {
     if (isCountsLoading) {
       return (
-        <span className="ml-1.5 shrink-0 rounded-full px-1.5 py-0.5 font-mono text-xs font-semibold text-text-muted">
+        <span className="ml-1.5 shrink-0 rounded-full px-1.5 py-0.5 text-xs font-semibold text-text-muted">
           ...
         </span>
       );
     }
     if (isCountsError || count === undefined) {
       return (
-        <span className="ml-1.5 shrink-0 rounded-full px-1.5 py-0.5 font-mono text-xs font-semibold text-text-muted">
+        <span className="ml-1.5 shrink-0 rounded-full px-1.5 py-0.5 text-xs font-semibold text-text-muted">
           —
         </span>
       );
@@ -120,7 +120,7 @@ function QueueToolbar<T extends string = ApprovalStatusTab>({
     const isSelected = currentTab === tabName;
     return (
       <span
-        className={`ml-1.5 shrink-0 rounded-full px-1.5 py-0.5 font-mono text-xs font-semibold shadow-2xs transition-colors ${
+        className={`ml-1.5 shrink-0 rounded-full px-1.5 py-0.5 text-xs font-semibold shadow-2xs transition-colors ${
           isSelected
             ? "bg-brand-500 text-white"
             : "bg-surface-subtle text-text-secondary border border-border-default"
@@ -1759,7 +1759,7 @@ export function ActiveQueueReviewPane({
             {currentCategoryConfig.label}
           </h2>
           {count > 0 && (
-            <span className="rounded-full bg-brand-subtle px-2.5 py-0.5 font-mono text-xs font-semibold text-text-brand-bold">
+            <span className="rounded-full bg-brand-subtle px-2.5 py-0.5 text-xs font-semibold text-text-brand-bold">
               {count} pending
             </span>
           )}
@@ -1781,7 +1781,7 @@ export function ActiveQueueReviewPane({
 
         <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-text-secondary">
           There {count === 1 ? "is" : "are"}{" "}
-          <span className="font-semibold font-mono text-text-primary">{count}</span>{" "}
+          <span className="font-semibold text-text-primary">{count}</span>{" "}
           pending request{count !== 1 ? "s" : ""} registered in the database for{" "}
           <span className="font-semibold text-text-primary">{currentCategoryConfig.label}</span>.
           Operational review is routed through the dedicated module pipeline and mobile workflow.

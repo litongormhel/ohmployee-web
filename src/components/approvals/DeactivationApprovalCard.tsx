@@ -140,7 +140,7 @@ export function DeactivationApprovalCard({
             </span>
 
             {request.employeeNo && (
-              <span className="inline-flex items-center rounded-md border border-border-default bg-surface-subtle px-2 py-0.5 font-mono text-xs font-semibold text-text-secondary">
+              <span className="inline-flex items-center rounded-md border border-border-default bg-surface-subtle px-2 py-0.5 text-xs font-semibold text-text-secondary">
                 ID: {request.employeeNo}
               </span>
             )}
@@ -257,7 +257,7 @@ export function DeactivationApprovalCard({
         <div className="flex items-center gap-1 text-text-muted">
           <Clock className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Requested: {formatDate(request.requestedAt)}</span>
-          {relativeAge && <span className="font-mono text-2xs">({relativeAge})</span>}
+          {relativeAge && <span className="text-2xs">({relativeAge})</span>}
         </div>
       </div>
 

@@ -503,7 +503,7 @@ export default function RbacPage() {
                   <th className="sticky left-0 z-20 bg-surface-subtle px-5 py-3.5 min-w-[340px] max-w-[400px] border-r border-border-subtle shadow-[2px_0_5px_rgba(0,0,0,0.02)]">
                     <div className="flex items-center justify-between">
                       <span>Module / Sub-Action & Route</span>
-                      <span className="text-[10px] font-mono text-text-muted uppercase">
+                      <span className="text-[10px] text-text-muted uppercase">
                         {definitionsByModule.sortedKeys.length} Modules
                       </span>
                     </div>
@@ -529,7 +529,7 @@ export default function RbacPage() {
 
                           <div className="flex items-center gap-1.5">
                             <span
-                              className={`rounded-md px-1.5 py-0.2 text-[10px] font-mono font-bold ${
+                              className={`rounded-md px-1.5 py-0.2 text-[10px] font-bold ${
                                 role.level >= 90
                                   ? "bg-brand-subtle text-brand-primary border border-brand-border"
                                   : role.level >= 40
@@ -676,7 +676,7 @@ export default function RbacPage() {
               />
             </div>
 
-            <div className="rounded-xl bg-surface-subtle p-3 border border-border-default max-h-44 overflow-y-auto space-y-1.5 text-xs font-mono">
+            <div className="rounded-xl bg-surface-subtle p-3 border border-border-default max-h-44 overflow-y-auto space-y-1.5 text-xs">
               {Object.entries(stagedChanges).map(([key, val]) => {
                 const [rName, , resKey, actKey] = key.split("::");
                 return (
@@ -742,7 +742,7 @@ export default function RbacPage() {
                 : `Reset all ${resetTarget?.overrideCount} custom override(s) across the entire system?`}
             </p>
             <p>
-              This action will clear all active records in <code className="font-mono text-xs">role_permission_overrides</code> and restore the default matrix defined in <code className="font-mono text-xs text-text-primary">role_permission_matrix</code>.
+              This action will clear all active records in <code className="text-xs">role_permission_overrides</code> and restore the default matrix defined in <code className="text-xs text-text-primary">role_permission_matrix</code>.
             </p>
           </div>
 
@@ -865,10 +865,10 @@ function ModuleGroupRows({
                     <span>{label}</span>
                   </div>
                   <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className="font-mono text-[11px] text-text-muted font-medium">
+                    <span className="text-[11px] text-text-muted font-medium">
                       {route}
                     </span>
-                    <span className="rounded bg-surface-subtle px-1.5 py-0.2 text-[10px] font-mono text-text-muted">
+                    <span className="rounded bg-surface-subtle px-1.5 py-0.2 text-[10px] text-text-muted">
                       {definitions.length} {definitions.length === 1 ? "rule" : "rules"}
                     </span>
                   </div>
@@ -959,7 +959,7 @@ function ModuleGroupRows({
                       {formatActionTitle(def.resourceKey, def.actionKey)}
                     </span>
 
-                    <span className="rounded-md bg-surface-subtle px-1.5 py-0.2 font-mono text-[10px] text-text-muted border border-border-subtle">
+                    <span className="rounded-md bg-surface-subtle px-1.5 py-0.2 text-[10px] text-text-muted border border-border-subtle">
                       {def.resourceKey}.{def.actionKey}
                     </span>
 

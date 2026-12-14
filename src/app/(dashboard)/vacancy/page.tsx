@@ -972,7 +972,7 @@ function VacancyPageContent() {
                     <span className="text-xs font-semibold group-hover:text-brand-700">
                       Export Current View
                     </span>
-                    <span className="font-mono text-[11px] font-medium text-text-muted bg-surface-muted border border-border-default rounded px-1.5 py-0.5">
+                    <span className="text-[11px] font-medium text-text-muted bg-surface-muted border border-border-default rounded px-1.5 py-0.5">
                       {summaryQuery.isLoading ? "–" : (tabCounts[status] ?? 0)}
                     </span>
                   </div>
@@ -994,7 +994,7 @@ function VacancyPageContent() {
                     <span className="text-xs font-semibold group-hover:text-brand-700">
                       Export Masterlist
                     </span>
-                    <span className="font-mono text-[11px] font-medium text-text-muted bg-surface-muted border border-border-default rounded px-1.5 py-0.5">
+                    <span className="text-[11px] font-medium text-text-muted bg-surface-muted border border-border-default rounded px-1.5 py-0.5">
                       {summaryQuery.isLoading ? "–" : (summaryQuery.data?.total ?? 0)}
                     </span>
                   </div>

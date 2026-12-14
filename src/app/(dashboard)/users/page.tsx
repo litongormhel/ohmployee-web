@@ -409,7 +409,7 @@ export default function UsersPage() {
               <Clock className="h-3.5 w-3.5 text-text-secondary" />
               <span>Temporary Overrides</span>
               {activeTempOverrides.length > 0 && (
-                <span className="ml-1 rounded-full border border-border-default bg-surface-subtle px-1.5 py-0.2 text-[10px] font-mono font-bold text-text-secondary">
+                <span className="ml-1 rounded-full border border-border-default bg-surface-subtle px-1.5 py-0.2 text-[10px] font-bold text-text-secondary">
                   {activeTempOverrides.length}
                 </span>
               )}

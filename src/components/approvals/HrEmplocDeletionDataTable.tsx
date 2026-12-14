@@ -456,7 +456,7 @@ export function HrEmplocDeletionDataTable({
 
                     {/* EMPLOC / VCODE */}
                     <td className="px-4 py-3.5 whitespace-nowrap align-middle">
-                      <div className="flex flex-col font-mono text-sm">
+                      <div className="flex flex-col text-sm">
                         <span className="font-bold text-text-primary">
                           {request.vcode}
                         </span>
@@ -591,7 +591,7 @@ export function HrEmplocDeletionDataTable({
               </div>
               <div className="flex justify-between">
                 <span className="text-text-secondary">VCode:</span>
-                <span className="font-mono text-text-primary">
+                <span className="text-text-primary">
                   {selectedApproveRequest.vcode}
                 </span>
               </div>
@@ -694,7 +694,7 @@ export function HrEmplocDeletionDataTable({
               </div>
               <div className="flex justify-between">
                 <span className="text-text-secondary">VCode:</span>
-                <span className="font-mono text-text-primary">
+                <span className="text-text-primary">
                   {selectedRejectRequest.vcode}
                 </span>
               </div>

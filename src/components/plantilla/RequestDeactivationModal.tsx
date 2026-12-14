@@ -69,8 +69,8 @@ export function RequestDeactivationModal({
       onClose={onClose}
       title="Request Personnel Deactivation"
       subtitle={
-        <span className="font-mono text-text-secondary text-xs">
-          {employeeNo} • {employeeName} • Status: {currentStatus || "Inactive"}
+        <span className="text-text-secondary text-xs">
+          <span className="">{employeeNo}</span> • {employeeName} • Status: {currentStatus || "Inactive"}
         </span>
       }
       icon={ShieldAlert}

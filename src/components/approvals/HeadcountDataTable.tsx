@@ -534,7 +534,7 @@ export function HeadcountDataTable({
                           </span>
                         )}
                         {(request.createdVcode || (request.createdVcodes && request.createdVcodes.length > 0 ? request.createdVcodes.join(", ") : null) || request.targetVcode) && (
-                          <span className="font-mono text-xs text-text-secondary">
+                          <span className="text-xs text-text-secondary">
                             {request.createdVcode || (request.createdVcodes && request.createdVcodes.length > 0 ? request.createdVcodes.join(", ") : null) || request.targetVcode}
                           </span>
                         )}
@@ -544,7 +544,7 @@ export function HeadcountDataTable({
                     {/* PROPOSED CHANGE */}
                     <td className="px-4 py-3.5 whitespace-nowrap align-middle">
                       {request.isQuotaAmendment ? (
-                        <div className="inline-flex items-center gap-1.5 font-mono text-sm">
+                        <div className="inline-flex items-center gap-1.5 text-sm">
                           <span className="text-text-secondary">
                             {request.previousTarget ?? 0}
                           </span>

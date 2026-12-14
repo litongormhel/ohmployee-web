@@ -79,7 +79,7 @@ export function formatRecentActivitySentence(item: RecentActivityItem): React.Re
   );
 
   const employeeBadge = details.employee_no ? (
-    <span className="text-text-muted font-mono text-[11px] ml-1">
+    <span className="text-text-muted text-[11px] ml-1">
       [{details.employee_no}]
     </span>
   ) : null;

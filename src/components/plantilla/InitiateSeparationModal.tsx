@@ -81,8 +81,8 @@ export function InitiateSeparationModal({
       onClose={onClose}
       title="Mark Personnel Separation"
       subtitle={
-        <span className="font-mono text-text-secondary text-xs">
-          {employeeNo} • {employeeName}
+        <span className="text-text-secondary text-xs">
+          <span className="">{employeeNo}</span> • {employeeName}
         </span>
       }
       icon={DoorOpen}

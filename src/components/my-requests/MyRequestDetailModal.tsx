@@ -136,7 +136,7 @@ export function MyRequestDetailModal({
       }
       subtitle={
         <span className="text-xs text-[var(--muted)]">
-          ID: <code className="font-mono text-2xs">{request.id}</code>
+          ID: <code className="text-2xs">{request.id}</code>
         </span>
       }
       footer={
@@ -204,7 +204,7 @@ export function MyRequestDetailModal({
                 <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--muted)] block">
                   Vacancy Code (VCode)
                 </span>
-                <span className="font-mono font-medium text-[var(--text)]">
+                <span className="font-medium text-[var(--text)]">
                   {request.details.vcode}
                 </span>
               </div>
@@ -340,7 +340,7 @@ export function MyRequestDetailModal({
                   <span>Request Cleared & Approved</span>
                 </div>
                 {request.reviewedAt && (
-                  <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-mono">
+                  <span className="text-[11px] text-emerald-700 dark:text-emerald-400">
                     {formatFullDate(request.reviewedAt)}
                   </span>
                 )}
@@ -351,7 +351,7 @@ export function MyRequestDetailModal({
                 </p>
               )}
               {request.reviewerRemarks && (
-                <div className="p-2.5 rounded-lg bg-emerald-100/60 dark:bg-emerald-900/40 text-[11px] font-mono">
+                <div className="p-2.5 rounded-lg bg-emerald-100/60 dark:bg-emerald-900/40 text-[11px]">
                   Remarks: {request.reviewerRemarks}
                 </div>
               )}
@@ -366,7 +366,7 @@ export function MyRequestDetailModal({
                   <span>Request Declined by Approver</span>
                 </div>
                 {request.reviewedAt && (
-                  <span className="text-[11px] text-rose-700 dark:text-rose-400 font-mono">
+                  <span className="text-[11px] text-rose-700 dark:text-rose-400">
                     {formatFullDate(request.reviewedAt)}
                   </span>
                 )}
@@ -380,7 +380,7 @@ export function MyRequestDetailModal({
                 <strong className="block text-2xs uppercase tracking-wider text-rose-700 dark:text-rose-400 mb-0.5">
                   Rejection Feedback
                 </strong>
-                <p className="font-mono">
+                <p className="">
                   {request.reviewerRemarks || "No specific feedback notes provided."}
                 </p>
               </div>
@@ -401,7 +401,7 @@ export function MyRequestDetailModal({
         </div>
 
         {/* Timestamps Footer Info */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--line)] text-2xs text-[var(--muted)] font-mono">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--line)] text-2xs text-[var(--muted)]">
           <span className="flex items-center gap-1.5">
             <Calendar size={12} />
             <span>Submitted: {formatFullDate(request.createdAt)}</span>

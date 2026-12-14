@@ -269,8 +269,8 @@ export function TransferPersonnelModal({
       onClose={onClose}
       title={mode === "transfer" ? "Transfer Personnel Store Assignment" : "Swap Personnel Store Assignments"}
       subtitle={
-        <span className="font-mono text-text-secondary text-xs">
-          {employeeNo} • {employeeName}
+        <span className="text-text-secondary text-xs">
+          <span className="">{employeeNo}</span> • {employeeName}
         </span>
       }
       icon={mode === "transfer" ? ArrowRightLeft : ArrowLeftRight}
@@ -346,7 +346,7 @@ export function TransferPersonnelModal({
             <div>
               {mode === "swap" && (
                 <p className="text-xs font-semibold text-brand-primary mb-0.5">
-                  {employeeName} <span className="font-mono text-[10px] text-text-secondary">({employeeNo})</span>
+                  {employeeName} <span className="text-[10px] text-text-secondary">({employeeNo})</span>
                 </p>
               )}
               <div className="flex items-center gap-1.5 flex-wrap">
@@ -354,7 +354,7 @@ export function TransferPersonnelModal({
                   {currentStoreName ?? "Current Store"}
                 </p>
                 {currentVcode && (
-                  <span className="font-mono text-[10px] bg-surface border border-border-default text-text-secondary px-1 py-0.2 rounded">
+                  <span className="text-[10px] bg-surface border border-border-default text-text-secondary px-1 py-0.2 rounded">
                     {currentVcode}
                   </span>
                 )}
@@ -417,7 +417,7 @@ export function TransferPersonnelModal({
                         {selectedStore.storeName}
                       </p>
                       {selectedStore.vcode && (
-                        <span className="font-mono text-[10px] bg-surface border border-border-default text-brand-primary px-1 py-0.2 rounded">
+                        <span className="text-[10px] bg-surface border border-border-default text-brand-primary px-1 py-0.2 rounded">
                           {selectedStore.vcode}
                         </span>
                       )}
@@ -473,14 +473,14 @@ export function TransferPersonnelModal({
                   <div>
                     <p className="text-xs font-semibold text-brand-primary mb-0.5">
                       {selectedPartner.employeeName}{" "}
-                      <span className="font-mono text-[10px] text-text-secondary">({selectedPartner.employeeNo})</span>
+                      <span className="text-[10px] text-text-secondary">({selectedPartner.employeeNo})</span>
                     </p>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <p className="text-sm font-semibold text-text-primary">
                         {selectedPartner.storeName}
                       </p>
                       {selectedPartner.vcode && (
-                        <span className="font-mono text-[10px] bg-surface border border-border-default text-brand-primary px-1 py-0.2 rounded">
+                        <span className="text-[10px] bg-surface border border-border-default text-brand-primary px-1 py-0.2 rounded">
                           {selectedPartner.vcode}
                         </span>
                       )}
@@ -635,7 +635,7 @@ export function TransferPersonnelModal({
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span className="font-semibold truncate">{store.storeName}</span>
                                 {store.vcode && (
-                                  <span className="font-mono text-[10px] text-text-secondary bg-surface-muted border border-border-default px-1 py-0.2 rounded shrink-0">
+                                  <span className="text-[10px] text-text-secondary bg-surface-muted border border-border-default px-1 py-0.2 rounded shrink-0">
                                     {store.vcode}
                                   </span>
                                 )}
@@ -702,7 +702,7 @@ export function TransferPersonnelModal({
                           <div className="min-w-0 pr-3">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-semibold truncate">{partner.employeeName}</span>
-                              <span className="font-mono text-[10px] text-text-secondary">
+                              <span className="text-[10px] text-text-secondary">
                                 {partner.employeeNo}
                               </span>
                               {partner.position && (
@@ -716,7 +716,7 @@ export function TransferPersonnelModal({
                               {partner.vcode && (
                                 <>
                                   <span>&bull;</span>
-                                  <span className="font-mono text-[10px]">{partner.vcode}</span>
+                                  <span className="text-[10px]">{partner.vcode}</span>
                                 </>
                               )}
                               {partner.scheduleDays && (

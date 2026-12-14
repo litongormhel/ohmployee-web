@@ -421,7 +421,7 @@ export function AccountPositionManagerModal({
                         >
                           <span className="font-medium">{formatPosition(pos.positionName)}</span>
                           {pos.positionCode && (
-                            <span className="text-3xs font-mono text-text-muted bg-surface-subtle px-1.5 py-0.2 rounded border border-border-subtle">
+                            <span className="text-3xs text-text-muted bg-surface-subtle px-1.5 py-0.2 rounded border border-border-subtle">
                               {pos.positionCode}
                             </span>
                           )}
@@ -526,7 +526,7 @@ export function AccountPositionManagerModal({
                             {formatPosition(pos.positionName)}
                           </span>
                           {pos.positionCode && (
-                            <span className="px-1.5 py-0.2 rounded text-3xs font-mono font-semibold bg-surface-subtle text-text-muted border border-border-default">
+                            <span className="px-1.5 py-0.2 rounded text-3xs font-semibold bg-surface-subtle text-text-muted border border-border-default">
                               {pos.positionCode}
                             </span>
                           )}

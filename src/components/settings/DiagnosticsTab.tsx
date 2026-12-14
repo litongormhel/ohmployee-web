@@ -273,7 +273,7 @@ export function DiagnosticsTab() {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-text-primary">
+                  <span className="text-xs font-bold text-text-primary">
                     {mode.controlKey}
                   </span>
                   <span
@@ -319,7 +319,7 @@ export function DiagnosticsTab() {
           When new database migrations, table columns, or RPC functions are applied to Supabase, PostgREST might occasionally serve stale schema metadata until notified. Run the command below in the Supabase SQL Editor to invalidate and reload the schema cache instantly.
         </p>
 
-        <div className="relative rounded-lg border border-border-default bg-surface-subtle p-4 font-mono text-xs text-text-primary flex items-center justify-between">
+        <div className="relative rounded-lg border border-border-default bg-surface-subtle p-4 text-xs text-text-primary flex items-center justify-between">
           <span>NOTIFY pgrst, &apos;reload schema&apos;;</span>
 
           <button

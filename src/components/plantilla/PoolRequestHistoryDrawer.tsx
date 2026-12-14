@@ -62,7 +62,7 @@ export function PoolRequestHistoryDrawer({ isOpen, onClose }: PoolRequestHistory
                         <span className="text-sm font-bold text-text-primary">
                           {req.poolTypeName || "Workforce Pool"}
                         </span>
-                        <span className="text-xs text-text-muted font-mono">
+                        <span className="text-xs text-text-muted">
                           {req.headcountNeeded} slot{req.headcountNeeded > 1 ? "s" : ""}
                         </span>
                       </div>
@@ -91,7 +91,7 @@ export function PoolRequestHistoryDrawer({ isOpen, onClose }: PoolRequestHistory
                       {req.vcodes.map((vcode) => (
                         <span
                           key={vcode}
-                          className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-surface-muted text-text-primary border border-border-default"
+                          className="text-xs font-semibold px-2 py-0.5 rounded bg-surface-muted text-text-primary border border-border-default"
                         >
                           {vcode}
                         </span>
@@ -105,7 +105,7 @@ export function PoolRequestHistoryDrawer({ isOpen, onClose }: PoolRequestHistory
                       By: {req.createdBy || "System"}
                     </span>
                     {req.createdAt && (
-                      <span className="flex items-center gap-1 font-mono">
+                      <span className="flex items-center gap-1">
                         <Clock className="h-3.5 w-3.5" />
                         {new Date(req.createdAt).toLocaleDateString("en-PH", {
                           dateStyle: "medium",

@@ -168,7 +168,7 @@ export function PoolEmployeeDetailDrawer({
                   <span className="text-base font-bold text-text-primary">{emp.employeeName}</span>
                   {getLoadLevelBadge(emp.deploymentLoadLevel)}
                 </div>
-                <p className="text-xs text-text-secondary font-mono">
+                <p className="text-xs text-text-secondary">
                   No: {emp.employeeNo} {emp.vcode ? `• VCode: ${emp.vcode}` : ""}
                 </p>
               </div>

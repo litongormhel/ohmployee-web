@@ -203,7 +203,7 @@ export function DocumentPreviewModal({
                 >
                   <ZoomOut className="h-3.5 w-3.5" />
                 </button>
-                <span className="min-w-10 text-center font-mono text-2xs text-text-muted">
+                <span className="min-w-10 text-center text-2xs text-text-muted">
                   {Math.round(scale * 100)}%
                 </span>
                 <button
@@ -269,7 +269,7 @@ export function DocumentPreviewModal({
                     : "text-text-muted hover:bg-surface-hover hover:text-text-primary border border-transparent"
                 }`}
               >
-                <span className="font-mono text-3xs">#{idx + 1}</span>
+                <span className="text-3xs">#{idx + 1}</span>
                 <span className="truncate">{doc.file_name}</span>
               </button>
             ))}

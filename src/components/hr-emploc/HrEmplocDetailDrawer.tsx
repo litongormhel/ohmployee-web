@@ -459,7 +459,7 @@ export function HrEmplocDetailDrawer({
             <div className="h-6 w-48 animate-pulse rounded bg-surface-muted" />
           ) : detail ? (
             <div className="flex items-center gap-2 flex-wrap">
-              <Badge className="font-mono text-xs font-semibold bg-surface border border-border-default text-text-primary py-0.5 px-2">
+              <Badge className="text-xs font-semibold bg-surface border border-border-default text-text-primary py-0.5 px-2">
                 {detail.vcode}
               </Badge>
               <span className={isPendingDeletion ? "text-text-muted line-through" : ""}>
@@ -564,7 +564,7 @@ export function HrEmplocDetailDrawer({
                 <div className="grid grid-cols-2 gap-y-3 text-sm">
                   <div>
                     <div className="text-xs text-text-muted">Vacancy Code (VCode)</div>
-                    <div className="mt-0.5 font-mono font-medium text-text-primary">
+                    <div className="mt-0.5 font-medium text-text-primary">
                       {detail.vcode || "--"}
                     </div>
                   </div>
@@ -613,7 +613,7 @@ export function HrEmplocDetailDrawer({
                     <div>
                       <div className="text-xs text-text-muted">Employee ID</div>
                       <div className="mt-0.5">
-                        <Badge className="font-mono text-xs bg-surface border border-border-default text-text-primary font-bold">
+                        <Badge className="text-xs bg-surface border border-border-default text-text-primary font-bold">
                           {detail.employeeNo}
                         </Badge>
                       </div>
@@ -961,7 +961,7 @@ export function HrEmplocDetailDrawer({
                     </label>
                     <input
                       type="text"
-                      className="w-full h-8 rounded-md border border-border-default bg-surface px-2.5 text-xs font-mono text-text-primary outline-none focus:border-brand-500 placeholder:text-text-muted"
+                      className="w-full h-8 rounded-md border border-border-default bg-surface px-2.5 text-xs text-text-primary outline-none focus:border-brand-500 placeholder:text-text-muted"
                       placeholder="e.g. 550e8400-e29b-41d4-a716-446655440000"
                       value={originalRecordUuid}
                       onChange={(e) => setOriginalRecordUuid(e.target.value)}
@@ -1058,7 +1058,7 @@ export function HrEmplocDetailDrawer({
                         <span className="font-semibold text-text-primary">
                           {formatted.title}
                         </span>
-                        <span className="text-[10px] text-text-muted font-mono">
+                        <span className="text-[10px] text-text-muted">
                           {formatDateTime(item.createdAt)}
                         </span>
                       </div>

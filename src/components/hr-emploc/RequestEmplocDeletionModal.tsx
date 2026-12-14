@@ -103,7 +103,7 @@ export function RequestEmplocDeletionModal({
             </div>
             <div className="flex justify-between items-center">
               <span className="text-text-muted">VCode:</span>
-              <span className="font-mono text-text-primary bg-surface px-1.5 py-0.5 rounded border border-border-default">
+              <span className="text-text-primary bg-surface px-1.5 py-0.5 rounded border border-border-default">
                 {vcode}
               </span>
             </div>
@@ -179,7 +179,7 @@ export function RequestEmplocDeletionModal({
                 value={originalEmplocId}
                 onChange={(e) => setOriginalEmplocId(e.target.value)}
                 placeholder="e.g. 550e8400-e29b-41d4-a716-446655440000"
-                className="w-full rounded border border-border-default bg-surface px-3 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-1 focus:ring-border-strong"
+                className="w-full rounded border border-border-default bg-surface px-3 py-1.5 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-border-strong"
               />
               <p className="text-[10px] text-text-muted">
                 Identifier of the legitimate record that will remain active in the system.

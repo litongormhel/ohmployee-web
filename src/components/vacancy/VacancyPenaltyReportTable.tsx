@@ -295,7 +295,7 @@ export function VacancyPenaltyReportTable({
                         className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold ${
                           mGroup.motherAccountKey === '__UNASSIGNED__'
                             ? 'border border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300'
-                            : 'border border-border-default bg-surface-muted font-mono text-text-primary'
+                            : 'border border-border-default bg-surface-muted text-text-primary'
                         }`}
                       >
                         {mGroup.motherAccountLabel}
@@ -339,7 +339,7 @@ export function VacancyPenaltyReportTable({
                                     {item.store_name}
                                   </span>
                                   {item.is_roving && (
-                                    <span className="inline-flex items-center rounded border border-indigo-200 bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-700 dark:border-indigo-900/50 dark:bg-indigo-950/40 dark:text-indigo-300">
+                                    <span className="inline-flex items-center rounded border border-indigo-200 bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:border-indigo-900/50 dark:bg-indigo-950/40 dark:text-indigo-300">
                                       Roving {item.hc_share.toFixed(2)} HC
                                     </span>
                                   )}
@@ -348,8 +348,8 @@ export function VacancyPenaltyReportTable({
 
                               <td className="px-4 py-2">
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="font-mono text-text-secondary">{item.vcode}</span>
-                                  <span className="rounded bg-surface-muted px-1 py-0.5 font-mono text-[10px] text-text-muted">
+                                  <span className="text-text-secondary">{item.vcode}</span>
+                                  <span className="rounded bg-surface-muted px-1 py-0.5 text-[10px] text-text-muted">
                                     #{item.slot_ordinal}
                                   </span>
                                   <span

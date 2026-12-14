@@ -111,7 +111,7 @@ export function RovingCoverageGroupsModal({
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-mono text-xs font-bold text-text-primary">
+                        <span className="text-xs font-bold text-text-primary">
                           {group.coverageCode}
                         </span>
                         <span className="px-2 py-0.5 rounded text-xs font-bold bg-surface-subtle text-text-primary border border-border-default">
@@ -168,7 +168,7 @@ export function RovingCoverageGroupsModal({
               <div className="space-y-6">
                 <div>
                   <div className="flex items-center justify-between">
-                    <h3 className="text-base font-bold text-text-primary font-mono">
+                    <h3 className="text-base font-bold text-text-primary">
                       {selectedDetail.coverageCode}
                     </h3>
                     <span className="px-2 py-0.5 rounded text-xs font-bold bg-surface-subtle text-text-secondary border border-border-default">
@@ -242,7 +242,7 @@ export function RovingCoverageGroupsModal({
                         key={sl.id}
                         className="p-2.5 rounded-lg border border-border-default bg-surface-subtle/50 flex items-center justify-between text-xs"
                       >
-                        <span className="font-mono font-bold text-text-primary">{sl.vcode}</span>
+                        <span className="font-bold text-text-primary">{sl.vcode}</span>
                         <div className="flex items-center gap-2">
                           <span className="text-text-secondary text-xs">
                             {sl.assignedEmployeeName || "Unassigned Slot"}

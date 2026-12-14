@@ -458,7 +458,7 @@ export function DeactivationDataTable({
                     </td>
 
                     {/* EMPLOC */}
-                    <td className="px-4 py-3 font-mono text-sm text-text-primary whitespace-nowrap align-middle">
+                    <td className="px-4 py-3 text-sm text-text-primary whitespace-nowrap align-middle">
                       {request.employeeNo || "—"}
                     </td>
 
@@ -605,7 +605,7 @@ export function DeactivationDataTable({
               {selectedApproveRequest.employeeNo && (
                 <div className="flex justify-between">
                   <span className="text-text-secondary">Employee No:</span>
-                  <span className="font-mono font-medium text-text-primary">
+                  <span className="font-medium text-text-primary">
                     {selectedApproveRequest.employeeNo}
                   </span>
                 </div>

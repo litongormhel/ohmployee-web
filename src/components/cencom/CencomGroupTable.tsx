@@ -237,7 +237,7 @@ export function CencomGroupTable({
                         {group.groupName} ({group.accountNames.length} accounts)
                       </Link>
                       {group.groupCode && (
-                        <span className="inline-flex items-center rounded-md border border-border-default bg-surface-muted px-1.5 py-0.5 text-xs font-mono font-medium text-text-secondary">
+                        <span className="inline-flex items-center rounded-md border border-border-default bg-surface-muted px-1.5 py-0.5 text-xs font-medium text-text-secondary">
                           {group.groupCode}
                         </span>
                       )}
@@ -254,7 +254,7 @@ export function CencomGroupTable({
                   </td>
 
                   {/* Active Stores */}
-                  <td className="px-3 py-4 text-center font-mono font-semibold text-text-primary">
+                  <td className="px-3 py-4 text-center font-semibold text-text-primary">
                     {group.activeStores}
                     {group.totalStores > 0 && group.totalStores !== group.activeStores && (
                       <span className="text-xs font-normal text-text-muted">/{group.totalStores}</span>
@@ -262,17 +262,17 @@ export function CencomGroupTable({
                   </td>
 
                   {/* Required HC */}
-                  <td className="px-3 py-4 text-center font-mono font-semibold text-text-primary">
+                  <td className="px-3 py-4 text-center font-semibold text-text-primary">
                     {group.required}
                   </td>
 
                   {/* Actual HC */}
-                  <td className="px-3 py-4 text-center font-mono font-semibold text-text-primary">
+                  <td className="px-3 py-4 text-center font-semibold text-text-primary">
                     {group.actual}
                   </td>
 
                   {/* Vacancies */}
-                  <td className="px-3 py-4 text-center font-mono font-semibold text-text-primary">
+                  <td className="px-3 py-4 text-center font-semibold text-text-primary">
                     {group.vacant}
                   </td>
 

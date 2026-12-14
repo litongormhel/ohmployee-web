@@ -128,7 +128,7 @@ export function AccountArchiveDataTable({
                     <div>
                       <p className="font-bold text-text-primary">{item.accountName}</p>
                       {item.accountCode && (
-                        <p className="text-[10px] font-mono text-text-muted">{item.accountCode}</p>
+                        <p className="text-[10px] text-text-muted">{item.accountCode}</p>
                       )}
                     </div>
                   </div>

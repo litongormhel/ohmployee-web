@@ -165,7 +165,7 @@ export function StoreTransferApprovalCard({
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border-default pb-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-xs font-bold text-text-brand-bold bg-surface-subtle border border-border-default px-2.5 py-0.5 rounded-md">
+            <span className="text-xs font-bold text-text-brand-bold bg-surface-subtle border border-border-default px-2.5 py-0.5 rounded-md">
               {request.requestNumber}
             </span>
 
@@ -239,7 +239,7 @@ export function StoreTransferApprovalCard({
                 <span className="text-xs font-semibold text-text-primary">
                   {request.fromGroupName}
                 </span>
-                <span className="rounded-md border border-border-default bg-surface px-1.5 py-0.2 text-2xs font-mono font-medium text-text-secondary">
+                <span className="rounded-md border border-border-default bg-surface px-1.5 py-0.2 text-2xs font-medium text-text-secondary">
                   {request.fromGroupCode}
                 </span>
               </div>
@@ -256,7 +256,7 @@ export function StoreTransferApprovalCard({
                 <span className="text-xs font-bold text-text-brand-bold">
                   {request.toGroupName}
                 </span>
-                <span className="rounded-md border border-border-default bg-surface px-1.5 py-0.2 text-2xs font-mono font-bold text-text-brand-bold">
+                <span className="rounded-md border border-border-default bg-surface px-1.5 py-0.2 text-2xs font-bold text-text-brand-bold">
                   {request.toGroupCode}
                 </span>
               </div>

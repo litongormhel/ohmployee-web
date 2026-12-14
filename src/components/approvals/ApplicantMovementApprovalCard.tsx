@@ -145,7 +145,7 @@ export function ApplicantMovementApprovalCard({
               </span>
             )}
 
-            <span className="inline-flex items-center rounded-md border border-border-default bg-surface-subtle px-2 py-0.5 font-mono text-xs font-semibold text-text-secondary">
+            <span className="inline-flex items-center rounded-md border border-border-default bg-surface-subtle px-2 py-0.5 text-xs font-semibold text-text-secondary">
               {request.requestNumber}
             </span>
 
@@ -221,7 +221,7 @@ export function ApplicantMovementApprovalCard({
               <span className="font-semibold text-text-secondary text-xs">
                 {isSwap ? "Candidate A (Source Slot)" : "Origin Slot"}
               </span>
-              <span className="font-mono text-xs font-semibold text-text-brand-bold bg-surface-subtle border border-border-default px-1.5 py-0.5 rounded-md">
+              <span className="text-xs font-semibold text-text-brand-bold bg-surface-subtle border border-border-default px-1.5 py-0.5 rounded-md">
                 {request.sourceVacancyVcode}
               </span>
             </div>
@@ -250,7 +250,7 @@ export function ApplicantMovementApprovalCard({
               <span className="font-semibold text-text-secondary text-xs">
                 {isSwap ? "Candidate B (Counterpart Slot)" : "Destination Slot"}
               </span>
-              <span className="font-mono text-xs font-semibold text-text-brand-bold bg-surface-subtle border border-border-default px-1.5 py-0.5 rounded-md">
+              <span className="text-xs font-semibold text-text-brand-bold bg-surface-subtle border border-border-default px-1.5 py-0.5 rounded-md">
                 {request.targetVacancyVcode}
               </span>
             </div>
@@ -348,15 +348,15 @@ export function ApplicantMovementApprovalCard({
             <p className="text-text-secondary leading-relaxed">
               Confirm approval for candidate movement of{" "}
               <strong className="text-text-primary">{request.sourceApplicantName}</strong> from slot{" "}
-              <span className="font-mono font-semibold text-text-primary">{request.sourceVacancyVcode}</span>{" "}
-              to slot <span className="font-mono font-semibold text-text-primary">{request.targetVacancyVcode}</span>.
+              <span className="font-semibold text-text-primary">{request.sourceVacancyVcode}</span>{" "}
+              to slot <span className="font-semibold text-text-primary">{request.targetVacancyVcode}</span>.
             </p>
 
             {isSwap && (
               <div className="rounded-md border border-border-default bg-surface-subtle p-2.5 text-text-secondary">
                 <strong className="font-semibold text-text-primary">Counterpart Impact:</strong>{" "}
                 {request.targetApplicantName || "Counterpart candidate"} will simultaneously move to{" "}
-                <span className="font-mono font-semibold text-text-primary">{request.sourceVacancyVcode}</span>.
+                <span className="font-semibold text-text-primary">{request.sourceVacancyVcode}</span>.
               </div>
             )}
 

@@ -116,7 +116,7 @@ export function QaFindingsViewer({
           {selectedRunId && (
             <div className="flex items-center gap-1.5 rounded-xl bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-900 border border-brand-200 dark:bg-brand-950/40 dark:border-brand-800">
               <span>
-                Run: <code className="font-mono font-bold">{selectedRunId.slice(0, 8)}</code>
+                Run: <code className="font-bold">{selectedRunId.slice(0, 8)}</code>
               </span>
               <button
                 type="button"
@@ -163,7 +163,7 @@ export function QaFindingsViewer({
                     </span>
 
                     {/* True Defect Code */}
-                    <code className="font-mono text-xs font-bold text-text-primary bg-surface-subtle px-2 py-0.5 rounded-md border border-border-default">
+                    <code className="text-xs font-bold text-text-primary bg-surface-subtle px-2 py-0.5 rounded-md border border-border-default">
                       {defectCode}
                     </code>
 
@@ -174,7 +174,7 @@ export function QaFindingsViewer({
                   </div>
 
                   {/* Timestamp */}
-                  <span className="font-mono text-xs text-text-muted">
+                  <span className="text-xs text-text-muted">
                     {f.createdAt ? new Date(f.createdAt).toLocaleString() : ""}
                   </span>
                 </div>
@@ -193,7 +193,7 @@ export function QaFindingsViewer({
                   {f.referenceTable && (
                     <>
                       <span>•</span>
-                      <span className="inline-flex items-center gap-1 font-mono text-xs text-text-secondary bg-surface-subtle px-2 py-0.5 rounded-lg border border-border-default">
+                      <span className="inline-flex items-center gap-1 text-xs text-text-secondary bg-surface-subtle px-2 py-0.5 rounded-lg border border-border-default">
                         <Database className="h-3 w-3 text-text-muted" />
                         <span>Entity:</span>
                         <strong className="text-text-primary">{f.referenceTable}</strong>
@@ -213,7 +213,7 @@ export function QaFindingsViewer({
                       <button
                         type="button"
                         onClick={() => onSelectRun?.(f.runId!)}
-                        className="inline-flex items-center gap-1 text-xs font-mono text-brand-primary hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs text-brand-primary hover:underline cursor-pointer"
                         title="Filter by this run"
                       >
                         <Hash className="h-3 w-3" />
@@ -225,7 +225,7 @@ export function QaFindingsViewer({
 
                 {/* Execution Details Note */}
                 {f.details && (
-                  <p className="mt-2.5 text-xs font-mono bg-surface-subtle p-2.5 rounded-xl border border-border-default text-text-secondary overflow-x-auto leading-relaxed">
+                  <p className="mt-2.5 text-xs bg-surface-subtle p-2.5 rounded-xl border border-border-default text-text-secondary overflow-x-auto leading-relaxed">
                     {f.details}
                   </p>
                 )}

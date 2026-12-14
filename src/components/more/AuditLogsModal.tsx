@@ -196,7 +196,7 @@ export function AuditLogsModal({
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-xs text-text-muted font-mono">
+            <span className="text-xs text-text-muted">
               Showing {paginatedLogs.length} of {totalLogs} audit entries
             </span>
             <button
@@ -269,7 +269,7 @@ export function AuditLogsModal({
                         )}
 
                         {entity.vcode && (
-                          <span className="font-mono text-xs font-bold rounded bg-surface-base px-1.5 py-0.5 text-text-secondary border border-border-default">
+                          <span className="text-xs font-bold rounded bg-surface-base px-1.5 py-0.5 text-text-secondary border border-border-default">
                             {entity.vcode}
                           </span>
                         )}
@@ -284,7 +284,7 @@ export function AuditLogsModal({
                       </div>
 
                       <div className="flex items-center gap-3">
-                        <span className="text-xs font-mono text-text-muted flex items-center gap-1">
+                        <span className="text-xs text-text-muted flex items-center gap-1">
                           <Clock className="h-3 w-3" />
                           {new Date(log.timestamp).toLocaleString()}
                         </span>
@@ -367,7 +367,7 @@ export function AuditLogsModal({
                                 <span className="text-2xs font-bold uppercase tracking-wider text-text-muted">
                                   {diff.label}
                                 </span>
-                                <div className="flex items-center gap-1.5 text-xs font-mono">
+                                <div className="flex items-center gap-1.5 text-xs">
                                   <span className="line-through text-danger truncate max-w-[120px]" title={diff.oldValue}>
                                     {diff.oldValue}
                                   </span>
@@ -413,7 +413,7 @@ export function AuditLogsModal({
         {/* Modal Footer */}
         {!isPage && (
           <div className="flex items-center justify-between border-t border-border-subtle bg-surface-base px-2 py-3 pt-4">
-            <span className="text-xs text-text-muted font-mono">
+            <span className="text-xs text-text-muted">
               Table: public.audit_logs • RPC: log_audit_event
             </span>
             <button
@@ -445,7 +445,7 @@ export function AuditLogsModal({
               </p>
             </div>
           </div>
-          <span className="text-xs text-text-muted font-mono">
+          <span className="text-xs text-text-muted">
             Table: public.audit_logs • RPC: log_audit_event
           </span>
         </div>

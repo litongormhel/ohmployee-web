@@ -432,7 +432,7 @@ export function VacancyClosureDataTable({
                     )}
 
                     {/* VCODE */}
-                    <td className="px-4 py-3.5 font-bold font-mono text-sm text-text-primary whitespace-nowrap align-middle">
+                    <td className="px-4 py-3.5 font-bold text-sm text-text-primary whitespace-nowrap align-middle">
                       {request.vacancyVcode}
                     </td>
 
@@ -565,7 +565,7 @@ export function VacancyClosureDataTable({
             <div className="rounded-lg border border-border-default bg-surface-subtle p-3 text-xs space-y-1.5">
               <div className="flex justify-between">
                 <span className="text-text-secondary">VCode:</span>
-                <span className="font-mono font-bold text-text-primary">
+                <span className="font-bold text-text-primary">
                   {selectedApproveRequest.vacancyVcode}
                 </span>
               </div>
@@ -645,7 +645,7 @@ export function VacancyClosureDataTable({
             <div className="rounded-lg border border-border-default bg-surface-subtle p-3 text-xs space-y-1.5">
               <div className="flex justify-between">
                 <span className="text-text-secondary">VCode:</span>
-                <span className="font-mono font-bold text-text-primary">
+                <span className="font-bold text-text-primary">
                   {selectedRejectRequest.vacancyVcode}
                 </span>
               </div>

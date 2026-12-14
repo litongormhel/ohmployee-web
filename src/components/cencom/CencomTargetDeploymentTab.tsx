@@ -245,7 +245,7 @@ export function CencomTargetDeploymentTab({
           </div>
           <span className="text-xs font-semibold text-text-secondary">
             Operational Total:{" "}
-            <span className="font-bold font-mono text-text-primary">
+            <span className="font-bold text-text-primary">
               {data?.operationalTotal ?? 0}
             </span>
           </span>
@@ -266,7 +266,7 @@ export function CencomTargetDeploymentTab({
               <span className="text-[11px] font-bold text-text-secondary">1–15 DAYS</span>
               <span className="h-2 w-2 rounded-full bg-border-strong" />
             </div>
-            <div className="mt-2 text-2xl font-bold font-mono text-text-primary">
+            <div className="mt-2 text-2xl font-bold text-text-primary">
               {data?.bucket1_15 ?? 0}
             </div>
             <div className="text-[10px] text-text-muted">
@@ -287,7 +287,7 @@ export function CencomTargetDeploymentTab({
               <span className="text-[11px] font-bold text-text-secondary">16–30 DAYS</span>
               <span className="h-2 w-2 rounded-full bg-border-strong" />
             </div>
-            <div className="mt-2 text-2xl font-bold font-mono text-text-primary">
+            <div className="mt-2 text-2xl font-bold text-text-primary">
               {data?.bucket16_30 ?? 0}
             </div>
             <div className="text-[10px] text-text-muted">
@@ -308,7 +308,7 @@ export function CencomTargetDeploymentTab({
               <span className="text-[11px] font-bold text-text-secondary">31–60 DAYS</span>
               <span className="h-2 w-2 rounded-full bg-border-strong" />
             </div>
-            <div className="mt-2 text-2xl font-bold font-mono text-text-primary">
+            <div className="mt-2 text-2xl font-bold text-text-primary">
               {data?.bucket31_60 ?? 0}
             </div>
             <div className="text-[10px] text-text-muted">
@@ -329,7 +329,7 @@ export function CencomTargetDeploymentTab({
               <span className="text-[11px] font-bold text-text-secondary">61–120 DAYS</span>
               <span className="h-2 w-2 rounded-full bg-border-strong" />
             </div>
-            <div className="mt-2 text-2xl font-bold font-mono text-text-primary">
+            <div className="mt-2 text-2xl font-bold text-text-primary">
               {data?.bucket61_120 ?? 0}
             </div>
             <div className="text-[10px] text-text-muted">
@@ -350,7 +350,7 @@ export function CencomTargetDeploymentTab({
               <span className="text-[11px] font-bold text-text-secondary">&gt;121 DAYS</span>
               <span className="h-2 w-2 rounded-full bg-border-strong" />
             </div>
-            <div className="mt-2 text-2xl font-bold font-mono text-text-primary">
+            <div className="mt-2 text-2xl font-bold text-text-primary">
               {data?.bucketGt121 ?? 0}
             </div>
             <div className="text-[10px] text-text-muted">
@@ -371,7 +371,7 @@ export function CencomTargetDeploymentTab({
               <span className="text-xs font-semibold text-text-secondary">Advance Vacancy</span>
               <span className="h-2 w-2 rounded-full bg-brand-500" />
             </div>
-            <div className="mt-2 text-2xl font-bold font-mono text-text-primary">
+            <div className="mt-2 text-2xl font-bold text-text-primary">
               {data?.advanceCount ?? 0}
             </div>
             <div className="text-[10px] text-text-muted">Future start date</div>
@@ -489,28 +489,28 @@ export function CencomTargetDeploymentTab({
                         <MapPin className="h-3.5 w-3.5 text-text-muted" />
                         <span>{prov.province.toUpperCase()}</span>
                       </td>
-                      <td className="py-3 px-3 text-right font-mono font-bold text-text-primary">
+                      <td className="py-3 px-3 text-right font-bold text-text-primary">
                         {prov.total}
                       </td>
-                      <td className="py-3 px-2 text-center font-mono text-text-primary">
+                      <td className="py-3 px-2 text-center text-text-primary">
                         {prov.bucket1_15 || "-"}
                       </td>
-                      <td className="py-3 px-2 text-center font-mono text-text-primary">
+                      <td className="py-3 px-2 text-center text-text-primary">
                         {prov.bucket16_30 || "-"}
                       </td>
-                      <td className="py-3 px-2 text-center font-mono text-text-primary">
+                      <td className="py-3 px-2 text-center text-text-primary">
                         {prov.bucket31_60 || "-"}
                       </td>
-                      <td className="py-3 px-2 text-center font-mono text-text-primary">
+                      <td className="py-3 px-2 text-center text-text-primary">
                         {prov.bucket61_120 || "-"}
                       </td>
-                      <td className="py-3 px-2 text-center font-mono text-text-primary font-bold">
+                      <td className="py-3 px-2 text-center text-text-primary font-bold">
                         {prov.bucketGt121 || "-"}
                       </td>
-                      <td className="py-3 px-3 text-center font-mono text-text-primary">
+                      <td className="py-3 px-3 text-center text-text-primary">
                         {prov.advanceCount || "-"}
                       </td>
-                      <td className="py-3 px-3 text-center font-mono text-text-secondary">
+                      <td className="py-3 px-3 text-center text-text-secondary">
                         {prov.storeCount}
                       </td>
                       <td className="py-3 px-4 text-right">
@@ -600,7 +600,7 @@ export function CencomTargetDeploymentTab({
                           <span>•</span>
                           <span>
                             Open Positions:{" "}
-                            <strong className="text-text-primary font-mono">
+                            <strong className="text-text-primary">
                               {outlet.vacancies.length}
                             </strong>
                           </span>
@@ -614,7 +614,7 @@ export function CencomTargetDeploymentTab({
                         <div className="text-[10px] font-bold text-text-muted">
                           Oldest Aging
                         </div>
-                        <span className="inline-flex items-center gap-1 text-xs font-bold font-mono px-2 py-0.5 rounded border bg-surface-muted text-text-secondary border-border-default">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded border bg-surface-muted text-text-secondary border-border-default">
                           {outlet.oldestAging > 0 ? `${outlet.oldestAging} Days` : "Advance"}
                         </span>
                       </div>
@@ -652,7 +652,7 @@ export function CencomTargetDeploymentTab({
                             className="rounded-lg border border-border-default bg-surface-base p-3 shadow-2xs space-y-2"
                           >
                             <div className="flex items-center justify-between">
-                              <span className="font-mono text-xs font-bold text-brand-700">
+                              <span className="text-xs font-bold text-brand-700">
                                 {v.vcode}
                               </span>
                               <span className="rounded px-1.5 py-0.5 text-[9px] font-bold border bg-surface-muted text-text-secondary border-border-default">
@@ -673,7 +673,7 @@ export function CencomTargetDeploymentTab({
                               <span>
                                 Vacant Date: <strong>{v.vacantDate || "--"}</strong>
                               </span>
-                              <span className="font-mono font-bold text-text-primary">
+                              <span className="font-bold text-text-primary">
                                 {v.agingDays ? `${v.agingDays}d open` : "Advance"}
                               </span>
                             </div>

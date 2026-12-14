@@ -171,7 +171,7 @@ export function DoleWageOrdersMatrix({ canEdit = false }: DoleWageOrdersMatrixPr
                 return (
                   <tr key={order.id} className="hover:bg-surface-hover">
                     <td className="px-3 py-2 font-medium text-text-primary">{order.region}</td>
-                    <td className="px-3 py-2 font-mono text-text-secondary">
+                    <td className="px-3 py-2 text-text-secondary">
                       {isEditing ? (
                         <input
                           type="text"

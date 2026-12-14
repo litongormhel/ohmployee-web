@@ -101,8 +101,8 @@ export function RequestPoolConversionModal({
       onClose={onClose}
       title="Request Pool Conversion"
       subtitle={
-        <span className="font-mono text-text-secondary text-xs">
-          {employee.employeeNo} • {employee.employeeName} ({employee.poolTypeName} → Regular)
+        <span className="text-text-secondary text-xs">
+          <span className="">{employee.employeeNo}</span> • {employee.employeeName} ({employee.poolTypeName} → Regular)
         </span>
       }
       icon={ArrowRightLeft}

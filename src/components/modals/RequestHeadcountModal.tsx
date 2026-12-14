@@ -716,7 +716,7 @@ function RequestHeadcountModalDialog({
                               {selectedStore.store_name}
                             </span>
                             {selectedStore.island_group && (
-                              <span className="rounded bg-surface-base px-1.5 py-0.5 text-[10px] font-semibold font-mono text-text-secondary border border-border-subtle">
+                              <span className="rounded bg-surface-base px-1.5 py-0.5 text-[10px] font-semibold text-text-secondary border border-border-subtle">
                                 {selectedStore.island_group}
                               </span>
                             )}
@@ -844,7 +844,7 @@ function RequestHeadcountModalDialog({
                                   </div>
                                 </div>
                                 {s.island_group && (
-                                  <span className="rounded bg-[var(--surface-sunken)] px-1.5 py-0.5 text-[10px] font-mono font-medium text-[var(--foreground)] border border-[var(--border-subtle)]">
+                                  <span className="rounded bg-[var(--surface-sunken)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--foreground)] border border-[var(--border-subtle)]">
                                     {s.island_group}
                                   </span>
                                 )}
@@ -911,7 +911,7 @@ function RequestHeadcountModalDialog({
                           className="inline-flex items-center gap-1.5 rounded-md border bg-surface-base border-border-default pl-2.5 pr-1.5 py-1 text-xs font-medium text-text-primary shadow-xs"
                         >
                           <span>{s.store_name}</span>
-                          <span className="text-[10px] font-mono text-text-muted">
+                          <span className="text-[10px] text-text-muted">
                             {[s.area_city, s.island_group].filter(Boolean).join(" • ")}
                           </span>
                           <button
@@ -1120,7 +1120,7 @@ function RequestHeadcountModalDialog({
                           setHeadcountNeeded(val);
                         }
                       }}
-                      className="h-8 w-12 rounded-md border border-border-default bg-surface-base text-center font-mono text-sm font-bold text-text-primary outline-none focus:border-brand-500"
+                      className="h-8 w-12 rounded-md border border-border-default bg-surface-base text-center text-sm font-bold text-text-primary outline-none focus:border-brand-500"
                     />
                     <button
                       type="button"
@@ -1319,7 +1319,7 @@ function RequestHeadcountModalDialog({
                   </div>
                   <div>
                     <span className="text-[11px] font-semibold text-text-muted">Headcount</span>
-                    <div className="text-sm font-mono font-bold text-brand-700 mt-0.5">
+                    <div className="text-sm font-bold text-brand-700 mt-0.5">
                       {headcountNeeded} {headcountNeeded === 1 ? "Slot" : "Slots"}
                     </div>
                   </div>

@@ -256,7 +256,7 @@ function HrEmplocSavedViewsModalContent({
                               <span className="font-semibold text-xs text-text-primary truncate">
                                 {view.name}
                               </span>
-                              <span className="rounded bg-surface-muted border border-border-subtle px-1.5 py-0.2 text-[10px] font-mono text-text-muted">
+                              <span className="rounded bg-surface-muted border border-border-subtle px-1.5 py-0.2 text-[10px] text-text-muted">
                                 {QUEUE_LABELS[view.filters.queue] || view.filters.queue}
                               </span>
                             </div>

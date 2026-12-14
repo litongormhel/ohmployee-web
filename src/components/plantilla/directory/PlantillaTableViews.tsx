@@ -107,7 +107,7 @@ export function EmployeeActiveTable({
                         <span className="font-semibold text-table-text text-xs hover:text-brand-primary transition-colors">
                           {displayName}
                         </span>
-                        <div className="font-mono text-[11px] text-table-text-muted mt-0.5">
+                        <div className="text-[11px] text-table-text-muted mt-0.5">
                           {row.cgCode || row.vcode ? `${row.cgCode || row.vcode} • ${row.employeeNo}` : row.employeeNo}
                         </div>
                       </div>
@@ -250,7 +250,7 @@ export function EmployeeOnLeaveTable({
                         <span className="font-semibold text-table-text text-xs hover:text-brand-primary transition-colors">
                           {displayName}
                         </span>
-                        <div className="font-mono text-[11px] text-table-text-muted mt-0.5">
+                        <div className="text-[11px] text-table-text-muted mt-0.5">
                           {row.cgCode || row.vcode ? `${row.cgCode || row.vcode} • ${row.employeeNo}` : row.employeeNo}
                         </div>
                       </div>
@@ -293,7 +293,7 @@ export function EmployeeOnLeaveTable({
                     {leaveInfo.edr ? (
                       <div className="flex flex-col">
                         <span
-                          className={`font-mono text-xs ${
+                          className={`text-xs ${
                             lapseStatus.isBreached
                               ? "font-bold text-red-600 dark:text-red-400"
                               : lapseStatus.isLapsed
@@ -322,7 +322,7 @@ export function EmployeeOnLeaveTable({
                         ) : null}
                       </div>
                     ) : (
-                      <span className="font-mono text-xs text-text-muted">—</span>
+                      <span className="text-xs text-text-muted">—</span>
                     )}
                   </td>
 
@@ -334,7 +334,7 @@ export function EmployeeOnLeaveTable({
                           <UserCheck className="h-3 w-3" />
                           {assignedReliever.employeeName}
                         </span>
-                        <span className="font-mono text-[10px] text-text-muted">
+                        <span className="text-[10px] text-text-muted">
                           {assignedReliever.employeeNumber}
                         </span>
                       </div>
@@ -468,10 +468,10 @@ export function StoreVacancyTable({
                   }}
                   aria-label={`Open vacancy details for slot ${codeDisplay}`}
                 >
-                  <td className="px-3.5 py-2 font-mono text-xs font-bold text-text-primary whitespace-nowrap">
+                  <td className="px-3.5 py-2 text-xs font-bold text-text-primary whitespace-nowrap">
                     <div>{codeDisplay}</div>
                     {row.cgCode && row.vcode && row.cgCode !== row.vcode && (
-                      <div className="font-mono text-[10px] font-normal text-text-muted mt-0.5">
+                      <div className="text-[10px] font-normal text-text-muted mt-0.5">
                         {row.vcode}
                       </div>
                     )}
@@ -498,7 +498,7 @@ export function StoreVacancyTable({
                         {applicantDisplay}
                       </span>
                     ) : (
-                      <span className="font-mono text-xs text-gray-400 dark:text-gray-500">
+                      <span className="text-xs text-gray-400 dark:text-gray-500">
                         —
                       </span>
                     )}
@@ -506,7 +506,7 @@ export function StoreVacancyTable({
                   <td className="px-3.5 py-2 whitespace-nowrap">
                     {renderVacancyStatusBadge(stage)}
                   </td>
-                  <td className="px-3.5 py-2 font-mono text-xs font-semibold text-text-secondary tabular-nums whitespace-nowrap">
+                  <td className="px-3.5 py-2 text-xs font-semibold text-text-secondary tabular-nums whitespace-nowrap">
                     {agingDaysDisplay}
                   </td>
                   <td className="px-3.5 py-2 font-medium text-table-text text-xs whitespace-nowrap">
@@ -603,7 +603,7 @@ export function EmployeePipelineTable({
                       </div>
                     </div>
                   </td>
-                  <td className="px-3.5 py-2 font-mono text-xs text-text-secondary whitespace-nowrap">
+                  <td className="px-3.5 py-2 text-xs text-text-secondary whitespace-nowrap">
                     <span className="rounded-md border border-border-default bg-surface-muted px-1.5 py-0.5 text-[11px]">
                       {row.vcode || "—"}
                     </span>
@@ -633,7 +633,7 @@ export function EmployeePipelineTable({
                   <td className="px-3.5 py-2 whitespace-nowrap text-text-secondary">
                     {row.hrco_name || "—"}
                   </td>
-                  <td className="px-3.5 py-2 whitespace-nowrap text-text-secondary font-mono text-[11px]">
+                  <td className="px-3.5 py-2 whitespace-nowrap text-text-secondary text-[11px]">
                     {dateStr}
                   </td>
                 </tr>
@@ -720,7 +720,7 @@ export function EmployeeFloatingTable({
                           {displayName}
                         </span>
                         <div className="flex items-center gap-2 mt-0.5">
-                          <span className="font-mono text-[11px] text-table-text-muted">
+                          <span className="text-[11px] text-table-text-muted">
                             {row.cgCode || row.vcode ? `${row.cgCode || row.vcode} • ${row.employeeNo}` : row.employeeNo}
                           </span>
                           <FloatingDoleBadge days={floatingDays} />
@@ -855,7 +855,7 @@ export function EmployeeDeactivationTable({
                   aria-label={`View deactivation details for ${displayName}`}
                 >
                   {/* 1. Emploc# */}
-                  <td className="px-3.5 py-2 font-mono text-xs font-medium text-table-text whitespace-nowrap">
+                  <td className="px-3.5 py-2 text-xs font-medium text-table-text whitespace-nowrap">
                     {row.employeeNo || "—"}
                   </td>
 
@@ -872,7 +872,7 @@ export function EmployeeDeactivationTable({
                   </td>
 
                   {/* 3. VCode */}
-                  <td className="px-3.5 py-2 font-mono text-xs text-table-text whitespace-nowrap">
+                  <td className="px-3.5 py-2 text-xs text-table-text whitespace-nowrap">
                     {row.vcode || row.cgCode || "—"}
                   </td>
 
@@ -1058,7 +1058,7 @@ export function EmployeeInactiveTable({
                           {displayName}
                         </span>
                         <div className="flex items-center gap-1.5 text-[10px] text-text-muted truncate">
-                          <span className="font-mono text-text-secondary font-medium">
+                          <span className="text-text-secondary font-medium">
                             {row.employeeNo}
                           </span>
                           {row.positionTitle && (
@@ -1084,7 +1084,7 @@ export function EmployeeInactiveTable({
                       </div>
                       <div className="flex items-center gap-1.5 text-[10px] text-text-muted mt-0.5 flex-wrap">
                         {(row.vcode || row.cgCode) && (
-                          <span className="font-mono text-[10px] text-text-muted">
+                          <span className="text-[10px] text-text-muted">
                             {row.vcode || row.cgCode}
                           </span>
                         )}
@@ -1104,7 +1104,7 @@ export function EmployeeInactiveTable({
                   </td>
 
                   {/* 4. Separation Date */}
-                  <td className="px-3.5 py-2 font-mono text-xs text-text-secondary tabular-nums whitespace-nowrap">
+                  <td className="px-3.5 py-2 text-xs text-text-secondary tabular-nums whitespace-nowrap">
                     {formattedDate}
                   </td>
 
@@ -1298,7 +1298,7 @@ export function StoreCapacityTable({
                         {formatStoreName(store.storeBranch)}
                       </button>
                       <span
-                        className={`inline-flex items-center rounded border px-1.5 py-0.2 font-mono text-[10px] font-semibold ${vcodeColorClass}`}
+                        className={`inline-flex items-center rounded border px-1.5 py-0.2 text-[10px] font-semibold ${vcodeColorClass}`}
                         title={vcodeTitle}
                       >
                         {store.code || "No VCode"}
@@ -1315,17 +1315,17 @@ export function StoreCapacityTable({
                   </td>
 
                   {/* 3. Plantilla Required (centered) */}
-                  <td className="px-3.5 py-2 text-center font-mono font-bold text-text-primary text-xs">
+                  <td className="px-3.5 py-2 text-center font-bold text-text-primary text-xs">
                     {formatCapacityCount(store.plantillaRequired)}
                   </td>
 
                   {/* 4. Active Deployed (centered, emerald) */}
-                  <td className="px-3.5 py-2 text-center font-mono font-bold text-emerald-600 dark:text-emerald-400 text-xs">
+                  <td className="px-3.5 py-2 text-center font-bold text-emerald-600 dark:text-emerald-400 text-xs">
                     {formatCapacityCount(store.activeDeployed)}
                   </td>
 
                   {/* 5. Pipeline (centered, blue if > 0) */}
-                  <td className="px-3.5 py-2 text-center font-mono font-bold text-xs">
+                  <td className="px-3.5 py-2 text-center font-bold text-xs">
                     {(store.pipelineCount ?? 0) > 0 ? (
                       <span className="text-blue-600 dark:text-blue-400">
                         {formatCapacityCount(store.pipelineCount ?? 0)}
@@ -1336,12 +1336,12 @@ export function StoreCapacityTable({
                   </td>
 
                   {/* 6. On-Leave (centered, amber) */}
-                  <td className="px-3.5 py-2 text-center font-mono font-bold text-amber-600 dark:text-amber-400 text-xs">
+                  <td className="px-3.5 py-2 text-center font-bold text-amber-600 dark:text-amber-400 text-xs">
                     {formatCapacityCount(store.onLeave)}
                   </td>
 
                   {/* 7. Open Vacancy (centered, red if > 0) */}
-                  <td className="px-3.5 py-2 text-center font-mono font-bold text-xs">
+                  <td className="px-3.5 py-2 text-center font-bold text-xs">
                     {store.openVacancy > 0 ? (
                       <span className="text-red-600 dark:text-red-400">{formatCapacityCount(store.openVacancy)}</span>
                     ) : (

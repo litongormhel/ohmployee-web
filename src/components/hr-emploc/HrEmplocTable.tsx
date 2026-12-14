@@ -283,12 +283,12 @@ function formatDeployedDate(dateStr?: string | null): string {
 
 function getSlaBadgeClass(days: number, isBreached?: boolean): string {
   if (isBreached || days >= 3) {
-    return "border border-red-200 bg-red-50 font-mono font-semibold text-red-700";
+    return "border border-red-200 bg-red-50 font-semibold text-red-700";
   }
   if (days === 2) {
-    return "border border-amber-200 bg-amber-50 font-mono font-medium text-amber-700";
+    return "border border-amber-200 bg-amber-50 font-medium text-amber-700";
   }
-  return "border border-emerald-200 bg-emerald-50 font-mono font-medium text-emerald-700";
+  return "border border-emerald-200 bg-emerald-50 font-medium text-emerald-700";
 }
 
 export function HrEmplocTable({
@@ -636,7 +636,7 @@ export function HrEmplocTable({
 
                         {/* 2. Employee # */}
                         <td className="border-b border-table-rule px-4 py-2.5 whitespace-nowrap">
-                          <span className="font-mono text-xs font-bold text-text-primary">
+                          <span className="text-xs font-bold text-text-primary">
                             {row.employeeNo || "—"}
                           </span>
                         </td>

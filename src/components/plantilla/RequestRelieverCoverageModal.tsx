@@ -107,8 +107,8 @@ export function RequestRelieverCoverageModal({
       onClose={onClose}
       title="Request Coverage Deployment"
       subtitle={
-        <span className="font-mono text-text-secondary text-xs">
-          {employee.employeeNo} • {employee.employeeName} ({employee.poolTypeName})
+        <span className="text-text-secondary text-xs">
+          <span className="">{employee.employeeNo}</span> • {employee.employeeName} ({employee.poolTypeName})
         </span>
       }
       icon={UserCheck}

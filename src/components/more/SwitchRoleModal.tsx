@@ -274,7 +274,7 @@ export function SwitchRoleModal({ isOpen, onClose }: SwitchRoleModalProps) {
                       />
                       <span>{a.accountName}</span>
                       {a.accountCode && (
-                        <span className="text-xs text-text-muted font-mono">
+                        <span className="text-xs text-text-muted">
                           [{a.accountCode}]
                         </span>
                       )}

@@ -423,7 +423,7 @@ export function ApplicantMovementDataTable({
                     )}
 
                     {/* REQUEST # */}
-                    <td className="px-4 py-2.5 font-bold font-mono text-sm text-text-primary whitespace-nowrap align-middle">
+                    <td className="px-4 py-2.5 font-bold text-sm text-text-primary whitespace-nowrap align-middle">
                       {request.requestNumber}
                     </td>
 
@@ -448,8 +448,8 @@ export function ApplicantMovementDataTable({
                         <span className="font-medium text-text-primary text-sm">
                           {request.sourceApplicantName}
                         </span>
-                        <span className="font-mono text-xs text-text-muted">
-                          {request.sourceVacancyVcode} • {request.sourceStoreName || "Store"}
+                        <span className="text-xs text-text-muted">
+                          <span className="">{request.sourceVacancyVcode}</span> • {request.sourceStoreName || "Store"}
                         </span>
                       </div>
                     </td>
@@ -466,8 +466,8 @@ export function ApplicantMovementDataTable({
                             Open Vacancy
                           </span>
                         )}
-                        <span className="font-mono text-xs text-text-muted">
-                          {request.targetVacancyVcode} • {request.targetStoreName || "Store"}
+                        <span className="text-xs text-text-muted">
+                          <span className="">{request.targetVacancyVcode}</span> • {request.targetStoreName || "Store"}
                         </span>
                       </div>
                     </td>
@@ -528,7 +528,7 @@ export function ApplicantMovementDataTable({
                             Executed
                           </span>
                           {(request.effectiveDate || request.createdAt) && (
-                            <span className="text-xs text-text-muted font-mono">
+                            <span className="text-xs text-text-muted">
                               {formatDate(request.effectiveDate || request.createdAt)}
                             </span>
                           )}
@@ -574,7 +574,7 @@ export function ApplicantMovementDataTable({
             <div className="rounded-lg border border-border-default bg-surface-subtle p-3 text-xs space-y-1.5">
               <div className="flex justify-between">
                 <span className="text-text-secondary">Request #:</span>
-                <span className="font-mono font-bold text-text-primary">
+                <span className="font-bold text-text-primary">
                   {selectedApproveRequest.requestNumber}
                 </span>
               </div>
@@ -654,7 +654,7 @@ export function ApplicantMovementDataTable({
             <div className="rounded-lg border border-border-default bg-surface-subtle p-3 text-xs space-y-1.5">
               <div className="flex justify-between">
                 <span className="text-text-secondary">Request #:</span>
-                <span className="font-mono font-bold text-text-primary">
+                <span className="font-bold text-text-primary">
                   {selectedRejectRequest.requestNumber}
                 </span>
               </div>

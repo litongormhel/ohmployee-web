@@ -174,7 +174,7 @@ export function RollbackDataTable({
                         <FileSpreadsheet className="h-4 w-4" />
                       </div>
                       <div>
-                        <p className="font-mono font-bold text-text-primary">
+                        <p className="font-bold text-text-primary">
                           #{item.id.slice(0, 8)}
                         </p>
                         <p className="text-[10px] text-text-muted">
@@ -221,7 +221,7 @@ export function RollbackDataTable({
                   <td className="p-3 max-w-xs">
                     <div className="flex flex-col items-start gap-1">
                       {item.rollbackReasonCode && (
-                        <span className="inline-block rounded bg-danger-bg text-danger-text px-1.5 py-0.5 text-[10px] font-mono font-bold border border-danger-border">
+                        <span className="inline-block rounded bg-danger-bg text-danger-text px-1.5 py-0.5 text-[10px] font-bold border border-danger-border">
                           {item.rollbackReasonCode}
                         </span>
                       )}
@@ -408,7 +408,7 @@ export function RollbackDataTable({
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-text-primary">Rollback Justification:</span>
                   {selectedDetailItem.rollbackReasonCode && (
-                    <span className="rounded bg-danger-bg text-danger-text px-1.5 py-0.5 text-[10px] font-mono font-bold border border-danger-border">
+                    <span className="rounded bg-danger-bg text-danger-text px-1.5 py-0.5 text-[10px] font-bold border border-danger-border">
                       {selectedDetailItem.rollbackReasonCode}
                     </span>
                   )}

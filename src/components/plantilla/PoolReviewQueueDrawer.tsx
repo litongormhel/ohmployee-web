@@ -164,7 +164,7 @@ export function PoolReviewQueueDrawer({ isOpen, onClose }: PoolReviewQueueDrawer
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-text-primary bg-surface-muted px-2 py-0.5 rounded border border-border-default">
+                      <span className="text-xs font-bold text-text-primary bg-surface-muted px-2 py-0.5 rounded border border-border-default">
                         {rev.vcode}
                       </span>
                       <span className="text-sm font-semibold text-text-primary">
@@ -178,7 +178,7 @@ export function PoolReviewQueueDrawer({ isOpen, onClose }: PoolReviewQueueDrawer
                   </div>
                   <div className="shrink-0 flex items-center gap-2">
                     {rev.reviewAgeDays != null && (
-                      <span className="text-xs text-text-muted font-mono">
+                      <span className="text-xs text-text-muted">
                         {rev.reviewAgeDays}d in review
                       </span>
                     )}

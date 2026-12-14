@@ -365,7 +365,7 @@ export function StoreDetailsModal({
           {/* VCode Badge in dedicated color */}
           {store.code ? (
             <span
-              className={`font-mono text-[10px] font-semibold px-2 py-0.5 rounded border ${
+              className={`text-[10px] font-semibold px-2 py-0.5 rounded border ${
                 isMixedStore
                   ? "border-indigo-300 bg-gradient-to-r from-blue-50 to-purple-50 text-indigo-800 dark:border-indigo-700 dark:from-blue-950/60 dark:to-purple-950/60 dark:text-indigo-200"
                   : isRovingStore
@@ -384,7 +384,7 @@ export function StoreDetailsModal({
             </span>
           ) : (
             <span
-              className={`font-mono text-[10px] font-medium px-2 py-0.5 rounded border border-dashed ${
+              className={`text-[10px] font-medium px-2 py-0.5 rounded border border-dashed ${
                 isMixedStore
                   ? "border-indigo-300 bg-indigo-50/50 text-indigo-600 dark:border-indigo-800/60 dark:bg-indigo-950/30 dark:text-indigo-400"
                   : isRovingStore
@@ -404,25 +404,25 @@ export function StoreDetailsModal({
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
           <div className="rounded-lg border border-border-default bg-surface-muted p-2.5">
             <div className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">Required</div>
-            <div className="text-lg font-bold font-mono text-text-primary mt-0.5">{formatHeadcountValue(store.plantillaRequired)}</div>
+            <div className="text-lg font-bold text-text-primary mt-0.5">{formatHeadcountValue(store.plantillaRequired)}</div>
           </div>
           <div className="rounded-lg border border-border-default bg-surface-muted p-2.5">
             <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Actual</div>
-            <div className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">{formatHeadcountValue(store.activeDeployed)}</div>
+            <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{formatHeadcountValue(store.activeDeployed)}</div>
           </div>
           <div className="rounded-lg border border-border-default bg-surface-muted p-2.5">
             <div className="text-[10px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">Pipeline</div>
-            <div className={`text-lg font-bold font-mono mt-0.5 ${(store.pipelineCount ?? 0) > 0 ? "text-blue-600 dark:text-blue-400" : "text-text-muted"}`}>
+            <div className={`text-lg font-bold mt-0.5 ${(store.pipelineCount ?? 0) > 0 ? "text-blue-600 dark:text-blue-400" : "text-text-muted"}`}>
               {formatHeadcountValue(store.pipelineCount ?? 0)}
             </div>
           </div>
           <div className="rounded-lg border border-border-default bg-surface-muted p-2.5">
             <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">On-Leave</div>
-            <div className="text-lg font-bold font-mono text-amber-600 dark:text-amber-400 mt-0.5">{formatHeadcountValue(store.onLeave)}</div>
+            <div className="text-lg font-bold text-amber-600 dark:text-amber-400 mt-0.5">{formatHeadcountValue(store.onLeave)}</div>
           </div>
           <div className="rounded-lg border border-border-default bg-surface-muted p-2.5">
             <div className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">Vacancy</div>
-            <div className={`text-lg font-bold font-mono mt-0.5 ${store.openVacancy > 0 ? "text-red-600 dark:text-red-400" : "text-text-muted"}`}>
+            <div className={`text-lg font-bold mt-0.5 ${store.openVacancy > 0 ? "text-red-600 dark:text-red-400" : "text-text-muted"}`}>
               {formatHeadcountValue(store.openVacancy)}
             </div>
           </div>
@@ -501,15 +501,15 @@ export function StoreDetailsModal({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-semibold text-xs text-text-primary truncate">{person.fullName}</span>
-                        <span className="font-mono text-[11px] text-text-muted">({person.employeeNo})</span>
+                        <span className="text-[11px] text-text-muted">({person.employeeNo})</span>
                       </div>
                       <div className="flex items-center gap-2 text-[11px] text-text-muted mt-0.5 flex-wrap">
                         <span>{person.position}</span>
                         {person.scheduleDays && (
-                          <span className="text-text-secondary font-mono">• {person.scheduleDays}</span>
+                          <span className="text-text-secondary">• {person.scheduleDays}</span>
                         )}
                         {person.scheduleTime && (
-                          <span className="text-text-secondary font-mono">• {person.scheduleTime}</span>
+                          <span className="text-text-secondary">• {person.scheduleTime}</span>
                         )}
                       </div>
                     </div>
@@ -580,13 +580,13 @@ export function StoreDetailsModal({
                       <div className="rounded-md border border-border-default bg-surface-base p-2.5 text-xs shadow-2xs space-y-1.5">
                         <div className="flex items-center justify-between gap-2 flex-wrap">
                           <StatusBadge variant={actionMeta.variant} text={actionMeta.label} />
-                          <span className="font-mono text-[10px] text-text-muted">{formatTimelineDate(ev.createdAt)}</span>
+                          <span className="text-[10px] text-text-muted">{formatTimelineDate(ev.createdAt)}</span>
                         </div>
                         {cleanRemarks && (
                           <p className="text-[11px] text-text-secondary leading-relaxed">{cleanRemarks}</p>
                         )}
                         {(ev.oldValue || ev.newValue) && (
-                          <div className="flex items-center gap-1.5 text-[10px] font-mono text-text-muted bg-surface-muted rounded px-2 py-0.5 w-fit">
+                          <div className="flex items-center gap-1.5 text-[10px] text-text-muted bg-surface-muted rounded px-2 py-0.5 w-fit">
                             {ev.oldValue && <span className="line-through">{humanizeStatus(ev.oldValue)}</span>}
                             {ev.oldValue && ev.newValue && <span>→</span>}
                             {ev.newValue && <span className="text-text-primary font-semibold">{humanizeStatus(ev.newValue)}</span>}
@@ -642,10 +642,10 @@ export function StoreDetailsModal({
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-mono text-[10px] font-semibold bg-surface-muted border border-border-default rounded px-1.5 py-0.5">
+                        <span className="text-[10px] font-semibold bg-surface-muted border border-border-default rounded px-1.5 py-0.5">
                           {slot.legacyVcode || "NO VCODE"}
                         </span>
-                        <span className="font-mono text-[11px] text-text-muted">#{slot.slotOrdinal}</span>
+                        <span className="text-[11px] text-text-muted">#{slot.slotOrdinal}</span>
                         <span className="font-semibold text-xs text-text-primary">{slot.position}</span>
                       </div>
                       <div className="mt-1 text-xs text-text-secondary flex items-center gap-1.5">
@@ -653,7 +653,7 @@ export function StoreDetailsModal({
                         {slot.slotStatus === "occupied" && slot.occupant ? (
                           <span>
                             {slot.occupant.employeeName}{" "}
-                            <span className="font-mono text-[10px] text-text-muted">({slot.occupant.employeeNo})</span>
+                            <span className="text-[10px] text-text-muted">({slot.occupant.employeeNo})</span>
                           </span>
                         ) : slot.candidate ? (
                           <span>{slot.candidate.name} (Candidate)</span>

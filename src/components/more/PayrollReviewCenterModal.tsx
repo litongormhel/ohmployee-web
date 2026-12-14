@@ -358,7 +358,7 @@ export function PayrollReviewCenterModal({
                   <tbody className="divide-y divide-border-subtle bg-surface-primary">
                     {paginatedSessionItems.map((item) => (
                       <tr key={item.id} className="hover:bg-surface-hover/50">
-                        <td className="py-2.5 px-3.5 font-mono font-semibold text-text-primary">
+                        <td className="py-2.5 px-3.5 font-semibold text-text-primary">
                           {item.employeeNumber}
                         </td>
                         <td className="py-2.5 px-3.5 text-sm text-text-secondary font-medium">

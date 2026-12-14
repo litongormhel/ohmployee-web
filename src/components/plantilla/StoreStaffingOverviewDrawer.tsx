@@ -86,7 +86,7 @@ export function StoreStaffingOverviewDrawer({
       onClose={onClose}
       widthClass="w-[var(--drawer-width-xl)] max-w-full"
       badge={
-        <Badge className="font-mono text-xs font-semibold bg-brand-600 text-white border-none py-1 px-2.5">
+        <Badge className="text-xs font-semibold bg-brand-600 text-white border-none py-1 px-2.5">
           {summaryRequiredQuota !== undefined ? `${summaryRequiredQuota} Required` : "Store Staffing"}
         </Badge>
       }
@@ -156,7 +156,7 @@ export function StoreStaffingOverviewDrawer({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         {row.storeCode && (
-                          <span className="font-mono text-xs font-semibold text-text-primary bg-mono-pill-surface border border-mono-pill-ring rounded px-1.5 py-0.5">
+                          <span className="text-xs font-semibold text-text-primary bg-mono-pill-surface border border-mono-pill-ring rounded px-1.5 py-0.5">
                             {row.storeCode}
                           </span>
                         )}
@@ -193,19 +193,19 @@ export function StoreStaffingOverviewDrawer({
                   <div className="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center border-t border-border-subtle pt-3">
                     <div className="rounded border border-border-subtle bg-surface-muted/50 p-2">
                       <div className="text-[10px] font-semibold text-text-muted">Actual</div>
-                      <div className="text-sm font-bold font-mono text-text-primary">{row.onboardCount}</div>
+                      <div className="text-sm font-bold text-text-primary">{row.onboardCount}</div>
                     </div>
                     <div className="rounded border border-border-subtle bg-surface-muted/50 p-2">
                       <div className="text-[10px] font-semibold text-text-muted">Pipeline</div>
-                      <div className="text-sm font-bold font-mono text-text-primary">{row.hrPipelineCount}</div>
+                      <div className="text-sm font-bold text-text-primary">{row.hrPipelineCount}</div>
                     </div>
                     <div className="rounded border border-border-subtle bg-surface-muted/50 p-2">
                       <div className="text-[10px] font-semibold text-text-muted">Open Vacant</div>
-                      <div className="text-sm font-bold font-mono text-text-primary">{row.openHeadcount}</div>
+                      <div className="text-sm font-bold text-text-primary">{row.openHeadcount}</div>
                     </div>
                     <div className="rounded border border-border-subtle bg-surface-muted/50 p-2">
                       <div className="text-[10px] font-semibold text-text-muted">Required</div>
-                      <div className="text-sm font-bold font-mono text-text-primary">{row.requiredHeadcount}</div>
+                      <div className="text-sm font-bold text-text-primary">{row.requiredHeadcount}</div>
                     </div>
                   </div>
 
@@ -226,7 +226,7 @@ export function StoreStaffingOverviewDrawer({
                         style={{ width: `${Math.min(100, Math.round((row.fillRate ?? 0) * 100))}%` }}
                       />
                     </div>
-                    <span className="text-xs font-mono font-semibold text-text-secondary shrink-0">
+                    <span className="text-xs font-semibold text-text-secondary shrink-0">
                       {formatFillRate(row.fillRate)}
                     </span>
                   </div>

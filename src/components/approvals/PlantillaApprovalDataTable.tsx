@@ -421,7 +421,7 @@ export function PlantillaApprovalDataTable({
                       <div className="font-semibold text-text-primary text-sm">
                         {request.applicantName}
                       </div>
-                      <div className="text-xs text-text-muted font-mono">
+                      <div className="text-xs text-text-muted">
                         ID: {request.id.slice(0, 8)}…
                       </div>
                     </td>
@@ -433,10 +433,10 @@ export function PlantillaApprovalDataTable({
                         {request.position || "—"}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-text-brand-bold font-semibold text-sm">
+                    <td className="px-4 py-2.5 text-text-brand-bold font-semibold text-sm">
                       {request.vcode}
                     </td>
-                    <td className="px-4 py-2.5 text-text-primary font-mono text-sm">
+                    <td className="px-4 py-2.5 text-text-primary text-sm">
                       {request.emplocNo || "—"}
                     </td>
                     <td className="px-4 py-2.5 text-text-primary text-sm">
@@ -544,13 +544,13 @@ export function PlantillaApprovalDataTable({
               </div>
               <div className="flex justify-between border-b border-border-default pb-1.5">
                 <span className="text-text-secondary">VCode Slot:</span>
-                <span className="font-mono text-text-brand-bold font-semibold">
+                <span className="text-text-brand-bold font-semibold">
                   {selectedApproveRequest.vcode}
                 </span>
               </div>
               <div className="flex justify-between border-b border-border-default pb-1.5">
                 <span className="text-text-secondary">EMPLOC #:</span>
-                <span className="font-mono text-text-primary">
+                <span className="text-text-primary">
                   {selectedApproveRequest.emplocNo}
                 </span>
               </div>

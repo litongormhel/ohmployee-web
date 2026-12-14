@@ -176,11 +176,11 @@ export function UploadTab({ onSuccess }: UploadTabProps) {
               Under <strong className="font-semibold text-text-primary">ADR-001 (Slot-First Architecture)</strong>, store, position, and employment type are derived directly from the authoritative Plantilla slot identified by the VCode.
             </p>
             <p className="text-text-muted">
-              • For employees without a middle name, use <code className="bg-surface px-1 py-0.5 rounded border border-border-subtle font-mono font-bold text-text-primary">NA</code> (not &apos;N/A&apos; or initials).
+              • For employees without a middle name, use <code className="bg-surface px-1 py-0.5 rounded border border-border-subtle font-bold text-text-primary">NA</code> (not &apos;N/A&apos; or initials).
               <br />
               • All rows in a single file must belong to one operational group.
               <br />
-              • Valid rows reserve slots in <code className="bg-surface px-1 py-0.5 rounded border border-border-subtle font-mono font-bold text-text-primary">hr_processing</code> status pending Head Admin or Super Admin review.
+              • Valid rows reserve slots in <code className="bg-surface px-1 py-0.5 rounded border border-border-subtle font-bold text-text-primary">hr_processing</code> status pending Head Admin or Super Admin review.
             </p>
           </div>
         </div>
@@ -461,7 +461,7 @@ export function UploadTab({ onSuccess }: UploadTabProps) {
                       key={p.rowNum}
                       className={isValid ? "hover:bg-surface-hover" : "bg-[var(--danger-bg)]/20 hover:bg-[var(--danger-bg)]/30"}
                     >
-                      <td className="py-2 px-3 font-mono text-sm text-text-muted">{p.rowNum}</td>
+                      <td className="py-2 px-3 text-sm text-text-muted">{p.rowNum}</td>
                       <td className="py-2 px-3">
                         <span
                           className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold border border-border-default bg-surface text-text-primary"
@@ -472,9 +472,9 @@ export function UploadTab({ onSuccess }: UploadTabProps) {
                       <td className="py-2 px-3 font-semibold text-text-primary">
                         {p.firstName} {p.middleName !== "NA" ? p.middleName : ""} {p.lastName}
                       </td>
-                      <td className="py-2 px-3 font-mono text-text-primary">{p.vcode || "—"}</td>
+                      <td className="py-2 px-3 text-text-primary">{p.vcode || "—"}</td>
                       <td className="py-2 px-3 text-text-muted">{p.accountName || "—"}</td>
-                      <td className="py-2 px-3 font-mono text-text-muted">{p.middleName}</td>
+                      <td className="py-2 px-3 text-text-muted">{p.middleName}</td>
                       <td className="py-2 px-3 text-text-muted">{p.dateHired}</td>
                       <td className="py-2 px-3 max-w-xs text-sm">
                         {isValid ? (

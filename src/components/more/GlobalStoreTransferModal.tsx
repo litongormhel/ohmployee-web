@@ -389,7 +389,7 @@ export function GlobalStoreTransferModal({
                               <span className="text-sm font-semibold text-text-primary">
                                 {emp.displayName}
                               </span>
-                              <span className="text-xs text-text-muted font-mono">
+                              <span className="text-xs text-text-muted">
                                 #{emp.employeeNo || "N/A"}
                               </span>
                             </div>

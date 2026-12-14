@@ -210,8 +210,8 @@ export function UpdateEmploymentStatusModal({
       onClose={onClose}
       title="Update Employment Status"
       subtitle={
-        <span className="font-mono text-text-secondary text-xs">
-          {employeeNo} • {employeeName} • Current: {currentStatus || "Active"}
+        <span className="text-text-secondary text-xs">
+          <span className="">{employeeNo}</span> • {employeeName} • Current: {currentStatus || "Active"}
         </span>
       }
       icon={UserCheck}

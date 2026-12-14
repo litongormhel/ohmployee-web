@@ -90,7 +90,7 @@ export function ReviseHeadcountQuotaModal({
       onClose={onClose}
       title={
         <span className="flex items-center gap-2">
-          <span className="inline-flex items-center rounded bg-[var(--surface-sunken)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--foreground)] border border-[var(--border-subtle)]">
+          <span className="inline-flex items-center rounded bg-[var(--surface-sunken)] px-2 py-0.5 text-[11px] font-semibold text-[var(--foreground)] border border-[var(--border-subtle)]">
             Direct Override
           </span>
           <span>Adjust Headcount Quota</span>
@@ -98,7 +98,7 @@ export function ReviseHeadcountQuotaModal({
       }
       subtitle={
         <span>
-          Data Team & Ops direct override via <code className="font-mono text-[11px] font-medium text-[var(--foreground)]">revise_vcode_headcount_quota</code>
+          Data Team & Ops direct override via <code className="text-[11px] font-medium text-[var(--foreground)]">revise_vcode_headcount_quota</code>
         </span>
       }
       disableBackdropClick={reviseMutation.isPending}
@@ -110,7 +110,7 @@ export function ReviseHeadcountQuotaModal({
         <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-3.5 space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[var(--text-muted)]">Position & Store</span>
-            <span className="font-mono text-xs font-semibold text-[var(--foreground)] bg-[var(--surface-base)] border border-[var(--border-subtle)] rounded px-2 py-0.5">
+            <span className="text-xs font-semibold text-[var(--foreground)] bg-[var(--surface-base)] border border-[var(--border-subtle)] rounded px-2 py-0.5">
               {vcode}
             </span>
           </div>
@@ -141,7 +141,7 @@ export function ReviseHeadcountQuotaModal({
                 <span className="font-semibold text-[var(--foreground)] tracking-wide text-[11px]">
                   Safety Floor Breakdown
                 </span>
-                <span className="font-mono font-semibold text-[var(--foreground)] bg-[var(--surface-base)] border border-[var(--border-subtle)] rounded px-2 py-0.5 text-xs">
+                <span className="font-semibold text-[var(--foreground)] bg-[var(--surface-base)] border border-[var(--border-subtle)] rounded px-2 py-0.5 text-xs">
                   Floor: {safetyFloor} slot{safetyFloor !== 1 ? "s" : ""}
                 </span>
               </div>
@@ -149,15 +149,15 @@ export function ReviseHeadcountQuotaModal({
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="rounded border border-[var(--border-subtle)] bg-[var(--surface-base)] p-2">
                   <div className="text-[10px] font-semibold text-[var(--text-muted)]">Occupied</div>
-                  <div className="text-base font-bold text-[var(--foreground)] font-mono">{occupied}</div>
+                  <div className="text-base font-bold text-[var(--foreground)]">{occupied}</div>
                 </div>
                 <div className="rounded border border-[var(--border-subtle)] bg-[var(--surface-base)] p-2">
                   <div className="text-[10px] font-semibold text-[var(--text-muted)]">HR Processing</div>
-                  <div className="text-base font-bold text-[var(--foreground)] font-mono">{hrProcessing}</div>
+                  <div className="text-base font-bold text-[var(--foreground)]">{hrProcessing}</div>
                 </div>
                 <div className="rounded border border-[var(--border-subtle)] bg-[var(--surface-base)] p-2">
                   <div className="text-[10px] font-semibold text-[var(--text-muted)]">Pipeline</div>
-                  <div className="text-base font-bold text-[var(--foreground)] font-mono">{pipeline}</div>
+                  <div className="text-base font-bold text-[var(--foreground)]">{pipeline}</div>
                 </div>
               </div>
 
@@ -175,9 +175,9 @@ export function ReviseHeadcountQuotaModal({
                   Target Headcount Quota
                 </label>
                 <div className="text-xs text-[var(--text-muted)]">
-                  Current Quota: <span className="font-mono font-semibold text-[var(--foreground)]">{currentQuota}</span>
+                  Current Quota: <span className="font-semibold text-[var(--foreground)]">{currentQuota}</span>
                   {delta !== 0 && (
-                    <span className="ml-2 font-mono font-semibold text-[var(--foreground)]">
+                    <span className="ml-2 font-semibold text-[var(--foreground)]">
                       ({delta > 0 ? `+${delta}` : delta})
                     </span>
                   )}
@@ -205,7 +205,7 @@ export function ReviseHeadcountQuotaModal({
                       const val = parseInt(e.target.value, 10);
                       setUserTargetQuota(Number.isNaN(val) ? 0 : val);
                     }}
-                    className="h-10 w-20 text-center font-mono text-base font-semibold text-[var(--foreground)] outline-none border-x border-[var(--border-subtle)] bg-transparent"
+                    className="h-10 w-20 text-center text-base font-semibold text-[var(--foreground)] outline-none border-x border-[var(--border-subtle)] bg-transparent"
                   />
                   <button
                     type="button"
@@ -252,7 +252,7 @@ export function ReviseHeadcountQuotaModal({
                 <label htmlFor="revision-reason" className="text-xs font-semibold text-[var(--foreground)]">
                   Reason for Quota Revision <RequiredAsterisk />
                 </label>
-                <span className="text-[11px] text-[var(--text-muted)] font-mono">
+                <span className="text-[11px] text-[var(--text-muted)]">
                   {reason.trim().length}/5 chars min
                 </span>
               </div>

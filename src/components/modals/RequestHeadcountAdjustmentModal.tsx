@@ -101,7 +101,7 @@ export function RequestHeadcountAdjustmentModal({
       onClose={onClose}
       title={
         <span className="flex items-center gap-2">
-          <span className="inline-flex items-center rounded bg-[var(--surface-sunken)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--foreground)] border border-[var(--border-subtle)]">
+          <span className="inline-flex items-center rounded bg-[var(--surface-sunken)] px-2 py-0.5 text-[11px] font-semibold text-[var(--foreground)] border border-[var(--border-subtle)]">
             Ops Amendment
           </span>
           <span>Request HC Adjustment</span>
@@ -117,7 +117,7 @@ export function RequestHeadcountAdjustmentModal({
         <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-3.5 space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[var(--text-muted)]">Position & Store</span>
-            <span className="font-mono text-xs font-semibold text-[var(--foreground)] bg-[var(--surface-base)] border border-[var(--border-subtle)] rounded px-2 py-0.5">
+            <span className="text-xs font-semibold text-[var(--foreground)] bg-[var(--surface-base)] border border-[var(--border-subtle)] rounded px-2 py-0.5">
               {vcode}
             </span>
           </div>
@@ -148,27 +148,27 @@ export function RequestHeadcountAdjustmentModal({
                 <div className="flex items-center gap-3">
                   <div className="text-center">
                     <div className="text-xs font-semibold text-[var(--text-muted)]">Current</div>
-                    <div className="text-xl font-bold font-mono text-[var(--foreground)]">{currentQuota}</div>
+                    <div className="text-xl font-bold text-[var(--foreground)]">{currentQuota}</div>
                   </div>
                   <ArrowRight className="h-4 w-4 text-[var(--text-muted)]" />
                   <div className="text-center">
                     <div className="text-xs font-semibold text-[var(--text-muted)]">Proposed</div>
-                    <div className="text-xl font-bold font-mono text-brand-600">{proposedQuota}</div>
+                    <div className="text-xl font-bold text-brand-600">{proposedQuota}</div>
                   </div>
                 </div>
 
                 {/* Delta Badge */}
                 <div>
                   {delta > 0 ? (
-                    <span className="inline-flex items-center rounded-full bg-[var(--surface-sunken)] px-3 py-1 font-mono text-xs font-semibold text-[var(--foreground)] border border-[var(--border-subtle)]">
+                    <span className="inline-flex items-center rounded-full bg-[var(--surface-sunken)] px-3 py-1 text-xs font-semibold text-[var(--foreground)] border border-[var(--border-subtle)]">
                       +{delta} (Expansion)
                     </span>
                   ) : delta < 0 ? (
-                    <span className="inline-flex items-center rounded-full bg-[var(--surface-sunken)] px-3 py-1 font-mono text-xs font-semibold text-[var(--foreground)] border border-[var(--border-subtle)]">
+                    <span className="inline-flex items-center rounded-full bg-[var(--surface-sunken)] px-3 py-1 text-xs font-semibold text-[var(--foreground)] border border-[var(--border-subtle)]">
                       {delta} (Reduction)
                     </span>
                   ) : (
-                    <span className="inline-flex items-center rounded-full bg-[var(--surface-sunken)] px-3 py-1 font-mono text-xs font-medium text-[var(--text-muted)] border border-[var(--border-subtle)]">
+                    <span className="inline-flex items-center rounded-full bg-[var(--surface-sunken)] px-3 py-1 text-xs font-medium text-[var(--text-muted)] border border-[var(--border-subtle)]">
                       No Change
                     </span>
                   )}
@@ -182,7 +182,7 @@ export function RequestHeadcountAdjustmentModal({
                 <span className="font-semibold text-[var(--foreground)] text-xs">
                   Live Commitments Floor
                 </span>
-                <span className="font-mono font-semibold text-[var(--foreground)] bg-[var(--surface-base)] border border-[var(--border-subtle)] rounded px-2 py-0.5 text-xs">
+                <span className="font-semibold text-[var(--foreground)] bg-[var(--surface-base)] border border-[var(--border-subtle)] rounded px-2 py-0.5 text-xs">
                   Safety Floor: {safetyFloor}
                 </span>
               </div>
@@ -190,15 +190,15 @@ export function RequestHeadcountAdjustmentModal({
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="rounded border border-[var(--border-subtle)] bg-[var(--surface-base)] p-2">
                   <div className="text-xs font-semibold text-[var(--text-muted)]">Occupied</div>
-                  <div className="text-base font-bold text-[var(--foreground)] font-mono">{occupied}</div>
+                  <div className="text-base font-bold text-[var(--foreground)]">{occupied}</div>
                 </div>
                 <div className="rounded border border-[var(--border-subtle)] bg-[var(--surface-base)] p-2">
                   <div className="text-xs font-semibold text-[var(--text-muted)]">HR Processing</div>
-                  <div className="text-base font-bold text-[var(--foreground)] font-mono">{hrProcessing}</div>
+                  <div className="text-base font-bold text-[var(--foreground)]">{hrProcessing}</div>
                 </div>
                 <div className="rounded border border-[var(--border-subtle)] bg-[var(--surface-base)] p-2">
                   <div className="text-xs font-semibold text-[var(--text-muted)]">Pipeline</div>
-                  <div className="text-base font-bold text-[var(--foreground)] font-mono">{pipeline}</div>
+                  <div className="text-base font-bold text-[var(--foreground)]">{pipeline}</div>
                 </div>
               </div>
 
@@ -215,7 +215,7 @@ export function RequestHeadcountAdjustmentModal({
                   Proposed Headcount Target
                 </label>
                 <span className="text-[11px] text-[var(--text-muted)]">
-                  Safety Floor: <strong className="text-[var(--foreground)] font-mono">{safetyFloor}</strong>
+                  Safety Floor: <strong className="text-[var(--foreground)]">{safetyFloor}</strong>
                 </span>
               </div>
 
@@ -240,7 +240,7 @@ export function RequestHeadcountAdjustmentModal({
                       const val = parseInt(e.target.value, 10);
                       setUserProposedQuota(Number.isNaN(val) ? 0 : val);
                     }}
-                    className="h-10 w-20 text-center font-mono text-base font-semibold text-[var(--foreground)] outline-none border-x border-[var(--border-subtle)] bg-transparent"
+                    className="h-10 w-20 text-center text-base font-semibold text-[var(--foreground)] outline-none border-x border-[var(--border-subtle)] bg-transparent"
                   />
                   <button
                     type="button"
@@ -295,7 +295,7 @@ export function RequestHeadcountAdjustmentModal({
                 <label htmlFor="amendment-justification" className="text-xs font-semibold text-[var(--foreground)]">
                   Operational Justification <RequiredAsterisk />
                 </label>
-                <span className="text-[11px] text-[var(--text-muted)] font-mono">
+                <span className="text-[11px] text-[var(--text-muted)]">
                   {justification.trim().length}/5 chars min
                 </span>
               </div>

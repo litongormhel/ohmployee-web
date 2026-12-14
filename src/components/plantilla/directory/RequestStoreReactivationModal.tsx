@@ -117,11 +117,11 @@ export function RequestStoreReactivationModal({
                   {cleanStoreName}
                 </span>
                 {store.code ? (
-                  <span className="inline-flex items-center rounded border border-blue-300 bg-blue-50 px-1.5 py-0.2 font-mono text-[10px] font-semibold text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
+                  <span className="inline-flex items-center rounded border border-blue-300 bg-blue-50 px-1.5 py-0.2 text-[10px] font-semibold text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
                     {store.code}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center rounded border border-dashed border-gray-300 bg-gray-50 px-1.5 py-0.2 font-mono text-[10px] font-semibold text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                  <span className="inline-flex items-center rounded border border-dashed border-gray-300 bg-gray-50 px-1.5 py-0.2 text-[10px] font-semibold text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
                     No VCode
                   </span>
                 )}
@@ -148,7 +148,7 @@ export function RequestStoreReactivationModal({
               {store.code ? (
                 <span>
                   <strong>Strict VCode Preservation:</strong> Reactivating this store will retain its existing code{" "}
-                  <code className="font-mono font-semibold text-text-primary px-1 bg-surface-muted rounded">
+                  <code className="font-semibold text-text-primary px-1 bg-surface-muted rounded">
                     {store.code}
                   </code>{" "}
                   upon Data Team approval.

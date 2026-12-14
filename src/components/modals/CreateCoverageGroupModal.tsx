@@ -491,7 +491,7 @@ export function CreateCoverageGroupModal({
             </h3>
             <p className="text-sm text-text-secondary max-w-md mx-auto">{successInfo.message}</p>
             {successInfo.requestId && (
-              <p className="text-xs text-text-muted font-mono pt-1">
+              <p className="text-xs text-text-muted pt-1">
                 Reference ID: <span className="font-bold text-text-primary">#{successInfo.requestId.slice(0, 8)}</span>
               </p>
             )}

@@ -181,7 +181,7 @@ export function EditEmplocModal({
         <div className="rounded-lg border border-border-default bg-surface-muted p-3.5 space-y-1">
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-bold text-text-primary">{effectiveCandidateName}</h4>
-            <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded border border-border-default bg-surface text-text-secondary">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded border border-border-default bg-surface text-text-secondary">
               {vcode}
             </span>
           </div>
@@ -190,7 +190,7 @@ export function EditEmplocModal({
           )}
           <div className="mt-2 pt-2 border-t border-border-subtle flex items-center justify-between text-xs">
             <span className="text-text-muted">Current Employee ID:</span>
-            <span className="font-mono font-bold text-text-primary bg-surface px-2 py-0.5 rounded border border-border-default">
+            <span className="font-bold text-text-primary bg-surface px-2 py-0.5 rounded border border-border-default">
               {effectiveEmployeeNo || "None Assigned"}
             </span>
           </div>

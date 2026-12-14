@@ -366,7 +366,7 @@ export function EncoderDashboardView({
                             className="hover:bg-surface-hover transition-colors"
                           >
                             <td className="py-2.5 px-4 sm:px-5">
-                              <span className="inline-flex items-center rounded-md border border-mono-pill-ring bg-mono-pill-surface px-2 py-0.5 font-mono text-xs font-semibold text-mono-pill-ink">
+                              <span className="inline-flex items-center rounded-md border border-mono-pill-ring bg-mono-pill-surface px-2 py-0.5 text-xs font-semibold text-mono-pill-ink">
                                 {item.vcode || "—"}
                               </span>
                             </td>

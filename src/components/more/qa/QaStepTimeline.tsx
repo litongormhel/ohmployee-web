@@ -55,7 +55,7 @@ export function QaStepTimeline({
         </div>
         <h4 className="text-xs font-semibold text-text-primary">No Simulation Executed in Current Session</h4>
         <p className="text-xs text-text-muted mt-1 max-w-md mx-auto">
-          Select <code className="font-mono font-bold text-text-secondary">{selectedScenarioCode}</code> and click &quot;Run Scenario&quot; above to simulate end-to-end role workflows and verify zero data pollution.
+          Select <code className="font-bold text-text-secondary">{selectedScenarioCode}</code> and click &quot;Run Scenario&quot; above to simulate end-to-end role workflows and verify zero data pollution.
         </p>
       </div>
     );
@@ -110,7 +110,7 @@ export function QaStepTimeline({
                 {isSuccess ? "PASSED CLEANLY" : "ANOMALIES DETECTED"}
               </span>
             </div>
-            <p className="text-xs text-text-muted mt-0.5 font-mono">
+            <p className="text-xs text-text-muted mt-0.5">
               Run ID: {runId} {executedAt ? `• Executed: ${new Date(executedAt).toLocaleTimeString()}` : ""}
             </p>
           </div>
@@ -161,13 +161,13 @@ export function QaStepTimeline({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-text-primary tracking-wide">
+              <span className="text-xs font-bold text-text-primary tracking-wide">
                 {isRolledBack
                   ? "QA_SANDBOX_ROLLBACK_SUCCESS"
                   : "QA_SANDBOX_ROLLBACK_FAILED"}
               </span>
               <span
-                className={`rounded-full px-2 py-0.2 text-[10px] font-mono font-bold uppercase border ${
+                className={`rounded-full px-2 py-0.2 text-[10px] font-bold uppercase border ${
                   isRolledBack
                     ? "bg-surface-primary text-status-success-text border-status-success-border"
                     : "bg-surface-primary text-status-danger-text border-status-danger-border"
@@ -185,7 +185,7 @@ export function QaStepTimeline({
         </div>
 
         <div
-          className={`flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded-lg border ${
+          className={`flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg border ${
             isRolledBack
               ? "text-text-muted bg-surface-primary border-border-default"
               : "text-amber-600 dark:text-amber-400 bg-surface-primary border-amber-500/30"
@@ -232,7 +232,7 @@ export function QaStepTimeline({
 
                   {/* Step Circle Badge */}
                   <div
-                    className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-mono font-bold ${
+                    className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${
                       isStepPassed
                         ? "bg-status-success-bg text-status-success-text border-status-success-border"
                         : "bg-status-danger-bg text-status-danger-text border-status-danger-border"
@@ -253,7 +253,7 @@ export function QaStepTimeline({
                         </span>
 
                         {/* Action Identifier */}
-                        <code className="font-mono text-xs font-semibold text-text-primary">
+                        <code className="text-xs font-semibold text-text-primary">
                           {actionName}
                         </code>
                       </div>
@@ -277,7 +277,7 @@ export function QaStepTimeline({
 
                     {/* Verbatim Execution Details */}
                     {st.details && (
-                      <p className="text-xs font-mono text-text-secondary bg-surface-primary p-2 rounded-lg border border-border-subtle leading-relaxed">
+                      <p className="text-xs text-text-secondary bg-surface-primary p-2 rounded-lg border border-border-subtle leading-relaxed">
                         {st.details}
                       </p>
                     )}

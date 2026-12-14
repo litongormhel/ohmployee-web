@@ -344,7 +344,7 @@ export function PermissionMatrixModal({
             <div className="flex items-center gap-2.5 bg-surface-subtle px-4 py-2.5 border-b border-border-default text-xs font-medium text-text-primary">
               <ShieldAlert className="h-4 w-4 shrink-0 text-text-secondary" />
               <span>
-                <strong>Super Admin Role Protected:</strong> Level 100 role permissions are strictly system-guarded (<code className="font-mono text-xs">SA_PROTECTED</code>) and cannot be overridden to prevent administrative lockouts.
+                <strong>Super Admin Role Protected:</strong> Level 100 role permissions are strictly system-guarded (<code className="text-xs">SA_PROTECTED</code>) and cannot be overridden to prevent administrative lockouts.
               </span>
             </div>
           )}
@@ -384,7 +384,7 @@ export function PermissionMatrixModal({
                         <span className="text-xs font-bold text-text-primary">
                           {moduleKey}
                         </span>
-                        <span className="rounded-full bg-surface-subtle px-2 py-0.5 text-xs font-mono font-semibold text-text-muted">
+                        <span className="rounded-full bg-surface-subtle px-2 py-0.5 text-xs font-semibold text-text-muted">
                           {rows.length} rules
                         </span>
                       </div>
@@ -415,10 +415,10 @@ export function PermissionMatrixModal({
                             >
                               <div className="space-y-1">
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <span className="font-mono text-sm font-bold text-text-primary">
+                                  <span className="text-sm font-bold text-text-primary">
                                     {row.resourceKey}
                                   </span>
-                                  <span className="rounded-md bg-surface-subtle px-1.5 py-0.5 font-mono text-xs font-bold text-text-muted border border-border-subtle">
+                                  <span className="rounded-md bg-surface-subtle px-1.5 py-0.5 text-xs font-bold text-text-muted border border-border-subtle">
                                     {row.actionKey}
                                   </span>
 
@@ -453,9 +453,9 @@ export function PermissionMatrixModal({
                                 )}
 
                                 <div className="flex flex-wrap items-center gap-3 text-xs text-text-muted">
-                                  <span>Tier: <code className="font-mono">{row.enforcementTier}</code></span>
+                                  <span>Tier: <code className="">{row.enforcementTier}</code></span>
                                   <span>•</span>
-                                  <span>Scope: <code className="font-mono">{row.scopeMode}</code></span>
+                                  <span>Scope: <code className="">{row.scopeMode}</code></span>
                                   <span>•</span>
                                   <span>Base: <strong className={row.baseAllowed ? "text-text-primary" : "text-danger"}>{row.baseAllowed ? "Allowed" : "Denied"}</strong></span>
                                   {row.overrideReason && (
@@ -557,7 +557,7 @@ export function PermissionMatrixModal({
 
           {/* Modal Footer */}
           <div className="flex items-center justify-between border-t border-border-subtle bg-surface-base px-2 py-3 pt-4">
-            <span className="text-xs text-text-muted font-mono">
+            <span className="text-xs text-text-muted">
               RPCs: get_effective_permission_matrix • apply_permission_overrides • reset_permission_overrides
             </span>
             {!isPage && (
@@ -646,7 +646,7 @@ export function PermissionMatrixModal({
               />
             </div>
 
-            <div className="rounded-lg bg-surface-subtle p-3 border border-border-default max-h-36 overflow-y-auto space-y-1.5 text-xs font-mono">
+            <div className="rounded-lg bg-surface-subtle p-3 border border-border-default max-h-36 overflow-y-auto space-y-1.5 text-xs">
               {Object.entries(stagedChanges).map(([key, val]) => (
                 <div key={key} className="flex items-center justify-between">
                   <span className="text-text-primary">{key}</span>
@@ -701,10 +701,10 @@ export function PermissionMatrixModal({
               Are you sure you want to reset all overrides for <strong>{selectedRole?.name}</strong>?
             </p>
             <p>
-              This action will clear all <strong>{activeOverridesCount}</strong> active permission {activeOverridesCount === 1 ? "override" : "overrides"} and restore the default system permissions defined in <code className="font-mono text-xs text-text-primary">role_permission_matrix</code>.
+              This action will clear all <strong>{activeOverridesCount}</strong> active permission {activeOverridesCount === 1 ? "override" : "overrides"} and restore the default system permissions defined in <code className="text-xs text-text-primary">role_permission_matrix</code>.
             </p>
             <p className="text-text-muted">
-              An audit entry will be recorded in <code className="font-mono text-xs">role_permission_audit_logs</code>.
+              An audit entry will be recorded in <code className="text-xs">role_permission_audit_logs</code>.
             </p>
           </div>
 

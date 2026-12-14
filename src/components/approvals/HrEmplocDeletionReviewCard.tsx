@@ -122,7 +122,7 @@ export function HrEmplocDeletionReviewCard({
         <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             {/* VCode pill */}
-            <span className="inline-flex items-center gap-1 rounded-md border border-border-default bg-surface-subtle px-2 py-0.5 font-mono text-xs font-semibold text-text-primary">
+            <span className="inline-flex items-center gap-1 rounded-md border border-border-default bg-surface-subtle px-2 py-0.5 text-xs font-semibold text-text-primary">
               {request.vcode}
             </span>
 
@@ -147,7 +147,7 @@ export function HrEmplocDeletionReviewCard({
             <User className="h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />
             <span className="truncate">{request.applicantName}</span>
             {request.employeeNo && (
-              <span className="ml-1 font-mono text-sm font-normal text-text-secondary">
+              <span className="ml-1 text-sm font-normal text-text-secondary">
                 #{request.employeeNo}
               </span>
             )}
@@ -245,7 +245,7 @@ export function HrEmplocDeletionReviewCard({
               {request.employeeNo && (
                 <>
                   {" "}
-                  <span className="font-mono text-text-secondary">
+                  <span className="text-text-secondary">
                     (#{request.employeeNo})
                   </span>
                 </>

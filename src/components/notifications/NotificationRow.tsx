@@ -159,7 +159,7 @@ export function NotificationRow({
                 type="button"
                 onClick={(e) => handleCopyCode(e, p.entityCode!)}
                 title={copied ? "Copied!" : `Copy code: ${p.entityCode}`}
-                className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold bg-mono-pill-surface text-mono-pill-ink border border-mono-pill-ring rounded px-1.5 py-0.5 hover:bg-surface-hover transition cursor-pointer"
+                className="inline-flex items-center gap-1 text-[10px] font-semibold bg-mono-pill-surface text-mono-pill-ink border border-mono-pill-ring rounded px-1.5 py-0.5 hover:bg-surface-hover transition cursor-pointer"
               >
                 <span>{p.entityCode}</span>
                 <Copy className="h-2.5 w-2.5 text-text-muted" />
@@ -184,7 +184,7 @@ export function NotificationRow({
         <time
           dateTime={notification.created_at}
           title={fullDateTime}
-          className="text-[11px] text-text-muted font-mono whitespace-nowrap cursor-help hidden sm:inline"
+          className="text-[11px] text-text-muted whitespace-nowrap cursor-help hidden sm:inline"
         >
           {relativeTime}
         </time>

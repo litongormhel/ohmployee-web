@@ -267,7 +267,7 @@ export function DataArchivalCenterModal({
               </span>
             </div>
             {impactPreview && (
-              <div className="text-xs font-mono font-medium shrink-0">
+              <div className="text-xs font-medium shrink-0">
                 Live Impactable: {impactPreview.total} items
               </div>
             )}
@@ -550,13 +550,13 @@ export function DataArchivalCenterModal({
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-sm font-bold text-[var(--foreground)]">
+                          <span className="text-sm font-bold text-[var(--foreground)]">
                             {batch.actionType.toUpperCase()}
                           </span>
                           <span className="px-2 py-0.5 rounded text-xs font-bold bg-[var(--surface-sunken)] text-[var(--text-muted)] border border-[var(--border-subtle)]">
                             {batch.status}
                           </span>
-                          <span className="text-xs font-mono text-[var(--text-subtle)]">
+                          <span className="text-xs text-[var(--text-subtle)]">
                             ID: {batch.archiveBatchId}
                           </span>
                         </div>
@@ -617,7 +617,7 @@ export function DataArchivalCenterModal({
                       <tr key={row.id} className="hover:bg-[var(--surface-muted)]/50">
                         <td className="px-4 py-3">
                           <div className="font-bold text-[var(--foreground)]">{row.employeeName}</div>
-                          <div className="text-xs text-[var(--text-subtle)] font-mono">{row.employeeNo}</div>
+                          <div className="text-xs text-[var(--text-subtle)]">{row.employeeNo}</div>
                         </td>
                         <td className="px-4 py-3">
                           <div className="font-semibold text-[var(--foreground)]">{row.account}</div>
@@ -678,7 +678,7 @@ export function DataArchivalCenterModal({
                   ) : (
                     vacanciesList.map((row) => (
                       <tr key={row.id} className="hover:bg-[var(--surface-muted)]/50">
-                        <td className="px-4 py-3 font-mono font-bold text-[var(--foreground)]">{row.vcode}</td>
+                        <td className="px-4 py-3 font-bold text-[var(--foreground)]">{row.vcode}</td>
                         <td className="px-4 py-3">
                           <div className="font-semibold text-[var(--foreground)]">{row.account}</div>
                           <div className="text-xs text-[var(--text-muted)]">{row.storeName}</div>
@@ -731,7 +731,7 @@ export function DataArchivalCenterModal({
                         <span className="font-semibold text-[var(--foreground)] text-xs">
                           [{log.module}] {log.actionType}
                         </span>
-                        <span className="text-xs font-mono text-[var(--text-muted)]">ID: {log.recordId}</span>
+                        <span className="text-xs text-[var(--text-muted)]">ID: {log.recordId}</span>
                       </div>
                       {log.reason && (
                         <p className="text-sm text-[var(--text-muted)] mt-1 italic">“{log.reason}”</p>
@@ -938,7 +938,7 @@ export function DataArchivalCenterModal({
               <label className="block text-sm font-bold text-[var(--danger)]">
                 Type confirmation phrase to proceed:
               </label>
-              <p className="text-sm font-mono font-bold text-[var(--danger)] select-all">
+              <p className="text-sm font-bold text-[var(--danger)] select-all">
                 {activeArchiveWizard.confirmPhrase}
               </p>
               <input
@@ -947,7 +947,7 @@ export function DataArchivalCenterModal({
                 value={typedConfirmation}
                 onChange={(e) => setTypedConfirmation(e.target.value)}
                 placeholder={activeArchiveWizard.confirmPhrase}
-                className="w-full px-3 py-2 text-sm border border-[var(--danger-border)] rounded-xl bg-[var(--card)] font-mono focus:outline-hidden focus:ring-2 focus:ring-[var(--danger)] text-[var(--foreground)]"
+                className="w-full px-3 py-2 text-sm border border-[var(--danger-border)] rounded-xl bg-[var(--card)] focus:outline-hidden focus:ring-2 focus:ring-[var(--danger)] text-[var(--foreground)]"
               />
             </div>
 

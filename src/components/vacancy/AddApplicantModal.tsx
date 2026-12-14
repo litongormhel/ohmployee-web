@@ -267,7 +267,7 @@ function AddApplicantModalContent({
       >
           {/* Target Requisition Context Header Strip */}
           <div className="flex flex-wrap items-center gap-2 p-2.5 rounded-lg border border-border-subtle bg-surface-subtle text-xs">
-            <span className="font-mono font-bold text-text-primary bg-surface-base px-2 py-0.5 rounded border border-border-subtle shadow-2xs">
+            <span className="font-bold text-text-primary bg-surface-base px-2 py-0.5 rounded border border-border-subtle shadow-2xs">
               {vacancy.vcode}
             </span>
             <div className="flex flex-wrap items-center gap-1.5 text-text-secondary">
@@ -508,7 +508,7 @@ function AddApplicantModalContent({
                     11-Digit Contact Number <RequiredAsterisk />
                   </label>
                   <span
-                    className={`text-[10px] font-mono ${
+                    className={`text-[10px] ${
                       isContactValid
                         ? "text-text-primary font-semibold"
                         : "text-text-muted"
@@ -527,7 +527,7 @@ function AddApplicantModalContent({
                   }
                   onChange={handleContactChange}
                   placeholder="09XXXXXXXXX"
-                  className={`w-full h-9 rounded-md border bg-surface-base px-3 text-xs font-mono outline-none placeholder:text-text-muted transition-colors ${
+                  className={`w-full h-9 rounded-md border bg-surface-base px-3 text-xs outline-none placeholder:text-text-muted transition-colors ${
                     (submitted ||
                       touched.contactNumber ||
                       contactNumber.length > 0) &&

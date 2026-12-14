@@ -387,7 +387,7 @@ export function CencomDeploymentActivityTab({
                         </div>
                       </td>
 
-                      <td className="py-3 px-3 font-mono text-sm text-text-secondary">
+                      <td className="py-3 px-3 text-sm text-text-secondary">
                         {record.emplocNo || record.employeeNo || (
                           <span className="text-text-muted italic">Pending</span>
                         )}
@@ -414,11 +414,11 @@ export function CencomDeploymentActivityTab({
                         {record.position}
                       </td>
 
-                      <td className="py-3 px-3 font-mono text-sm text-text-secondary">
+                      <td className="py-3 px-3 text-sm text-text-secondary">
                         {record.vcode || "--"}
                       </td>
 
-                      <td className="py-3 px-3 font-mono text-sm text-text-secondary">
+                      <td className="py-3 px-3 text-sm text-text-secondary">
                         {record.hiredDate ? (
                           <span className="flex items-center gap-1">
                             <Calendar className="h-3 w-3 text-text-muted" />
@@ -463,7 +463,7 @@ export function CencomDeploymentActivityTab({
               >
                 Previous
               </button>
-              <span className="px-2 text-xs font-mono font-semibold text-text-primary">
+              <span className="px-2 text-xs font-semibold text-text-primary">
                 {currentPage} / {totalPages}
               </span>
               <button

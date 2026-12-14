@@ -411,7 +411,7 @@ export function GhostDetectionCenterModal({
                         </td>
 
                         <td className="py-3 px-4">
-                          <span className="font-mono font-bold text-text-primary block text-xs">
+                          <span className="font-bold text-text-primary block text-xs">
                             {c.employeeNo}
                           </span>
                           <span className="font-medium text-text-primary block mt-0.5">
@@ -569,7 +569,7 @@ export function GhostDetectionCenterModal({
                 <span className="text-xs font-semibold text-text-primary block">
                   Ground Verification & Ops Notes Trail
                 </span>
-                <div className="rounded-xl border border-border-default bg-surface-muted/30 p-3 text-xs text-text-secondary whitespace-pre-wrap max-h-36 overflow-y-auto font-mono">
+                <div className="rounded-xl border border-border-default bg-surface-muted/30 p-3 text-xs text-text-secondary whitespace-pre-wrap max-h-36 overflow-y-auto">
                   {activeCase.resolutionNotes}
                 </div>
               </div>

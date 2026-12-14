@@ -1012,7 +1012,7 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                           Validation Passed: {validationResult.validRows} valid{validationResult.flaggedRows > 0 ? ` · ${validationResult.flaggedRows} flagged for review` : ""} ({validationResult.rows.filter((r) => r.isRoving).length} roving). Ready for HA/SA review.
                         </span>
                       </div>
-                      <span className="text-xs font-mono text-[var(--text-muted)]">0 blocked</span>
+                      <span className="text-xs text-[var(--text-muted)]">0 blocked</span>
                     </div>
                   )}
 
@@ -1101,11 +1101,11 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                                     {row.validationStatus}
                                   </span>
                                 </td>
-                                <td className="py-2 px-3 font-semibold font-mono text-[var(--foreground)] whitespace-nowrap">
+                                <td className="py-2 px-3 font-semibold text-[var(--foreground)] whitespace-nowrap">
                                   {row.vcode || "—"}
                                 </td>
                                 <td className="py-2 px-3 text-[var(--foreground)]">{row.storeName || "—"}</td>
-                                <td className="py-2 px-3 font-mono font-bold text-[var(--foreground)] whitespace-nowrap">
+                                <td className="py-2 px-3 font-bold text-[var(--foreground)] whitespace-nowrap">
                                   {row.employeeNo || (
                                     <span className="italic text-[var(--text-muted)] font-sans font-normal">
                                       (Vacant Slot)
@@ -1317,7 +1317,7 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                                   {errorEntries.map(([f, cnt]) => (
                                     <span
                                       key={f}
-                                      className="rounded-md bg-[var(--danger-bg)] text-[var(--danger-text)] border border-[var(--danger-border)] text-xs font-mono font-semibold px-2 py-0.5"
+                                      className="rounded-md bg-[var(--danger-bg)] text-[var(--danger-text)] border border-[var(--danger-border)] text-xs font-semibold px-2 py-0.5"
                                     >
                                       {f}: {cnt}
                                     </span>
@@ -1491,7 +1491,7 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                                               : "hover:bg-[var(--surface-muted)]/50"
                                           }`}
                                         >
-                                          <td className="px-2.5 py-1.5 align-middle font-mono text-sm text-[var(--text-muted)]">{r.rowNumber}</td>
+                                          <td className="px-2.5 py-1.5 align-middle text-sm text-[var(--text-muted)]">{r.rowNumber}</td>
                                           <td className="px-2.5 py-1.5 align-middle whitespace-nowrap">
                                             <span
                                               className={`inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium  whitespace-nowrap leading-none ${
@@ -1509,13 +1509,13 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                                               {r.validationStatus}
                                             </span>
                                           </td>
-                                          <td className="px-2.5 py-1.5 align-middle font-medium font-mono text-[var(--foreground)] text-sm whitespace-nowrap leading-tight">
+                                          <td className="px-2.5 py-1.5 align-middle font-medium text-[var(--foreground)] text-sm whitespace-nowrap leading-tight">
                                             {r.vcode || "—"}
                                           </td>
                                           <td className="px-2.5 py-1.5 align-middle">
                                             <div className="font-medium text-[var(--foreground)] text-sm leading-tight">{r.storeName || "—"}</div>
                                             {r.motherAccount && (
-                                              <div className="text-xs text-[var(--text-muted)] font-mono leading-tight mt-0.5">
+                                              <div className="text-xs text-[var(--text-muted)] leading-tight mt-0.5">
                                                 Mother: {r.motherAccount}
                                               </div>
                                             )}
@@ -1526,7 +1526,7 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                                                 <div className="font-medium text-[var(--foreground)] text-sm leading-tight">{r.employeeName || "—"}</div>
                                                 {r.employeeNo && (
                                                   <div className="flex items-center gap-1.5 flex-wrap leading-tight">
-                                                    <span className="text-xs font-mono text-[var(--text-muted)] leading-tight">ID: {r.employeeNo}</span>
+                                                    <span className="text-xs text-[var(--text-muted)] leading-tight">ID: {r.employeeNo}</span>
                                                   </div>
                                                 )}
                                               </div>
@@ -1573,12 +1573,12 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                                                       className="flex items-start gap-1 text-[var(--danger-text)] leading-snug"
                                                     >
                                                       {err.conflictType && (
-                                                        <span className="rounded bg-[var(--danger-bg)] text-[var(--danger-text)] px-1.5 py-0.5 text-xs font-mono font-medium shrink-0 leading-none border border-[var(--danger-border)]">
+                                                        <span className="rounded bg-[var(--danger-bg)] text-[var(--danger-text)] px-1.5 py-0.5 text-xs font-medium shrink-0 leading-none border border-[var(--danger-border)]">
                                                           {err.conflictType}
                                                         </span>
                                                       )}
                                                       {!err.conflictType && err.field && (
-                                                        <span className="rounded bg-[var(--danger-bg)] text-[var(--danger-text)] px-1.5 py-0.5 text-xs font-mono font-medium shrink-0 leading-none border border-[var(--danger-border)]">
+                                                        <span className="rounded bg-[var(--danger-bg)] text-[var(--danger-text)] px-1.5 py-0.5 text-xs font-medium shrink-0 leading-none border border-[var(--danger-border)]">
                                                           {err.field}
                                                         </span>
                                                       )}
@@ -1603,7 +1603,7 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                                                       className="flex items-start gap-1 text-[var(--foreground)] leading-snug"
                                                     >
                                                       {flag.flag && (
-                                                        <span className="rounded bg-[var(--surface-sunken)] text-[var(--foreground)] px-1.5 py-0.5 text-xs font-mono font-medium shrink-0 leading-none border border-[var(--border-subtle)]">
+                                                        <span className="rounded bg-[var(--surface-sunken)] text-[var(--foreground)] px-1.5 py-0.5 text-xs font-medium shrink-0 leading-none border border-[var(--border-subtle)]">
                                                           {flag.flag}
                                                         </span>
                                                       )}
@@ -1729,7 +1729,7 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                               isSelected ? "bg-[var(--surface-muted)]" : "hover:bg-[var(--surface-muted)]/50"
                             }`}
                           >
-                            <td className="px-2.5 py-1.5 align-middle font-mono text-sm font-semibold text-[var(--foreground)] whitespace-nowrap leading-tight">
+                            <td className="px-2.5 py-1.5 align-middle text-sm font-semibold text-[var(--foreground)] whitespace-nowrap leading-tight">
                               #{b.id.slice(0, 8)}
                             </td>
                             <td className="px-2.5 py-1.5 align-middle font-medium text-[var(--foreground)] text-sm leading-tight">
@@ -1755,7 +1755,7 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                                 {b.status.replace("_", " ")}
                               </span>
                             </td>
-                            <td className="px-2.5 py-1.5 align-middle font-mono text-sm font-medium text-[var(--foreground)] whitespace-nowrap leading-tight">
+                            <td className="px-2.5 py-1.5 align-middle text-sm font-medium text-[var(--foreground)] whitespace-nowrap leading-tight">
                               {b.committedStores ?? b.totalRows} / {b.committedEmployees ?? b.validRows}
                             </td>
                             <td className="px-2.5 py-1.5 align-middle whitespace-nowrap leading-tight">
@@ -1929,7 +1929,7 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                       {errorEntries.map(([f, cnt]) => (
                         <span
                           key={f}
-                          className="rounded-md bg-[var(--danger-bg)] text-[var(--danger)] border border-[var(--danger-border)] text-xs font-mono font-semibold px-2 py-0.5"
+                          className="rounded-md bg-[var(--danger-bg)] text-[var(--danger)] border border-[var(--danger-border)] text-xs font-semibold px-2 py-0.5"
                         >
                           {f}: {cnt}
                         </span>
@@ -2046,7 +2046,7 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                                     : "hover:bg-[var(--surface-muted)]/50"
                                 }`}
                               >
-                                <td className="py-2 px-2.5 font-mono text-sm text-[var(--text-muted)]">{r.rowNumber}</td>
+                                <td className="py-2 px-2.5 text-sm text-[var(--text-muted)]">{r.rowNumber}</td>
                                 <td className="py-2 px-2.5 whitespace-nowrap">
                                   <span
                                     className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-xs font-bold whitespace-nowrap leading-none ${
@@ -2062,7 +2062,7 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                                     {r.validationStatus}
                                   </span>
                                 </td>
-                                <td className="py-2 px-2.5 font-bold font-mono text-[var(--foreground)] text-sm whitespace-nowrap">
+                                <td className="py-2 px-2.5 font-bold text-[var(--foreground)] text-sm whitespace-nowrap">
                                   {r.vcode || "—"}
                                 </td>
                                 <td className="py-2 px-2.5">
@@ -2073,7 +2073,7 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                                     <div className="space-y-0.5">
                                       <div className="font-medium text-[var(--foreground)] text-sm leading-tight">{r.employeeName || "—"}</div>
                                       {r.employeeNo && (
-                                        <div className="text-xs font-mono text-[var(--text-muted)] leading-tight">
+                                        <div className="text-xs text-[var(--text-muted)] leading-tight">
                                           ID: {r.employeeNo}
                                         </div>
                                       )}
@@ -2104,12 +2104,12 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                                             className="flex items-start gap-1.5 text-[var(--danger)] text-sm leading-tight"
                                           >
                                             {err.conflictType && (
-                                              <span className="rounded bg-[var(--danger-bg)] text-[var(--danger)] px-1.5 py-0.5 text-xs font-mono font-bold shrink-0 leading-none border border-[var(--danger-border)]">
+                                              <span className="rounded bg-[var(--danger-bg)] text-[var(--danger)] px-1.5 py-0.5 text-xs font-bold shrink-0 leading-none border border-[var(--danger-border)]">
                                                 {err.conflictType}
                                               </span>
                                             )}
                                             {!err.conflictType && err.field && (
-                                              <span className="rounded bg-[var(--danger-bg)] text-[var(--danger)] px-1.5 py-0.5 text-xs font-mono font-bold shrink-0 leading-none border border-[var(--danger-border)]">
+                                              <span className="rounded bg-[var(--danger-bg)] text-[var(--danger)] px-1.5 py-0.5 text-xs font-bold shrink-0 leading-none border border-[var(--danger-border)]">
                                                 {err.field}
                                               </span>
                                             )}
@@ -2134,7 +2134,7 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                                             className="flex items-start gap-1.5 text-[var(--foreground)] text-sm leading-tight"
                                           >
                                             {flag.flag && (
-                                              <span className="rounded bg-[var(--surface-sunken)] text-[var(--foreground)] px-1.5 py-0.5 text-xs font-mono font-bold shrink-0 leading-none border border-[var(--border-subtle)]">
+                                              <span className="rounded bg-[var(--surface-sunken)] text-[var(--foreground)] px-1.5 py-0.5 text-xs font-bold shrink-0 leading-none border border-[var(--border-subtle)]">
                                                 {flag.flag}
                                               </span>
                                             )}
@@ -2279,12 +2279,12 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                               const fullName = r.employeeName || "";
                               return (
                                 <tr key={r.rowNumber} className="hover:bg-[var(--surface-muted)]/50">
-                                  <td className="py-2 px-2.5 font-mono text-[var(--text-muted)]">#{r.rowNumber}</td>
+                                  <td className="py-2 px-2.5 text-[var(--text-muted)]">#{r.rowNumber}</td>
                                   <td className="py-2 px-2.5">
                                     <div className="font-semibold text-[var(--foreground)] leading-tight">
                                       {r.storeName || "—"}
                                     </div>
-                                    <div className="font-mono text-[11px] text-[var(--text-muted)] mt-0.5 leading-tight">
+                                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-tight">
                                       {r.vcode || "—"}
                                     </div>
                                   </td>
@@ -2295,7 +2295,7 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
                                           {fullName}
                                         </div>
                                         {r.employeeNo && (
-                                          <div className="font-mono text-[11px] text-[var(--text-muted)] mt-0.5 leading-tight">
+                                          <div className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-tight">
                                             {r.employeeNo}
                                           </div>
                                         )}

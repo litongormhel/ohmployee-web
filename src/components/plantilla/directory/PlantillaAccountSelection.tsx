@@ -427,7 +427,7 @@ export function PlantillaAccountSelection({
                           )}
                         </div>
                         <span
-                          className={`text-xs font-semibold shrink-0 text-right font-mono ${
+                          className={`text-xs font-semibold shrink-0 text-right ${
                             account.required > 0 ? colors.text : "text-text-muted"
                           }`}
                         >

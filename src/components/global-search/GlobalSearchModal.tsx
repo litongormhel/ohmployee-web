@@ -220,7 +220,7 @@ export function GlobalSearchModal({
               <X size={15} />
             </button>
           )}
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded border border-[var(--line)] bg-[var(--soft)] px-1.5 py-0.5 text-[10px] font-mono font-medium text-[var(--muted)]">
+          <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded border border-[var(--line)] bg-[var(--soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--muted)]">
             ESC
           </kbd>
         </div>
@@ -401,7 +401,7 @@ export function GlobalSearchModal({
                       <Sparkles size={14} className="text-amber-500" />
                       <span>Ask OHMni AI Co-Pilot</span>
                     </span>
-                    <span className="text-[11px] text-amber-600 dark:text-amber-400 font-mono">⌘J / Open Assistant →</span>
+                    <span className="text-[11px] text-amber-600 dark:text-amber-400">⌘J / Open Assistant →</span>
                   </button>
                 </div>
               )}
@@ -451,7 +451,7 @@ export function GlobalSearchModal({
                       </p>
 
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-[var(--muted)]">
-                        <span className="font-mono text-brand-600 dark:text-brand-400">
+                        <span className="text-brand-600 dark:text-brand-400">
                           {matchedText}
                         </span>
                         {item.accountName && (
@@ -530,16 +530,16 @@ export function GlobalSearchModal({
         <div className="flex items-center justify-between px-4 py-2 border-t border-[var(--line)] bg-[var(--soft)]/50 text-[11px] text-[var(--muted)]">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
-              <kbd className="px-1 py-0.5 rounded border border-[var(--line)] bg-[var(--card)] font-mono text-[9px]">↑</kbd>
-              <kbd className="px-1 py-0.5 rounded border border-[var(--line)] bg-[var(--card)] font-mono text-[9px]">↓</kbd>
+              <kbd className="px-1 py-0.5 rounded border border-[var(--line)] bg-[var(--card)] text-[9px]">↑</kbd>
+              <kbd className="px-1 py-0.5 rounded border border-[var(--line)] bg-[var(--card)] text-[9px]">↓</kbd>
               <span>Navigate</span>
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1 py-0.5 rounded border border-[var(--line)] bg-[var(--card)] font-mono text-[9px]">↵</kbd>
+              <kbd className="px-1 py-0.5 rounded border border-[var(--line)] bg-[var(--card)] text-[9px]">↵</kbd>
               <span>Select</span>
             </span>
           </div>
-          <span className="text-[10px] font-mono">
+          <span className="text-[10px]">
             Powered by search_global_index
           </span>
         </div>

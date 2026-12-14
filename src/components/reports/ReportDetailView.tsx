@@ -733,7 +733,7 @@ export function ReportDetailView({ reportId, onBack }: ReportDetailViewProps) {
                         </span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 text-center text-text-secondary font-mono">
+                    <td className="py-2.5 px-3 text-center text-text-secondary">
                       {row.totalCount}
                     </td>
                     <td className="py-2.5 px-3 text-center text-text-secondary">

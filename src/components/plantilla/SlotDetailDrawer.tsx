@@ -300,13 +300,13 @@ export function SlotDetailDrawer({ slotId, onClose }: SlotDetailDrawerProps) {
       title={
         <div className="flex items-center gap-2 flex-wrap">
           <span
-            className={`inline-flex items-center rounded border px-2 py-0.5 font-mono text-xs font-semibold ${vcodeColorClass}`}
+            className={`inline-flex items-center rounded border px-2 py-0.5 text-xs font-semibold ${vcodeColorClass}`}
             title={vcodeTooltip}
           >
             {slot?.legacyVcode || "No VCode"}
           </span>
           {slot && (
-            <Badge className="font-mono text-xs text-text-secondary bg-surface-muted border-border-default py-0.5 px-2">
+            <Badge className="text-xs text-text-secondary bg-surface-muted border-border-default py-0.5 px-2">
               Slot #{slot.slotOrdinal}
             </Badge>
           )}
@@ -383,7 +383,7 @@ export function SlotDetailDrawer({ slotId, onClose }: SlotDetailDrawerProps) {
                 <div className="text-[10px] font-semibold text-text-muted">
                   Slot ID
                 </div>
-                <div className="font-mono text-xs text-text-primary truncate" title={slot.id}>
+                <div className="text-xs text-text-primary truncate" title={slot.id}>
                   {slot.id}
                 </div>
               </div>
@@ -448,7 +448,7 @@ export function SlotDetailDrawer({ slotId, onClose }: SlotDetailDrawerProps) {
                       )}
                     </div>
                     <div className="mt-1 flex items-center gap-2 text-xs text-text-muted">
-                      <span className="font-mono">{slot.occupant.employeeNo || "No Employee #"}</span>
+                      <span className="">{slot.occupant.employeeNo || "No Employee #"}</span>
                       <span>•</span>
                       <span>{slot.occupant.position || slot.position}</span>
                     </div>
@@ -486,7 +486,7 @@ export function SlotDetailDrawer({ slotId, onClose }: SlotDetailDrawerProps) {
                 {(slot.candidate?.contactNumber || slot.candidate?.email) && (
                   <div className="flex flex-wrap gap-4 text-xs text-text-muted border-t border-border-subtle pt-2.5">
                     {slot.candidate.contactNumber && (
-                      <span className="flex items-center gap-1 font-mono">
+                      <span className="flex items-center gap-1">
                         <Phone className="h-3 w-3 text-text-muted" />
                         {slot.candidate.contactNumber}
                       </span>
@@ -526,7 +526,7 @@ export function SlotDetailDrawer({ slotId, onClose }: SlotDetailDrawerProps) {
                   <div className="text-[10px] font-semibold text-text-muted">
                     Headcount Required (Target)
                   </div>
-                  <div className="font-mono text-sm font-bold text-text-primary">
+                  <div className="text-sm font-bold text-text-primary">
                     {slot.requiredHeadcountQuota != null ? `${slot.requiredHeadcountQuota} slot(s)` : "1 slot"}
                   </div>
                 </div>
@@ -534,14 +534,14 @@ export function SlotDetailDrawer({ slotId, onClose }: SlotDetailDrawerProps) {
                   <div className="text-[10px] font-semibold text-text-muted">
                     Slot Sequence Index
                   </div>
-                  <div className="font-mono text-sm font-bold text-text-primary">
+                  <div className="text-sm font-bold text-text-primary">
                     Ordinal #{slot.slotOrdinal}
                   </div>
                 </div>
               </div>
 
               <div className="border-t border-border-subtle pt-2.5 text-xs text-text-secondary leading-relaxed">
-                Under <strong>ADR-001 (Slot-First Architecture)</strong>, individual positions persist as permanent assets. Headcount is strictly defined as the count of approved slots. If an occupant separates, this slot is vacated back to <code className="font-mono text-[11px] bg-surface-muted px-1 rounded">open</code> state without altering total required budget.
+                Under <strong>ADR-001 (Slot-First Architecture)</strong>, individual positions persist as permanent assets. Headcount is strictly defined as the count of approved slots. If an occupant separates, this slot is vacated back to <code className="text-[11px] bg-surface-muted px-1 rounded">open</code> state without altering total required budget.
               </div>
             </div>
           </div>
@@ -587,18 +587,18 @@ export function SlotDetailDrawer({ slotId, onClose }: SlotDetailDrawerProps) {
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <StatusBadge variant={actionMeta.variant} text={actionMeta.label} />
                               {event.reasonCode && (
-                                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-surface-muted text-text-secondary border border-border-subtle">
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-muted text-text-secondary border border-border-subtle">
                                   {event.reasonCode}
                                 </span>
                               )}
                             </div>
-                            <span className="font-mono text-[10px] text-text-muted">
+                            <span className="text-[10px] text-text-muted">
                               {formatTimelineDate(event.createdAt)}
                             </span>
                           </div>
 
                           {(event.oldValue || event.newValue) && (
-                            <div className="flex items-center gap-1.5 text-[10px] font-mono text-text-muted bg-surface-muted rounded px-2 py-0.5 w-fit">
+                            <div className="flex items-center gap-1.5 text-[10px] text-text-muted bg-surface-muted rounded px-2 py-0.5 w-fit">
                               {event.oldValue && <span className="line-through">{humanizeStatus(event.oldValue)}</span>}
                               {event.oldValue && event.newValue && <span>→</span>}
                               {event.newValue && <span className="text-text-primary font-semibold">{humanizeStatus(event.newValue)}</span>}

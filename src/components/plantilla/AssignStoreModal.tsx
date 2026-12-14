@@ -174,7 +174,7 @@ export function AssignStoreModal({
           {employee.floatingDays !== undefined && (
             <div className="flex justify-between items-center pt-1 border-t border-border-subtle">
               <span className="text-text-muted">DOLE Compliance Tracking:</span>
-              <span className="font-semibold text-text-primary font-mono text-[11px]">
+              <span className="font-semibold text-text-primary text-[11px]">
                 {employee.floatingDays} days elapsed (DOLE 180d limit)
               </span>
             </div>

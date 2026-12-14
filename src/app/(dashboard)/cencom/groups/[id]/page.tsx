@@ -197,7 +197,7 @@ export default function CencomGroupDetailPage() {
                   {group.groupName}
                 </h1>
                 {group.groupCode && (
-                  <span className="inline-flex items-center rounded-md border border-border-default bg-surface-muted px-2 py-0.5 text-xs font-mono font-semibold text-text-secondary">
+                  <span className="inline-flex items-center rounded-md border border-border-default bg-surface-muted px-2 py-0.5 text-xs font-semibold text-text-secondary">
                     {group.groupCode}
                   </span>
                 )}
@@ -483,7 +483,7 @@ export default function CencomGroupDetailPage() {
                               {account.accountName}
                             </span>
                             {account.accountCode && (
-                              <span className="ml-2 inline-flex items-center rounded-md border border-border-default bg-surface-muted px-1.5 py-0.5 text-[10px] font-mono font-medium text-text-secondary">
+                              <span className="ml-2 inline-flex items-center rounded-md border border-border-default bg-surface-muted px-1.5 py-0.5 text-[10px] font-medium text-text-secondary">
                                 {account.accountCode}
                               </span>
                             )}
@@ -501,7 +501,7 @@ export default function CencomGroupDetailPage() {
                       </td>
 
                       {/* Active Stores */}
-                      <td className="px-3 py-3.5 text-center font-mono font-semibold text-text-primary">
+                      <td className="px-3 py-3.5 text-center font-semibold text-text-primary">
                         {account.activeStores}
                         {account.totalStores > 0 &&
                           account.totalStores !== account.activeStores && (
@@ -512,22 +512,22 @@ export default function CencomGroupDetailPage() {
                       </td>
 
                       {/* Required HC */}
-                      <td className="px-3 py-3.5 text-center font-mono font-semibold text-text-primary">
+                      <td className="px-3 py-3.5 text-center font-semibold text-text-primary">
                         {Math.round(account.required)}
                       </td>
 
                       {/* Actual HC */}
-                      <td className="px-3 py-3.5 text-center font-mono font-semibold text-text-primary">
+                      <td className="px-3 py-3.5 text-center font-semibold text-text-primary">
                         {Math.round(account.actual)}
                       </td>
 
                       {/* Vacancies */}
-                      <td className="px-3 py-3.5 text-center font-mono font-semibold text-text-primary">
+                      <td className="px-3 py-3.5 text-center font-semibold text-text-primary">
                         {Math.round(account.vacant)}
                       </td>
 
                       {/* Pipeline */}
-                      <td className="px-3 py-3.5 text-center font-mono font-semibold text-text-primary">
+                      <td className="px-3 py-3.5 text-center font-semibold text-text-primary">
                         {Math.round(account.pipeline)}
                       </td>
 

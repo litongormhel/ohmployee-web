@@ -158,7 +158,7 @@ export function HistoryTab({ canAct }: HistoryTabProps) {
                     onClick={() => setSelectedBatch(batch)}
                     className="cursor-pointer transition hover:bg-surface-muted/50"
                   >
-                    <td className="px-2.5 py-1.5 align-middle font-mono text-xs font-semibold text-text-primary whitespace-nowrap">
+                    <td className="px-2.5 py-1.5 align-middle text-xs font-semibold text-text-primary whitespace-nowrap">
                       #{batch.id.slice(0, 8)}
                     </td>
                     <td className="px-2.5 py-1.5 align-middle font-medium text-text-primary text-xs" title={batch.fileName}>
@@ -175,7 +175,7 @@ export function HistoryTab({ canAct }: HistoryTabProps) {
                         {batch.status.replace("_", " ")}
                       </span>
                     </td>
-                    <td className="px-2.5 py-1.5 align-middle font-mono text-xs font-medium text-text-primary whitespace-nowrap">
+                    <td className="px-2.5 py-1.5 align-middle text-xs font-medium text-text-primary whitespace-nowrap">
                       {batch.createdRows ?? 0}
                     </td>
                     <td className="px-2.5 py-1.5 align-middle text-text-muted text-xs" title={batch.groupName || "—"}>

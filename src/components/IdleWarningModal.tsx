@@ -126,7 +126,7 @@ export function IdleWarningModal({
         <div className="mt-4 flex justify-center">
           <div className="rounded-xl bg-[var(--surface-muted)] border border-[var(--border-subtle)] px-6 py-3">
             <span
-              className="font-mono text-3xl font-extrabold tabular-nums text-[var(--foreground)]"
+              className="text-3xl font-extrabold tabular-nums text-[var(--foreground)]"
               aria-live="polite"
               aria-atomic="true"
             >

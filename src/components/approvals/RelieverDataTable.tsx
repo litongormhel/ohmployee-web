@@ -453,7 +453,7 @@ export function RelieverDataTable({
                           {request.employeeName || "Unassigned"}
                         </span>
                         {request.employeeNumber && (
-                          <span className="font-mono text-xs text-text-muted">
+                          <span className="text-xs text-text-muted">
                             {request.employeeNumber}
                           </span>
                         )}
@@ -489,7 +489,7 @@ export function RelieverDataTable({
                     </td>
 
                     {/* DATES */}
-                    <td className="px-4 py-2.5 whitespace-nowrap font-mono text-sm text-text-primary align-middle">
+                    <td className="px-4 py-2.5 whitespace-nowrap text-sm text-text-primary align-middle">
                       {request.startDate ? (
                         <span className="inline-flex items-center gap-1">
                           <Calendar className="h-3.5 w-3.5 text-text-muted inline" />
@@ -604,7 +604,7 @@ export function RelieverDataTable({
               </div>
               <div className="flex justify-between">
                 <span className="text-text-secondary">Coverage Period:</span>
-                <span className="font-mono text-text-primary">
+                <span className="text-text-primary">
                   {formatDate(selectedApproveRequest.startDate)} → {formatDate(selectedApproveRequest.endDate)}
                 </span>
               </div>

@@ -212,7 +212,7 @@ function SavedViewsModalContent({
 
                   <div className="rounded border border-border-subtle bg-surface-card p-2">
                     <span className="text-text-muted block text-[10px]">Vacant Date Range</span>
-                    <span className="font-medium text-text-primary font-mono text-[11px]">
+                    <span className="font-medium text-text-primary text-[11px]">
                       {currentFilters.vacantFrom || currentFilters.vacantTo
                         ? `${currentFilters.vacantFrom || "Start"} → ${currentFilters.vacantTo || "End"}`
                         : "Any Date"}
@@ -343,7 +343,7 @@ function SavedViewsModalContent({
                           )}
 
                           {(view.filters.vacantFrom || view.filters.vacantTo) && (
-                            <span className="inline-flex items-center gap-1 rounded bg-surface-muted border border-border-subtle px-1.5 py-0.5 font-mono text-[10px] text-text-secondary">
+                            <span className="inline-flex items-center gap-1 rounded bg-surface-muted border border-border-subtle px-1.5 py-0.5 text-[10px] text-text-secondary">
                               {view.filters.vacantFrom || "*"} → {view.filters.vacantTo || "*"}
                             </span>
                           )}

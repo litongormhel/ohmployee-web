@@ -207,7 +207,7 @@ export function DataIntegrityDetailModal({
                           <div className="text-[10px] text-text-secondary">{r.position}</div>
                         )}
                         {r.vcode && (
-                          <div className="text-[10px] font-mono text-brand-600">{r.vcode}</div>
+                          <div className="text-[10px] text-brand-600">{r.vcode}</div>
                         )}
                       </td>
                       <td className="py-2 px-3">
@@ -215,7 +215,7 @@ export function DataIntegrityDetailModal({
                           {r.issueType}
                         </span>
                       </td>
-                      <td className="py-2 px-3 font-mono text-xs text-text-secondary">
+                      <td className="py-2 px-3 text-xs text-text-secondary">
                         {r.effectiveDate ? r.effectiveDate.substring(0, 10) : r.detectedDate ? r.detectedDate.substring(0, 10) : "—"}
                       </td>
                       <td className="py-2 px-3 text-right">

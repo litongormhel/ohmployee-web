@@ -755,7 +755,7 @@ function NotificationsPageContent() {
               <div key={group.key} className="space-y-2">
                 {/* Sticky Group Header */}
                 <div className="sticky top-0 z-10 flex items-center gap-2 bg-surface-base/95 py-1 backdrop-blur-xs border-b border-border-subtle">
-                  <span className="text-[11px] font-bold tracking-wider uppercase text-text-muted font-mono">
+                  <span className="text-[11px] font-bold tracking-wider uppercase text-text-muted">
                     {group.label}
                   </span>
                   <div className="flex-1 h-px bg-border-subtle" />

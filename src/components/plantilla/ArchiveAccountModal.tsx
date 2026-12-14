@@ -226,7 +226,7 @@ export function ArchiveAccountModal({
               Archive Justification & Remarks <span className="text-danger-text">*</span>
             </label>
             <span
-              className={`text-[11px] font-mono ${
+              className={`text-[11px] ${
                 isRemarksValid ? "text-pct-good-text font-bold" : "text-text-muted"
               }`}
             >

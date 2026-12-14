@@ -410,7 +410,7 @@ export function MosesHqPoolView() {
                               <div className="font-semibold text-table-text hover:text-brand-primary transition-colors text-sm">
                                 {emp.employeeName}
                               </div>
-                              <div className="text-xs text-table-text-muted font-mono mt-0.5">
+                              <div className="text-xs text-table-text-muted mt-0.5">
                                 {emp.employeeNo} {emp.vcode ? `• ${emp.vcode}` : ""}
                               </div>
                             </div>
