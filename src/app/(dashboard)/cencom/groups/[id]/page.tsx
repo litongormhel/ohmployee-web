@@ -27,6 +27,7 @@ export type AccountSortField =
   | "required"
   | "actual"
   | "vacant"
+  | "pipeline"
   | "mfr";
 
 export default function CencomGroupDetailPage() {
@@ -95,6 +96,9 @@ export default function CencomGroupDetailPage() {
           break;
         case "vacant":
           comparison = a.vacant - b.vacant;
+          break;
+        case "pipeline":
+          comparison = a.pipeline - b.pipeline;
           break;
         case "mfr":
           comparison = a.mfr - b.mfr;
@@ -233,7 +237,7 @@ export default function CencomGroupDetailPage() {
       </div>
 
       {/* KPI Cards Summary */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <KpiCard
           title="Required HC"
           value={group.required}
@@ -251,6 +255,12 @@ export default function CencomGroupDetailPage() {
           value={group.vacant}
           subtitle="Slot-backed openings"
           icon={Briefcase}
+        />
+        <KpiCard
+          title="Pipeline"
+          value={group.pipeline}
+          subtitle="In-process candidates"
+          icon={Users}
         />
         <KpiCard
           title="Active Stores"
@@ -406,6 +416,16 @@ export default function CencomGroupDetailPage() {
                       <ArrowUpDown className="h-3 w-3" />
                     </button>
                   </th>
+                  <th className="px-3 py-3 text-center" scope="col">
+                    <button
+                      type="button"
+                      onClick={() => handleSort("pipeline")}
+                      className="inline-flex items-center gap-1.5 transition-colors hover:text-text-primary"
+                    >
+                      <span>Pipeline</span>
+                      <ArrowUpDown className="h-3 w-3" />
+                    </button>
+                  </th>
                   <th className="px-3 py-3 min-w-[160px]" scope="col">
                     <button
                       type="button"
@@ -504,6 +524,11 @@ export default function CencomGroupDetailPage() {
                       {/* Vacancies */}
                       <td className="px-3 py-3.5 text-center font-mono font-semibold text-text-primary">
                         {Math.round(account.vacant)}
+                      </td>
+
+                      {/* Pipeline */}
+                      <td className="px-3 py-3.5 text-center font-mono font-semibold text-text-primary">
+                        {Math.round(account.pipeline)}
                       </td>
 
                       {/* MFR Progress */}
