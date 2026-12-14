@@ -237,6 +237,8 @@ export function UserDetailDrawer({ user, onClose, onSaved }: UserDetailDrawerPro
     return false;
   }, [user, isHeadAdmin]);
 
+  const isReadOnly = isTargetLocked || !user?.isActive;
+
   // Assignable roles based on current caller's level
   const assignableRoles = useMemo(() => {
     if (isSuperAdmin) return roles;
@@ -348,7 +350,7 @@ export function UserDetailDrawer({ user, onClose, onSaved }: UserDetailDrawerPro
 
   // Action: Save Changes
   const handleSave = async () => {
-    if (!user || isTargetLocked) return;
+    if (!user || isReadOnly) return;
     setFeedbackNotice(null);
 
     const sanitizedAccountIds = isGlobalHQSelected
@@ -548,7 +550,7 @@ export function UserDetailDrawer({ user, onClose, onSaved }: UserDetailDrawerPro
           </div>
         }
         footer={
-          hasEditableChanges && !isTargetLocked ? (
+          hasEditableChanges && !isReadOnly ? (
             <div className="flex w-full items-center justify-between">
               <span className="text-xs font-medium text-text-secondary">
                 Unsaved changes pending.
@@ -687,7 +689,7 @@ export function UserDetailDrawer({ user, onClose, onSaved }: UserDetailDrawerPro
                     <select
                       value={selectedRoleId}
                       onChange={(e) => setSelectedRoleId(e.target.value)}
-                      disabled={isTargetLocked || assignableRoles.length === 0 || isSelf}
+                      disabled={isReadOnly || assignableRoles.length === 0 || isSelf}
                       className="rounded-lg border border-border-default bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary focus:border-brand-500 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                     >
                       {assignableRoles.map((r) => (
@@ -713,7 +715,7 @@ export function UserDetailDrawer({ user, onClose, onSaved }: UserDetailDrawerPro
                     <input
                       type="checkbox"
                       checked={hrcoGlobalVisibility}
-                      disabled={isTargetLocked || (!isSuperAdmin && !isHeadAdmin)}
+                      disabled={isReadOnly || (!isSuperAdmin && !isHeadAdmin)}
                       onChange={(e) => setHrcoGlobalVisibilityState(e.target.checked)}
                       className="h-4 w-4 rounded border-border-default text-brand-primary focus:ring-brand-primary cursor-pointer disabled:cursor-not-allowed"
                     />
