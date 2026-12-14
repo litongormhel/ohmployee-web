@@ -736,8 +736,9 @@ export function UserDetailDrawer({ user, onClose, onSaved }: UserDetailDrawerPro
                   </div>
                   <button
                     type="button"
+                    disabled={isReadOnly}
                     onClick={() => setActiveTab("scope")}
-                    className="shrink-0 text-xs font-semibold text-brand-primary hover:underline cursor-pointer"
+                    className="shrink-0 text-xs font-semibold text-brand-primary hover:underline cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:no-underline"
                   >
                     Configure Scopes →
                   </button>
@@ -758,8 +759,9 @@ export function UserDetailDrawer({ user, onClose, onSaved }: UserDetailDrawerPro
                   </div>
                   <button
                     type="button"
+                    disabled={isReadOnly}
                     onClick={() => setTempPermissionModalOpen(true)}
-                    className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:underline cursor-pointer"
+                    className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:underline cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:no-underline"
                   >
                     <KeyRound className="h-3 w-3" />
                     {activeTempOverride ? "Manage Override" : "Grant Override"}
