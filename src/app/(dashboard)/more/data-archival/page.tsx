@@ -4,13 +4,13 @@ import React from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { DataArchivalCenterModal } from "@/components/more/DataArchivalCenterModal";
-import { useCurrentUserContext } from "@/lib/queries/rbac";
-import { getRoleLevel } from "@/lib/rbac";
+import { useCurrentUser } from "@/lib/auth";
+import { getRoleLevel, isOwner } from "@/lib/rbac";
 
 export default function DataArchivalCenterPage() {
-  const { data: currentUser } = useCurrentUserContext();
+  const currentUser = useCurrentUser();
   const roleLevel = getRoleLevel(currentUser);
-  const isSuperAdmin = roleLevel >= 100;
+  const isSuperAdmin = roleLevel >= 100 || isOwner(currentUser);
   const isHeadAdmin = roleLevel >= 70;
 
   return (
