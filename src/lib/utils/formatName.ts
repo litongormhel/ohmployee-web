@@ -63,8 +63,17 @@ export function formatPersonName(
   return parseFullNameString(raw);
 }
 
+function toTitleCaseWords(value: string): string {
+  return value
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(" ");
+}
+
 /**
- * Formats HRCO name strictly as "LASTNAME, FIRSTNAME" (e.g. "GOMEZ, SELENA").
+ * Formats HRCO name strictly as Title Case "Surname, Firstname" (e.g. "Gomez, Selena").
  */
 export function formatHrcoName(name?: string | null): string {
   if (!name) return "";
@@ -74,7 +83,7 @@ export function formatHrcoName(name?: string | null): string {
 
   const formatted = parseFullNameString(trimmed);
   if (!formatted.includes(",")) {
-    return formatted.toUpperCase();
+    return toTitleCaseWords(formatted);
   }
 
   const [lastName, ...restParts] = formatted.split(",");
@@ -82,7 +91,7 @@ export function formatHrcoName(name?: string | null): string {
   const tokens = rest.split(/\s+/).filter(Boolean);
 
   if (tokens.length <= 1) {
-    return `${lastName.trim()}, ${rest}`.toUpperCase();
+    return `${toTitleCaseWords(lastName)}, ${toTitleCaseWords(rest)}`;
   }
 
   const lastToken = tokens[tokens.length - 1];
@@ -90,7 +99,7 @@ export function formatHrcoName(name?: string | null): string {
     tokens.pop();
   }
 
-  return `${lastName.trim()}, ${tokens.join(" ")}`.toUpperCase();
+  return `${toTitleCaseWords(lastName)}, ${toTitleCaseWords(tokens.join(" "))}`;
 }
 
 /**

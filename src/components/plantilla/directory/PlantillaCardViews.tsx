@@ -1,4 +1,5 @@
 import React from "react";
+import { formatHrcoName } from "@/lib/utils/formatName";
 import {
   ChevronRight,
   MapPin,
@@ -472,7 +473,7 @@ export function PipelineCard({
           </span>
         </div>
         <div className="flex items-center justify-between text-[11px] text-text-muted">
-          <span>HRCO: {row.hrco_name || "—"}</span>
+          <span>HRCO: {row.hrco_name ? formatHrcoName(row.hrco_name) : "—"}</span>
           <span>Endorsed: {dateStr}</span>
         </div>
       </div>

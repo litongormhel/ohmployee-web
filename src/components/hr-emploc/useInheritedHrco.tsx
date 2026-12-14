@@ -4,7 +4,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
-import { formatPersonName } from "@/lib/utils/displayText";
+import { formatHrcoName } from "@/lib/utils/formatName";
 
 export interface HrcoScopeInfo {
   profileId: string;
@@ -175,15 +175,15 @@ export function InheritedHrcoBadge({
 
   if (resolvedHrcos.length === 1) {
     return (
-      <span className={`text-table-text-sub truncate ${className}`} title={formatPersonName(resolvedHrcos[0])}>
-        {formatPersonName(resolvedHrcos[0])}
+      <span className={`text-table-text-sub truncate ${className}`} title={formatHrcoName(resolvedHrcos[0])}>
+        {formatHrcoName(resolvedHrcos[0])}
       </span>
     );
   }
 
   if (resolvedHrcos.length > 1) {
-    const primaryName = formatPersonName(resolvedHrcos[0]);
-    const allNames = resolvedHrcos.map((name) => formatPersonName(name)).join(", ");
+    const primaryName = formatHrcoName(resolvedHrcos[0]);
+    const allNames = resolvedHrcos.map((name) => formatHrcoName(name)).join(", ");
     return (
       <div className={`flex items-center gap-1.5 ${className}`} title={allNames}>
         <span className="text-table-text-sub truncate max-w-[120px]">{primaryName}</span>
@@ -197,8 +197,8 @@ export function InheritedHrcoBadge({
   // If no HRCO found in matrix, check if fallbackName is valid
   if (fallbackName && fallbackName !== "--" && fallbackName !== "Unassigned") {
     return (
-      <span className={`text-table-text-sub truncate ${className}`} title={formatPersonName(fallbackName)}>
-        {formatPersonName(fallbackName)}
+      <span className={`text-table-text-sub truncate ${className}`} title={formatHrcoName(fallbackName)}>
+        {formatHrcoName(fallbackName)}
       </span>
     );
   }

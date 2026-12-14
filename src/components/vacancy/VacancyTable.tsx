@@ -458,7 +458,7 @@ export function VacancyTable({
                           if (plusMatch) {
                             return (
                               <div className="font-medium text-table-text flex items-center gap-1.5" title={raw}>
-                                <span className="truncate">{formatPersonName(formatHrcoName(plusMatch[1]))}</span>
+                                <span className="truncate">{formatHrcoName(plusMatch[1])}</span>
                                 <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-semibold bg-brand-50 text-brand-700 border border-brand-200 shrink-0 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700">
                                   +{plusMatch[2]}
                                 </span>
@@ -470,7 +470,7 @@ export function VacancyTable({
                             if (parts.length > 1) {
                               return (
                                 <div className="font-medium text-table-text flex items-center gap-1.5" title={raw}>
-                                  <span className="truncate">{formatPersonName(formatHrcoName(parts[0]))}</span>
+                                  <span className="truncate">{formatHrcoName(parts[0])}</span>
                                   <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-semibold bg-brand-50 text-brand-700 border border-brand-200 shrink-0 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700">
                                     +{parts.length - 1}
                                   </span>
@@ -480,7 +480,7 @@ export function VacancyTable({
                           }
                           return (
                             <div className="font-medium text-table-text">
-                              {formatPersonName(formatHrcoName(raw))}
+                              {formatHrcoName(raw)}
                             </div>
                           );
                         })()

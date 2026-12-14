@@ -1,4 +1,5 @@
 import React from "react";
+import { formatHrcoName } from "@/lib/utils/formatName";
 import {
   MapPin,
   UserCheck,
@@ -631,7 +632,7 @@ export function EmployeePipelineTable({
                     </span>
                   </td>
                   <td className="px-3.5 py-2 whitespace-nowrap text-text-secondary">
-                    {row.hrco_name || "—"}
+                    {row.hrco_name ? formatHrcoName(row.hrco_name) : "—"}
                   </td>
                   <td className="px-3.5 py-2 whitespace-nowrap text-text-secondary text-[11px]">
                     {dateStr}
