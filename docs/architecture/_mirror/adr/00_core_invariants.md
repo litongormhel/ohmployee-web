@@ -3,7 +3,7 @@ ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Core. Edit in mobile repo, then r
 source: OHMployee/docs/architecture/adr/00_core_invariants.md
 source_commit: 261025df 2026-12-04T09:39:54+08:00
 source_sha256: af7aa097ef27822ae32152e3d92b80a662fd8bc4877ded63c8f6af1bc3af9165
-synced_at: 2026-12-11T01:47:34.372Z
+synced_at: 2026-12-14T06:51:59.893Z
 -->
 # ADR Architecture — Core Cross-Module Invariants
 

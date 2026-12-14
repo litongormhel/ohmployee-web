@@ -3,7 +3,7 @@ ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Plantilla. Edit in mobile repo, t
 source: OHMployee/docs/architecture/adr/01_plantilla.md
 source_commit: b0fe0453 2026-12-11T10:22:53+08:00
 source_sha256: 703747c0a4d2777cadf80fda9b68e55a47efdecbe9c99220f79ef8a827f32b75
-synced_at: 2026-12-11T02:22:57.075Z
+synced_at: 2026-12-14T06:52:00.027Z
 -->
 # Plantilla Module Architecture & Headcount Governance
 

@@ -3,7 +3,7 @@ ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-HREmploc. Edit in mobile repo, th
 source: OHMployee/docs/architecture/adr/03_hr_emploc.md
 source_commit: 91a169d2 2026-12-11T09:47:19+08:00
 source_sha256: 2607df1f1f3f05e70dd96862640ee8fb34933dfd614c9e85a4a190740083e6ee
-synced_at: 2026-12-11T01:47:34.939Z
+synced_at: 2026-12-14T06:52:00.299Z
 -->
 # HR Emploc Module Architecture (Onboarding Compliance & Import Lifecycle)
 
