@@ -599,6 +599,21 @@ export async function archiveUserAccount(profileId: string): Promise<void> {
   }
 }
 
+export async function hardDeleteUserAccount(profileId: string): Promise<void> {
+  const supabase = createClient();
+  const { error } = await supabase.rpc("fn_hard_delete_user_account", {
+    p_profile_id: profileId,
+  });
+
+  if (error) {
+    throw new UserDataError(
+      error.code === "42501" ? "access_denied" : "validation",
+      friendlyUserError(error),
+      error.code,
+    );
+  }
+}
+
 export async function requestPasswordReset(profileId: string): Promise<string> {
   const supabase = createClient();
   const { data: targetEmail, error: rpcError } = await supabase.rpc(
@@ -739,6 +754,17 @@ export function useArchiveUser() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (profileId: string) => archiveUserAccount(profileId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users-list"] });
+      queryClient.invalidateQueries({ queryKey: ["users-counts"] });
+    },
+  });
+}
+
+export function useHardDeleteUser() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (profileId: string) => hardDeleteUserAccount(profileId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["users-list"] });
       queryClient.invalidateQueries({ queryKey: ["users-counts"] });

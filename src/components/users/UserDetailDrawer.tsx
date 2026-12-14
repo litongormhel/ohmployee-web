@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Lock,
   Archive,
+  Trash2,
   Power,
   KeyRound,
   Check,
@@ -28,6 +29,7 @@ import {
   useUpsertUser,
   useToggleUserStatus,
   useArchiveUser,
+  useHardDeleteUser,
   useResetUserPassword,
   useSetHrcoGlobalVisibility,
   friendlyUserError,
@@ -170,6 +172,7 @@ export function UserDetailDrawer({ user, onClose, onSaved }: UserDetailDrawerPro
   const [statusConfirmOpen, setStatusConfirmOpen] = useState(false);
   const [resetPwConfirmOpen, setResetPwConfirmOpen] = useState(false);
   const [archiveConfirmOpen, setArchiveConfirmOpen] = useState(false);
+  const [hardDeleteConfirmOpen, setHardDeleteConfirmOpen] = useState(false);
   const [tempPermissionModalOpen, setTempPermissionModalOpen] = useState(false);
   const [feedbackNotice, setFeedbackNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
@@ -221,6 +224,7 @@ export function UserDetailDrawer({ user, onClose, onSaved }: UserDetailDrawerPro
   const upsertMutation = useUpsertUser();
   const toggleStatusMutation = useToggleUserStatus();
   const archiveMutation = useArchiveUser();
+  const hardDeleteMutation = useHardDeleteUser();
   const resetPasswordMutation = useResetUserPassword();
   const hrcoVisibilityMutation = useSetHrcoGlobalVisibility();
 
@@ -442,6 +446,25 @@ export function UserDetailDrawer({ user, onClose, onSaved }: UserDetailDrawerPro
         text: friendlyUserError(err),
       });
       setArchiveConfirmOpen(false);
+    }
+  };
+
+  // Action: Hard Delete Account (Super Admin only)
+  const handleHardDelete = async () => {
+    if (!user || !isSuperAdmin || isSelf || isTargetLocked) return;
+    setFeedbackNotice(null);
+
+    try {
+      await hardDeleteMutation.mutateAsync(user.id);
+      setHardDeleteConfirmOpen(false);
+      onSaved?.();
+      onClose();
+    } catch (err) {
+      setFeedbackNotice({
+        type: "error",
+        text: friendlyUserError(err),
+      });
+      setHardDeleteConfirmOpen(false);
     }
   };
 
@@ -769,15 +792,28 @@ export function UserDetailDrawer({ user, onClose, onSaved }: UserDetailDrawerPro
                   </button>
 
                   {isSuperAdmin && (
-                    <button
-                      type="button"
-                      disabled={isSelf || isTargetLocked || archiveMutation.isPending}
-                      onClick={() => setArchiveConfirmOpen(true)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-danger-border bg-danger-subtle/30 px-3 py-1.5 text-xs font-semibold text-danger-text shadow-2xs hover:bg-danger-subtle cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      <Archive className="h-3.5 w-3.5 text-danger-icon" />
-                      <span>Archive Account</span>
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        disabled={isSelf || isTargetLocked || archiveMutation.isPending}
+                        onClick={() => setArchiveConfirmOpen(true)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-danger-border bg-danger-subtle/30 px-3 py-1.5 text-xs font-semibold text-danger-text shadow-2xs hover:bg-danger-subtle cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <Archive className="h-3.5 w-3.5 text-danger-icon" />
+                        <span>Archive Account</span>
+                      </button>
+                      {!user.isActive && (
+                        <button
+                          type="button"
+                          disabled={isSelf || isTargetLocked || hardDeleteMutation.isPending}
+                          onClick={() => setHardDeleteConfirmOpen(true)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-danger-border bg-danger-button px-3 py-1.5 text-xs font-semibold text-danger-button-text shadow-2xs hover:bg-danger-button-hover cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>Hard Delete Account</span>
+                        </button>
+                      )}
+                    </>
                   )}
                 </div>
               </div>
@@ -1166,6 +1202,40 @@ export function UserDetailDrawer({ user, onClose, onSaved }: UserDetailDrawerPro
       >
         <p className="text-xs text-text-secondary">
           Soft-archiving <strong>{user.fullName}</strong> will disable access and mark the profile as archived. This action will be audited.
+        </p>
+      </Modal>
+
+      {/* MODAL 5: Hard Delete Confirmation */}
+      <Modal
+        isOpen={hardDeleteConfirmOpen}
+        onClose={() => setHardDeleteConfirmOpen(false)}
+        title="Confirm Permanent Account Deletion"
+        icon={AlertTriangle}
+        isSubmitting={hardDeleteMutation.isPending}
+        disableBackdropClick={hardDeleteMutation.isPending}
+        maxWidthClass="max-w-md"
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setHardDeleteConfirmOpen(false)}
+              className="rounded-md border border-border-default bg-surface px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleHardDelete}
+              disabled={hardDeleteMutation.isPending}
+              className="rounded-md bg-danger-button px-3 py-1.5 text-xs font-bold text-danger-button-text hover:bg-danger-button-hover disabled:opacity-50"
+            >
+              {hardDeleteMutation.isPending ? "Deleting..." : "Hard Delete Account"}
+            </button>
+          </div>
+        }
+      >
+        <p className="text-xs text-text-secondary">
+          Permanently deleting <strong>{user.fullName}</strong> ({user.email}) will remove their profile, scopes, and login credentials. They will no longer appear in User Management. This action cannot be undone.
         </p>
       </Modal>
 
