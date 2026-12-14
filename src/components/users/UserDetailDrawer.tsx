@@ -830,7 +830,7 @@ export function UserDetailDrawer({ user, onClose, onSaved }: UserDetailDrawerPro
 
           {/* TAB 2: SCOPE ASSIGNMENT */}
           {activeTab === "scope" && (
-            <div className="space-y-4">
+            <div className={`space-y-4 ${isReadOnly ? "pointer-events-none opacity-60 select-none" : ""}`}>
               {/* Active Temporary Delegation Callout */}
               {activeTempOverride && (
                 <div className="rounded-xl border border-border-default bg-surface-subtle p-3.5 flex items-start justify-between gap-3 shadow-2xs">
