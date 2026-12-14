@@ -781,27 +781,31 @@ export function UserDetailDrawer({ user, onClose, onSaved }: UserDetailDrawerPro
                     <span>{user.isActive ? "Deactivate User" : "Activate User"}</span>
                   </button>
 
-                  <button
-                    type="button"
-                    disabled={isSelf || isTargetLocked || resetPasswordMutation.isPending}
-                    onClick={() => setResetPwConfirmOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-border-default bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary shadow-2xs hover:bg-surface-hover cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <KeyRound className="h-3.5 w-3.5 text-text-secondary" />
-                    <span>Reset Password</span>
-                  </button>
+                  {user.isActive && (
+                    <button
+                      type="button"
+                      disabled={isSelf || isTargetLocked || resetPasswordMutation.isPending}
+                      onClick={() => setResetPwConfirmOpen(true)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-border-default bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary shadow-2xs hover:bg-surface-hover cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <KeyRound className="h-3.5 w-3.5 text-text-secondary" />
+                      <span>Reset Password</span>
+                    </button>
+                  )}
 
                   {isSuperAdmin && (
                     <>
-                      <button
-                        type="button"
-                        disabled={isSelf || isTargetLocked || archiveMutation.isPending}
-                        onClick={() => setArchiveConfirmOpen(true)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-danger-border bg-danger-subtle/30 px-3 py-1.5 text-xs font-semibold text-danger-text shadow-2xs hover:bg-danger-subtle cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        <Archive className="h-3.5 w-3.5 text-danger-icon" />
-                        <span>Archive Account</span>
-                      </button>
+                      {user.isActive && (
+                        <button
+                          type="button"
+                          disabled={isSelf || isTargetLocked || archiveMutation.isPending}
+                          onClick={() => setArchiveConfirmOpen(true)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-danger-border bg-danger-subtle/30 px-3 py-1.5 text-xs font-semibold text-danger-text shadow-2xs hover:bg-danger-subtle cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <Archive className="h-3.5 w-3.5 text-danger-icon" />
+                          <span>Archive Account</span>
+                        </button>
+                      )}
                       {!user.isActive && (
                         <button
                           type="button"
