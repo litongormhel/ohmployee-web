@@ -352,9 +352,9 @@ export default function CencomGroupDetailPage() {
             />
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="max-h-[560px] overflow-x-auto overflow-y-auto">
             <table className="w-full border-collapse text-left text-sm" role="table">
-              <thead>
+              <thead className="sticky top-0 z-10 bg-surface-header">
                 <tr className="border-b border-border-default bg-surface-muted/40 text-xs font-semibold text-text-secondary">
                   <th className="py-3 pl-4 pr-3 sm:pl-6" scope="col">
                     <button
