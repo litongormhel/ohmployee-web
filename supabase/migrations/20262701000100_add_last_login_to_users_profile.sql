@@ -7,7 +7,7 @@ ALTER TABLE public.users_profile
 ADD COLUMN last_login timestamptz;
 
 COMMENT ON COLUMN public.users_profile.last_login IS
-'Timestamp of user\' last successful login. Updated via login trigger or admin action.';
+'Timestamp of user''s last successful login. Updated via login trigger or admin action.';
 
 -- Update existing records with auth.users last_sign_in_at where available
 UPDATE public.users_profile up
