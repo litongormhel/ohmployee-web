@@ -137,7 +137,7 @@ function VacancyPageContent() {
   const [vacantFrom, setVacantFrom] = useState("");
   const [vacantTo, setVacantTo] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<number>(10);
+  const [pageSize, setPageSize] = useState<number>(15);
   const [selectedVacancyId, setSelectedVacancyId] = useState<string | null>(urlId);
 
   // Adjust state during render when URL search params change
