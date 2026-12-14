@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-More. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/05_more_module.md
-source_commit: 261025df 2026-12-04T09:39:54+08:00
-source_sha256: 7e8608faa0e85e015c531813265a7c0fa92a1281f84a4f94e528a30bfee90b63
-synced_at: 2026-12-11T01:47:35.292Z
+source_commit: 261025df 2026-12-04T09:39:54+08:00 +uncommitted-changes
+source_sha256: 0fb654a9bad8bfd5cd044ea766781f1315b49fee85db472d23d8a1d27061f15a
+synced_at: 2026-12-14T06:52:00.594Z
 -->
 # More Module Architecture (Operations Hub & Administrative Governance)
 
@@ -30,7 +30,7 @@ Rule 1 and Rule 6 compliance: More Module's bulk archival and payroll-adjacent R
      - `roving_coverage_groups`: Roving coverage groups pool & 5-action coverage modal (Create, Add Store, Remove Store, Merge, Dissolve).
      - `global_store_transfer`: Cross-account and regional store reassignment governance.
      - `edit_lock_control`: Edit Lock security and field mutation freezes.
-     - `data_archival_control`: Data Archival & Recovery Center (Super Admin Level 100 canonical single entry point).
+     - `data_archival_control`: Data Archival & Recovery Center (Head Admin 70 & Super Admin 100; restore requires mandatory `restore_reason` logged to `audit_logs`).
    - **Batch Imports Sub-tab** (`subtab=batch_imports`): Canonical hub for spreadsheet batch ingestions.
 3. **Tab 3: Permissions** (`tab=permissions`, Head Admin & Super Admin):
    - `permission_matrix`: Role permission overrides with interactive Allow/Deny toggles, per-row Reset to Default, and toolbar Reset All to Default (`get_effective_permission_matrix`, `apply_permission_overrides`, `reset_permission_overrides`).

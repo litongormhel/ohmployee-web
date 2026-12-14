@@ -1168,7 +1168,7 @@ function MorePageContent() {
       <DataArchivalCenterModal
         isOpen={dataArchivalOpen}
         onClose={() => setDataArchivalOpen(false)}
-        canRestore={isSuperAdmin}
+        canRestore={isSuperAdmin || isHeadAdmin}
       />
 
       <EditLockControlModal
