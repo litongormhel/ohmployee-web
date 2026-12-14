@@ -469,9 +469,9 @@ function MorePageContent() {
         description: "Recover soft-deleted plantilla and vacancy records with audited reason logging",
         icon: Archive,
         href: "/more/data-archival",
-        badgeLabel: "LEVEL 100",
+        badgeLabel: "HA / SA",
         badgeVariant: "rose",
-        minRoleLevel: 100,
+        minRoleLevel: 70,
       },
       {
         id: "system_diagnostics",
