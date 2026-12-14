@@ -2211,6 +2211,18 @@ function main() {
     }
   }
 
+  // Anti-regression: fn_dashboard_metrics & fn_dashboard_operational_analytics must use derived_status on vw_vacancy_list, never vl.pipeline_status
+  for (const fnName of ["fn_dashboard_metrics", "fn_dashboard_operational_analytics"]) {
+    const latestEntry = [...migrationEntries].reverse().find((e) =>
+      new RegExp(`CREATE\\s+OR\\s+REPLACE\\s+FUNCTION\\s+(?:public\\.)?${fnName}\\b`, "i").test(e.content)
+    );
+    if (latestEntry && /vl\.pipeline_status/i.test(latestEntry.content)) {
+      violations.push(
+        `[Dashboard Anti-Regression] ${latestEntry.file} (${fnName}) references nonexistent column vl.pipeline_status on vw_vacancy_list; use vl.derived_status instead.`
+      );
+    }
+  }
+
   if (violations.length > 0) {
     console.error("\n======================================================================");
     console.error("  [SQL CONTRACT & ANTI-REGRESSION GATE FAILED]");
