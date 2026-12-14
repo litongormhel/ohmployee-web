@@ -3032,6 +3032,7 @@ function PlantillaPageContent() {
             initialAccountId={positionManagerAccount?.id}
             initialAccountName={positionManagerAccount?.name}
           />
+          <div className="my-1 border-t border-border-subtle" />
     </div>
   );
 }

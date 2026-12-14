@@ -93,9 +93,11 @@ function statusVariant(status: string | null | undefined): BadgeVariant {
 function formatDate(dateStr: string | null | undefined): string {
   if (!dateStr) return "—";
   try {
-    return new Intl.DateTimeFormat("en-PH", { dateStyle: "medium" }).format(
-      new Date(dateStr)
-    );
+    return new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }).format(new Date(dateStr));
   } catch {
     return dateStr;
   }
