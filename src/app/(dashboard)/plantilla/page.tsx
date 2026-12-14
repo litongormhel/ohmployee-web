@@ -694,6 +694,36 @@ function PlantillaPageContent() {
     staleTime: 60000,
   });
 
+  // Query active plantilla_slots counts per store_id as physical SSOT floor for Store View Required/Vacancy
+  const storeSlotCountsQuery = useQuery({
+    queryKey: ["plantilla", "store-slot-counts", accountId],
+    queryFn: async () => {
+      const map = new Map<string, { total: number; open: number }>();
+      if (!accountId) return map;
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("plantilla_slots")
+        .select("store_id, slot_status")
+        .eq("account_id", accountId)
+        .eq("is_archived", false)
+        .in("slot_status", ["open", "occupied", "hr_processing"]);
+      if (error) {
+        console.error("[PostgREST Schema Error] storeSlotCountsQuery", error);
+        return map;
+      }
+      (data ?? []).forEach((row) => {
+        if (!row.store_id) return;
+        const prev = map.get(row.store_id) ?? { total: 0, open: 0 };
+        prev.total += 1;
+        if (row.slot_status === "open") prev.open += 1;
+        map.set(row.store_id, prev);
+      });
+      return map;
+    },
+    enabled: !!accountId && isAccountAuthorized,
+    staleTime: 30000,
+  });
+
   // Query pending closure vacancy codes under current account so vacancies reflect Vacancy - Closure stage
   const pendingClosureVcodesQuery = useQuery({
     queryKey: ["plantilla", "pending-closure-vcodes", accountId],
@@ -1843,17 +1873,27 @@ function PlantillaPageContent() {
       const rawVacancy = storeVacancyCountMap.get(storeKey) ?? 0;
       const rawPipeline = storePipelineCountMap.get(storeKey) ?? 0;
 
+      const slotCounts = storeSlotCountsQuery.data?.get(storeObj.id);
+      const isRovingStore = storeDeploymentTypes.get(storeKey)?.has("Roving") ?? false;
+
       const activeDeployed = Math.round(rawActive * 100) / 100;
       const onLeave = Math.round(rawOnLeave * 100) / 100;
-      const openVacancy = Math.round(rawVacancy * 100) / 100;
+      const openVacancy =
+        !isRovingStore && rawVacancy === 0 && (slotCounts?.open ?? 0) > 0
+          ? (slotCounts?.open ?? 0)
+          : Math.round(rawVacancy * 100) / 100;
       const pipelineCount = Math.round(rawPipeline * 100) / 100;
 
       // ADR-001 & Rule #30: Required headcount = occupied (activeDeployed + onLeave) + open (openVacancy) + pipeline (pipelineCount)
       const derivedRequired = Math.round((activeDeployed + onLeave + openVacancy + pipelineCount) * 100) / 100;
       const staffing = staffingMap.get(storeObj.id);
-      const plantillaRequired = derivedRequired > 0
+      const baseRequired = derivedRequired > 0
         ? derivedRequired
         : (staffing?.requiredHeadcount ?? derivedRequired);
+      const plantillaRequired =
+        !isRovingStore && (slotCounts?.total ?? 0) > baseRequired
+          ? (slotCounts?.total ?? baseRequired)
+          : baseRequired;
 
       const totalFilledOrOnLeave = activeDeployed + onLeave;
       let statusBadge: StoreFulfillmentStatus;
@@ -1896,6 +1936,7 @@ function PlantillaPageContent() {
     effectiveStoreLookupMap,
     allEmployees,
     allVacancies,
+    storeSlotCountsQuery.data,
     pipelineCandidates,
     storeStatusFilter,
   ]);
