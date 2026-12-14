@@ -173,14 +173,15 @@ verifies, merges to `main`, and deletes it.
   - <Model Name> - ~<Tokens> tokens
   ```
 
-### Local Commit Rule (every prompt, after items 1-3)
+### Local Commit Rule (only when task/fix is verified complete)
+- Commit **only when the bug fix or feature is confirmed complete and verified** (do NOT create WIP/half-baked commits on intermediate prompts).
 - Commit LOCALLY on `main`. NEVER `git push`, merge, rebase, amend, reset, or delete anything.
-- Stage ONLY the files this prompt changed, by explicit path. Never `git add .` or `git add -A`.
+- Stage ONLY the files changed for the completed task/fix, by explicit path. Never `git add .` or `git add -A`.
 - Include the doc files updated in items 1-3 (briefing.md, handoff.md, state file) and any new
-  migration file this prompt created. Committing a migration file does NOT apply it.
-- Before committing, run `git status`. If a file this prompt touched already had uncommitted
-  changes from before this prompt started, do NOT stage it. Report it and skip the commit.
-- Commit only if verification passed: `npm run lint` clean for any code change (docs-only
+  migration file created. Committing a migration file does NOT apply it.
+- Before committing, run `git status`. If a file touched already had unrelated uncommitted
+  changes from before the task started, do NOT stage it. Report it and skip the commit.
+- Commit only if verification passed: `npx tsc --noEmit` + `npm run lint` clean for any code change (docs-only
   prompts need no lint). If verification fails, do not commit; report the failure.
 - Commit only if on `main`. If on any other branch, do not commit; report it.
 - Message format: `<PROMPT ID>: <PROMPT TITLE>`.
