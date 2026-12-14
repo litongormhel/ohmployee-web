@@ -75,7 +75,7 @@ export function ReassignHrcoModal({
       onClose={onClose}
       title="Reassign HR Coordinator"
       subtitle={
-        <span className="font-mono text-text-secondary text-xs">
+        <span className="text-text-secondary text-xs">
           {employeeNo} • {employeeName}
         </span>
       }
@@ -158,7 +158,7 @@ export function ReassignHrcoModal({
                       )}
                     </div>
                     {hrco.email && (
-                      <span className="block text-[11px] text-text-secondary font-mono mt-0.5 truncate">
+                      <span className="block text-[11px] text-text-secondary mt-0.5 truncate">
                         {hrco.email}
                       </span>
                     )}
