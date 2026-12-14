@@ -32,9 +32,10 @@ BEGIN
 
   RETURN QUERY
   SELECT
-    au.id AS user_id,
-    au.last_sign_in_at
-  FROM auth.users au;
+    up.id AS user_id,
+    up.last_login
+  FROM public.users_profile up
+  WHERE up.auth_user_id IS NOT NULL;
 END;
 $$;
 
@@ -86,11 +87,10 @@ BEGIN
   SELECT
     COALESCE(NULLIF(trim(up.full_name), ''), up.email, 'Unknown User'),
     COALESCE(r.role_name, 'User'),
-    au.last_sign_in_at
+    up.last_login
   INTO v_target_name, v_target_role, v_last_sign_in
   FROM public.users_profile up
   LEFT JOIN public.roles r ON r.id = up.role_id
-  LEFT JOIN auth.users au ON au.id = up.id
   WHERE up.id = p_target_user_id;
 
   IF NOT FOUND THEN

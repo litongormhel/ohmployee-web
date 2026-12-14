@@ -67,10 +67,20 @@ export default function LoginPage() {
 
     try {
       const supabase = createClient()
-      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
+      const { error: signInError, data: authData } = await supabase.auth.signInWithPassword({ email, password })
       if (signInError) {
         setIsSubmitting(false)
         return setError(signInError.message)
+      }
+
+      // Update last_login in users_profile after successful auth sign in
+      if (authData?.user?.id) {
+        const { error: profileUpdateError } = await supabase.rpc('fn_update_user_last_login', {
+          p_user_id: authData.user.id,
+        })
+        if (profileUpdateError) {
+          console.warn('[login] Failed to update last_login:', profileUpdateError.message)
+        }
       }
 
       // Reset theme to light mode and clear stale query cache on new login
