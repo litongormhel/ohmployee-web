@@ -1955,6 +1955,19 @@ function main() {
       }
     }
 
+    const autoSepSync = latestFunctions.get("fn_trg_plantilla_auto_separation_sync");
+    if (!autoSepSync) {
+      violations.push("[Plantilla Deactivation Invariants] Missing fn_trg_plantilla_auto_separation_sync.");
+    } else {
+      for (const status of ["Pending Deactivation", "For Deactivation", "Rejected Deactivation"]) {
+        if (!new RegExp(`'${status}'`, "i").test(autoSepSync.cleanBody)) {
+          violations.push(
+            `[Plantilla Deactivation Invariants] fn_trg_plantilla_auto_separation_sync must exempt '${status}' from auto-Inactive overwrite.`
+          );
+        }
+      }
+    }
+
     const allSqlText = migrationEntries.map((m) => fs.readFileSync(m.fullPath, "utf8")).join("\n");
     if (!/'VACANCY_CLOSED'/i.test(allSqlText)) {
       violations.push(
