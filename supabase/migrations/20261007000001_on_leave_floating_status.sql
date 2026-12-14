@@ -333,7 +333,8 @@ GRANT EXECUTE ON FUNCTION public.get_plantilla_employees(uuid, text) TO authenti
 -- RBAC: Ops role or full access. Employee must currently be 'Active'.
 
 CREATE OR REPLACE FUNCTION public.set_plantilla_on_leave(
-  p_plantilla_id uuid
+  p_plantilla_id uuid,
+  p_reason text DEFAULT NULL
 )
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -344,9 +345,18 @@ DECLARE
   v_row    public.plantilla;
   v_actor  uuid := public.get_current_profile_id();
 BEGIN
-  -- RBAC guard
-  IF NOT (public.i_have_full_access() OR public.i_am_ops()) THEN
-    RAISE EXCEPTION 'forbidden: Ops role required for employment status update'
+  -- RBAC guard: Only Super Admin (super_admin/owner) or Ops roles allowed.
+  -- Head Admin (head_admin) is NOT permitted to update employment status.
+  IF NOT (
+    (public.get_my_role() IN ('super_admin', 'owner') OR public.i_am_ops())
+  ) THEN
+    RAISE EXCEPTION 'forbidden: Super Admin or Ops role required for employment status update'
+      USING ERRCODE = '42501';
+  END IF;
+
+  -- Validate that leave reason is provided when setting status to On Leave
+  IF p_reason IS NULL THEN
+    RAISE EXCEPTION 'leave reason is required when setting status to On Leave'
       USING ERRCODE = '42501';
   END IF;
 
@@ -372,9 +382,10 @@ BEGIN
     RAISE EXCEPTION 'employee is not Active (current status: %)', v_row.status;
   END IF;
 
-  -- Update status
+  -- Update status and store leave reason in remarks
   UPDATE public.plantilla
   SET status     = 'On Leave',
+      remarks    = p_reason,
       updated_by = auth.uid(),
       updated_at = NOW()
   WHERE id = p_plantilla_id

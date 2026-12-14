@@ -137,6 +137,11 @@ export function UpdateEmploymentStatusModal({
       return;
     }
 
+    if (targetStatus === "On Leave" && !leaveReason.trim()) {
+      setErrorMessage("Leave Reason / Type is required when setting status to On Leave.");
+      return;
+    }
+
     mutation.mutate(
       {
         plantillaId,

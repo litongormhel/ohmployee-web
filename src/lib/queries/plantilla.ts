@@ -3223,33 +3223,13 @@ export async function updatePlantillaEmploymentStatus(params: UpdateEmploymentSt
   const supabase = createClient();
 
   if (params.targetStatus === "On Leave") {
-    // Optional leave reason / return date formatted into remarks if supported
     const { data, error } = await supabase.rpc("set_plantilla_on_leave", {
       p_plantilla_id: params.plantillaId,
+      p_reason: params.reason,
     });
     if (error) {
       throwPlantillaError(error);
     }
-
-    if (params.reason || params.expectedReturnDate || params.remarks) {
-      const formattedRemarks = [
-        params.reason ? `Reason: ${params.reason}` : null,
-        params.expectedReturnDate ? `EDR: ${params.expectedReturnDate}` : null,
-        params.remarks?.trim() ? `Remarks: ${params.remarks.trim()}` : null,
-      ]
-        .filter(Boolean)
-        .join(" | ");
-
-      try {
-        await supabase
-          .from("plantilla")
-          .update({ remarks: formattedRemarks })
-          .eq("id", params.plantillaId);
-      } catch (e) {
-        console.warn("Could not persist leave remarks:", e);
-      }
-    }
-
     return data;
   }
 
