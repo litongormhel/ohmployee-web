@@ -117,7 +117,8 @@ export function UsersTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-border-subtle">
-            {users.map((user) => {
+            {users.map((user, index) => {
+              const openUpward = users.length >= 2 && index >= users.length - 2;
               const isSelected = selectedUser?.id === user.id;
               const manageable = canManageUser(user);
               const isKebabOpen = openKebabUserId === user.id;
@@ -319,7 +320,9 @@ export function UsersTable({
                         {isKebabOpen && (
                           <div
                             onClick={(e) => e.stopPropagation()}
-                            className="absolute right-0 z-30 mt-1.5 w-48 rounded-xl border border-border-default bg-surface-base p-1.5 shadow-md focus:outline-none animate-fade-in"
+                            className={`absolute right-0 z-30 w-48 rounded-xl border border-border-default bg-surface-base p-1.5 shadow-md focus:outline-none animate-fade-in ${
+                              openUpward ? "bottom-full mb-1.5" : "top-full mt-1.5"
+                            }`}
                             role="menu"
                             aria-orientation="vertical"
                           >
