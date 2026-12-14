@@ -51,6 +51,7 @@ import { StatusBadge, type BadgeVariant } from "@/components/ui/StatusBadge";
 import { InitiateSeparationModal } from "@/components/plantilla/InitiateSeparationModal";
 import { UpdateEmploymentStatusModal } from "@/components/plantilla/UpdateEmploymentStatusModal";
 import { RequestDeactivationModal } from "@/components/plantilla/RequestDeactivationModal";
+import { RequestPlantillaDeletionModal } from "@/components/plantilla/RequestPlantillaDeletionModal";
 import { TransferPersonnelModal } from "@/components/plantilla/TransferPersonnelModal";
 import { UpdateScheduleModal } from "@/components/plantilla/UpdateScheduleModal";
 import { ReassignHrcoModal } from "@/components/plantilla/ReassignHrcoModal";
@@ -337,6 +338,7 @@ function PlantillaEmployeeDetailContent() {
   const [isSeparationModalOpen, setIsSeparationModalOpen] = useState(false);
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
   const [isDeactivationModalOpen, setIsDeactivationModalOpen] = useState(false);
+  const [isDeletionModalOpen, setIsDeletionModalOpen] = useState(false);
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
   const [isWorkTermsModalOpen, setIsWorkTermsModalOpen] = useState(false);
@@ -808,12 +810,7 @@ function PlantillaEmployeeDetailContent() {
                     {canManageStatusOrDeletion && (
                       <button
                         type="button"
-                        onClick={() => {
-                          setActionFeedback({
-                            type: "info",
-                            message: "Deletion request logged and routed to operations queue.",
-                          });
-                        }}
+                        onClick={() => setIsDeletionModalOpen(true)}
                         disabled={!isAuthorized || isDeactivated || isArchivedOrPlaceholder}
                         className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-danger-bg/40 hover:bg-danger-bg text-danger-text border border-danger-border text-xs font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-text-muted disabled:border-border-default shadow-2xs"
                         title={
@@ -1786,6 +1783,23 @@ function PlantillaEmployeeDetailContent() {
             setActionFeedback({
               type: "success",
               message: `Successfully reassigned HR Coordinator to ${newHrcoName}.`,
+            });
+            detailQuery.refetch();
+          }}
+        />
+      )}
+
+      {data && isDeletionModalOpen && (
+        <RequestPlantillaDeletionModal
+          isOpen={isDeletionModalOpen}
+          onClose={() => setIsDeletionModalOpen(false)}
+          plantillaId={data.id}
+          employeeName={displayName}
+          vcode={data.vcode ?? ""}
+          onSuccess={() => {
+            setActionFeedback({
+              type: "success",
+              message: "Deletion request submitted and routed for approval.",
             });
             detailQuery.refetch();
           }}

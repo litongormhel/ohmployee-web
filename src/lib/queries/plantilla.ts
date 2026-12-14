@@ -4719,6 +4719,35 @@ export async function simulateAccountGroupTransfer(params: {
   return (data as GroupTransferSimulationResult) ?? {};
 }
 
+export const PLANTILLA_DELETION_REASONS = [
+  "Store Closed",
+  "Position No Longer Needed",
+  "Duplicate",
+  "Wrong Entry",
+] as const;
+
+export type PlantillaDeletionReason = (typeof PLANTILLA_DELETION_REASONS)[number];
+
+export async function requestPlantillaDeletion(params: {
+  plantillaId: string;
+  reason: PlantillaDeletionReason;
+  remarks?: string | null;
+}) {
+  const supabase = createClient();
+  const { data, error } = await supabase.rpc("plantilla_request_deletion", {
+    p_plantilla_id: params.plantillaId,
+    p_reason: params.reason,
+    p_remarks: params.remarks?.trim() || null,
+  });
+
+  if (error) {
+    console.error("[PostgREST Schema Error] plantilla_request_deletion", error);
+    throw new Error(error.message || "Failed to submit deletion request.");
+  }
+
+  return data;
+}
+
 // ---------------------------------------------------------------------------
 // Workforce Pool & Workforce Analytics Re-exports
 // ---------------------------------------------------------------------------
