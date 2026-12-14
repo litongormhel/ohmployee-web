@@ -207,7 +207,7 @@ export function AccountRequestDataTable({
                     tab === "rejected" ? "text-left" : "text-right"
                   }`}
                 >
-                  {tab === "rejected" ? "Rejection reason" : "Action"}
+                  {tab === "rejected" ? "Rejection reason" : tab === "approved" ? "Status" : "Action"}
                 </th>
               </tr>
             </thead>

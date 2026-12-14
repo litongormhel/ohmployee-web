@@ -405,7 +405,7 @@ export function CoverageDataTable({
                   scope="col"
                   className={`px-4 py-2.5 font-semibold whitespace-nowrap ${tab === "rejected" ? "text-left" : "text-right"}`}
                 >
-                  {tab === "rejected" ? "Rejected reason" : "Action"}
+                  {tab === "rejected" ? "Rejected reason" : tab === "approved" ? "Status" : "Action"}
                 </th>
               </tr>
             </thead>

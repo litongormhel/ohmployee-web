@@ -384,7 +384,7 @@ export function PlantillaApprovalDataTable({
                     tab === "rejected" ? "text-left" : "text-right"
                   }`}
                 >
-                  {tab === "rejected" ? "Rejection remarks" : "Action"}
+                  {tab === "rejected" ? "Rejection remarks" : tab === "approved" ? "Status" : "Action"}
                 </th>
               </tr>
             </thead>
