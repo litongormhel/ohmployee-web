@@ -1,7 +1,6 @@
 import React from "react";
 import { ChevronRight } from "lucide-react";
-import { formatPersonName } from "@/lib/utils/displayText";
-import { formatPosition, formatStoreName } from "@/lib/utils/displayText";
+import { formatAccountName, formatGroupName, formatPersonName, formatPosition, formatStoreName } from "@/lib/utils/displayText";
 
 export type VacancyCardRow = {
   row: import("@/lib/queries/vacancy").VacancyListItem;
@@ -26,7 +25,9 @@ export function VacancyCard({
   const applicantDisplay = hasApplicant
     ? formatPersonName(row.applicantName)
     : null;
-  const stage = row.derivedStatus ?? row.vacancyStatus ?? row.pipelineStatus ?? "—";
+  const groupDisplay = formatGroupName(row.groupName, row.accountName);
+  const accountDisplay = row.accountName ? formatAccountName(row.accountName) : "";
+  const groupAccountDisplay = [groupDisplay, accountDisplay].filter(Boolean).join(" - ") || "—";
   const rowHcTotal = row.hcTotal ?? row.headcount ?? 1;
   const assignedCount = row.assignedStoreDetails?.length || row.assignedStores?.length || 0;
   const rovingSlotShare = row.slotShare ?? (isRoving && assignedCount > 1 ? Math.round((1.0 / assignedCount) * 100) / 100 : null);
@@ -143,8 +144,11 @@ export function VacancyCard({
         )}
 
         <div className="mt-3.5 pt-2.5 border-t border-border-subtle flex items-center justify-between gap-2 text-xs text-text-secondary">
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted text-text-secondary border border-border-default">
-            {stage}
+          <span
+            className="inline-flex max-w-[65%] items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted text-text-secondary border border-border-default truncate"
+            title={groupAccountDisplay}
+          >
+            {groupAccountDisplay}
           </span>
           <span className="text-[11px] text-text-muted">
             HC Capacity: {rowHcTotal}
