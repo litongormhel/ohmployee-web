@@ -45,7 +45,6 @@ import {
 } from "@/lib/rbac";
 import { useActiveTempPermission, useGovernanceControls } from "@/lib/queries/more";
 import { createClient } from "@/lib/supabase/client";
-import { AdminPageHeader } from "@/components/shared/AdminPageHeader";
 
 // Modals
 import { AccountPositionManagerModal } from "@/components/more/AccountPositionManagerModal";

@@ -10,7 +10,6 @@ import {
   ArrowRightCircle,
   Building2,
   Calendar,
-  CheckCheck,
   CheckCircle2,
   ClipboardList,
   Clock3,
@@ -54,7 +53,6 @@ import {
   canEditApplicantProfile,
   canEditHiredDate,
   canManageApplicantPipeline,
-  canReviewVacancyClosures,
   canRequestVacancyClosure,
   canRequestHeadcountAdjustment,
   canReviseHeadcountQuota,
@@ -308,7 +306,6 @@ export function VacancyDetailDrawer({
   const userCanManagePipeline = canManageApplicantPipeline(currentUser);
   const userCanReopenSlot = canManageApplicantPipeline(currentUser);
   const userCanEditHiredDate = canEditHiredDate(currentUser);
-  const userCanReviewClosures = canReviewVacancyClosures(currentUser);
   const userCanRequestClosure = canRequestVacancyClosure(currentUser);
 
   // Mutations

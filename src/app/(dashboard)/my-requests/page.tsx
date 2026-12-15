@@ -13,13 +13,11 @@ import {
   Layers,
   LayoutGrid,
   List,
-  RefreshCw,
   Search,
   User,
   Users,
   XCircle,
 } from "lucide-react";
-import { AdminPageHeader } from "@/components/shared/AdminPageHeader";
 import { DataState } from "@/components/shared/DataState";
 import { TablePagination } from "@/components/shared/TablePagination";
 import { useCurrentUser } from "@/lib/auth";
@@ -131,7 +129,7 @@ function getStatusBadge(status: MyRequestStatus) {
 
 function MyRequestsContent() {
   const currentUser = useCurrentUser();
-  const { data: requests = [], isLoading, isRefetching, refetch, error } = useMyRequests(currentUser);
+  const { data: requests = [], isLoading, refetch, error } = useMyRequests(currentUser);
 
   const [displayView, setDisplayView] = useState<DisplayView>("table");
   const [activeTab, setActiveTab] = useState<StatusTab>("all");

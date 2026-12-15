@@ -2,7 +2,6 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { AdminPageHeader } from "@/components/shared/AdminPageHeader";
 import { AdminFilterBar } from "@/components/shared/AdminFilterBar";
 import { Modal } from "@/components/shared/Modal";
 import { UsersTable } from "@/components/users/UsersTable";

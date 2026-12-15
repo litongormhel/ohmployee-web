@@ -3,14 +3,12 @@
 import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  FileBarChart,
   FileBarChart2,
   FileSpreadsheet,
   Layers,
   ShieldAlert,
   Users,
 } from "lucide-react";
-import { AdminPageHeader } from "@/components/shared/AdminPageHeader";
 import { ReportsCatalogTab } from "@/components/reports/ReportsCatalogTab";
 import { FloatingStaffTab } from "@/components/reports/FloatingStaffTab";
 import { TeamPerformanceTab } from "@/components/reports/TeamPerformanceTab";

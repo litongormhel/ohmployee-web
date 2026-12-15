@@ -2,8 +2,6 @@
 
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { CheckCheck, RefreshCw } from "lucide-react";
-import { AdminPageHeader } from "@/components/shared/AdminPageHeader";
 import { RequestCategoryNavigation } from "@/components/approvals/RequestCategoryNavigation";
 import { ActiveQueueReviewPane } from "@/components/approvals/ActiveQueueReviewPane";
 import {
@@ -89,8 +87,6 @@ function ApprovalsPageContent() {
       position_requests: 0,
     },
     isLoading: isLoadingCounts,
-    refetch: refetchCounts,
-    isRefetching: isRefetchingCounts,
   } = useRequestCategoryCounts({ enabled: Boolean(currentUser && isAuthorized) });
 
   const handleSelectCategory = (key: RequestCategoryKey) => {
@@ -101,11 +97,6 @@ function ApprovalsPageContent() {
       next.add(key);
       return next;
     });
-  };
-
-  const handleRefresh = async () => {
-    setAcknowledgedCategories(new Set());
-    await refetchCounts();
   };
 
   if (!isAdmin && currentUser && (!isAuthorized || allowedCategories.length === 0)) {

@@ -4,9 +4,7 @@ import { useMemo, useState } from "react";
 import {
   RotateCcw,
   Search,
-  UsersRound,
 } from "lucide-react";
-import { AdminPageHeader } from "@/components/shared/AdminPageHeader";
 import { MetricCard } from "@/components/shared/MetricCard";
 import { TeamDirectoryTable } from "@/components/team-directory/TeamDirectoryTable";
 import { TeamDirectoryDetailDrawer } from "@/components/team-directory/TeamDirectoryDetailDrawer";

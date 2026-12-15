@@ -34,7 +34,6 @@ export function Sidebar({
   moduleCapabilities,
   isCollapsed = false,
   onOpenOhmni,
-  onOpenGlobalSearch,
 }: SidebarProps) {
   const path = usePathname();
   const activeModule = getActiveModule(path, visibleModules);

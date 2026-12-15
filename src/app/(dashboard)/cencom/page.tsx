@@ -3,15 +3,12 @@
 import { Suspense, useMemo, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  Activity,
   ArrowRight,
   MapPin,
-  RefreshCw,
   ShieldCheck,
   TrendingUp,
   Users,
 } from "lucide-react";
-import { AdminPageHeader } from "@/components/shared/AdminPageHeader";
 import { AdminFilterBar } from "@/components/shared/AdminFilterBar";
 import { useCurrentUser } from "@/lib/auth";
 import {

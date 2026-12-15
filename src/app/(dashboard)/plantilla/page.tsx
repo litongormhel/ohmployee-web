@@ -1938,7 +1938,6 @@ function PlantillaPageContent() {
     allVacancies,
     storeSlotCountsQuery.data,
     pipelineCandidates,
-    storeStatusFilter,
   ]);
 
   const filteredStoreCapacityRows = useMemo(() => {

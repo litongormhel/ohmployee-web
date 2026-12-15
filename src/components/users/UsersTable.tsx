@@ -123,8 +123,7 @@ export function UsersTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-border-subtle">
-            {users.map((user, index) => {
-              const openUpward = users.length >= 2 && index >= users.length - 2;
+            {users.map((user) => {
               const isSelected = selectedUser?.id === user.id;
               const manageable = canManageUser(user);
               const isKebabOpen = openKebabUserId === user.id;

@@ -78,7 +78,6 @@ export default function RbacPage() {
   const {
     data: allMatrixRows = [],
     isLoading: isLoadingMatrix,
-    isFetching: isFetchingMatrix,
     refetch: refetchMatrix,
   } = useAllRolesEffectiveMatrix();
 
