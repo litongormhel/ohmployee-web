@@ -59,13 +59,25 @@ function escapeCsvValue(val: unknown): string {
   return str;
 }
 
-function buildVacancyExportCsv(rows: VacancyExportRowData[]): string {
-  const headerLine = VACANCY_EXPORT_HEADERS.map(escapeCsvValue).join(",");
+const PIPELINE_EXPORT_HEADERS = [
+  "Applicant Name",
+  "Applicant Contact",
+  "Pipeline Stage",
+] as const;
+
+function buildVacancyExportCsv(
+  rows: VacancyExportRowData[],
+  includePipelineColumns = false,
+): string {
+  const headers = includePipelineColumns
+    ? [...VACANCY_EXPORT_HEADERS, ...PIPELINE_EXPORT_HEADERS]
+    : [...VACANCY_EXPORT_HEADERS];
+  const headerLine = headers.map(escapeCsvValue).join(",");
   const dataLines = rows.map((r) => {
     const [city = "", province = ""] = (r.storeLocation || "")
       .split("•")
       .map((s) => s.trim());
-    return [
+    const baseCols = [
       escapeCsvValue(r.vcode),
       escapeCsvValue(r.positionTitle),
       escapeCsvValue(r.lifecycleStatus),
@@ -84,7 +96,15 @@ function buildVacancyExportCsv(rows: VacancyExportRowData[]): string {
       escapeCsvValue(r.urgencyLevel),
       escapeCsvValue(r.createdDate),
       escapeCsvValue(r.vacantDate ?? ""),
-    ].join(",");
+    ];
+    if (includePipelineColumns) {
+      baseCols.push(
+        escapeCsvValue(r.applicantName ?? ""),
+        escapeCsvValue(r.contactNumber ?? ""),
+        escapeCsvValue(r.stageBadge ?? ""),
+      );
+    }
+    return baseCols.join(",");
   });
 
   return "\uFEFF" + [headerLine, ...dataLines].join("\r\n");
@@ -342,7 +362,10 @@ async function fetchAllPipelineVacancies(
       (vacRes.data ?? [])
         .filter((v) => {
           const st = (v.status || "").toLowerCase().trim();
-          return st !== "filled" && st !== "closed" && st !== "archived";
+          const hasPendingClosure =
+            Boolean(v.has_pending_closure) ||
+            (v.closure_request_status || "").toLowerCase().trim() === "pending";
+          return !hasPendingClosure && st !== "filled" && st !== "closed" && st !== "archived";
         })
         .map((v) => [v.vcode, v]),
     );
@@ -384,10 +407,12 @@ async function fetchAllPipelineVacancies(
       const rawGroupName = vac?.group_id ? groupMap.get(asString(vac.group_id)!) : null;
       const groupName = formatGroupName(rawGroupName, account) || "";
 
+      const rawVacantDate = asString(vac?.vacant_date);
       return {
         vcode,
         positionTitle: position,
         lifecycleStatus: "Pipeline",
+        hcNeeded: (vac?.hc_total as number | string | undefined) ?? "",
         accountName: account || "",
         groupName,
         storeName: storeName || "",
@@ -396,15 +421,34 @@ async function fetchAllPipelineVacancies(
         agingDays: agingDays !== null ? String(agingDays) : "",
         urgencyLevel: asString(vac?.urgency_level) || "",
         createdDate: vDateStr ? (vDateStr.includes("T") ? vDateStr.split("T")[0] : vDateStr) : "",
+        vacantDate: rawVacantDate ? (rawVacantDate.includes("T") ? rawVacantDate.split("T")[0] : rawVacantDate) : "",
         applicantName: candidateName,
-        applicantContact: asString(c.contact_number) || "",
-        pipelineStage: stageBadge,
+        contactNumber: asString(c.contact_number) || "",
+        stageBadge,
       };
     });
 
+    let filteredRows = rows;
+    if (filters.aging) {
+      const bucket = normalizeAgingBucket(filters.aging);
+      if (bucket) {
+        filteredRows = filteredRows.filter((r) => {
+          const days = Number(r.agingDays);
+          if (Number.isNaN(days)) return false;
+          if (bucket === "advance") return days === 0;
+          if (bucket === "1_15") return days >= 1 && days <= 15;
+          if (bucket === "16_30") return days >= 16 && days <= 30;
+          if (bucket === "31_60") return days >= 31 && days <= 60;
+          if (bucket === "61_120") return days >= 61 && days <= 120;
+          if (bucket === "gt121") return days >= 121;
+          return true;
+        });
+      }
+    }
+
     if (filters.search) {
       const q = filters.search.toLowerCase();
-      return rows.filter(
+      return filteredRows.filter(
         (r) =>
           r.vcode.toLowerCase().includes(q) ||
           r.positionTitle.toLowerCase().includes(q) ||
@@ -414,7 +458,7 @@ async function fetchAllPipelineVacancies(
       );
     }
 
-    return rows;
+    return filteredRows;
   } catch {
     return [];
   }
@@ -1010,7 +1054,13 @@ export async function fetchVacanciesForExport(
 
   await enrichExportRowsWithOpsRoles(exportRows);
 
-  const csv = buildVacancyExportCsv(exportRows);
+  const normalizedTab = currentTab.toLowerCase().trim();
+  const includePipelineColumns =
+    scope === "all_statuses" ||
+    normalizedTab === "pipeline" ||
+    normalizedTab === "with_applicant";
+
+  const csv = buildVacancyExportCsv(exportRows, includePipelineColumns);
 
   return {
     csv,
