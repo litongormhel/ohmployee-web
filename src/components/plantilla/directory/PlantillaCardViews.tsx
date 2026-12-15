@@ -546,9 +546,24 @@ export function EmployeeFloatingCard({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <StatusBadge variant="neutral" text="Floating" />
-            <ChevronRight className="h-5 w-5 text-text-muted/60 transition-transform group-hover:translate-x-0.5" />
+          <div className="flex items-center shrink-0">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onAssignStore(row);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.stopPropagation();
+                }
+              }}
+              title="Assign Store"
+              aria-label="Assign Store"
+              className="rounded-md p-1.5 text-brand-700 transition-colors hover:bg-brand-50 hover:text-brand-primary dark:text-brand-300 dark:hover:bg-brand-950 focus:outline-none focus:ring-2 focus:ring-brand-primary cursor-pointer"
+            >
+              <Building className="h-4 w-4" />
+            </button>
           </div>
         </div>
 
@@ -558,22 +573,16 @@ export function EmployeeFloatingCard({
         </div>
       </div>
 
-      <div className="mt-3.5 pt-2.5 border-t border-border-subtle flex items-center justify-between gap-2 text-xs text-text-secondary">
-        <span className="text-[11px] text-text-muted">
-          {row.vcode || row.cgCode || "No VCode"}
+      <div className="mt-3.5 pt-2.5 border-t border-border-subtle flex items-center gap-1.5 text-xs text-text-secondary truncate">
+        <MapPin className="h-3.5 w-3.5 text-text-muted shrink-0" />
+        <span className="truncate font-medium text-text-secondary">
+          {[
+            row.vcode || row.cgCode,
+            row.primaryStoreName ? formatStoreName(row.primaryStoreName) : null,
+          ]
+            .filter(Boolean)
+            .join(" • ") || "No Previous Store"}
         </span>
-
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onAssignStore(row);
-          }}
-          className="inline-flex items-center gap-1 rounded-md border border-brand-primary/40 bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-100 dark:bg-brand-950 dark:text-brand-300 transition-colors shadow-2xs cursor-pointer"
-        >
-          <Building className="h-3 w-3" />
-          <span>Assign Store</span>
-        </button>
       </div>
     </div>
   );
