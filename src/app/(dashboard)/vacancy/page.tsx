@@ -20,6 +20,7 @@ import {
   VacancyTable,
   type VacancyStatus,
 } from "@/components/vacancy/VacancyTable";
+import { VacancyCardList } from "@/components/vacancy/VacancyCardList";
 import { VacancyDetailDrawer } from "@/components/vacancy/VacancyDetailDrawer";
 import { VacancyFilterToolbar } from "@/components/vacancy/VacancyFilterToolbar";
 import {
@@ -119,6 +120,29 @@ function VacancyPageContent() {
   const urlTab = searchParams.get("tab") || searchParams.get("status");
 
   const validStatus = normalizeVacancyStatus(urlTab) || "open";
+
+  // Restore view mode from localStorage on mount (survives refresh)
+  const [viewMode, setViewMode] = useState<"table" | "card">(() => {
+    if (typeof window === "undefined") return "table";
+    try {
+      const stored = localStorage.getItem("ohm_vacancy_view_mode");
+      if (stored) {
+        return stored as "table" | "card";
+      }
+    } catch (e) {
+      console.error("Failed to read view mode from localStorage:", e);
+    }
+    return "table";
+  });
+
+  // Persist view mode to localStorage when it changes
+  useEffect(() => {
+    try {
+      localStorage.setItem("ohm_vacancy_view_mode", viewMode);
+    } catch (e) {
+      console.error("Failed to persist view mode to localStorage:", e);
+    }
+  }, [viewMode]);
 
   // Search params tracking for reactive in-render state adjustment
   const [prevUrlSearch, setPrevUrlSearch] = useState(urlSearch);
@@ -869,7 +893,7 @@ function VacancyPageContent() {
         </div>
       )}
 
-      {/* Status Tabs Navigation & Export Action */}
+      {/* Status Tabs Navigation & View Mode & Export Action */}
       <div
         aria-label="Vacancy status filter"
         className="flex items-center gap-2 rounded-lg border border-border-subtle bg-surface p-2 shadow-2xs"
@@ -917,21 +941,51 @@ function VacancyPageContent() {
               </button>
             );
           })}
-          <button
-            type="button"
-            onClick={() => setShowPenaltyReport((prev) => !prev)}
-            className={`group inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
-              showPenaltyReport
-                ? "border-rose-300 bg-rose-50 text-rose-700 shadow-2xs"
-                : "border-transparent bg-transparent text-text-secondary hover:border-border-default hover:bg-surface-hover hover:text-text-primary"
-            }`}
-          >
-            <span>Penalty Report</span>
-          </button>
         </div>
 
-        {canExport && (
-          <div className="ml-auto shrink-0 flex items-center relative" ref={exportDropdownRef}>
+        <div className="ml-auto shrink-0 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setViewMode((prev) => (prev === "table" ? "card" : "table"))}
+            className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+              viewMode === "card"
+                ? "border-card-active-border bg-card-active-bg text-card-active-text shadow-2xs"
+                : "border-border-subtle bg-surface text-text-primary hover:bg-surface-hover"
+            }`}
+            title={viewMode === "card" ? "Switch to table view" : "Switch to card view"}
+          >
+            {viewMode === "card" ? (
+              <svg
+                className="w-4 h-4 shrink-0 transition-colors"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M15.5 13h2.5v2h-2.5v-2zm-7 0h2.5v2H8.5v-2zm7 4h2.5v2h-2.5v-2zm7-11V2h-2.5v2h2.5zM1 3h2v2H1V3zm0 2h2v2H1V5zm0 2h2v2H1V7zm0 2h2v2H1V9zm0 2h2v2H1V11zm0 2h2v2H1V13zm0 2h2v2H1V15zm0 2h2v2H1V17zm11-4h2v2h-2V6zm0 2h2v2h-2V8zm0 2h2v2h-2V10zm0 2h2v2h-2V12zm0 2h2v2h-2V14zm-7 4h2v2h-2V10zm0 2h2v2h-2V12zm0 2h2v2h-2V14zm-7-6h2v2h-2V4zm0 2h2v2h-2V6zm0 2h2v2h-2V8zm0 2h2v2h-2V10zm11-7v2h-2v2h2v-2zm0 4v2h-2v2h2v-2zm0-4v2h-2v2h2v-2z" />
+              </svg>
+            ) : (
+              <svg
+                className="w-4 h-4 shrink-0 text-text-secondary transition-colors"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <line x1="3" y1="9" x2="21" y2="9" />
+                <line x1="9" y1="3" x2="9" y2="21" />
+                <line x1="15" y1="3" x2="15" y2="21" />
+                <line x1="3" y1="15" x2="21" y2="15" />
+                <line x1="9" y1="9" x2="15" y2="9" />
+                <line x1="9" y1="15" x2="15" y2="15" />
+                <line x1="15" y1="9" x2="9" y2="9" />
+                <line x1="15" y1="15" x2="9" y2="15" />
+              </svg>
+            )}
+            <span>{viewMode === "card" ? "Table View" : "Card View"}</span>
+          </button>
+
+          {canExport && (
+            <div className="shrink-0 flex items-center relative" ref={exportDropdownRef}>
             <button
               type="button"
               disabled={isExporting}
@@ -1003,7 +1057,8 @@ function VacancyPageContent() {
               </div>
             )}
           </div>
-        )}
+          )}
+        </div>
       </div>
 
       {showPenaltyReport && (
@@ -1041,35 +1096,43 @@ function VacancyPageContent() {
         disabled={blocked}
       />
 
-      <VacancyTable
-        errorKind={listErrorKind}
-        isLoading={listQuery.isLoading}
-        onPageChange={updatePage}
-        onPageSizeChange={(newPageSize) => {
-          setPageSize(newPageSize);
-          setPage(1);
-          setSelectedVacancyId(null);
-        }}
-        onRetry={retryVacancyReads}
-        onSelect={selectVacancy}
-        onAddApplicant={handleOpenAddApplicant}
-        onEditApplicant={handleEditApplicant}
-        onAdvancePipeline={handleAdvancePipeline}
-        onMarkHired={handleMarkHired}
-        onFailBackout={handleFailBackout}
-        onReopenVacancy={handleReopenVacancy}
-        onRequestClosure={handleRequestClosure}
-        onReviewClosure={handleReviewClosure}
-        onWithdrawClosure={handleWithdrawClosure}
-        onEditHiredDate={handleEditHiredDate}
-        page={page}
-        pageSize={pageSize}
-        rows={rows}
-        selectedId={selectedVacancyId}
-        status={status}
-        statusDescription={activeTabLabel}
-        totalCount={totalCount}
-      />
+      {viewMode === "card" ? (
+        <VacancyCardList
+          rows={rows}
+          onSelect={selectVacancy}
+          className="space-y-2"
+        />
+      ) : (
+        <VacancyTable
+          errorKind={listErrorKind}
+          isLoading={listQuery.isLoading}
+          onPageChange={updatePage}
+          onPageSizeChange={(newPageSize) => {
+            setPageSize(newPageSize);
+            setPage(1);
+            setSelectedVacancyId(null);
+          }}
+          onRetry={retryVacancyReads}
+          onSelect={selectVacancy}
+          onAddApplicant={handleOpenAddApplicant}
+          onEditApplicant={handleEditApplicant}
+          onAdvancePipeline={handleAdvancePipeline}
+          onMarkHired={handleMarkHired}
+          onFailBackout={handleFailBackout}
+          onReopenVacancy={handleReopenVacancy}
+          onRequestClosure={handleRequestClosure}
+          onReviewClosure={handleReviewClosure}
+          onWithdrawClosure={handleWithdrawClosure}
+          onEditHiredDate={handleEditHiredDate}
+          page={page}
+          pageSize={pageSize}
+          rows={rows}
+          selectedId={selectedVacancyId}
+          status={status}
+          statusDescription={activeTabLabel}
+          totalCount={totalCount}
+        />
+      )}
 
       <VacancyDetailDrawer
         vacancyId={selectedVacancyId}
