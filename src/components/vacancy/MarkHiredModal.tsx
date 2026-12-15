@@ -502,7 +502,7 @@ function MarkHiredModalContent({
         )}
 
         {/* Read-Only Candidate Name Row */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-text-secondary mb-1">
               Last Name <RequiredAsterisk />
@@ -532,7 +532,7 @@ function MarkHiredModalContent({
         </div>
 
         {/* Read-Only Middle Name & Contact Number Row */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-text-secondary mb-1">
               Middle Name
@@ -723,7 +723,7 @@ function MarkHiredModalContent({
         )}
 
         {/* Hired Date & Endorsed By Deployer */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-text-secondary mb-1">
               Hired / Deployment Date <RequiredAsterisk />

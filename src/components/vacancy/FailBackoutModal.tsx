@@ -145,7 +145,7 @@ function FailBackoutModalContent({
           <label className="block text-xs font-semibold text-text-secondary mb-1">
             Terminal Outcome
           </label>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => setTerminalType("Backout")}

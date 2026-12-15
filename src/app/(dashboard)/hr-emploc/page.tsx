@@ -691,7 +691,7 @@ function HrEmplocPageContent() {
       >
         <div className="flex flex-1 flex-wrap items-center gap-2.5 min-w-0">
           {/* Search Input */}
-          <div className="relative flex-1 min-w-[280px]">
+          <div className="relative flex-1 w-full sm:min-w-[280px]">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted"
               aria-hidden="true"

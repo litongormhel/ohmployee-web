@@ -767,7 +767,7 @@ export function VacancyDetailDrawer({
               <>
                 {/* 1. Always-Visible Top KPI Strip */}
                 <div className="rounded-lg border border-border-subtle bg-surface-base p-3 shadow-2xs">
-                  <div className="grid grid-cols-4 gap-2 text-center divide-x divide-border-subtle">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center sm:divide-x divide-border-subtle">
                     <div className="px-1">
                       <span className="text-[10px] font-semibold text-text-muted uppercase tracking-wider block">
                         Hired
@@ -1819,7 +1819,7 @@ function LoadingSkeleton() {
     <div className="space-y-3.5 animate-pulse" aria-label="Loading vacancy details">
       {/* KPI strip */}
       <div className="rounded-lg border border-border-subtle bg-surface-base p-3 shadow-2xs">
-        <div className="grid grid-cols-4 gap-2 divide-x divide-border-subtle">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:divide-x divide-border-subtle">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="flex flex-col items-center gap-1.5 px-1">
               <div className="h-2.5 w-12 rounded bg-surface-muted" />

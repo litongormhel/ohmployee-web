@@ -900,7 +900,7 @@ export function TempPermissionModal({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => setScopeType("group")}
@@ -1037,7 +1037,7 @@ export function TempPermissionModal({
 
                   {/* MODULE SCOPE PICKER */}
                   {scopeType === "module" && (
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {AVAILABLE_MODULES.map((mod) => {
                         const isSelected = selectedModuleIds.includes(mod.id);
                         return (
