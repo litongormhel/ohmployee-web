@@ -1271,6 +1271,17 @@ const RPC_INVARIANT_CONTRACTS = [
       { pattern: /upper\s*\(\s*replace\s*\(\s*COALESCE\s*\(\s*p\.employee_name/i, description: "Breaks gin_trgm_ops index matching with redundant upper() wrapper" },
     ],
   },
+  {
+    funcName: "_assign_and_deploy_emploc_core",
+    module: "HR Emploc — plantilla_deployment_type_check Parity (Coverage -> Roving, Pool -> NULL)",
+    requiredPatterns: [
+      { pattern: /coverage_slot_id,\s*coverage_group_id,\s*deployment_type[\s\S]*?'Roving',\s*'Active'/i, description: "Inserts 'Roving' for Coverage deployments to satisfy plantilla_deployment_type_check" },
+    ],
+    forbiddenPatterns: [
+      { pattern: /'Coverage',\s*'Active'/i, description: "Inserts 'Coverage' into plantilla.deployment_type which violates plantilla_deployment_type_check" },
+      { pattern: /'Pool',\s*'Active'/i, description: "Inserts 'Pool' into plantilla.deployment_type which violates plantilla_deployment_type_check" },
+    ],
+  },
 ];
 
 // Core tables whose DML columns are strictly enforced across all latest RPCs
