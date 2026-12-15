@@ -1,0 +1,47 @@
+import React from "react";
+import { VacancyCard } from "./VacancyCard";
+
+export type VacancyCardListProps = {
+  rows: import("@/lib/queries/vacancy").VacancyListItem[];
+  onSelect: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
+  className?: string;
+};
+
+function getCardColumnCount(): number {
+  const width = typeof window !== "undefined" ? window.innerWidth : 1200;
+  if (width >= 1500) return 5;
+  if (width >= 1200) return 4;
+  if (width >= 900) return 3;
+  if (width >= 600) return 2;
+  return 1;
+}
+
+export function VacancyCardList({
+  rows,
+  onSelect,
+  className,
+}: VacancyCardListProps) {
+  const colCount = getCardColumnCount();
+  const rowStyle = {
+    display: "grid",
+    gridTemplateColumns: `repeat(${colCount}, 1fr)`,
+    gap: "1.5rem",
+    marginBottom: "1.5rem",
+    maxWidth: "100%",
+  };
+
+  return (
+    <div
+      style={rowStyle}
+      className={className || "space-y-2"}
+    >
+      {rows.map((row) => (
+        <VacancyCard
+          key={row.id}
+          row={row}
+          onSelect={onSelect}
+        />
+      ))}
+    </div>
+  );
+}
