@@ -168,10 +168,11 @@ export async function fetchPlantillaForExport(
     ];
 
     if (includeFloatingCols) {
-      const floatingSince = r.dateDeployed
-        ? String(r.dateDeployed).slice(0, 10)
-        : "";
-      const daysElapsed = r.tenureDays != null ? String(r.tenureDays) : "";
+      const isFloating = (r.plantillaStatus || "").toLowerCase().trim() === "floating";
+      const floatingSince =
+        isFloating && r.dateDeployed ? String(r.dateDeployed).slice(0, 10) : "";
+      const daysElapsed =
+        isFloating && r.tenureDays != null ? String(r.tenureDays) : "";
       cols.push(floatingSince, daysElapsed);
     }
 
