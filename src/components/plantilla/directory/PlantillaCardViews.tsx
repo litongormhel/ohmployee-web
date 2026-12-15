@@ -250,9 +250,9 @@ export function EmployeeOnLeaveCard({
       </div>
 
       <div className="mt-3.5 pt-2.5 border-t border-border-subtle flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
-        <div className="flex items-center gap-1.5 truncate max-w-[55%]">
+        <div className="flex items-center gap-1.5 min-w-0 flex-1">
           <MapPin className="h-3.5 w-3.5 text-text-muted shrink-0" />
-          <span className="truncate font-medium text-text-secondary">
+          <span className="font-medium text-text-secondary">
             {formatStoreName(row.primaryStoreName || "—")}
             {locationLabel ? ` (${locationLabel})` : ""}
           </span>
@@ -794,9 +794,9 @@ export function EmployeeInactiveCard({
       </div>
 
       <div className="mt-3.5 pt-2.5 border-t border-border-subtle flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
-        <div className="flex items-center gap-1.5 truncate max-w-[55%]">
+        <div className="flex items-center gap-1.5 min-w-0 flex-1">
           <MapPin className="h-3.5 w-3.5 text-text-muted shrink-0" />
-          <span className="truncate font-medium text-text-secondary">
+          <span className="font-medium text-text-secondary">
             {formatStoreName(row.primaryStoreName || "—")}
             {locationLabel ? ` (${locationLabel})` : ""}
           </span>
