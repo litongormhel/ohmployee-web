@@ -36,6 +36,7 @@ export function VacancyCard({
   const rovingSlotShare = row.slotShare ?? (isRoving && assignedCount > 1 ? Math.round((1.0 / assignedCount) * 100) / 100 : null);
   const hcDisplay = isRoving && rovingSlotShare != null ? rovingSlotShare : 1;
   const remarksDisplay = (
+    (status === "failed_backout" ? row.dropoutReason : null) ||
     row.remarks ||
     row.opsRemarks ||
     row.recruitmentRemarks ||
@@ -153,10 +154,18 @@ export function VacancyCard({
           >
             {groupAccountDisplay}
           </span>
-          <span className="text-[11px] text-text-muted shrink-0">
+          <span
+            className={`text-[11px] shrink-0 ${
+              status === "failed_backout"
+                ? "font-medium text-red-600 dark:text-red-400"
+                : "text-text-muted"
+            }`}
+          >
             {status === "hired"
               ? formatOnboardDate(row.hiredDate)
-              : `HC: ${rowHcTotal}`}
+              : status === "failed_backout"
+                ? formatOnboardDate(row.dropoutDate)
+                : `HC: ${rowHcTotal}`}
           </span>
         </div>
       </div>
