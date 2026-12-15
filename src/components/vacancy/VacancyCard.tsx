@@ -59,7 +59,7 @@ export function VacancyCard({
           onSelect(row);
         }
       }}
-      className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-border-default bg-surface-base p-4 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-primary hover:shadow-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-primary border-l-4 border-l-sky-500 max-w-full"
+      className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-border-default bg-surface-base p-3 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-primary hover:shadow-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-primary border-l-4 border-l-sky-500 max-w-full"
     >
       <div>
         <div className="flex items-start justify-between gap-2">
@@ -100,7 +100,7 @@ export function VacancyCard({
         </div>
 
         {applicantDisplay && (
-          <div className="mt-2.5 flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-muted/50 px-2.5 py-1.5 text-xs text-text-secondary">
+          <div className="mt-2 flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-muted/50 px-2 py-1 text-xs text-text-secondary">
             <svg
               className="h-3.5 w-3.5 shrink-0 text-text-muted"
               viewBox="0 0 24 24"
@@ -115,7 +115,7 @@ export function VacancyCard({
         )}
 
         {remarksDisplay && (
-          <div className="mt-2 flex items-start gap-1.5 rounded-lg border border-border-subtle bg-surface-muted/30 px-2.5 py-1.5 text-xs text-text-secondary" title={remarksDisplay}>
+          <div className="mt-1.5 flex items-start gap-1.5 rounded-lg border border-border-subtle bg-surface-muted/30 px-2 py-1 text-xs text-text-secondary" title={remarksDisplay}>
             <svg
               className="h-4 w-4 shrink-0 rotate-180 text-text-secondary"
               viewBox="0 0 24 24"
@@ -130,7 +130,7 @@ export function VacancyCard({
           </div>
         )}
 
-        <div className="mt-3.5 pt-2.5 border-t border-border-subtle flex items-center justify-between gap-2 text-xs text-text-secondary">
+        <div className="mt-2.5 pt-2 border-t border-border-subtle flex items-center justify-between gap-2 text-xs text-text-secondary">
           <span
             className="inline-flex max-w-[75%] items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted text-text-secondary border border-border-default truncate"
             title={groupAccountDisplay}

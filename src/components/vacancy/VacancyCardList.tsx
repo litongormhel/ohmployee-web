@@ -27,8 +27,8 @@ export function VacancyCardList({
   const rowStyle = {
     display: "grid",
     gridTemplateColumns: `repeat(${colCount}, 1fr)`,
-    gap: "1.5rem",
-    marginBottom: "1.5rem",
+    gap: "0.75rem",
+    marginBottom: "0.75rem",
     maxWidth: "100%",
   };
 
