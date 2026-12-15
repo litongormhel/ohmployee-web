@@ -366,7 +366,7 @@ export async function fetchArchiveSnapshot(limit = 80): Promise<ArchiveObservati
       .limit(limit),
     supabase
       .from("hr_emploc")
-      .select("id, full_name, first_name, last_name, vcode, account, store_name, position, status, archived_at")
+      .select("id, applicant_name, vcode, account, store_name, position, status, qa_archive_reason, archived_at")
       .eq("is_archived", true)
       .order("archived_at", { ascending: false })
       .limit(limit),
@@ -429,28 +429,23 @@ export async function fetchArchiveSnapshot(limit = 80): Promise<ArchiveObservati
     hrEmplocRes.status === "fulfilled" && hrEmplocRes.value.data
       ? (hrEmplocRes.value.data as Array<{
           id: string;
-          full_name?: string | null;
-          first_name?: string | null;
-          last_name?: string | null;
+          applicant_name?: string | null;
           vcode?: string | null;
           account?: string | null;
           store_name?: string | null;
           position?: string | null;
           status?: string | null;
-          archive_reason?: string | null;
+          qa_archive_reason?: string | null;
           archived_at?: string | null;
         }>).map((r) => ({
           id: String(r.id),
-          employeeName:
-            r.full_name ||
-            [r.last_name, r.first_name].filter(Boolean).join(", ") ||
-            "Unnamed candidate",
+          employeeName: r.applicant_name || "Unnamed candidate",
           vcode: r.vcode || "No VCODE",
           account: r.account || "No account",
           storeName: r.store_name || "No store",
           position: r.position || "No position",
           status: r.status || "Archived",
-          archiveReason: r.archive_reason ?? null,
+          archiveReason: r.qa_archive_reason ?? null,
           archivedAt: r.archived_at ?? null,
         }))
       : [];
