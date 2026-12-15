@@ -9,8 +9,10 @@ import {
   Briefcase,
   ChevronDown,
   Download,
+  LayoutGrid,
   Loader2,
   ShieldOff,
+  Table2,
   TrendingUp,
   UserCheck,
   UserMinus,
@@ -947,39 +949,13 @@ function VacancyPageContent() {
           <button
             type="button"
             onClick={() => setViewMode((prev) => (prev === "table" ? "card" : "table"))}
-            className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-              viewMode === "card"
-                ? "border-card-active-border bg-card-active-bg text-card-active-text shadow-2xs"
-                : "border-border-subtle bg-surface text-text-primary hover:bg-surface-hover"
-            }`}
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 text-xs font-semibold text-text-primary whitespace-nowrap transition-colors hover:bg-surface-hover cursor-pointer"
             title={viewMode === "card" ? "Switch to table view" : "Switch to card view"}
           >
             {viewMode === "card" ? (
-              <svg
-                className="w-4 h-4 shrink-0 transition-colors"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d="M15.5 13h2.5v2h-2.5v-2zm-7 0h2.5v2H8.5v-2zm7 4h2.5v2h-2.5v-2zm7-11V2h-2.5v2h2.5zM1 3h2v2H1V3zm0 2h2v2H1V5zm0 2h2v2H1V7zm0 2h2v2H1V9zm0 2h2v2H1V11zm0 2h2v2H1V13zm0 2h2v2H1V15zm0 2h2v2H1V17zm11-4h2v2h-2V6zm0 2h2v2h-2V8zm0 2h2v2h-2V10zm0 2h2v2h-2V12zm0 2h2v2h-2V14zm-7 4h2v2h-2V10zm0 2h2v2h-2V12zm0 2h2v2h-2V14zm-7-6h2v2h-2V4zm0 2h2v2h-2V6zm0 2h2v2h-2V8zm0 2h2v2h-2V10zm11-7v2h-2v2h2v-2zm0 4v2h-2v2h2v-2zm0-4v2h-2v2h2v-2z" />
-              </svg>
+              <Table2 className="w-4 h-4 shrink-0 text-text-secondary" />
             ) : (
-              <svg
-                className="w-4 h-4 shrink-0 text-text-secondary transition-colors"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                <line x1="3" y1="9" x2="21" y2="9" />
-                <line x1="9" y1="3" x2="9" y2="21" />
-                <line x1="15" y1="3" x2="15" y2="21" />
-                <line x1="3" y1="15" x2="21" y2="15" />
-                <line x1="9" y1="9" x2="15" y2="9" />
-                <line x1="9" y1="15" x2="15" y2="15" />
-                <line x1="15" y1="9" x2="9" y2="9" />
-                <line x1="15" y1="15" x2="9" y2="15" />
-              </svg>
+              <LayoutGrid className="w-4 h-4 shrink-0 text-text-secondary" />
             )}
             <span>{viewMode === "card" ? "Table View" : "Card View"}</span>
           </button>
