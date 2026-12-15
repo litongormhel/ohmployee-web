@@ -12,15 +12,6 @@ export type VacancyCardListProps = {
   className?: string;
 };
 
-function getCardColumnCount(): number {
-  const width = typeof window !== "undefined" ? window.innerWidth : 1200;
-  if (width >= 1500) return 5;
-  if (width >= 1200) return 4;
-  if (width >= 900) return 3;
-  if (width >= 600) return 2;
-  return 1;
-}
-
 export function VacancyCardList({
   rows,
   status,
@@ -31,19 +22,12 @@ export function VacancyCardList({
   onWithdrawClosure,
   className,
 }: VacancyCardListProps) {
-  const colCount = getCardColumnCount();
-  const rowStyle = {
-    display: "grid",
-    gridTemplateColumns: `repeat(${colCount}, 1fr)`,
-    gap: "0.75rem",
-    marginBottom: "0.75rem",
-    maxWidth: "100%",
-  };
-
   return (
     <div
-      style={rowStyle}
-      className={className || "space-y-2"}
+      className={
+        className ||
+        "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 mb-3 max-w-full"
+      }
     >
       {rows.map((row, index) => (
         <VacancyCard
