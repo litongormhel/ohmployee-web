@@ -110,10 +110,7 @@ import {
 } from "@/components/plantilla/directory/PlantillaModalsHub";
 import { AccountPositionManagerModal } from "@/components/more/AccountPositionManagerModal";
 import { VacancyCardList } from "@/components/vacancy/VacancyCardList";
-import {
-  AddApplicantModal,
-  type AddApplicantTargetVacancy,
-} from "@/components/vacancy/AddApplicantModal";
+import { AddApplicantModal } from "@/components/vacancy/AddApplicantModal";
 
 // Re-export types and helpers for backward compatibility
 export type {
@@ -238,7 +235,7 @@ function PlantillaPageContent() {
 
   // Detail drawers and modals
   const [selectedVacancyId, setSelectedVacancyId] = useState<string | null>(null);
-  const [addApplicantTarget, setAddApplicantTarget] = useState<AddApplicantTargetVacancy | null>(null);
+  const [addApplicantTarget, setAddApplicantTarget] = useState<React.ComponentProps<typeof AddApplicantModal>["vacancy"] | null>(null);
   const [selectedStoreCapacity, setSelectedStoreCapacity] = useState<StoreCapacityRow | null>(null);
   const [selectedStoreSlotId, setSelectedStoreSlotId] = useState<string | null>(null);
   const [requestHeadcountConfig, setRequestHeadcountConfig] = useState<RequestHeadcountConfig | null>(null);
@@ -3172,8 +3169,6 @@ function PlantillaPageContent() {
               vacancy={addApplicantTarget}
               onSuccess={() => {
                 setAddApplicantTarget(null);
-                queryClient.invalidateQueries({ queryKey: ["plantilla"] });
-                queryClient.invalidateQueries({ queryKey: ["vacancies"] });
               }}
             />
           )}
