@@ -111,7 +111,7 @@ export function VacancyCard({
             >
               <path d="M8 5v14l11-7-11-7z" />
             </svg>
-            {row.agingDays != null ? `${row.agingDays}d aging` : "—"}
+            {`${row.agingDays ?? 0}d aging`}
           </span>
         </div>
 
