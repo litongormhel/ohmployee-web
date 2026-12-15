@@ -1,3 +1,4 @@
+import { createClient } from "@/lib/supabase/client";
 import { listWebPlantillaEmployees, type PlantillaEmployeeListItem } from "@/lib/queries/plantilla";
 
 export interface PlantillaExportFilters {
@@ -92,6 +93,26 @@ export async function fetchPlantillaForExport(
   );
   const allRows = results.flat();
 
+  const sensitiveMap = new Map<string, Record<string, unknown>>();
+  if (includeSensitive && allRows.length > 0) {
+    const supabase = createClient();
+    const ids = allRows.map((r) => r.id).filter(Boolean);
+    for (let i = 0; i < ids.length; i += 200) {
+      const chunk = ids.slice(i, i + 200);
+      const { data, error } = await supabase
+        .from("plantilla")
+        .select("id, daily_wage, sss_no, pagibig_no, philhealth_no, tin_no, contact_number, email, address, birthdate")
+        .in("id", chunk);
+      if (error) {
+        console.error("[PostgREST Schema Error] fetchPlantillaForExport sensitive:", error);
+      } else {
+        for (const row of data ?? []) {
+          if (row.id) sensitiveMap.set(String(row.id), row as Record<string, unknown>);
+        }
+      }
+    }
+  }
+
   const includeFloatingCols =
     scope === "all_statuses" || targetStatuses[0] === "Floating";
   const includeSeparationCols =
@@ -105,12 +126,10 @@ export async function fetchPlantillaForExport(
     "Status",
     "Position",
     "Account",
-    "Operational Group",
     "Store",
     "VCode",
     "Assignment Type",
-    "Assigned HRCO",
-    "Hire Date",
+    "Date Deployed",
   ];
 
   if (includeFloatingCols) {
@@ -135,54 +154,46 @@ export async function fetchPlantillaForExport(
 
   const headerLine = headers.map(escapeCsvValue).join(",");
   const dataLines = allRows.map((r) => {
-    const rowRecord = r as unknown as Record<string, unknown>;
+    const sens = sensitiveMap.get(r.id);
     const cols: unknown[] = [
       r.employeeNo ?? "",
       r.fullName ?? "",
-      rowRecord.status ?? "",
-      rowRecord.position ?? "",
+      r.plantillaStatus ?? "",
+      r.positionTitle ?? "",
       r.accountName ?? "",
-      rowRecord.groupName ?? "",
-      rowRecord.storeName ?? "",
+      r.primaryStoreName ?? "",
       r.vcode ?? "",
-      rowRecord.deploymentType ?? "",
-      rowRecord.coordinator ?? "",
-      rowRecord.hireDate ? String(rowRecord.hireDate).slice(0, 10) : "",
+      r.assignmentType ?? "",
+      r.dateDeployed ? String(r.dateDeployed).slice(0, 10) : "",
     ];
 
     if (includeFloatingCols) {
-      const floatingSince = rowRecord.floatingSince
-        ? String(rowRecord.floatingSince).slice(0, 10)
+      const floatingSince = r.dateDeployed
+        ? String(r.dateDeployed).slice(0, 10)
         : "";
-      let daysElapsed = "";
-      if (floatingSince) {
-        const d = new Date(floatingSince);
-        if (!Number.isNaN(d.getTime())) {
-          daysElapsed = String(Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000)));
-        }
-      }
+      const daysElapsed = r.tenureDays != null ? String(r.tenureDays) : "";
       cols.push(floatingSince, daysElapsed);
     }
 
     if (includeSeparationCols) {
       cols.push(
-        rowRecord.separationStatus ?? "",
-        rowRecord.dateOfSeparation ? String(rowRecord.dateOfSeparation).slice(0, 10) : "",
-        rowRecord.remarks ?? "",
+        r.separationType ?? "",
+        r.separationDate ? String(r.separationDate).slice(0, 10) : "",
+        r.separationRemarks ?? r.remarks ?? "",
       );
     }
 
     if (includeSensitive) {
       cols.push(
-        rowRecord.dailyRate ?? "",
-        rowRecord.sssNo ?? "",
-        rowRecord.pagibigNo ?? "",
-        rowRecord.philhealthNo ?? "",
-        rowRecord.tinNo ?? "",
-        rowRecord.contactNumber ?? "",
-        rowRecord.email ?? "",
-        rowRecord.address ?? "",
-        rowRecord.birthdate ? String(rowRecord.birthdate).slice(0, 10) : "",
+        sens?.daily_wage ?? r.baseRateMasked ?? "",
+        sens?.sss_no ?? "",
+        sens?.pagibig_no ?? "",
+        sens?.philhealth_no ?? "",
+        sens?.tin_no ?? "",
+        sens?.contact_number ?? "",
+        sens?.email ?? "",
+        sens?.address ?? "",
+        sens?.birthdate ? String(sens.birthdate).slice(0, 10) : "",
       );
     }
 
