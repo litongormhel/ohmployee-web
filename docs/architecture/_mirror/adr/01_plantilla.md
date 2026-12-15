@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Plantilla. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/01_plantilla.md
-source_commit: f1b8851e 2026-12-15T11:19:39+08:00
-source_sha256: 2cf48351d5e0a87539550f24a3f5b7fff7b66ce7074db4a15f48a0f4aa59e6ea
-synced_at: 2026-12-15T03:19:45.003Z
+source_commit: 4adf2fbc 2026-12-15T11:27:56+08:00
+source_sha256: f2a3a650aa921e7a448453f3c8078f6682e26d66ad1b17e314f94dd3340fdfaa
+synced_at: 2026-12-15T03:28:00.738Z
 -->
 # Plantilla Module Architecture & Headcount Governance
 
@@ -322,3 +322,16 @@ The Plantilla module operates under **Dual Views** driven by a segmented view to
 2. **SA & HA-Only Sensitive Data Gate:**
    - **Super Admin (`SA`) and Head Admin (`HA`):** Receive full operational columns plus sensitive compensation, government IDs (`Daily Rate`, `SSS No.`, `Pag-IBIG No.`, `PhilHealth No.`, `TIN No.`), and personal PII (`Contact Number`, `Email`, `Address`, `Birthdate`).
    - **All Other Roles (`Encoder`, `OM`, `TL`, `ATL`, `HRCO`):** Receive operational columns only; sensitive compensation, government ID, and personal PII columns are **completely omitted** from both CSV headers and rows.
+
+---
+
+### Employee-Only Account Absorption (`ohm#fix-absorb-employees-floating` — 2026-12-15)
+
+**Status: ACCEPTED & LOCKED.** Codifies cross-account employee absorption (`public.absorb_employees`):
+
+1. **Employee-Only Transfer (No Store Leak):**
+   - Absorbing an employee from a Source Account into a Target Account moves **only the employee**—never the Source Account's store, `vcode`, or `coverage_group_id`.
+2. **Floating Placement in Target Account:**
+   - Upon absorption, the employee's `plantilla.account` and `plantilla.account_id` update to the Target Account, `status` transitions to `'Floating'` (`floating_since = CURRENT_DATE`, `deployment_type = 'Stationary'`), and `store_name`, `vcode`, `store_id`, `coverage_group_id`, and `coverage_slot_id` are cleared (`NULL`) so Ops can deploy them to a Target Account store via `AssignStoreModal`.
+3. **Source Account Slot & Allocation Release:**
+   - All occupied Source Account `plantilla_slots` for the absorbed employee (Stationary or Roving) are released (`occupied → open`, reason `'ABSORB_OUT'`) via `fn_set_slot_status`, any roving `coverage_slots` row is released (`slot_status = 'open'`), active `employee_store_allocations` are superseded (`is_active = false`, `effective_end = CURRENT_DATE`), and the Source Account's `vacancies` row is reopened (`status = 'Open'`, `vacant_date = CURRENT_DATE`).
