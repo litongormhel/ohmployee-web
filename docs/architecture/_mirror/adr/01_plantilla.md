@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Plantilla. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/01_plantilla.md
-source_commit: b0fe0453 2026-12-11T10:22:53+08:00
-source_sha256: 703747c0a4d2777cadf80fda9b68e55a47efdecbe9c99220f79ef8a827f32b75
-synced_at: 2026-12-15T02:20:29.178Z
+source_commit: f1b8851e 2026-12-15T11:19:39+08:00
+source_sha256: 2cf48351d5e0a87539550f24a3f5b7fff7b66ce7074db4a15f48a0f4aa59e6ea
+synced_at: 2026-12-15T03:19:45.003Z
 -->
 # Plantilla Module Architecture & Headcount Governance
 
@@ -310,3 +310,15 @@ The Plantilla module operates under **Dual Views** driven by a segmented view to
    - Both Transfer and Swap are permitted across positions within the same account; each employee retains their existing `position_id` / `position` (unless an explicit target position is supplied), and the newly occupied `plantilla_slots.position` snapshot synchronizes to the occupant's position to preserve 1:1 slot-to-occupant consistency.
 
 ---
+
+
+### Plantilla Export Data & Sensitive PII Gating (`ohm#plantilla-export-pii-gate` — 2026-12-15)
+
+**Status: ACCEPTED & LOCKED.** Codifies the Plantilla CSV export scope and role-based sensitive data gating:
+
+1. **Export Scopes:**
+   - **Export Current Tab:** Exports all matching records in the active employee status tab (`Active`, `On-Leave`, `Floating`, `Deactivation`, `Inactive`) unpaginated, respecting active search and account/group filters.
+   - **Export All (5 Tabs):** Exports all 5 employee status tabs (`Active`, `On-Leave`, `Floating`, `Deactivation`, `Inactive`), **excluding** empty `Vacancy` slots (which have their own dedicated export in the Vacancy module).
+2. **SA & HA-Only Sensitive Data Gate:**
+   - **Super Admin (`SA`) and Head Admin (`HA`):** Receive full operational columns plus sensitive compensation, government IDs (`Daily Rate`, `SSS No.`, `Pag-IBIG No.`, `PhilHealth No.`, `TIN No.`), and personal PII (`Contact Number`, `Email`, `Address`, `Birthdate`).
+   - **All Other Roles (`Encoder`, `OM`, `TL`, `ATL`, `HRCO`):** Receive operational columns only; sensitive compensation, government ID, and personal PII columns are **completely omitted** from both CSV headers and rows.
