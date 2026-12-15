@@ -1801,8 +1801,22 @@ function PlantillaPageContent() {
       }
     });
 
-    // Ensure all stores with active allocations are in candidateStoreMap
+    // Ensure all stores with active allocations (for currently deployed employees only) are in candidateStoreMap
     activeAllocations.forEach((alloc) => {
+      const emp =
+        (alloc.plantillaId ? employeeMap.get(alloc.plantillaId) : null) ??
+        (alloc.employeeNo ? employeeMap.get(alloc.employeeNo) : null);
+      if (emp) {
+        const s = (emp.plantillaStatus || "").toLowerCase();
+        const isDeployed =
+          (s === "active" && !isDeactivationRecord(emp) && !isFloatingRecord(emp)) ||
+          s === "on leave" ||
+          s === "on_leave" ||
+          s === "on-leave" ||
+          isOnLeaveRecord(emp);
+        if (!isDeployed) return;
+      }
+
       const rawName = alloc.storeName?.trim();
       if (rawName) {
         const key = rawName.toLowerCase();

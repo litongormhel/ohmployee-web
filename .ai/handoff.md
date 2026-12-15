@@ -1,4 +1,10 @@
-﻿## 2026-12-15 — ohm#fix-coverage-deploy-store-links-and-esa: Fix Coverage Group Onboarding Merged Store Row & Missing ESAs
+﻿## 2026-12-15 — ohm#fix-store-view-pending-deactivation-ghost-row: Guard Store View activeAllocations Against Non-Deployed Employees
+- **Root Cause**: `Super 8 Dau (VAC-MNL-099)` does not exist in `public.stores` (legacy slots closed 2026-11-26, vacancy closed/archived 2026-12-01), but `DELA CRUZ, JUAN SANTOS` (`Pending Deactivation`) still held an active `employee_store_allocations` row (`store_id = NULL`). Store View's `activeAllocations.forEach` loop (`src/app/(dashboard)/plantilla/page.tsx:1805`) lacked the `isDeployed` status guard used by `allEmployees.forEach`, synthesizing a phantom `Standby (0 Quota)` row.
+- **Fix**: Added the matching `isDeployed` check (`Active`/`On Leave` only) to `activeAllocations.forEach` in `src/app/(dashboard)/plantilla/page.tsx`.
+- **Verification**: `check:adr` FRESH, `npx tsc --noEmit` 0 errors, `npx eslint` on `plantilla/page.tsx`. UI-only (zero DB/migration changes).
+
+---
+## 2026-12-15 — ohm#fix-coverage-deploy-store-links-and-esa: Fix Coverage Group Onboarding Merged Store Row & Missing ESAs
 - **Root Cause**: `public._assign_and_deploy_emploc_core` Coverage branch copied concatenated `hr_emploc.store_name` (`Store 1, Store 2, Store 3`) into `plantilla.store_name`, omitted `plantilla_store_links` seeding from `coverage_group_stores`, and left member stores' `plantilla_slots` stuck in `hr_processing`. `fn_sync_employee_store_allocations` had no `coverage_group_stores` fallback, leaving 0 ESAs and causing Store View fallback to synthesize a phantom merged store row.
 - **Fix**: Authored and pushed `supabase/migrations/20262701000129_fix_coverage_deploy_store_links_and_esa.sql` to Staging (`qqiiznmqxfoamqytjica`; 839 live vs 838 Prod). Added anti-regression guards to `scripts/check-sql-contracts.mjs`.
 - **Verification**: `check:adr` FRESH; `check:sql` OK (85 contracts / 839 migrations); Staging dry-run + live push exit 0; live `pg_get_functiondef` parity confirmed; James Elmer Matthew verified (`plantilla.store_name = Store 1`, 3 active `plantilla_store_links`, 3 ESAs `0.34/0.33/0.33`, 3 `occupied` `plantilla_slots`, 3 `Filled` vacancies); `fn_adr001_smoke()` A1/A3/A4/A5/A6 passing.
