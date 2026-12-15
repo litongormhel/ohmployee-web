@@ -528,6 +528,14 @@ const RPC_INVARIANT_CONTRACTS = [
         pattern: /hr_emploc/i,
         description: "Active HR Emploc guard blocking vacancy closure when onboarding is pending",
       },
+      {
+        pattern: /archived_at\s+IS\s+NULL/i,
+        description: "Excludes archived plantilla rows when checking active deployed headcount",
+      },
+      {
+        pattern: /is_deleted/i,
+        description: "Excludes soft-deleted plantilla rows when checking active deployed headcount",
+      },
     ],
   },
   {
