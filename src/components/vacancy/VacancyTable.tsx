@@ -89,8 +89,8 @@ function getTableColumns(status: VacancyStatus, showActions = false): string[] {
       "Outlet name",
       "HRCO",
       "Applicant",
-      "Date of backout",
-      "Status",
+      "Date",
+      "Reason",
       "Aging",
     ];
   }
