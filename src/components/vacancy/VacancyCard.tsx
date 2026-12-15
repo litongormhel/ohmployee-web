@@ -155,7 +155,7 @@ export function VacancyCard({
           </span>
           <span className="text-[11px] text-text-muted shrink-0">
             {status === "hired"
-              ? `Onboard: ${formatOnboardDate(row.hiredDate)}`
+              ? formatOnboardDate(row.hiredDate)
               : `HC: ${rowHcTotal}`}
           </span>
         </div>
