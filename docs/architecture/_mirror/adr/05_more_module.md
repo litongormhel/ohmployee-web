@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-More. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/05_more_module.md
-source_commit: 261025df 2026-12-04T09:39:54+08:00 +uncommitted-changes
+source_commit: 1a084bb1 2026-12-14T14:54:11+08:00
 source_sha256: 0fb654a9bad8bfd5cd044ea766781f1315b49fee85db472d23d8a1d27061f15a
-synced_at: 2026-12-14T06:52:00.594Z
+synced_at: 2026-12-15T02:20:29.726Z
 -->
 # More Module Architecture (Operations Hub & Administrative Governance)
 

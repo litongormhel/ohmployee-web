@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Dashboard-CENCOM. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/06_dashboard_cencom.md
-source_commit: 261025df 2026-12-04T09:39:54+08:00
-source_sha256: 517c8118a63202461b01c37dd3148e78b9a455b6176d3819d662b2be211fe8ca
-synced_at: 2026-12-14T06:52:00.726Z
+source_commit: 18c91a58 2026-12-15T10:19:48+08:00
+source_sha256: cc158a1da01b0a499400609e6354384c5e55e11e721cbc58b9c7b799e1ab20c7
+synced_at: 2026-12-15T02:20:29.846Z
 -->
 # Executive Dashboard & CENCOM Technical Architecture
 
@@ -16,9 +16,8 @@ synced_at: 2026-12-14T06:52:00.726Z
 
 ### Rule 4 compliance
 
-**SHIPPED (`ohm#2q7x5m9j`, commit `c597b5c`; formula extended `ohm#w8r4n2yj`, 2026-08-04).** Shared `VacancyItem.remainingOpenCount` getter (`derivedOpenCount - displayPipelineCount - hrProcessingCount`, floored at 0) in `models.dart`. Dashboard's `openVacRowCount`/`agingList` row-count fallback and CENCOM's `_mapOperationalVacancies` aging-bucket/Target-Deployment membership filter both now gate on this formula, matching Vacancy's Rule 4 tab logic.
-
-**Still non-compliant:** each module's *primary/headline* Open/Vacant KPI (Dashboard's `openVacCount` via `slotOpenVacCount`; CENCOM's `mfrVacant`/`_totalVacant`) is sourced from `slot_vacant_hc` (`v_account_allocation_kpi`/`v_cencom_allocation_kpi`) — a structurally different, `slot_status`-based formula (counts `slot_status IN ('open','pipeline')` as vacant) that is explicitly LOCKED (see `docs/state/cencom_state.md`, "Locked KPI Formulas OHM2026_0067/0073" — must not be changed without a new prompt decision). The `hr_processing_count` fix (`ohm#w8r4n2yj`) does NOT close this gap: `slot_vacant_hc` still counts pipeline slots as vacant capacity while Rule 4's `remainingOpenCount` subtracts pipeline, so the two formulas diverge whenever pipeline > 0 (they only coincide in the pipeline=0 case). Closing this fully still requires a backend migration and a deliberate decision to reopen that lock — a separate, dedicated prompt, not a Flutter-only change. Do not assume Dashboard/CENCOM's headline figures match the Vacancy screen's Open tab count until that follow-up ships.
+**AMENDED (2026-12-15): Rule 4 Alignment for Open Vacancies KPI.**
+The previous `slot_vacant_hc` lock (`slot_status IN ('open','pipeline')`) is reopened and superseded. CENCOM and Dashboard headline Open Vacancies KPIs (`v_account_allocation_kpi`, `v_cencom_allocation_kpi`, `v_cencom_group_allocation_kpi`, `v_cencom_account_allocation_kpi`) MUST align with **ADR-001 Rule 4** (`Avail = max(0, hc_needed - hired_count - pipeline_count - hr_processing_count)`), excluding active `pipeline` and `hr_processing` slots so CENCOM's Open Vacancies count matches Vacancy's Open tab 1:1.
 
 ### Rule 5 compliance
 
@@ -30,7 +29,7 @@ synced_at: 2026-12-14T06:52:00.726Z
 
 ### Known gap
 
-`slotOpenVacCount`/`mfrVacant` headline KPIs still read the separately-locked `slot_vacant_hc` view, NOT the Rule 4 formula — requires a deliberate backend decision, out of scope until explicitly reopened.
+None — `slot_vacant_hc` / `open_hc` in `v_account_allocation_kpi` and downstream CENCOM views are aligned with Rule 4 (`Avail`).
 
 ### Executive Dashboard Command Center Architecture (/dashboard)
 
