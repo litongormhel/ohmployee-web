@@ -1,6 +1,6 @@
 import React from "react";
 import { ChevronRight } from "lucide-react";
-import { formatAccountName, formatGroupName, formatPersonName, formatPosition, formatStoreName } from "@/lib/utils/displayText";
+import { formatAccountName, formatPersonName, formatPosition, formatStoreName } from "@/lib/utils/displayText";
 
 export type VacancyCardRow = {
   row: import("@/lib/queries/vacancy").VacancyListItem;
@@ -25,7 +25,7 @@ export function VacancyCard({
   const applicantDisplay = hasApplicant
     ? formatPersonName(row.applicantName)
     : null;
-  const groupDisplay = formatGroupName(row.groupName, row.accountName);
+  const groupDisplay = row.groupName?.trim() || "";
   const accountDisplay = row.accountName ? formatAccountName(row.accountName) : "";
   const groupAccountDisplay = [groupDisplay, accountDisplay].filter(Boolean).join(" - ") || "—";
   const rowHcTotal = row.hcTotal ?? row.headcount ?? 1;
