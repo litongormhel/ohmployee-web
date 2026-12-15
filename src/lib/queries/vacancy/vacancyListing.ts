@@ -1785,6 +1785,12 @@ export async function listVacancies(params: VacancyListParams) {
           );
         }
 
+        filteredFailed.sort((a, b) => {
+          const da = a.dropoutDate ? Date.parse(a.dropoutDate) : 0;
+          const db = b.dropoutDate ? Date.parse(b.dropoutDate) : 0;
+          return (Number.isNaN(db) ? 0 : db) - (Number.isNaN(da) ? 0 : da);
+        });
+
         const paginatedFailed = filteredFailed.slice(offset, offset + pageSize);
         for (const r of paginatedFailed) {
           r.totalCount = filteredFailed.length;
