@@ -99,7 +99,6 @@ import {
 import {
   EmployeeCard,
   EmployeeOnLeaveCard,
-  VacancyCard,
   PipelineCard,
   EmployeeFloatingCard,
   EmployeeDeactivationCard,
@@ -110,6 +109,7 @@ import {
   type RequestHeadcountConfig,
 } from "@/components/plantilla/directory/PlantillaModalsHub";
 import { AccountPositionManagerModal } from "@/components/more/AccountPositionManagerModal";
+import { VacancyCardList } from "@/components/vacancy/VacancyCardList";
 
 // Re-export types and helpers for backward compatibility
 export type {
@@ -2822,16 +2822,11 @@ function PlantillaPageContent() {
                   />
                 ) : (
                   <div className="flex-1 min-h-0 overflow-y-auto pr-1">
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-                      {(paginatedRows as VacancyListItem[]).map((row) => (
-                        <VacancyCard
-                          key={row.id}
-                          row={row}
-                          onSelect={() => setSelectedVacancyId(row.parentVacancyId || row.id.replace(/-slot-\d+$/, ""))}
-                          storeLookupMap={storeLookupMap}
-                        />
-                      ))}
-                    </div>
+                    <VacancyCardList
+                      rows={paginatedRows as VacancyListItem[]}
+                      status="open"
+                      onSelect={(v) => setSelectedVacancyId(v.parentVacancyId || v.id.replace(/-slot-\d+$/, ""))}
+                    />
                   </div>
                 )
               ) : statusTab === "pipeline" ? (
