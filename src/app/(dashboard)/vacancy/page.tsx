@@ -946,19 +946,38 @@ function VacancyPageContent() {
         </div>
 
         <div className="ml-auto shrink-0 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setViewMode((prev) => (prev === "table" ? "card" : "table"))}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 text-xs font-semibold text-text-primary whitespace-nowrap transition-colors hover:bg-surface-hover cursor-pointer"
-            title={viewMode === "card" ? "Switch to table view" : "Switch to card view"}
+          <div
+            className="inline-flex h-9 shrink-0 items-center rounded-lg border border-border-subtle bg-surface-muted p-0.5"
+            role="group"
+            aria-label="View mode"
           >
-            {viewMode === "card" ? (
-              <Table2 className="w-4 h-4 shrink-0 text-text-secondary" />
-            ) : (
-              <LayoutGrid className="w-4 h-4 shrink-0 text-text-secondary" />
-            )}
-            <span>{viewMode === "card" ? "Table View" : "Card View"}</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("table")}
+              className={`inline-flex h-7.5 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                viewMode === "table"
+                  ? "bg-surface text-text-primary shadow-2xs"
+                  : "text-text-secondary hover:text-text-primary"
+              }`}
+              title="Table view"
+            >
+              <Table2 className="w-3.5 h-3.5 shrink-0" />
+              <span>Table</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("card")}
+              className={`inline-flex h-7.5 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                viewMode === "card"
+                  ? "bg-surface text-text-primary shadow-2xs"
+                  : "text-text-secondary hover:text-text-primary"
+              }`}
+              title="Card view"
+            >
+              <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+              <span>Cards</span>
+            </button>
+          </div>
 
           {canExport && (
             <div className="shrink-0 flex items-center relative" ref={exportDropdownRef}>
