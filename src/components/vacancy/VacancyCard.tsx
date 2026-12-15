@@ -1,6 +1,7 @@
 import React from "react";
 import { CheckCircle2, Plus, RotateCcw, TrendingUp } from "lucide-react";
-import { formatAccountName, formatPersonName, formatStoreName } from "@/lib/utils/displayText";
+import { formatAccountName, formatPersonName, formatPosition, formatStoreName } from "@/lib/utils/displayText";
+import { getAgingColorClasses } from "./VacancyDetailDrawer";
 import { formatOnboardDate, isOnBoardStatus } from "./VacancyTable";
 
 export type VacancyCardRow = {
@@ -39,6 +40,14 @@ export function VacancyCard({
   const groupDisplay = (row.groupName?.trim() || "").replace(/^group\s+/i, "G");
   const accountDisplay = row.accountName ? formatAccountName(row.accountName) : "";
   const groupAccountDisplay = [groupDisplay, accountDisplay].filter(Boolean).join(" - ") || "—";
+  const positionDisplay = row.position_title ? formatPosition(row.position_title) : null;
+  const agingColors = getAgingColorClasses(row.agingDays);
+  const agingLabel =
+    row.agingDays !== null && row.agingDays !== undefined
+      ? `${row.agingDays}d`
+      : row.agingBucket === "advance"
+        ? "Advance"
+        : null;
   const rowHcTotal = row.hcTotal ?? row.headcount ?? 1;
   const assignedCount = row.assignedStoreDetails?.length || row.assignedStores?.length || 0;
   const rovingSlotShare = row.slotShare ?? (isRoving && assignedCount > 1 ? Math.round((1.0 / assignedCount) * 100) / 100 : null);
@@ -89,6 +98,25 @@ export function VacancyCard({
             <h4 className="text-sm font-bold text-text-primary truncate mt-0.5 group-hover:text-brand-primary transition-colors">
               {cleanStoreName}
             </h4>
+            {status === "open" && (positionDisplay || agingLabel) && (
+              <div className="mt-0.5 flex items-center justify-between gap-2">
+                {positionDisplay ? (
+                  <p className="text-xs text-text-secondary truncate" title={positionDisplay}>
+                    {positionDisplay}
+                  </p>
+                ) : (
+                  <span />
+                )}
+                {agingLabel && (
+                  <span
+                    className={`inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-[10px] font-semibold border tabular-nums ${agingColors.badge}`}
+                    title="Vacancy Aging"
+                  >
+                    {agingLabel}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
           {status === "open" && onAddApplicant && (

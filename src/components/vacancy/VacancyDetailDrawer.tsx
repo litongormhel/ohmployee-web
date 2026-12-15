@@ -114,7 +114,7 @@ function cleanNumbersInText(text: string): string {
  * - Yellow: 8 - 15 days
  * - Red: > 15 days
  */
-function getAgingColorClasses(days: number | null | undefined): {
+export function getAgingColorClasses(days: number | null | undefined): {
   text: string;
   badge: string;
 } {
