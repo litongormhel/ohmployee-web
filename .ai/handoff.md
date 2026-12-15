@@ -1,3 +1,9 @@
+﻿## 2026-12-15 — ohm#fix-coverage-deploy-store-links-and-esa: Fix Coverage Group Onboarding Merged Store Row & Missing ESAs
+- **Root Cause**: `public._assign_and_deploy_emploc_core` Coverage branch copied concatenated `hr_emploc.store_name` (`Store 1, Store 2, Store 3`) into `plantilla.store_name`, omitted `plantilla_store_links` seeding from `coverage_group_stores`, and left member stores' `plantilla_slots` stuck in `hr_processing`. `fn_sync_employee_store_allocations` had no `coverage_group_stores` fallback, leaving 0 ESAs and causing Store View fallback to synthesize a phantom merged store row.
+- **Fix**: Authored and pushed `supabase/migrations/20262701000129_fix_coverage_deploy_store_links_and_esa.sql` to Staging (`qqiiznmqxfoamqytjica`; 839 live vs 838 Prod). Added anti-regression guards to `scripts/check-sql-contracts.mjs`.
+- **Verification**: `check:adr` FRESH; `check:sql` OK (85 contracts / 839 migrations); Staging dry-run + live push exit 0; live `pg_get_functiondef` parity confirmed; James Elmer Matthew verified (`plantilla.store_name = Store 1`, 3 active `plantilla_store_links`, 3 ESAs `0.34/0.33/0.33`, 3 `occupied` `plantilla_slots`, 3 `Filled` vacancies); `fn_adr001_smoke()` A1/A3/A4/A5/A6 passing.
+
+---
 ## ohm#db-perf-index-and-rpc-tuning-2026-12 — 2026-12-12
 - **ADR basis:** ADR-Core (`261025df`), ADR-Plantilla (`b0fe0453`), ADR-Vacancy (`261025df`). Mirrors FRESH. Web SSOT (`OHMployee/supabase/migrations/` does not exist per cross-repo SSOT rule).
 - **Staging Audit Findings (`qqiiznmqxfoamqytjica`):**

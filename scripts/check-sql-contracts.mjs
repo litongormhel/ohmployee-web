@@ -1273,16 +1273,26 @@ const RPC_INVARIANT_CONTRACTS = [
   },
   {
     funcName: "_assign_and_deploy_emploc_core",
-    module: "HR Emploc — plantilla_deployment_type_check & Coverage Slot Activation Parity",
+    module: "HR Emploc — plantilla_deployment_type_check, Coverage Slot Activation & Store Links Parity",
     requiredPatterns: [
       { pattern: /coverage_slot_id,\s*coverage_group_id,\s*deployment_type[\s\S]*?'Roving',\s*'Active'/i, description: "Inserts 'Roving' for Coverage deployments to satisfy plantilla_deployment_type_check" },
       { pattern: /fn_sync_coverage_slot_to_active\s*\(/i, description: "Activates coverage_slots via existing fn_sync_coverage_slot_to_active RPC" },
+      { pattern: /INSERT\s+INTO\s+public\.plantilla_store_links[\s\S]*?FROM\s+public\.coverage_group_stores/i, description: "Seeds plantilla_store_links from coverage_group_stores before fn_sync_employee_store_allocations" },
+      { pattern: /v_anchor_store_name/i, description: "Resolves canonical anchor store_name instead of copying concatenated hr_emploc.store_name" },
     ],
     forbiddenPatterns: [
       { pattern: /'Coverage',\s*'Active'/i, description: "Inserts 'Coverage' into plantilla.deployment_type which violates plantilla_deployment_type_check" },
       { pattern: /'Pool',\s*'Active'/i, description: "Inserts 'Pool' into plantilla.deployment_type which violates plantilla_deployment_type_check" },
       { pattern: /fn_occupy_coverage_slot/i, description: "Calls non-existent public.fn_occupy_coverage_slot function" },
     ],
+  },
+  {
+    funcName: "fn_sync_employee_store_allocations",
+    module: "Plantilla — Coverage Group ESA Fallback Parity",
+    requiredPatterns: [
+      { pattern: /FROM\s+masters\s+m[\s\S]*?JOIN\s+public\.coverage_group_stores\s+cgs/i, description: "Falls back to coverage_group_stores when plantilla_store_links rows are absent for Coverage Group roving employees" },
+    ],
+    forbiddenPatterns: [],
   },
 ];
 
