@@ -1273,13 +1273,15 @@ const RPC_INVARIANT_CONTRACTS = [
   },
   {
     funcName: "_assign_and_deploy_emploc_core",
-    module: "HR Emploc — plantilla_deployment_type_check Parity (Coverage -> Roving, Pool -> NULL)",
+    module: "HR Emploc — plantilla_deployment_type_check & Coverage Slot Activation Parity",
     requiredPatterns: [
       { pattern: /coverage_slot_id,\s*coverage_group_id,\s*deployment_type[\s\S]*?'Roving',\s*'Active'/i, description: "Inserts 'Roving' for Coverage deployments to satisfy plantilla_deployment_type_check" },
+      { pattern: /fn_sync_coverage_slot_to_active\s*\(/i, description: "Activates coverage_slots via existing fn_sync_coverage_slot_to_active RPC" },
     ],
     forbiddenPatterns: [
       { pattern: /'Coverage',\s*'Active'/i, description: "Inserts 'Coverage' into plantilla.deployment_type which violates plantilla_deployment_type_check" },
       { pattern: /'Pool',\s*'Active'/i, description: "Inserts 'Pool' into plantilla.deployment_type which violates plantilla_deployment_type_check" },
+      { pattern: /fn_occupy_coverage_slot/i, description: "Calls non-existent public.fn_occupy_coverage_slot function" },
     ],
   },
 ];
