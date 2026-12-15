@@ -1103,6 +1103,7 @@ function VacancyPageContent() {
       {viewMode === "card" ? (
         <div className="space-y-4">
           <VacancyCardList
+            key={status}
             rows={rows}
             onSelect={selectVacancy}
             className="space-y-2"

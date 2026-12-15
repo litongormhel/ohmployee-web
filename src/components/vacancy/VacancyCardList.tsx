@@ -35,9 +35,9 @@ export function VacancyCardList({
       style={rowStyle}
       className={className || "space-y-2"}
     >
-      {rows.map((row) => (
+      {rows.map((row, index) => (
         <VacancyCard
-          key={row.id}
+          key={`${row.id}-${row.applicantId ?? index}`}
           row={row}
           onSelect={onSelect}
         />
