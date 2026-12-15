@@ -366,9 +366,8 @@ export async function fetchArchiveSnapshot(limit = 80): Promise<ArchiveObservati
       .limit(limit),
     supabase
       .from("hr_emploc")
-      .select("id, full_name, first_name, last_name, vcode, account, store_name, position, status, archive_reason, archived_at")
+      .select("id, full_name, first_name, last_name, vcode, account, store_name, position, status, archived_at")
       .eq("is_archived", true)
-      .eq("is_deleted", false)
       .order("archived_at", { ascending: false })
       .limit(limit),
     supabase
