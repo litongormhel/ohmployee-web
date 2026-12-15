@@ -1,9 +1,9 @@
 <!--
 ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Vacancy. Edit in mobile repo, then run `npm run sync:adr`.
 source: OHMployee/docs/architecture/adr/02_vacancy.md
-source_commit: 261025df 2026-12-04T09:39:54+08:00
-source_sha256: de1f15f5b61eea8acf51768bbb880b65bf1de3fa9b0273541149d87aabb582ec
-synced_at: 2026-12-15T03:28:00.877Z
+source_commit: b8f2610c 2026-12-15T15:24:34+08:00
+source_sha256: 78f74351edb6aa6f7bff58e09580bc645abccaa8d152b49fbb0675c1383b8a44
+synced_at: 2026-12-15T07:24:39.251Z
 -->
 # Vacancy Module Architecture
 
@@ -56,7 +56,7 @@ To eliminate operational ambiguity between Open, Pipeline, and Available capacit
    - **Candidate-Level Expansion Invariant (`ohm#p6k2v9q4`)**: In the Pipeline tab, requisitions expand into **1 Row per Candidate** (**per tao ang bilang**). A 3-headcount requisition with 2 active applicants renders as 2 distinct actionable rows displaying each candidate's full name, contact details, stage, and aging. The tab badge strictly reflects total active candidates, guaranteeing 1:1 parity with the rendered roster.
 3. **Tab 3: Hired** (`p_status = 'Hired'`): Requisitions where recruitment is fulfilled because candidates reached confirmed onboard status (`confirmed_onboard_count >= required_headcount`), are active in HR Emploc onboarding, or are deployed in active Plantilla.
 4. **Tab 4: Closure** (`p_status = 'Closure'`): Requisitions with pending store closure or headcount reduction requests awaiting administrative approval (`has_pending_closure = true`).
-5. **Tab 5: Failed / Backout** (`p_status = 'Failed'`): Historical roster of candidates who dropped out, backed out, failed medical/ops evaluation, or did not report.
+5. **Tab 5: Failed / Backout** (`p_status = 'Failed'`): Historical roster of candidates who dropped out, backed out, failed medical/ops evaluation, or did not report. By default, the tab filters records to the **current calendar month** (based on `dropout_date` / `backout_date`), with an explicit UI toggle (e.g., "Show All History") when the user wants to view all historical dropouts.
 
 #### Coverage Group Vacancy Invisibility & Shadow Section Deprecation
 - **Dedicated Coverage Group Surface**: Vacancies for roving roles spanning $N \ge 2$ stores are managed exclusively under the parent Coverage Group (`CGCODE`).
