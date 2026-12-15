@@ -1105,6 +1105,7 @@ function VacancyPageContent() {
           <VacancyCardList
             key={status}
             rows={rows}
+            status={status}
             onSelect={selectVacancy}
             className="space-y-2"
           />

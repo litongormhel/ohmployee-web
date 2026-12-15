@@ -3,6 +3,7 @@ import { VacancyCard } from "./VacancyCard";
 
 export type VacancyCardListProps = {
   rows: import("@/lib/queries/vacancy").VacancyListItem[];
+  status?: string;
   onSelect: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
   className?: string;
 };
@@ -18,6 +19,7 @@ function getCardColumnCount(): number {
 
 export function VacancyCardList({
   rows,
+  status,
   onSelect,
   className,
 }: VacancyCardListProps) {
@@ -39,6 +41,7 @@ export function VacancyCardList({
         <VacancyCard
           key={`${row.id}-${row.applicantId ?? index}`}
           row={row}
+          status={status}
           onSelect={onSelect}
         />
       ))}

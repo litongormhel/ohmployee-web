@@ -230,7 +230,7 @@ function getErrorCopy(kind: VacancyDataErrorKind | null) {
   };
 }
 
-function formatOnboardDate(value: string | null | undefined): string {
+export function formatOnboardDate(value: string | null | undefined): string {
   if (!value) return "—";
   const parts = value.split("-");
   if (parts.length === 3 && parts[0].length === 4) {

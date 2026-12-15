@@ -1,14 +1,17 @@
 import React from "react";
 import { ChevronRight } from "lucide-react";
 import { formatAccountName, formatPersonName, formatPosition, formatStoreName } from "@/lib/utils/displayText";
+import { formatOnboardDate } from "./VacancyTable";
 
 export type VacancyCardRow = {
   row: import("@/lib/queries/vacancy").VacancyListItem;
+  status?: string;
   onSelect: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
 };
 
 export function VacancyCard({
   row,
+  status,
   onSelect,
 }: VacancyCardRow) {
   const codeDisplay = row.vcode || row.cgCode || "—";
@@ -151,7 +154,9 @@ export function VacancyCard({
             {groupAccountDisplay}
           </span>
           <span className="text-[11px] text-text-muted shrink-0">
-            HC: {rowHcTotal}
+            {status === "hired"
+              ? `Onboard: ${formatOnboardDate(row.hiredDate)}`
+              : `HC: ${rowHcTotal}`}
           </span>
         </div>
       </div>
