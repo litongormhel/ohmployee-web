@@ -1,5 +1,4 @@
 import React from "react";
-import { ChevronRight } from "lucide-react";
 import { formatAccountName, formatPersonName, formatStoreName } from "@/lib/utils/displayText";
 import { formatOnboardDate } from "./VacancyTable";
 
@@ -34,7 +33,6 @@ export function VacancyCard({
   const rowHcTotal = row.hcTotal ?? row.headcount ?? 1;
   const assignedCount = row.assignedStoreDetails?.length || row.assignedStores?.length || 0;
   const rovingSlotShare = row.slotShare ?? (isRoving && assignedCount > 1 ? Math.round((1.0 / assignedCount) * 100) / 100 : null);
-  const hcDisplay = isRoving && rovingSlotShare != null ? rovingSlotShare : 1;
   const remarksDisplay = (
     (status === "failed_backout" ? row.dropoutReason : null) ||
     row.remarks ||
@@ -82,20 +80,6 @@ export function VacancyCard({
             <h4 className="text-sm font-bold text-text-primary truncate mt-0.5 group-hover:text-brand-primary transition-colors">
               {cleanStoreName}
             </h4>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span
-              title={
-                isRoving && rovingSlotShare != null
-                  ? `${hcDisplay} roving headcount share (${row.slotFraction || `1/${assignedCount}`}) across ${assignedCount} stores`
-                  : "1 approved headcount"
-              }
-              className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/80 dark:text-red-300 dark:border-red-800 shrink-0"
-            >
-              {hcDisplay}
-            </span>
-            <ChevronRight className="h-5 w-5 text-text-muted/60 transition-transform group-hover:translate-x-0.5" />
           </div>
         </div>
 
