@@ -140,6 +140,16 @@ export function DataArchivalCenterModal({
   const bulkArchiveMutation = useExecuteBulkArchive();
   const rollbackMutation = useRollbackArchiveBatch();
 
+  const formatGlobalDate = (value?: string | null) =>
+    value
+      ? new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+      : "—";
+
+  const formatGlobalTime = (value?: string | null) =>
+    value
+      ? new Date(value).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+      : "";
+
   const sortByLatestArchived = <T extends { archivedAt?: string | null }>(items: T[]) =>
     [...items].sort((a, b) => {
       const timeA = a.archivedAt ? new Date(a.archivedAt).getTime() : 0;
@@ -649,8 +659,8 @@ export function DataArchivalCenterModal({
                               <td className="px-4 py-3 text-xs text-[var(--foreground)]">{batch.executedByName}</td>
                               <td className="px-4 py-3 text-xs font-semibold text-[var(--foreground)]">{batch.totalCount}</td>
                               <td className="px-4 py-3 text-xs text-[var(--text-muted)] whitespace-nowrap">
-                                <div>{new Date(batch.executedAt).toLocaleString()}</div>
-                                <div className="text-[var(--text-subtle)]">Due: {new Date(batch.rollbackDeadline).toLocaleString()}</div>
+                                <div>{formatGlobalDate(batch.executedAt)} {formatGlobalTime(batch.executedAt)}</div>
+                                <div className="text-[var(--text-subtle)]">Due: {formatGlobalDate(batch.rollbackDeadline)} {formatGlobalTime(batch.rollbackDeadline)}</div>
                               </td>
                               <td className="px-4 py-3 text-right">
                                 {batch.canRollback ? (
@@ -734,7 +744,10 @@ export function DataArchivalCenterModal({
                           </div>
                         </td>
                         <td className="px-4 py-3 text-xs text-[var(--text-muted)] whitespace-nowrap">
-                          {row.archivedAt ? new Date(row.archivedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—"}
+                          <div>{formatGlobalDate(row.archivedAt)}</div>
+                          {row.archivedAt && (
+                            <div className="text-[var(--text-subtle)]">{formatGlobalTime(row.archivedAt)}</div>
+                          )}
                         </td>
                         <td className="px-4 py-3 text-right">
                           {canRestore ? (
@@ -809,7 +822,10 @@ export function DataArchivalCenterModal({
                           </div>
                         </td>
                         <td className="px-4 py-3 text-xs text-[var(--text-muted)] whitespace-nowrap">
-                          {row.archivedAt ? new Date(row.archivedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—"}
+                          <div>{formatGlobalDate(row.archivedAt)}</div>
+                          {row.archivedAt && (
+                            <div className="text-[var(--text-subtle)]">{formatGlobalTime(row.archivedAt)}</div>
+                          )}
                         </td>
                         <td className="px-4 py-3 text-right">
                           {canRestore ? (
@@ -879,7 +895,10 @@ export function DataArchivalCenterModal({
                           <div className="text-xs text-[var(--foreground)]">{row.archiveReason || "—"}</div>
                         </td>
                         <td className="px-4 py-3 text-xs text-[var(--text-muted)] whitespace-nowrap">
-                          {row.archivedAt ? new Date(row.archivedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—"}
+                          <div>{formatGlobalDate(row.archivedAt)}</div>
+                          {row.archivedAt && (
+                            <div className="text-[var(--text-subtle)]">{formatGlobalTime(row.archivedAt)}</div>
+                          )}
                         </td>
                         <td className="px-4 py-3 text-right">
                           {canRestore ? (
@@ -947,7 +966,8 @@ export function DataArchivalCenterModal({
                             {log.reason ? `“${log.reason}”` : "—"}
                           </td>
                           <td className="px-4 py-3 text-xs text-[var(--text-subtle)] text-right whitespace-nowrap">
-                            {new Date(log.createdAt).toLocaleString()}
+                            <div>{formatGlobalDate(log.createdAt)}</div>
+                            <div>{formatGlobalTime(log.createdAt)}</div>
                           </td>
                         </tr>
                       ))
