@@ -14,9 +14,7 @@ import {
   TrendingUp,
   UserCheck,
   UserMinus,
-  RotateCcw,
 } from "lucide-react";
-import { AdminPageHeader } from "@/components/shared/AdminPageHeader";
 import { AnimatedNumber } from "@/components/shared/AnimatedNumber";
 import {
   VacancyTable,
@@ -137,7 +135,7 @@ function VacancyPageContent() {
   const [vacantFrom, setVacantFrom] = useState("");
   const [vacantTo, setVacantTo] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<number>(15);
+  const [pageSize, setPageSize] = useState<number>(10);
   const [selectedVacancyId, setSelectedVacancyId] = useState<string | null>(urlId);
 
   // Adjust state during render when URL search params change
@@ -347,7 +345,7 @@ function VacancyPageContent() {
       rejected: summary?.rejected ?? 0,
       backout: summary?.backout ?? 0,
     };
-  }, [listQuery.data, page, pageSize, status, summaryQuery.data]);
+  }, [summaryQuery.data]);
 
   const activeTabLabel =
     statusTabs.find((tab) => tab.value === status)?.label ?? "Open";

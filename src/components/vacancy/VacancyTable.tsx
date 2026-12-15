@@ -776,7 +776,7 @@ export function VacancyTable({
         page={page}
         pageSize={pageSize}
         totalCount={totalCount}
-        pageSizeOptions={[10, 25, 50]}
+        pageSizeOptions={[10]}
         onPageChange={onPageChange}
         onPageSizeChange={onPageSizeChange}
         isLoading={isLoading}
