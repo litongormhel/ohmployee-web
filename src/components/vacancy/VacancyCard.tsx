@@ -1,5 +1,5 @@
 import React from "react";
-import { CheckCircle2, Plus, TrendingUp } from "lucide-react";
+import { CheckCircle2, Plus, RotateCcw, TrendingUp } from "lucide-react";
 import { formatAccountName, formatPersonName, formatStoreName } from "@/lib/utils/displayText";
 import { formatOnboardDate, isOnBoardStatus } from "./VacancyTable";
 
@@ -10,6 +10,7 @@ export type VacancyCardRow = {
   onAddApplicant?: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
   onAdvancePipeline?: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
   onMarkHired?: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
+  onWithdrawClosure?: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
 };
 
 export function VacancyCard({
@@ -19,6 +20,7 @@ export function VacancyCard({
   onAddApplicant,
   onAdvancePipeline,
   onMarkHired,
+  onWithdrawClosure,
 }: VacancyCardRow) {
   const codeDisplay = row.vcode || row.cgCode || "—";
   const rawName = row.storeName || "Unnamed Store";
@@ -135,6 +137,21 @@ export function VacancyCard({
                 </button>
               )}
             </div>
+          )}
+
+          {status === "closure" && onWithdrawClosure && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onWithdrawClosure(row);
+              }}
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border-default bg-surface-muted text-text-secondary transition hover:bg-surface-hover"
+              title={`Withdraw closure request for ${codeDisplay}`}
+              aria-label={`Withdraw closure request for ${codeDisplay}`}
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           )}
         </div>
 

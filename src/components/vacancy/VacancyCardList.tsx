@@ -8,6 +8,7 @@ export type VacancyCardListProps = {
   onAddApplicant?: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
   onAdvancePipeline?: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
   onMarkHired?: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
+  onWithdrawClosure?: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
   className?: string;
 };
 
@@ -27,6 +28,7 @@ export function VacancyCardList({
   onAddApplicant,
   onAdvancePipeline,
   onMarkHired,
+  onWithdrawClosure,
   className,
 }: VacancyCardListProps) {
   const colCount = getCardColumnCount();
@@ -52,6 +54,7 @@ export function VacancyCardList({
           onAddApplicant={onAddApplicant}
           onAdvancePipeline={onAdvancePipeline}
           onMarkHired={onMarkHired}
+          onWithdrawClosure={onWithdrawClosure}
         />
       ))}
     </div>
