@@ -52,8 +52,8 @@ Whenever there are migrations to be pushed or applied to Production (`rwxelulyap
     npx supabase link --project-ref rwxelulyapjgaarlwkus; npx supabase db push --remote --include-all --yes; npx supabase link --project-ref qqiiznmqxfoamqytjica
     ```
 
-### Standing Web Staging Auto-Deploy (`npm run deploy:staging`)
-Whenever a prompt modifies Web application code (`src/`, `public/`, `next.config.ts`, `package.json`, etc.) and passes `npx tsc --noEmit` and `npm run lint`, automatically run `npm run deploy:staging` before ending the turn so Staging Web stays in sync. Production (`git push origin main`) remains manual.
+### Batch Web Staging Deploy (`npm run deploy:staging`)
+Do **NOT** automatically run `npm run deploy:staging` after every prompt (to preserve Vercel's 100/day free deployment quota). Instead, verify changes locally (`npx tsc --noEmit`, `npm run lint`, `npm run dev`), commit locally on `main`, and run `npm run deploy:staging` **only** when the user explicitly requests a staging deploy (e.g. "deploy staging") or at the end of a multi-prompt batch. Production (`git push origin main`) remains manual.
 
 ### No Silent Catch & PostgREST Column Guard (`src/lib/queries/*.ts`)
 - Never use empty or unlogged `catch {}` blocks around Supabase queries.
