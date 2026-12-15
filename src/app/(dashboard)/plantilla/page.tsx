@@ -2705,7 +2705,7 @@ function PlantillaPageContent() {
                   />
                 ) : (
                   <div className="flex-1 min-h-0 overflow-y-auto pr-1">
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
                       {(paginatedRows as PlantillaEmployeeListItem[]).map((row) => (
                         <EmployeeCard
                           key={row.id}
@@ -2769,7 +2769,7 @@ function PlantillaPageContent() {
                   />
                 ) : (
                   <div className="flex-1 min-h-0 overflow-y-auto pr-1">
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
                       {(paginatedRows as PlantillaEmployeeListItem[]).map((row) => (
                         <EmployeeOnLeaveCard
                           key={row.id}
@@ -2857,7 +2857,7 @@ function PlantillaPageContent() {
                   />
                 ) : (
                   <div className="flex-1 min-h-0 overflow-y-auto pr-1">
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
                       {(paginatedRows as PipelineCandidateItem[]).map((row) => (
                         <PipelineCard
                           key={row.id}
@@ -2890,7 +2890,7 @@ function PlantillaPageContent() {
                   />
                 ) : (
                   <div className="flex-1 min-h-0 overflow-y-auto pr-1">
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
                       {(paginatedRows as PlantillaEmployeeListItem[]).map((row) => (
                         <EmployeeFloatingCard
                           key={row.id}
@@ -2925,7 +2925,7 @@ function PlantillaPageContent() {
                   />
                 ) : (
                   <div className="flex-1 min-h-0 overflow-y-auto pr-1">
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
                       {(paginatedRows as PlantillaEmployeeListItem[]).map((row) => (
                         <EmployeeDeactivationCard
                           key={row.id}
@@ -2961,7 +2961,7 @@ function PlantillaPageContent() {
                   />
                 ) : (
                   <div className="flex-1 min-h-0 overflow-y-auto pr-1">
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
                       {(paginatedRows as PlantillaEmployeeListItem[]).map((row) => (
                         <EmployeeInactiveCard
                           key={row.id}
