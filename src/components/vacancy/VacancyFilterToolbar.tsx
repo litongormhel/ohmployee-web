@@ -216,7 +216,7 @@ export function VacancyFilterToolbar({
             </button>
           </PopoverTrigger>
 
-          <PopoverContent align="start" className="w-80">
+          <PopoverContent align="end" className="w-80">
             <div className="flex flex-col gap-3.5">
               <div className="flex items-center justify-between border-b border-border-subtle pb-2.5">
                 <span className="text-xs font-semibold text-text-primary">
