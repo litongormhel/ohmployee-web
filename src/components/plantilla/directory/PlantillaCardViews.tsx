@@ -384,14 +384,10 @@ export function VacancyCard({
           </span>
         </div>
 
-        {applicantDisplay ? (
+        {applicantDisplay && (
           <div className="mt-2.5 flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-muted/50 px-2.5 py-1.5 text-xs text-text-secondary">
             <User className="h-3.5 w-3.5 text-text-muted shrink-0" />
             <span className="truncate font-medium">{applicantDisplay}</span>
-          </div>
-        ) : (
-          <div className="mt-2.5 flex items-center gap-1.5 rounded-lg border border-dashed border-border-subtle bg-surface-muted/20 px-2.5 py-1.5 text-xs text-text-muted">
-            <span>No active applicant assigned</span>
           </div>
         )}
 
@@ -785,14 +781,16 @@ export function EmployeeInactiveCard({
         </div>
 
         {/* Remarks box */}
-        <div className="mt-3 rounded-lg border border-border-subtle bg-surface-muted/50 px-3 py-2 text-xs">
-          <div className="text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-0.5">
-            Remarks
+        {remarks && (
+          <div className="mt-3 rounded-lg border border-border-subtle bg-surface-muted/50 px-3 py-2 text-xs">
+            <div className="text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-0.5">
+              Remarks
+            </div>
+            <div className="text-text-secondary truncate" title={remarks}>
+              {remarks}
+            </div>
           </div>
-          <div className="text-text-secondary truncate" title={remarks || undefined}>
-            {remarks || "No operational remarks recorded"}
-          </div>
-        </div>
+        )}
       </div>
 
       <div className="mt-3.5 pt-2.5 border-t border-border-subtle flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
