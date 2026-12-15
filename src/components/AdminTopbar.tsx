@@ -8,6 +8,7 @@ import {
   Sparkles,
   Sun,
   Moon,
+  RefreshCw,
   Search,
   Bell,
   Settings,
@@ -30,6 +31,8 @@ type AdminTopbarProps = {
   onToggleSidebar?: () => void;
   onOpenOhmni?: () => void;
   onOpenGlobalSearch?: () => void;
+  onOpenSwitchRole?: () => void;
+  isActingRole?: boolean;
 };
 
 function getCapabilitySummary(moduleKey: string, capabilities: Record<string, string[]>) {
@@ -49,6 +52,8 @@ export function AdminTopbar({
   onToggleSidebar,
   onOpenOhmni,
   onOpenGlobalSearch,
+  onOpenSwitchRole,
+  isActingRole = false,
 }: AdminTopbarProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -159,6 +164,25 @@ export function AdminTopbar({
                 </span>
               )}
             </Link>
+          )}
+
+          {onOpenSwitchRole && (
+            <button
+              type="button"
+              onClick={onOpenSwitchRole}
+              title={isActingRole ? "Switch Role (Acting Mode Active)" : "Switch Role"}
+              aria-label="Switch Role"
+              className={`relative flex items-center justify-center rounded-lg p-1.5 transition cursor-pointer ${
+                isActingRole
+                  ? "text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20"
+                  : "text-[var(--muted)] hover:bg-[var(--soft)] hover:text-[var(--text)]"
+              }`}
+            >
+              <RefreshCw size={16} aria-hidden="true" />
+              {isActingRole && (
+                <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-amber-500" />
+              )}
+            </button>
           )}
 
           <button

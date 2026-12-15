@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AdminTopbar } from "@/components/AdminTopbar";
+import { SwitchRoleModal } from "@/components/more/SwitchRoleModal";
 import { Sidebar } from "@/components/Sidebar";
 import { IdleWarningModal } from "@/components/IdleWarningModal";
 import { OhmniDrawer } from "@/components/ohmni/OhmniDrawer";
@@ -42,6 +43,7 @@ function AuthenticatedShell({
   const [idleWarningOpen, setIdleWarningOpen] = useState(false);
   const [isOhmniOpen, setIsOhmniOpen] = useState(false);
   const [isGlobalSearchOpen, setIsGlobalSearchOpen] = useState(false);
+  const [isSwitchRoleOpen, setIsSwitchRoleOpen] = useState(false);
   const [mustChangePassword, setMustChangePassword] = useState(
     Boolean(currentUser.mustChangePassword)
   );
@@ -245,6 +247,13 @@ function AuthenticatedShell({
             onToggleSidebar={toggleSidebar}
             onOpenOhmni={() => setIsOhmniOpen(true)}
             onOpenGlobalSearch={() => setIsGlobalSearchOpen(true)}
+            onOpenSwitchRole={
+              (currentUser.roleLevel ?? 0) >= 100 ||
+              Boolean(activeActingSession && !activeActingSession.isExpired)
+                ? () => setIsSwitchRoleOpen(true)
+                : undefined
+            }
+            isActingRole={Boolean(activeActingSession && !activeActingSession.isExpired)}
           />
           {activeActingSession && !activeActingSession.isExpired && (
             <div className="bg-[var(--surface-sunken)] text-[var(--foreground)] px-4 py-2 text-xs font-semibold flex items-center justify-between border-b border-[var(--border-subtle)] shadow-xs z-10">
@@ -292,6 +301,10 @@ function AuthenticatedShell({
         <ForceChangePasswordModal
           isOpen={mustChangePassword}
           onSuccess={() => setMustChangePassword(false)}
+        />
+        <SwitchRoleModal
+          isOpen={isSwitchRoleOpen}
+          onClose={() => setIsSwitchRoleOpen(false)}
         />
       </div>
     </>
