@@ -195,6 +195,8 @@ export function DataArchivalCenterModal({
   const paginatedPlantilla = plantillaList.slice((page - 1) * pageSize, page * pageSize);
   const paginatedVacancies = vacanciesList.slice((page - 1) * pageSize, page * pageSize);
   const paginatedHrEmploc = hrEmplocList.slice((page - 1) * pageSize, page * pageSize);
+  const paginatedBatchHistory = batchHistory.slice((page - 1) * pageSize, page * pageSize);
+  const paginatedAuditLogs = auditLogs.slice((page - 1) * pageSize, page * pageSize);
 
   const handleOpenRestore = (type: "plantilla" | "vacancy" | "hr_emploc", id: string, label: string) => {
     setRestorePrompt({ type, id, label });
@@ -607,54 +609,83 @@ export function DataArchivalCenterModal({
 
               {historyLoading ? (
                 <div className="py-12 text-center text-sm text-[var(--text-muted)]">Loading batch history...</div>
-              ) : batchHistory.length === 0 ? (
-                <div className="py-12 text-center text-sm text-[var(--text-muted)]">No archive batches recorded yet.</div>
               ) : (
                 <div className="space-y-3">
-                  {batchHistory.map((batch) => (
-                    <div
-                      key={batch.id}
-                      className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] flex flex-col md:flex-row md:items-center justify-between gap-4"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-[var(--foreground)]">
-                            {batch.actionType.toUpperCase()}
-                          </span>
-                          <span className="px-2 py-0.5 rounded text-xs font-bold bg-[var(--surface-sunken)] text-[var(--text-muted)] border border-[var(--border-subtle)]">
-                            {batch.status}
-                          </span>
-                          <span className="text-xs text-[var(--text-subtle)]">
-                            ID: {batch.archiveBatchId}
-                          </span>
-                        </div>
-                        <p className="text-sm text-[var(--text-muted)] italic">“{batch.reason}”</p>
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)] pt-1">
-                          <span>By: {batch.executedByName}</span>
-                          <span>Executed: {new Date(batch.executedAt).toLocaleString()}</span>
-                          <span>Deadline: {new Date(batch.rollbackDeadline).toLocaleString()}</span>
-                          <span className="font-semibold text-[var(--foreground)]">
-                            Total Records: {batch.totalCount}
-                          </span>
-                        </div>
-                      </div>
-
-                      {batch.canRollback && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPendingRollbackBatchId(batch.archiveBatchId);
-                            setRollbackReason("");
-                            setRollbackError(null);
-                          }}
-                          className="px-3 py-1.5 rounded-lg text-sm font-bold text-[var(--foreground)] bg-[var(--surface-muted)] hover:bg-[var(--surface-sunken)] border border-[var(--border-subtle)] transition-colors flex items-center gap-1.5 self-start md:self-center shrink-0"
-                        >
-                          <RotateCcw className="w-3.5 h-3.5" />
-                          <span>Rollback Batch</span>
-                        </button>
-                      )}
-                    </div>
-                  ))}
+                  <div className="overflow-x-auto border border-[var(--border-subtle)] rounded-xl">
+                    <table className="w-full text-left text-sm">
+                      <thead className="bg-[var(--surface-muted)] border-b border-[var(--border-subtle)] text-[var(--text-muted)] font-semibold text-xs">
+                        <tr>
+                          <th className="px-4 py-3">Action & Batch ID</th>
+                          <th className="px-4 py-3">Status</th>
+                          <th className="px-4 py-3">Reason</th>
+                          <th className="px-4 py-3">Executed By</th>
+                          <th className="px-4 py-3">Records</th>
+                          <th className="px-4 py-3">Executed / Deadline</th>
+                          <th className="px-4 py-3 text-right">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--border-subtle)]">
+                        {paginatedBatchHistory.length === 0 ? (
+                          <tr>
+                            <td colSpan={7} className="py-12 text-center text-sm text-[var(--text-muted)]">
+                              No archive batches recorded yet.
+                            </td>
+                          </tr>
+                        ) : (
+                          paginatedBatchHistory.map((batch) => (
+                            <tr key={batch.id} className="hover:bg-[var(--surface-muted)]/50">
+                              <td className="px-4 py-3">
+                                <div className="font-bold text-[var(--foreground)]">{batch.actionType.toUpperCase()}</div>
+                                <div className="text-xs text-[var(--text-subtle)] font-mono">{batch.archiveBatchId}</div>
+                              </td>
+                              <td className="px-4 py-3">
+                                <span className="px-2 py-0.5 rounded text-xs font-bold bg-[var(--surface-sunken)] text-[var(--text-muted)] border border-[var(--border-subtle)]">
+                                  {batch.status}
+                                </span>
+                              </td>
+                              <td className="px-4 py-3 text-sm text-[var(--text-muted)] italic max-w-xs truncate" title={batch.reason}>
+                                “{batch.reason}”
+                              </td>
+                              <td className="px-4 py-3 text-xs text-[var(--foreground)]">{batch.executedByName}</td>
+                              <td className="px-4 py-3 text-xs font-semibold text-[var(--foreground)]">{batch.totalCount}</td>
+                              <td className="px-4 py-3 text-xs text-[var(--text-muted)] whitespace-nowrap">
+                                <div>{new Date(batch.executedAt).toLocaleString()}</div>
+                                <div className="text-[var(--text-subtle)]">Due: {new Date(batch.rollbackDeadline).toLocaleString()}</div>
+                              </td>
+                              <td className="px-4 py-3 text-right">
+                                {batch.canRollback ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setPendingRollbackBatchId(batch.archiveBatchId);
+                                      setRollbackReason("");
+                                      setRollbackError(null);
+                                    }}
+                                    className="px-2.5 py-1 rounded-lg text-xs font-bold text-[var(--foreground)] bg-[var(--surface-muted)] hover:bg-[var(--surface-sunken)] border border-[var(--border-subtle)] transition-colors inline-flex items-center gap-1"
+                                  >
+                                    <RotateCcw className="w-3.5 h-3.5" />
+                                    <span>Rollback</span>
+                                  </button>
+                                ) : (
+                                  <span className="text-xs text-[var(--text-subtle)]">—</span>
+                                )}
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                  <TablePagination
+                    page={page}
+                    totalCount={batchHistory.length}
+                    pageSize={pageSize}
+                    onPageChange={setPage}
+                    onPageSizeChange={(newSize) => {
+                      setPageSize(newSize);
+                      setPage(1);
+                    }}
+                  />
                 </div>
               )}
             </div>
@@ -885,32 +916,55 @@ export function DataArchivalCenterModal({
 
           {/* TAB 5: AUDIT LOGS */}
           {activeTab === "audit" && (
-            <div className="space-y-2 text-sm">
-              {auditLogs.length === 0 ? (
-                <div className="py-10 text-center text-sm text-[var(--text-muted)]">No archival audit entries found.</div>
-              ) : (
-                auditLogs.map((log) => (
-                  <div
-                    key={log.id}
-                    className="p-3 bg-[var(--surface-muted)]/60 border border-[var(--border-subtle)] rounded-xl flex items-start justify-between gap-3"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-[var(--foreground)] text-xs">
-                          [{log.module}] {log.actionType}
-                        </span>
-                        <span className="text-xs text-[var(--text-muted)]">ID: {log.recordId}</span>
-                      </div>
-                      {log.reason && (
-                        <p className="text-sm text-[var(--text-muted)] mt-1 italic">“{log.reason}”</p>
-                      )}
-                    </div>
-                    <span className="text-xs text-[var(--text-subtle)] whitespace-nowrap">
-                      {new Date(log.createdAt).toLocaleString()}
-                    </span>
-                  </div>
-                ))
-              )}
+            <div className="space-y-3">
+              <div className="overflow-x-auto border border-[var(--border-subtle)] rounded-xl">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-[var(--surface-muted)] border-b border-[var(--border-subtle)] text-[var(--text-muted)] font-semibold text-xs">
+                    <tr>
+                      <th className="px-4 py-3">Module & Action</th>
+                      <th className="px-4 py-3">Record ID</th>
+                      <th className="px-4 py-3">Reason</th>
+                      <th className="px-4 py-3 text-right">Date & Time</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border-subtle)]">
+                    {paginatedAuditLogs.length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="py-12 text-center text-sm text-[var(--text-muted)]">
+                          No archival audit entries found.
+                        </td>
+                      </tr>
+                    ) : (
+                      paginatedAuditLogs.map((log) => (
+                        <tr key={log.id} className="hover:bg-[var(--surface-muted)]/50">
+                          <td className="px-4 py-3 font-semibold text-[var(--foreground)] text-xs">
+                            [{log.module}] {log.actionType}
+                          </td>
+                          <td className="px-4 py-3 text-xs text-[var(--text-muted)] font-mono">
+                            {log.recordId}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-[var(--text-muted)] italic">
+                            {log.reason ? `“${log.reason}”` : "—"}
+                          </td>
+                          <td className="px-4 py-3 text-xs text-[var(--text-subtle)] text-right whitespace-nowrap">
+                            {new Date(log.createdAt).toLocaleString()}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              <TablePagination
+                page={page}
+                totalCount={auditLogs.length}
+                pageSize={pageSize}
+                onPageChange={setPage}
+                onPageSizeChange={(newSize) => {
+                  setPageSize(newSize);
+                  setPage(1);
+                }}
+              />
             </div>
           )}
     </div>
