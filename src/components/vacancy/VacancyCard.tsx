@@ -1,4 +1,5 @@
 import React from "react";
+import { Plus } from "lucide-react";
 import { formatAccountName, formatPersonName, formatStoreName } from "@/lib/utils/displayText";
 import { formatOnboardDate } from "./VacancyTable";
 
@@ -6,12 +7,14 @@ export type VacancyCardRow = {
   row: import("@/lib/queries/vacancy").VacancyListItem;
   status?: string;
   onSelect: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
+  onAddApplicant?: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
 };
 
 export function VacancyCard({
   row,
   status,
   onSelect,
+  onAddApplicant,
 }: VacancyCardRow) {
   const codeDisplay = row.vcode || row.cgCode || "—";
   const rawName = row.storeName || "Unnamed Store";
@@ -81,6 +84,21 @@ export function VacancyCard({
               {cleanStoreName}
             </h4>
           </div>
+
+          {status === "open" && onAddApplicant && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onAddApplicant(row);
+              }}
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-brand-200 bg-brand-50 text-brand-700 transition hover:bg-brand-100 dark:border-brand-800 dark:bg-brand-950/60 dark:text-brand-300 dark:hover:bg-brand-900"
+              title={`Add applicant for ${codeDisplay}`}
+              aria-label={`Add applicant for ${codeDisplay}`}
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         {applicantDisplay && (

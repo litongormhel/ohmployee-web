@@ -5,6 +5,7 @@ export type VacancyCardListProps = {
   rows: import("@/lib/queries/vacancy").VacancyListItem[];
   status?: string;
   onSelect: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
+  onAddApplicant?: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
   className?: string;
 };
 
@@ -21,6 +22,7 @@ export function VacancyCardList({
   rows,
   status,
   onSelect,
+  onAddApplicant,
   className,
 }: VacancyCardListProps) {
   const colCount = getCardColumnCount();
@@ -43,6 +45,7 @@ export function VacancyCardList({
           row={row}
           status={status}
           onSelect={onSelect}
+          onAddApplicant={onAddApplicant}
         />
       ))}
     </div>

@@ -1129,6 +1129,7 @@ function VacancyPageContent() {
             rows={rows}
             status={status}
             onSelect={selectVacancy}
+            onAddApplicant={handleOpenAddApplicant}
             className="space-y-2"
           />
           <TablePagination
