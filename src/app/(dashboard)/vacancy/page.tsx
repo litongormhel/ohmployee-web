@@ -369,7 +369,10 @@ function VacancyPageContent() {
       pipeline: summary?.pipeline ?? 0,
       hired: summary?.hired ?? 0,
       closure: summary?.closure ?? 0,
-      failed_backout: summary?.failedBackout ?? 0,
+      failed_backout:
+        status === "failed_backout" && !listQuery.isLoading
+          ? (listQuery.data?.totalCount ?? summary?.failedBackout ?? 0)
+          : (summary?.failedBackout ?? 0),
       with_applicant: summary?.pipeline ?? 0,
       rejected: summary?.rejected ?? 0,
       backout: summary?.backout ?? 0,
