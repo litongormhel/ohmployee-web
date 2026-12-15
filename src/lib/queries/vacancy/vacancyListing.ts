@@ -1785,20 +1785,30 @@ export async function listVacancies(params: VacancyListParams) {
           );
         }
 
-        filteredFailed.sort((a, b) => {
+        const scopedFailed = !params.showAllBackout
+          ? filteredFailed.filter((item) => {
+              if (!item.dropoutDate) return false;
+              const d = new Date(item.dropoutDate);
+              if (Number.isNaN(d.getTime())) return false;
+              const now = new Date();
+              return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+            })
+          : filteredFailed;
+
+        scopedFailed.sort((a, b) => {
           const da = a.dropoutDate ? Date.parse(a.dropoutDate) : 0;
           const db = b.dropoutDate ? Date.parse(b.dropoutDate) : 0;
           return (Number.isNaN(db) ? 0 : db) - (Number.isNaN(da) ? 0 : da);
         });
 
-        const paginatedFailed = filteredFailed.slice(offset, offset + pageSize);
+        const paginatedFailed = scopedFailed.slice(offset, offset + pageSize);
         for (const r of paginatedFailed) {
-          r.totalCount = filteredFailed.length;
+          r.totalCount = scopedFailed.length;
         }
 
         return {
           data: paginatedFailed,
-          totalCount: filteredFailed.length,
+          totalCount: scopedFailed.length,
           page,
           pageSize,
         };

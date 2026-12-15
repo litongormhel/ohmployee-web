@@ -264,6 +264,7 @@ export type VacancyListParams = {
   sortBy?: string;
   sortDir?: "asc" | "desc";
   consolidateCoverageGroups?: boolean;
+  showAllBackout?: boolean;
 };
 
 export type VacancySummary = {

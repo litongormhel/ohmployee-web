@@ -163,6 +163,7 @@ function VacancyPageContent() {
   const [vacantTo, setVacantTo] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<number>(() => (viewMode === "card" ? 15 : 10));
+  const [showAllBackout, setShowAllBackout] = useState(false);
   const [selectedVacancyId, setSelectedVacancyId] = useState<string | null>(urlId);
 
   // Adjust state during render when URL search params change
@@ -267,8 +268,9 @@ function VacancyPageContent() {
       vacantTo: vacantTo || undefined,
       page,
       pageSize,
+      showAllBackout: status === "failed_backout" ? showAllBackout : undefined,
     }),
-    [accountId, agingBucket, groupId, page, pageSize, search, status, urgency, vacantFrom, vacantTo],
+    [accountId, agingBucket, groupId, page, pageSize, search, showAllBackout, status, urgency, vacantFrom, vacantTo],
   );
 
   const currentFilters: VacancyFilterState = useMemo(
@@ -947,6 +949,23 @@ function VacancyPageContent() {
         </div>
 
         <div className="ml-auto shrink-0 flex items-center gap-2">
+          {status === "failed_backout" && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowAllBackout((prev) => !prev);
+                setPage(1);
+              }}
+              className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                showAllBackout
+                  ? "border-brand-primary bg-brand-primary/10 text-brand-primary"
+                  : "border-border-subtle bg-surface text-text-primary hover:bg-surface-hover"
+              }`}
+              title={showAllBackout ? "Showing all historical dropouts — click for current month only" : "Showing current month only — click to show all history"}
+            >
+              <span>{showAllBackout ? "Showing: All History" : "Current Month"}</span>
+            </button>
+          )}
           <div
             className="inline-flex h-9 shrink-0 items-center rounded-lg border border-border-subtle bg-surface-muted p-0.5"
             role="group"
