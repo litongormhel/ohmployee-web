@@ -145,13 +145,13 @@ export function VacancyCard({
 
         <div className="mt-3.5 pt-2.5 border-t border-border-subtle flex items-center justify-between gap-2 text-xs text-text-secondary">
           <span
-            className="inline-flex max-w-[65%] items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted text-text-secondary border border-border-default truncate"
+            className="inline-flex max-w-[75%] items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted text-text-secondary border border-border-default truncate"
             title={groupAccountDisplay}
           >
             {groupAccountDisplay}
           </span>
-          <span className="text-[11px] text-text-muted">
-            HC Capacity: {rowHcTotal}
+          <span className="text-[11px] text-text-muted shrink-0">
+            HC: {rowHcTotal}
           </span>
         </div>
       </div>
