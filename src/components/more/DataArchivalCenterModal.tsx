@@ -140,6 +140,14 @@ export function DataArchivalCenterModal({
   const bulkArchiveMutation = useExecuteBulkArchive();
   const rollbackMutation = useRollbackArchiveBatch();
 
+  const [nowMs] = useState(() => Date.now());
+
+  const isRestoreExpired = (value?: string | null) => {
+    if (!value) return false;
+    const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+    return nowMs - new Date(value).getTime() > sevenDaysMs;
+  };
+
   const formatGlobalDate = (value?: string | null) =>
     value
       ? new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
@@ -751,14 +759,18 @@ export function DataArchivalCenterModal({
                         </td>
                         <td className="px-4 py-3 text-right">
                           {canRestore ? (
-                            <button
-                              type="button"
-                              onClick={() => handleOpenRestore("plantilla", row.id, row.employeeName)}
-                              className="px-2.5 py-1 text-sm font-semibold text-[var(--foreground)] bg-[var(--surface-muted)] hover:bg-[var(--surface-sunken)] rounded-lg border border-[var(--border-subtle)] transition-colors inline-flex items-center gap-1"
-                            >
-                              <RotateCcw className="w-3.5 h-3.5" />
-                              <span>Restore</span>
-                            </button>
+                            isRestoreExpired(row.archivedAt) ? (
+                              <span className="text-xs font-medium text-[var(--text-subtle)]">Expired (&gt;7d)</span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenRestore("plantilla", row.id, row.employeeName)}
+                                className="px-2.5 py-1 text-sm font-semibold text-[var(--foreground)] bg-[var(--surface-muted)] hover:bg-[var(--surface-sunken)] rounded-lg border border-[var(--border-subtle)] transition-colors inline-flex items-center gap-1"
+                              >
+                                <RotateCcw className="w-3.5 h-3.5" />
+                                <span>Restore</span>
+                              </button>
+                            )
                           ) : (
                             <span className="text-sm text-[var(--text-subtle)]">Read-only</span>
                           )}
@@ -829,14 +841,18 @@ export function DataArchivalCenterModal({
                         </td>
                         <td className="px-4 py-3 text-right">
                           {canRestore ? (
-                            <button
-                              type="button"
-                              onClick={() => handleOpenRestore("vacancy", row.id, row.vcode)}
-                              className="px-2.5 py-1 text-sm font-semibold text-[var(--foreground)] bg-[var(--surface-muted)] hover:bg-[var(--surface-sunken)] rounded-lg border border-[var(--border-subtle)] transition-colors inline-flex items-center gap-1"
-                            >
-                              <RotateCcw className="w-3.5 h-3.5" />
-                              <span>Restore</span>
-                            </button>
+                            isRestoreExpired(row.archivedAt) ? (
+                              <span className="text-xs font-medium text-[var(--text-subtle)]">Expired (&gt;7d)</span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenRestore("vacancy", row.id, row.vcode)}
+                                className="px-2.5 py-1 text-sm font-semibold text-[var(--foreground)] bg-[var(--surface-muted)] hover:bg-[var(--surface-sunken)] rounded-lg border border-[var(--border-subtle)] transition-colors inline-flex items-center gap-1"
+                              >
+                                <RotateCcw className="w-3.5 h-3.5" />
+                                <span>Restore</span>
+                              </button>
+                            )
                           ) : (
                             <span className="text-sm text-[var(--text-subtle)]">Read-only</span>
                           )}
@@ -902,14 +918,18 @@ export function DataArchivalCenterModal({
                         </td>
                         <td className="px-4 py-3 text-right">
                           {canRestore ? (
-                            <button
-                              type="button"
-                              onClick={() => handleOpenRestore("hr_emploc", row.id, row.employeeName)}
-                              className="px-2.5 py-1 text-sm font-semibold text-[var(--foreground)] bg-[var(--surface-muted)] hover:bg-[var(--surface-sunken)] rounded-lg border border-[var(--border-subtle)] transition-colors inline-flex items-center gap-1"
-                            >
-                              <RotateCcw className="w-3.5 h-3.5" />
-                              <span>Restore</span>
-                            </button>
+                            isRestoreExpired(row.archivedAt) ? (
+                              <span className="text-xs font-medium text-[var(--text-subtle)]">Expired (&gt;7d)</span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenRestore("hr_emploc", row.id, row.employeeName)}
+                                className="px-2.5 py-1 text-sm font-semibold text-[var(--foreground)] bg-[var(--surface-muted)] hover:bg-[var(--surface-sunken)] rounded-lg border border-[var(--border-subtle)] transition-colors inline-flex items-center gap-1"
+                              >
+                                <RotateCcw className="w-3.5 h-3.5" />
+                                <span>Restore</span>
+                              </button>
+                            )
                           ) : (
                             <span className="text-sm text-[var(--text-subtle)]">Read-only</span>
                           )}
