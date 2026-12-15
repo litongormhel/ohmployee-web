@@ -83,6 +83,7 @@ import {
   type PipelineCandidateItem,
 } from "@/components/plantilla/directory/types";
 import { EmptyTabState } from "@/components/plantilla/directory/EmptyTabState";
+import { useInheritedHrcoMap } from "@/components/hr-emploc/useInheritedHrco";
 import { PlantillaFilterToolbar } from "@/components/plantilla/directory/PlantillaFilterToolbar";
 import { PlantillaAccountSelection } from "@/components/plantilla/directory/PlantillaAccountSelection";
 import {
@@ -1026,10 +1027,21 @@ function PlantillaPageContent() {
     staleTime: 30000,
   });
 
-  const pipelineCandidates = useMemo(
-    () => pipelineCandidatesQuery.data ?? [],
-    [pipelineCandidatesQuery.data]
-  );
+  const { getHrcosForRecord } = useInheritedHrcoMap();
+
+  const accountHrcoFallback = useMemo(() => {
+    if (!accountId) return null;
+    const hrcos = getHrcosForRecord({ accountId });
+    return hrcos.length > 0 ? hrcos.join(", ") : null;
+  }, [getHrcosForRecord, accountId]);
+
+  const pipelineCandidates = useMemo(() => {
+    const rows = pipelineCandidatesQuery.data ?? [];
+    if (!accountHrcoFallback) return rows;
+    return rows.map((row) =>
+      row.hrco_name ? row : { ...row, hrco_name: accountHrcoFallback }
+    );
+  }, [pipelineCandidatesQuery.data, accountHrcoFallback]);
 
   // Store staffing query for Store Capacity Table
   const storeStaffingQuery = useQuery({
