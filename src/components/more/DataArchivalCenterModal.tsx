@@ -734,7 +734,7 @@ export function DataArchivalCenterModal({
                           </div>
                         </td>
                         <td className="px-4 py-3 text-xs text-[var(--text-muted)] whitespace-nowrap">
-                          {row.archivedAt ? new Date(row.archivedAt).toLocaleDateString() : "—"}
+                          {row.archivedAt ? new Date(row.archivedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—"}
                         </td>
                         <td className="px-4 py-3 text-right">
                           {canRestore ? (
@@ -809,7 +809,7 @@ export function DataArchivalCenterModal({
                           </div>
                         </td>
                         <td className="px-4 py-3 text-xs text-[var(--text-muted)] whitespace-nowrap">
-                          {row.archivedAt ? new Date(row.archivedAt).toLocaleDateString() : "—"}
+                          {row.archivedAt ? new Date(row.archivedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—"}
                         </td>
                         <td className="px-4 py-3 text-right">
                           {canRestore ? (
@@ -879,7 +879,7 @@ export function DataArchivalCenterModal({
                           <div className="text-xs text-[var(--foreground)]">{row.archiveReason || "—"}</div>
                         </td>
                         <td className="px-4 py-3 text-xs text-[var(--text-muted)] whitespace-nowrap">
-                          {row.archivedAt ? new Date(row.archivedAt).toLocaleDateString() : "—"}
+                          {row.archivedAt ? new Date(row.archivedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—"}
                         </td>
                         <td className="px-4 py-3 text-right">
                           {canRestore ? (
