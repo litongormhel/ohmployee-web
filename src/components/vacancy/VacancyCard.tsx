@@ -36,7 +36,7 @@ export function VacancyCard({
   const applicantDisplay = hasApplicant
     ? formatPersonName(row.applicantName)
     : null;
-  const groupDisplay = row.groupName?.trim() || "";
+  const groupDisplay = (row.groupName?.trim() || "").replace(/^group\s+/i, "G");
   const accountDisplay = row.accountName ? formatAccountName(row.accountName) : "";
   const groupAccountDisplay = [groupDisplay, accountDisplay].filter(Boolean).join(" - ") || "—";
   const rowHcTotal = row.hcTotal ?? row.headcount ?? 1;
