@@ -192,7 +192,7 @@ function getVacancyStatusVariant(status: string): BadgeVariant {
   return "neutral";
 }
 
-function isOnBoardStatus(row: VacancyListItem): boolean {
+export function isOnBoardStatus(row: VacancyListItem): boolean {
   const statusValues = [
     row.stageBadge,
     row.derivedStatus,

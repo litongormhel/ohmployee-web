@@ -1130,6 +1130,8 @@ function VacancyPageContent() {
             status={status}
             onSelect={selectVacancy}
             onAddApplicant={handleOpenAddApplicant}
+            onAdvancePipeline={handleAdvancePipeline}
+            onMarkHired={handleMarkHired}
             className="space-y-2"
           />
           <TablePagination

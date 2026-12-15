@@ -1,13 +1,15 @@
 import React from "react";
-import { Plus } from "lucide-react";
+import { CheckCircle2, Plus, TrendingUp } from "lucide-react";
 import { formatAccountName, formatPersonName, formatStoreName } from "@/lib/utils/displayText";
-import { formatOnboardDate } from "./VacancyTable";
+import { formatOnboardDate, isOnBoardStatus } from "./VacancyTable";
 
 export type VacancyCardRow = {
   row: import("@/lib/queries/vacancy").VacancyListItem;
   status?: string;
   onSelect: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
   onAddApplicant?: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
+  onAdvancePipeline?: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
+  onMarkHired?: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
 };
 
 export function VacancyCard({
@@ -15,6 +17,8 @@ export function VacancyCard({
   status,
   onSelect,
   onAddApplicant,
+  onAdvancePipeline,
+  onMarkHired,
 }: VacancyCardRow) {
   const codeDisplay = row.vcode || row.cgCode || "—";
   const rawName = row.storeName || "Unnamed Store";
@@ -98,6 +102,39 @@ export function VacancyCard({
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
             </button>
+          )}
+
+          {status === "pipeline" && (onAdvancePipeline || (onMarkHired && isOnBoardStatus(row))) && (
+            <div className="flex items-center gap-1 shrink-0">
+              {onAdvancePipeline && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onAdvancePipeline(row);
+                  }}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border-default bg-surface-muted text-text-primary transition hover:bg-surface-hover"
+                  title={`Update pipeline stage for ${row.applicantName || codeDisplay}`}
+                  aria-label={`Update pipeline stage for ${row.applicantName || codeDisplay}`}
+                >
+                  <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+              {onMarkHired && isOnBoardStatus(row) && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onMarkHired(row);
+                  }}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-brand-200 bg-brand-50 text-brand-700 transition hover:bg-brand-100 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-400 dark:hover:bg-emerald-500/25"
+                  title={`Approve placement / mark ${row.applicantName || codeDisplay} as hired`}
+                  aria-label={`Approve placement / mark ${row.applicantName || codeDisplay} as hired`}
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
           )}
         </div>
 
