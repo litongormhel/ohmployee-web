@@ -22,6 +22,7 @@ import {
   VacancyTable,
   type VacancyStatus,
 } from "@/components/vacancy/VacancyTable";
+import { TablePagination } from "@/components/shared/TablePagination";
 import { VacancyCardList } from "@/components/vacancy/VacancyCardList";
 import { VacancyDetailDrawer } from "@/components/vacancy/VacancyDetailDrawer";
 import { VacancyFilterToolbar } from "@/components/vacancy/VacancyFilterToolbar";
@@ -161,7 +162,7 @@ function VacancyPageContent() {
   const [vacantFrom, setVacantFrom] = useState("");
   const [vacantTo, setVacantTo] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<number>(10);
+  const [pageSize, setPageSize] = useState<number>(() => (viewMode === "card" ? 15 : 10));
   const [selectedVacancyId, setSelectedVacancyId] = useState<string | null>(urlId);
 
   // Adjust state during render when URL search params change
@@ -953,7 +954,11 @@ function VacancyPageContent() {
           >
             <button
               type="button"
-              onClick={() => setViewMode("table")}
+              onClick={() => {
+                setViewMode("table");
+                setPageSize(10);
+                setPage(1);
+              }}
               className={`inline-flex h-7.5 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                 viewMode === "table"
                   ? "bg-surface text-text-primary shadow-2xs"
@@ -966,7 +971,11 @@ function VacancyPageContent() {
             </button>
             <button
               type="button"
-              onClick={() => setViewMode("card")}
+              onClick={() => {
+                setViewMode("card");
+                setPageSize(15);
+                setPage(1);
+              }}
               className={`inline-flex h-7.5 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                 viewMode === "card"
                   ? "bg-surface text-text-primary shadow-2xs"
@@ -1092,11 +1101,25 @@ function VacancyPageContent() {
       />
 
       {viewMode === "card" ? (
-        <VacancyCardList
-          rows={rows}
-          onSelect={selectVacancy}
-          className="space-y-2"
-        />
+        <div className="space-y-4">
+          <VacancyCardList
+            rows={rows}
+            onSelect={selectVacancy}
+            className="space-y-2"
+          />
+          <TablePagination
+            page={page}
+            pageSize={pageSize}
+            totalCount={totalCount}
+            pageSizeOptions={[15]}
+            onPageChange={updatePage}
+            onPageSizeChange={(newPageSize) => {
+              setPageSize(newPageSize);
+              setPage(1);
+              setSelectedVacancyId(null);
+            }}
+          />
+        </div>
       ) : (
         <VacancyTable
           errorKind={listErrorKind}
