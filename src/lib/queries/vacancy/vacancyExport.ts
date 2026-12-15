@@ -35,7 +35,8 @@ const VACANCY_EXPORT_HEADERS = [
   "Account Name",
   "Operational Group",
   "Outlet / Store Name",
-  "City / Location",
+  "City",
+  "Province",
   "Assigned HRCO",
   "Aging (Days)",
   "Urgency Level",
@@ -54,21 +55,25 @@ function escapeCsvValue(val: unknown): string {
 
 function buildVacancyExportCsv(rows: VacancyExportRowData[]): string {
   const headerLine = VACANCY_EXPORT_HEADERS.map(escapeCsvValue).join(",");
-  const dataLines = rows.map((r) =>
-    [
+  const dataLines = rows.map((r) => {
+    const [city = "", province = ""] = (r.storeLocation || "")
+      .split("•")
+      .map((s) => s.trim());
+    return [
       escapeCsvValue(r.vcode),
       escapeCsvValue(r.positionTitle),
       escapeCsvValue(r.lifecycleStatus),
       escapeCsvValue(r.accountName),
       escapeCsvValue(r.groupName),
       escapeCsvValue(r.storeName),
-      escapeCsvValue(r.storeLocation),
+      escapeCsvValue(city),
+      escapeCsvValue(province),
       escapeCsvValue(r.hrcoName),
       escapeCsvValue(r.agingDays),
       escapeCsvValue(r.urgencyLevel),
       escapeCsvValue(r.createdDate),
-    ].join(",")
-  );
+    ].join(",");
+  });
 
   return "\uFEFF" + [headerLine, ...dataLines].join("\r\n");
 }
