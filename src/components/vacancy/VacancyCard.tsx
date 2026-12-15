@@ -1,6 +1,6 @@
 import React from "react";
 import { ChevronRight } from "lucide-react";
-import { formatAccountName, formatPersonName, formatPosition, formatStoreName } from "@/lib/utils/displayText";
+import { formatAccountName, formatPersonName, formatStoreName } from "@/lib/utils/displayText";
 import { formatOnboardDate } from "./VacancyTable";
 
 export type VacancyCardRow = {
@@ -97,23 +97,6 @@ export function VacancyCard({
             </span>
             <ChevronRight className="h-5 w-5 text-text-muted/60 transition-transform group-hover:translate-x-0.5" />
           </div>
-        </div>
-
-        <div className="mt-2 flex items-center justify-between text-xs text-text-muted">
-          <span className="font-medium text-text-secondary truncate">
-            {row.position_title ? formatPosition(row.position_title) : "Store Personnel"}
-          </span>
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-text-muted">
-            <svg
-              className="h-3 w-3 shrink-0"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M8 5v14l11-7-11-7z" />
-            </svg>
-            {`${row.agingDays ?? 0}d aging`}
-          </span>
         </div>
 
         {applicantDisplay && (
