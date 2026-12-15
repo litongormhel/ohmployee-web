@@ -49,7 +49,6 @@ export function SwitchRoleModal({ isOpen, onClose }: SwitchRoleModalProps) {
   const [selectedRole, setSelectedRole] = useState<string>(ACTABLE_ROLES[0]);
   const [selectedGroupIds, setSelectedGroupIds] = useState<string[]>([]);
   const [selectedAccountIds, setSelectedAccountIds] = useState<string[]>([]);
-  const [reasonInput, setReasonInput] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Queries
@@ -83,7 +82,6 @@ export function SwitchRoleModal({ isOpen, onClose }: SwitchRoleModalProps) {
     try {
       await startMutation.mutateAsync({
         role,
-        reason: `Quick switch to ${role} via Web More Panel`,
       });
       onClose();
     } catch (err) {
@@ -95,10 +93,6 @@ export function SwitchRoleModal({ isOpen, onClose }: SwitchRoleModalProps) {
 
   const handleStartSession = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!reasonInput.trim()) {
-      setErrorMessage("Please enter an operational justification reason.");
-      return;
-    }
 
     setErrorMessage(null);
     try {
@@ -106,9 +100,7 @@ export function SwitchRoleModal({ isOpen, onClose }: SwitchRoleModalProps) {
         role: selectedRole,
         groupIds: selectedGroupIds,
         accountIds: selectedAccountIds,
-        reason: reasonInput.trim(),
       });
-      setReasonInput("");
       onClose();
     } catch (err) {
       setErrorMessage(
@@ -130,7 +122,7 @@ export function SwitchRoleModal({ isOpen, onClose }: SwitchRoleModalProps) {
   };
 
   const isPending = startMutation.isPending || stopMutation.isPending;
-  const isDirty = Boolean(reasonInput || selectedGroupIds.length || selectedAccountIds.length);
+  const isDirty = Boolean(selectedGroupIds.length || selectedAccountIds.length);
 
   return (
     <Modal
@@ -283,21 +275,6 @@ export function SwitchRoleModal({ isOpen, onClose }: SwitchRoleModalProps) {
                 })
               )}
             </div>
-          </div>
-
-          {/* Audited Reason */}
-          <div>
-            <label className="block text-xs font-bold text-text-primary mb-1">
-              Reason for Impersonation (Required)
-            </label>
-            <input
-              type="text"
-              required
-              value={reasonInput}
-              onChange={(e) => setReasonInput(e.target.value)}
-              placeholder="e.g. Verify Encoder CENCOM quota input permissions"
-              className="w-full px-3 py-2 text-xs border border-border-default rounded-xl bg-surface-base text-text-primary placeholder:text-text-muted focus:outline-hidden focus:border-brand-default focus:ring-1 focus:ring-brand-default"
-            />
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-2">

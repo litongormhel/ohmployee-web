@@ -1555,14 +1555,14 @@ export async function startActingSession({
   role: string;
   groupIds?: string[];
   accountIds?: string[];
-  reason: string;
+  reason?: string;
 }) {
   const supabase = createClient();
   const { data, error } = await supabase.rpc("start_acting_session", {
     p_acting_role: role,
     p_group_ids: groupIds && groupIds.length > 0 ? groupIds : null,
     p_account_ids: accountIds && accountIds.length > 0 ? accountIds : null,
-    p_reason: reason.trim(),
+    p_reason: reason?.trim() || null,
   });
   if (error) throw new Error(error.message);
   return data;

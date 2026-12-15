@@ -506,6 +506,14 @@ const RPC_INVARIANT_CONTRACTS = [
         pattern: /coverage_group_stores/i,
         description: "Excludes stationary stores covered by active/approved Coverage Groups per ADR-002",
       },
+      {
+        pattern: /get_active_acting_session\s*\(/i,
+        description: "Loads active acting session via get_active_acting_session() for Quick Role Switch",
+      },
+      {
+        pattern: /v_acting\.id\s+IS\s+NOT\s+NULL[\s\S]{0,300}?array_length\s*\(\s*v_acting\.acting_group_ids[\s\S]{0,120}?array_length\s*\(\s*v_acting\.acting_account_ids/i,
+        description: "Grants Global Visibility when active acting session has empty acting_group_ids and acting_account_ids",
+      },
     ],
   },
   {
@@ -1234,6 +1242,11 @@ const RPC_INVARIANT_CONTRACTS = [
       { pattern: /FROM\s+public\.plantilla\s+p/i, description: "Queries public.plantilla directly instead of v_plantilla_safe correlated subqueries" },
       { pattern: /p\.is_deleted\s*=\s*false/i, description: "Preserves non-deleted filter parity with v_plantilla_safe" },
       { pattern: /i_have_full_access\s*\(/i, description: "Preserves acting-session full access check" },
+      { pattern: /get_active_acting_session\s*\(/i, description: "Loads active acting session via get_active_acting_session() for Quick Role Switch" },
+      {
+        pattern: /v_acting\.id\s+IS\s+NOT\s+NULL[\s\S]{0,300}?array_length\s*\(\s*v_acting\.acting_group_ids[\s\S]{0,120}?array_length\s*\(\s*v_acting\.acting_account_ids/i,
+        description: "Grants Global Visibility when active acting session has empty acting_group_ids and acting_account_ids",
+      },
     ],
     forbiddenPatterns: [
       { pattern: /FROM\s+public\.v_plantilla_safe\b/i, description: "Regresses to v_plantilla_safe 11-subquery view per row before pagination" },
