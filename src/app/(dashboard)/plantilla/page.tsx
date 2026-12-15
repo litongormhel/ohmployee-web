@@ -2825,6 +2825,7 @@ function PlantillaPageContent() {
                     <VacancyCardList
                       rows={paginatedRows as VacancyListItem[]}
                       status="open"
+                      footerBadgeText="Vacancy - Open"
                       onSelect={(v) => setSelectedVacancyId(v.parentVacancyId || v.id.replace(/-slot-\d+$/, ""))}
                     />
                   </div>

@@ -9,6 +9,7 @@ export type VacancyCardListProps = {
   onAdvancePipeline?: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
   onMarkHired?: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
   onWithdrawClosure?: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
+  footerBadgeText?: string;
   className?: string;
 };
 
@@ -20,6 +21,7 @@ export function VacancyCardList({
   onAdvancePipeline,
   onMarkHired,
   onWithdrawClosure,
+  footerBadgeText,
   className,
 }: VacancyCardListProps) {
   return (
@@ -36,6 +38,7 @@ export function VacancyCardList({
           onAdvancePipeline={onAdvancePipeline}
           onMarkHired={onMarkHired}
           onWithdrawClosure={onWithdrawClosure}
+          footerBadgeText={footerBadgeText}
         />
       ))}
     </div>

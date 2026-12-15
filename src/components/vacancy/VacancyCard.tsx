@@ -12,6 +12,7 @@ export type VacancyCardRow = {
   onAdvancePipeline?: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
   onMarkHired?: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
   onWithdrawClosure?: (row: import("@/lib/queries/vacancy").VacancyListItem) => void;
+  footerBadgeText?: string;
 };
 
 export function VacancyCard({
@@ -22,6 +23,7 @@ export function VacancyCard({
   onAdvancePipeline,
   onMarkHired,
   onWithdrawClosure,
+  footerBadgeText,
 }: VacancyCardRow) {
   const codeDisplay = row.vcode || row.cgCode || "—";
   const rawName = row.storeName || "Unnamed Store";
@@ -52,7 +54,7 @@ export function VacancyCard({
   const rowHcTotal = row.hcTotal ?? row.headcount ?? 1;
   const assignedCount = row.assignedStoreDetails?.length || row.assignedStores?.length || 0;
   const rovingSlotShare = row.slotShare ?? (isRoving && assignedCount > 1 ? Math.round((1.0 / assignedCount) * 100) / 100 : null);
-  const remarksDisplay = (
+  const rawRemarks = (
     (status === "failed_backout" ? row.dropoutReason : null) ||
     row.remarks ||
     row.opsRemarks ||
@@ -61,6 +63,10 @@ export function VacancyCard({
     row.closureReason ||
     ""
   ).trim();
+  const remarksDisplay =
+    !rawRemarks || /^[-—–]+$/.test(rawRemarks) || /^(n\/a|na|none)$/i.test(rawRemarks)
+      ? ""
+      : rawRemarks;
 
   return (
     <div
@@ -85,7 +91,7 @@ export function VacancyCard({
               <span className="text-xs font-bold text-text-primary">
                 {codeDisplay}
               </span>
-              {row.cgCode && row.vcode && row.cgCode !== row.vcode && (
+              {row.cgCode && row.vcode && row.cgCode !== row.vcode && codeDisplay !== row.vcode && (
                 <span className="text-[10px] text-text-muted">
                   ({row.vcode})
                 </span>
@@ -224,9 +230,9 @@ export function VacancyCard({
         <div className="mt-2.5 pt-2 border-t border-border-subtle flex items-center justify-between gap-2 text-xs text-text-secondary">
           <span
             className="inline-flex max-w-[75%] items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted text-text-secondary border border-border-default truncate"
-            title={groupAccountDisplay}
+            title={footerBadgeText || groupAccountDisplay}
           >
-            {groupAccountDisplay}
+            {footerBadgeText || groupAccountDisplay}
           </span>
           <span
             className={`text-[11px] shrink-0 ${
