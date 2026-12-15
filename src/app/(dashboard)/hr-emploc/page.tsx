@@ -138,6 +138,17 @@ function HrEmplocPageContent() {
     }
   }
 
+  // Live-search debounce: sync searchDraft -> search automatically after 300ms
+  useEffect(() => {
+    const trimmed = searchDraft.trim();
+    if (trimmed === search) return;
+    const timer = window.setTimeout(() => {
+      setSearch(trimmed);
+      setPage(1);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchDraft, search]);
+
   // Modal target states
   const [assignTarget, setAssignTarget] = useState<HrEmplocListItem | null>(null);
   const [editTarget, setEditTarget] = useState<HrEmplocListItem | null>(null);

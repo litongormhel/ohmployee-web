@@ -183,6 +183,17 @@ function VacancyPageContent() {
       setSelectedVacancyId(urlId);
     }
   }
+
+  // Live-search debounce: sync searchDraft -> search automatically after 300ms
+  useEffect(() => {
+    const trimmed = searchDraft.trim();
+    if (trimmed === search) return;
+    const timer = window.setTimeout(() => {
+      setSearch(trimmed);
+      setPage(1);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchDraft, search]);
   const [endorseTargetVacancy, setEndorseTargetVacancy] = useState<VacancyContextSummary | null>(null);
   const [isAddApplicantModalOpen, setIsAddApplicantModalOpen] = useState(false);
   const [isAdvanceModalOpen, setIsAdvanceModalOpen] = useState(false);
