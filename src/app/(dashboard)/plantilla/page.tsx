@@ -12,6 +12,9 @@ import {
   Users2,
   BarChart3,
   Briefcase,
+  ChevronDown,
+  Download,
+  Loader2,
 } from "lucide-react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useCurrentUser, isOpsAmendmentRole, isHeadOrSuperAdmin } from "@/lib/auth";
@@ -39,8 +42,10 @@ import {
 } from "@/lib/queries/plantilla";
 import {
   listVacancies,
+  downloadCsv,
   type VacancyListItem,
 } from "@/lib/queries/vacancy";
+import { fetchPlantillaForExport } from "@/lib/queries/plantillaExport";
 import {
   formatPersonName,
   formatAccountName,
@@ -282,6 +287,30 @@ function PlantillaPageContent() {
   const currentUser = useCurrentUser();
   const userRole = currentUser?.roleKey ?? currentUser?.roleName;
   const canRequestAdjustment = isOpsAmendmentRole(userRole);
+  const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+
+  async function handlePlantillaExport(scope: "current_tab" | "all_statuses") {
+    setIsExportMenuOpen(false);
+    setIsExporting(true);
+    try {
+      const includeSensitive = isHeadOrSuperAdmin(userRole);
+      const result = await fetchPlantillaForExport(
+        scope,
+        statusTab,
+        {
+          search: search || undefined,
+          accountId: accountId || undefined,
+        },
+        includeSensitive,
+      );
+      downloadCsv(result.csv, result.filename);
+    } catch (err) {
+      console.error("[plantilla export error]", err);
+    } finally {
+      setIsExporting(false);
+    }
+  }
   const canRequestNewStore = canSubmitNewStoreRequest(currentUser);
   const canRequestReactivation = canSubmitStoreReactivationRequest(currentUser);
 
@@ -2450,6 +2479,44 @@ function PlantillaPageContent() {
                       <span>Store View</span>
                     </button>
                   </div>
+
+                  {/* Export Data Dropdown (Employee View) */}
+                  {mainView === "employee" && (
+                    <div className="relative">
+                      <button
+                        type="button"
+                        disabled={isExporting}
+                        onClick={() => setIsExportMenuOpen((prev) => !prev)}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-default bg-surface-base px-3 py-1.5 text-xs font-semibold text-text-primary shadow-2xs hover:bg-surface-hover hover:border-border-strong transition cursor-pointer disabled:opacity-60"
+                      >
+                        {isExporting ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Download className="h-3.5 w-3.5" />
+                        )}
+                        <span>{isExporting ? "Exporting..." : "Export Data"}</span>
+                        <ChevronDown className="h-3 w-3 text-text-muted" />
+                      </button>
+                      {isExportMenuOpen && (
+                        <div className="absolute right-0 z-30 mt-1 w-48 rounded-lg border border-border-default bg-surface-base py-1 shadow-lg">
+                          <button
+                            type="button"
+                            onClick={() => handlePlantillaExport("current_tab")}
+                            className="flex w-full items-center px-3 py-1.5 text-left text-xs font-medium text-text-primary hover:bg-surface-hover cursor-pointer"
+                          >
+                            Export Current Tab
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handlePlantillaExport("all_statuses")}
+                            className="flex w-full items-center px-3 py-1.5 text-left text-xs font-medium text-text-primary hover:bg-surface-hover cursor-pointer"
+                          >
+                            Export All (5 Tabs)
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {/* Primary button: + Request Roving HC (existing stores) */}
                   {canRequestAdjustment && (
