@@ -110,6 +110,10 @@ import {
 } from "@/components/plantilla/directory/PlantillaModalsHub";
 import { AccountPositionManagerModal } from "@/components/more/AccountPositionManagerModal";
 import { VacancyCardList } from "@/components/vacancy/VacancyCardList";
+import {
+  AddApplicantModal,
+  type AddApplicantTargetVacancy,
+} from "@/components/vacancy/AddApplicantModal";
 
 // Re-export types and helpers for backward compatibility
 export type {
@@ -234,6 +238,7 @@ function PlantillaPageContent() {
 
   // Detail drawers and modals
   const [selectedVacancyId, setSelectedVacancyId] = useState<string | null>(null);
+  const [addApplicantTarget, setAddApplicantTarget] = useState<AddApplicantTargetVacancy | null>(null);
   const [selectedStoreCapacity, setSelectedStoreCapacity] = useState<StoreCapacityRow | null>(null);
   const [selectedStoreSlotId, setSelectedStoreSlotId] = useState<string | null>(null);
   const [requestHeadcountConfig, setRequestHeadcountConfig] = useState<RequestHeadcountConfig | null>(null);
@@ -2827,6 +2832,17 @@ function PlantillaPageContent() {
                       status="open"
                       footerBadgeText="Vacancy - Open"
                       onSelect={(v) => setSelectedVacancyId(v.parentVacancyId || v.id.replace(/-slot-\d+$/, ""))}
+                      onAddApplicant={(row) => {
+                        setAddApplicantTarget({
+                          vcode: row.vcode,
+                          positionTitle: row.position_title,
+                          storeName: row.storeName,
+                          accountName: row.accountName,
+                          groupName: row.groupName,
+                          hrcoName: row.hrcoName,
+                          vacancyId: row.parentVacancyId || row.id.replace(/-slot-\d+$/, ""),
+                        });
+                      }}
                     />
                   </div>
                 )
@@ -3149,6 +3165,18 @@ function PlantillaPageContent() {
             onInspectSlot={setSelectedStoreSlotId}
           />
           <SlotDetailDrawer slotId={selectedStoreSlotId} onClose={() => setSelectedStoreSlotId(null)} />
+          {addApplicantTarget && (
+            <AddApplicantModal
+              isOpen={Boolean(addApplicantTarget)}
+              onClose={() => setAddApplicantTarget(null)}
+              vacancy={addApplicantTarget}
+              onSuccess={() => {
+                setAddApplicantTarget(null);
+                queryClient.invalidateQueries({ queryKey: ["plantilla"] });
+                queryClient.invalidateQueries({ queryKey: ["vacancies"] });
+              }}
+            />
+          )}
           <AccountPositionManagerModal
             isOpen={Boolean(positionManagerAccount)}
             onClose={() => setPositionManagerAccount(null)}
