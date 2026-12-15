@@ -12,6 +12,7 @@ import {
   Building,
   Calendar,
   UserMinus,
+  SquarePen,
 } from "lucide-react";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type {
@@ -32,7 +33,6 @@ import {
   resolveLeaveDetails,
   getEdrLapseStatus,
   FloatingDoleBadge,
-  plantillaStatusVariant,
   type StoreLookupMap,
   type PipelineCandidateItem,
 } from "./types";
@@ -99,14 +99,11 @@ export function EmployeeCard({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            {row.plantillaStatus && (
-              <StatusBadge
-                variant={plantillaStatusVariant(row.plantillaStatus)}
-                text={row.plantillaStatus}
-              />
-            )}
-            <ChevronRight className="h-5 w-5 text-text-muted/60 transition-transform group-hover:translate-x-0.5" />
+          <div className="flex items-center shrink-0">
+            <SquarePen
+              className="h-4 w-4 text-text-muted/70 transition-colors group-hover:text-brand-primary"
+              aria-label="Update employee"
+            />
           </div>
         </div>
       </div>
