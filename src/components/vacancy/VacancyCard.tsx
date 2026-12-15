@@ -41,6 +41,7 @@ export function VacancyCard({
   const accountDisplay = row.accountName ? formatAccountName(row.accountName) : "";
   const groupAccountDisplay = [groupDisplay, accountDisplay].filter(Boolean).join(" - ") || "—";
   const positionDisplay = row.position_title ? formatPosition(row.position_title) : null;
+  const locationDisplay = row.storeLocation ? formatStoreName(row.storeLocation) : null;
   const agingColors = getAgingColorClasses(row.agingDays);
   const agingLabel =
     row.agingDays !== null && row.agingDays !== undefined
@@ -98,24 +99,10 @@ export function VacancyCard({
             <h4 className="text-sm font-bold text-text-primary truncate mt-0.5 group-hover:text-brand-primary transition-colors">
               {cleanStoreName}
             </h4>
-            {status === "open" && (positionDisplay || agingLabel) && (
-              <div className="mt-0.5 flex items-center justify-between gap-2">
-                {positionDisplay ? (
-                  <p className="text-xs text-text-secondary truncate" title={positionDisplay}>
-                    {positionDisplay}
-                  </p>
-                ) : (
-                  <span />
-                )}
-                {agingLabel && (
-                  <span
-                    className={`inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-[10px] font-semibold border tabular-nums ${agingColors.badge}`}
-                    title="Vacancy Aging"
-                  >
-                    {agingLabel}
-                  </span>
-                )}
-              </div>
+            {status === "open" && locationDisplay && (
+              <p className="text-[11px] text-text-muted truncate" title={locationDisplay}>
+                {locationDisplay}
+              </p>
             )}
           </div>
 
@@ -182,6 +169,26 @@ export function VacancyCard({
             </button>
           )}
         </div>
+
+        {status === "open" && (positionDisplay || agingLabel) && (
+          <div className="mt-1 flex items-center justify-between gap-2">
+            {positionDisplay ? (
+              <p className="text-xs text-text-secondary truncate" title={positionDisplay}>
+                {positionDisplay}
+              </p>
+            ) : (
+              <span />
+            )}
+            {agingLabel && (
+              <span
+                className={`inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-[10px] font-semibold border tabular-nums ${agingColors.badge}`}
+                title="Vacancy Aging"
+              >
+                {agingLabel}
+              </span>
+            )}
+          </div>
+        )}
 
         {applicantDisplay && (
           <div className="mt-2 flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-muted/50 px-2 py-1 text-xs text-text-secondary">
