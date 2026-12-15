@@ -32,6 +32,8 @@ const VACANCY_EXPORT_HEADERS = [
   "VCode",
   "Position Title",
   "Lifecycle Status",
+  "Deployment Type",
+  "HC Needed",
   "Account Name",
   "Operational Group",
   "Outlet / Store Name",
@@ -44,6 +46,7 @@ const VACANCY_EXPORT_HEADERS = [
   "Aging (Days)",
   "Urgency Level",
   "Created Date",
+  "Vacant Date",
 ] as const;
 
 function escapeCsvValue(val: unknown): string {
@@ -66,6 +69,8 @@ function buildVacancyExportCsv(rows: VacancyExportRowData[]): string {
       escapeCsvValue(r.vcode),
       escapeCsvValue(r.positionTitle),
       escapeCsvValue(r.lifecycleStatus),
+      escapeCsvValue(r.deploymentType ?? (r.vcode?.toUpperCase().startsWith("CG") ? "Roving" : "Stationary")),
+      escapeCsvValue(r.hcNeeded ?? ""),
       escapeCsvValue(r.accountName),
       escapeCsvValue(r.groupName),
       escapeCsvValue(r.storeName),
@@ -78,6 +83,7 @@ function buildVacancyExportCsv(rows: VacancyExportRowData[]): string {
       escapeCsvValue(r.agingDays),
       escapeCsvValue(r.urgencyLevel),
       escapeCsvValue(r.createdDate),
+      escapeCsvValue(r.vacantDate ?? ""),
     ].join(",");
   });
 
@@ -217,6 +223,9 @@ async function fetchAllRpcVacancies(
       accountName: item.accountName || "",
       groupName: item.groupName || "",
       storeName: item.storeName || "",
+      deploymentType: item.vcode?.toUpperCase().startsWith("CG") ? "Roving" : "Stationary",
+      hcNeeded: (item as { hcTotal?: number }).hcTotal ?? "",
+      vacantDate: item.vacantDate ? item.vacantDate.slice(0, 10) : "",
       storeLocation: item.storeLocation || "",
       hrcoName: item.hrcoName || "",
       agingDays: agingDaysStr,
@@ -530,6 +539,9 @@ async function fetchAllHiredVacancies(
         accountName: item.accountName || "",
         groupName: item.groupName || "",
         storeName: item.storeName || "",
+      deploymentType: item.vcode?.toUpperCase().startsWith("CG") ? "Roving" : "Stationary",
+      hcNeeded: (item as { hcTotal?: number }).hcTotal ?? "",
+      vacantDate: item.vacantDate ? item.vacantDate.slice(0, 10) : "",
         storeLocation: item.storeLocation || "",
         hrcoName: item.hrcoName || "",
         agingDays:
@@ -703,6 +715,9 @@ async function fetchAllClosureVacancies(
         accountName: item.accountName || "",
         groupName: item.groupName || "",
         storeName: item.storeName || "",
+      deploymentType: item.vcode?.toUpperCase().startsWith("CG") ? "Roving" : "Stationary",
+      hcNeeded: (item as { hcTotal?: number }).hcTotal ?? "",
+      vacantDate: item.vacantDate ? item.vacantDate.slice(0, 10) : "",
         storeLocation: item.storeLocation || "",
         hrcoName: item.hrcoName || "",
         agingDays: "",
@@ -840,6 +855,9 @@ async function fetchAllFailedVacancies(
         accountName: item.accountName || "",
         groupName: item.groupName || "",
         storeName: item.storeName || "",
+      deploymentType: item.vcode?.toUpperCase().startsWith("CG") ? "Roving" : "Stationary",
+      hcNeeded: (item as { hcTotal?: number }).hcTotal ?? "",
+      vacantDate: item.vacantDate ? item.vacantDate.slice(0, 10) : "",
         storeLocation: item.storeLocation || "",
         hrcoName: item.hrcoName || "",
         agingDays: "",

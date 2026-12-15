@@ -44,6 +44,8 @@ export type VacancyRowCapabilities = {
 export type AssignedStoreDetail = {
   storeId?: string;
   storeName: string;
+  deploymentType?: string;
+  hcNeeded?: number | string;
   vcode?: string | null;
   isAnchor?: boolean;
   slotFraction?: string | null;
@@ -526,6 +528,8 @@ export interface VacancyExportRowData {
   accountName: string;
   groupName: string;
   storeName: string;
+  deploymentType?: string;
+  hcNeeded?: number | string;
   storeLocation: string;
   hrcoName: string;
   omName?: string;
