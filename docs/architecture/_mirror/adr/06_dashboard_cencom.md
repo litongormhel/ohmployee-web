@@ -3,7 +3,7 @@ ADR-MIRROR: DO NOT EDIT. Read-only copy of ADR-Dashboard-CENCOM. Edit in mobile 
 source: OHMployee/docs/architecture/adr/06_dashboard_cencom.md
 source_commit: d57e3153 2026-12-15T10:21:06+08:00
 source_sha256: cc158a1da01b0a499400609e6354384c5e55e11e721cbc58b9c7b799e1ab20c7
-synced_at: 2026-12-15T03:28:01.395Z
+synced_at: 2026-12-15T07:24:39.834Z
 -->
 # Executive Dashboard & CENCOM Technical Architecture
 
