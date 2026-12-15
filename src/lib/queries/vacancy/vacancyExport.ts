@@ -38,6 +38,9 @@ const VACANCY_EXPORT_HEADERS = [
   "City",
   "Province",
   "Assigned HRCO",
+  "OM",
+  "TL",
+  "ATL",
   "Aging (Days)",
   "Urgency Level",
   "Created Date",
@@ -69,6 +72,9 @@ function buildVacancyExportCsv(rows: VacancyExportRowData[]): string {
       escapeCsvValue(city),
       escapeCsvValue(province),
       escapeCsvValue(r.hrcoName),
+      escapeCsvValue(r.omName ?? ""),
+      escapeCsvValue(r.tlName ?? ""),
+      escapeCsvValue(r.atlName ?? ""),
       escapeCsvValue(r.agingDays),
       escapeCsvValue(r.urgencyLevel),
       escapeCsvValue(r.createdDate),
@@ -846,6 +852,86 @@ async function fetchAllFailedVacancies(
   }
 }
 
+async function enrichExportRowsWithOpsRoles(rows: VacancyExportRowData[]): Promise<void> {
+  if (rows.length === 0) return;
+
+  const accountNames = Array.from(
+    new Set(rows.map((r) => r.accountName?.trim()).filter((n): n is string => Boolean(n)))
+  );
+  if (accountNames.length === 0) return;
+
+  try {
+    const supabase = createClient();
+    const { data: accountsData, error: accountsError } = await supabase
+      .from("accounts")
+      .select("id, account_name, om_name, atl_name")
+      .in("account_name", accountNames);
+
+    if (accountsError) {
+      console.error("[PostgREST Schema Error] enrichExportRowsWithOpsRoles accounts:", accountsError);
+      return;
+    }
+
+    const accountByName = new Map<string, { id: string; om: string; atl: string }>();
+    const accountIds: string[] = [];
+    for (const acc of accountsData ?? []) {
+      const name = asString(acc.account_name)?.trim();
+      const id = asString(acc.id);
+      if (!name || !id) continue;
+      accountIds.push(id);
+      accountByName.set(name.toLowerCase(), {
+        id,
+        om: asString(acc.om_name) ?? "",
+        atl: asString(acc.atl_name) ?? "",
+      });
+    }
+
+    const opsByAccountId = new Map<string, { om: Set<string>; tl: Set<string>; atl: Set<string> }>();
+    if (accountIds.length > 0) {
+      const { data: scopesData, error: scopesError } = await supabase
+        .from("user_scopes")
+        .select("account_id, users_profile(full_name), roles(role_name)")
+        .in("account_id", accountIds)
+        .eq("is_active", true);
+
+      if (scopesError) {
+        console.error("[PostgREST Schema Error] enrichExportRowsWithOpsRoles user_scopes:", scopesError);
+      } else {
+        for (const scope of scopesData ?? []) {
+          const accountId = asString(scope.account_id);
+          if (!accountId) continue;
+          const profile = asObject(scope.users_profile);
+          const roleObj = asObject(scope.roles);
+          const fullName = asString(profile?.full_name)?.trim();
+          const roleName = asString(roleObj?.role_name)?.trim().toUpperCase();
+          if (!fullName || !roleName) continue;
+
+          if (!opsByAccountId.has(accountId)) {
+            opsByAccountId.set(accountId, { om: new Set(), tl: new Set(), atl: new Set() });
+          }
+          const entry = opsByAccountId.get(accountId)!;
+          if (roleName === "OM") entry.om.add(fullName);
+          else if (roleName === "TL") entry.tl.add(fullName);
+          else if (roleName === "ATL") entry.atl.add(fullName);
+        }
+      }
+    }
+
+    for (const row of rows) {
+      const accKey = row.accountName?.trim().toLowerCase();
+      if (!accKey) continue;
+      const acc = accountByName.get(accKey);
+      if (!acc) continue;
+      const ops = opsByAccountId.get(acc.id);
+      row.omName = ops && ops.om.size > 0 ? Array.from(ops.om).join(", ") : acc.om;
+      row.tlName = ops && ops.tl.size > 0 ? Array.from(ops.tl).join(", ") : "";
+      row.atlName = ops && ops.atl.size > 0 ? Array.from(ops.atl).join(", ") : acc.atl;
+    }
+  } catch (err) {
+    console.error("[Vacancy Export] enrichExportRowsWithOpsRoles failed:", err);
+  }
+}
+
 /**
  * Unpaginated full-dataset Vacancy Export query.
  * Pulls matched records without UI pagination truncation.
@@ -903,6 +989,8 @@ export async function fetchVacanciesForExport(
         break;
     }
   }
+
+  await enrichExportRowsWithOpsRoles(exportRows);
 
   const csv = buildVacancyExportCsv(exportRows);
 

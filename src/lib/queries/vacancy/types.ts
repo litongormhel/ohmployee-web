@@ -528,6 +528,9 @@ export interface VacancyExportRowData {
   storeName: string;
   storeLocation: string;
   hrcoName: string;
+  omName?: string;
+  tlName?: string;
+  atlName?: string;
   agingDays: number | string;
   urgencyLevel: string;
   createdDate?: string;
