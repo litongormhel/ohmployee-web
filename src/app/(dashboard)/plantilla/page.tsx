@@ -2709,6 +2709,14 @@ function PlantillaPageContent() {
                           key={row.id}
                           row={row}
                           onSelect={() => handleNavigateToEmployee(row.id)}
+                          onUpdateStatus={() => {
+                            setUpdateStatusTargetEmployee({
+                              id: row.id,
+                              displayName: formatPersonName(row.firstName, row.lastName, null, row.fullName) || row.employeeNo,
+                              employeeNo: row.employeeNo,
+                              currentStatus: row.plantillaStatus || "Active",
+                            });
+                          }}
                           storeLookupMap={storeLookupMap}
                         />
                       ))}

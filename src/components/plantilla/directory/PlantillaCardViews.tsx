@@ -44,10 +44,12 @@ import {
 export function EmployeeCard({
   row,
   onSelect,
+  onUpdateStatus,
   storeLookupMap,
 }: {
   row: PlantillaEmployeeListItem;
   onSelect: () => void;
+  onUpdateStatus?: () => void;
   storeLookupMap: StoreLookupMap;
 }) {
   const displayName =
@@ -100,10 +102,23 @@ export function EmployeeCard({
           </div>
 
           <div className="flex items-center shrink-0">
-            <SquarePen
-              className="h-4 w-4 text-text-muted/70 transition-colors group-hover:text-brand-primary"
-              aria-label="Update employee"
-            />
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onUpdateStatus?.();
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.stopPropagation();
+                }
+              }}
+              title="Update Employment Status"
+              aria-label="Update Employment Status"
+              className="rounded-md p-1.5 text-text-muted/70 transition-colors hover:bg-surface-muted hover:text-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary"
+            >
+              <SquarePen className="h-4 w-4" />
+            </button>
           </div>
         </div>
       </div>
