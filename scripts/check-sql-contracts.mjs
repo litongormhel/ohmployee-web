@@ -2168,7 +2168,9 @@ function main() {
     }
   }
 
-  // 21. Vacancy Summary Badge Anti-Regression Guard: get_web_vacancy_summary MUST filter is_archived
+  // 21. Vacancy Summary Badge Anti-Regression Guard: get_web_vacancy_summary terminal_applicants CTE
+  //     must NOT filter a.is_archived = false (trg_applicants_terminal_archival sets is_archived = true
+  //     on all terminal dropouts, so filtering is_archived = false zeroes out failed_backout).
   {
     const summaryFiles = fs
       .readdirSync(MIGRATIONS_DIR)
@@ -2180,9 +2182,17 @@ function main() {
       const content = fs.readFileSync(path.join(MIGRATIONS_DIR, file), "utf8");
       if (/CREATE\s+OR\s+REPLACE\s+FUNCTION\s+public\.get_web_vacancy_summary\b/i.test(content)) {
         found = true;
-        if (!/terminal_applicants\s+AS\s*\([\s\S]*?is_archived/i.test(content)) {
+        const clean = stripSqlComments(content);
+        const cteMatch = clean.match(
+          /terminal_applicants\s+AS\s*\(([\s\S]*?)\)\s*(?:,\s*[a-zA-Z_][a-zA-Z0-9_]*\s+AS\s*\(|\s+SELECT\b)/i
+        );
+        if (!cteMatch) {
           violations.push(
-            `[Vacancy Summary Guard] ${file}: get_web_vacancy_summary terminal_applicants CTE must filter a.is_archived.`
+            `[Vacancy Summary Guard] ${file}: get_web_vacancy_summary is missing terminal_applicants CTE.`
+          );
+        } else if (/(?:coalesce\s*\(\s*)?(?:a\.)?is_archived\b/i.test(cteMatch[1])) {
+          violations.push(
+            `[Vacancy Summary Guard] ${file}: get_web_vacancy_summary terminal_applicants CTE must not filter a.is_archived = false (terminal dropouts are auto-archived by trg_applicants_terminal_archival).`
           );
         }
         break;
