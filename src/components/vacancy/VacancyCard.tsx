@@ -180,7 +180,7 @@ export function VacancyCard({
             >
               <path d="M18 6L6 18m6-8H6" />
             </svg>
-            <span className="truncate italic font-medium">
+            <span className="line-clamp-2 italic font-medium leading-snug">
               &ldquo;{remarksDisplay}&rdquo;
             </span>
           </div>
