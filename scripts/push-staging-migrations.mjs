@@ -189,6 +189,15 @@ function main() {
         stdio: "inherit",
       });
     }
+
+    // Gate 6: Post-Push Live RPC Smoke Check (catches runtime PL/pgSQL errors & badge drift)
+    console.log(
+      "[db:push:staging] Gate 6: Running post-push live RPC smoke check on Staging..."
+    );
+    execSync("node scripts/smoke-staging-rpcs.mjs", {
+      cwd: ROOT,
+      stdio: "inherit",
+    });
   }
 
   console.log("======================================================");

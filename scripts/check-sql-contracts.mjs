@@ -2344,9 +2344,12 @@ function main() {
     );
     if (latestVacView) {
       const clean = stripSqlComments(latestVacView.content);
-      if (!/'confirmed_onboard'::text[\s\S]*?'hired'::text/i.test(clean)) {
+      if (
+        !/fn_is_active_pipeline_status/i.test(clean) &&
+        !/'confirmed_onboard'::text[\s\S]*?'hired'::text/i.test(clean)
+      ) {
         violations.push(
-          `[Vacancy Pipeline Guard] ${latestVacView.file} (vw_vacancy_list) must exclude 'hired' alongside 'confirmed_onboard' from active_applicant_count.`
+          `[Vacancy Pipeline Guard] ${latestVacView.file} (vw_vacancy_list) must use fn_is_active_pipeline_status() or exclude 'hired' alongside 'confirmed_onboard' from active_applicant_count.`
         );
       }
     }
