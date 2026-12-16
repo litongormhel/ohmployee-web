@@ -123,7 +123,7 @@ function HrEmplocPageContent() {
     } catch (e) {
       console.error("Failed to read HR Emploc view mode from localStorage:", e);
     }
-    return "table";
+    return window.innerWidth < 768 ? "card" : "table";
   });
 
   // Persist view mode to localStorage when it changes

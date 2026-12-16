@@ -136,7 +136,7 @@ function VacancyPageContent() {
     } catch (e) {
       console.error("Failed to read view mode from localStorage:", e);
     }
-    return "table";
+    return window.innerWidth < 768 ? "card" : "table";
   });
 
   // Persist view mode to localStorage when it changes
@@ -927,11 +927,11 @@ function VacancyPageContent() {
       {/* Status Tabs Navigation & View Mode & Export Action */}
       <div
         aria-label="Vacancy status filter"
-        className="flex items-center gap-2 rounded-lg border border-border-subtle bg-surface p-2 shadow-2xs"
+        className="flex flex-wrap items-center gap-2 rounded-lg border border-border-subtle bg-surface p-2 shadow-2xs"
       >
         <div
           role="tablist"
-          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scrollbar-none min-w-0"
+          className="flex w-full sm:w-auto sm:flex-1 items-center gap-1.5 overflow-x-auto no-scrollbar scrollbar-none min-w-0"
         >
           {statusTabs.map((tab) => {
             const Icon = tab.icon;

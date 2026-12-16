@@ -123,17 +123,17 @@ export function AdminTopbar({
           )}
           <Link
             href="/vacancy"
-            className="text-xs font-semibold text-text-muted shrink-0 hover:text-text-primary"
+            className="hidden sm:inline text-xs font-semibold text-text-muted shrink-0 hover:text-text-primary"
           >
             Admin panel
           </Link>
-          <span className="text-text-muted/60 text-xs shrink-0">/</span>
-          <h1 className="text-sm font-bold text-text-primary truncate">
+          <span className="hidden sm:inline text-text-muted/60 text-xs shrink-0">/</span>
+          <h1 className="text-sm font-bold text-text-primary truncate min-w-0">
             {activeModule.title}
           </h1>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {onOpenGlobalSearch && (
             <button
               type="button"
