@@ -820,6 +820,53 @@ export function usePoolPositions() {
   });
 }
 
+export interface StoreLocationOption {
+  province: string;
+  cities: string[];
+}
+
+export async function fetchStoreLocations(): Promise<StoreLocationOption[]> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("stores")
+    .select("area_province, area_city")
+    .eq("is_active", true);
+
+  if (error) {
+    console.error("[PostgREST Schema Error]", error);
+    return [];
+  }
+
+  const provinceMap = new Map<string, Set<string>>();
+  for (const row of data ?? []) {
+    const prov = typeof row.area_province === "string" ? row.area_province.trim() : "";
+    const city = typeof row.area_city === "string" ? row.area_city.trim() : "";
+    if (!prov) continue;
+    if (!provinceMap.has(prov)) {
+      provinceMap.set(prov, new Set());
+    }
+    if (city) {
+      provinceMap.get(prov)!.add(city);
+    }
+  }
+
+  return Array.from(provinceMap.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([province, citySet]) => ({
+      province,
+      cities: Array.from(citySet).sort((a, b) => a.localeCompare(b)),
+    }));
+}
+
+export function useStoreLocations(enabled = true) {
+  return useQuery({
+    queryKey: ["workforce", "store-locations"],
+    queryFn: fetchStoreLocations,
+    enabled,
+    staleTime: 300000,
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Mutation Hooks
 // ---------------------------------------------------------------------------

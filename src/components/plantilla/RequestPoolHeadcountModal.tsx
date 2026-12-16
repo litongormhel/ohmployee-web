@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, Loader2, PlusCircle } from "lucide-react";
+import { AlertCircle, Loader2, Minus, Plus, PlusCircle } from "lucide-react";
 import { useCurrentUser } from "@/lib/auth";
 import { fetchPlantillaScopedAccounts } from "@/lib/queries/plantilla";
 import {
   useCreatePoolVacancy,
   usePoolPositions,
+  useStoreLocations,
   useWorkforcePoolTypes,
 } from "@/lib/queries/workforcePool";
 import { Modal } from "@/components/shared/Modal";
@@ -24,7 +25,6 @@ export function RequestPoolHeadcountModal({
   const [positionId, setPositionId] = useState<string>("");
   const [accountId, setAccountId] = useState<string>("");
   const [headcountNeeded, setHeadcountNeeded] = useState<number>(1);
-  const [priority, setPriority] = useState<string>("Normal");
   const [reason, setReason] = useState<string>("");
   const [province, setProvince] = useState<string>("");
   const [city, setCity] = useState<string>("");
@@ -33,9 +33,40 @@ export function RequestPoolHeadcountModal({
   const mutation = useCreatePoolVacancy();
   const poolTypesQuery = useWorkforcePoolTypes();
   const positionsQuery = usePoolPositions();
+  const locationsQuery = useStoreLocations(isOpen);
+
+  // Automatically match Pool Position to selected Workforce Pool Type
+  const effectivePositionId = useMemo(() => {
+    if (positionId) return positionId;
+    const types = poolTypesQuery.data ?? [];
+    const positions = positionsQuery.data ?? [];
+    if (!poolTypeCode || positions.length === 0) return "";
+
+    const selectedType = types.find(
+      (t) => (t.code || t.name.toUpperCase()) === poolTypeCode
+    );
+    const typeNameLower = (selectedType?.name ?? "").toLowerCase();
+    const typeCodeLower = poolTypeCode.toLowerCase();
+
+    const matched = positions.find((p) => {
+      const posLower = p.name.toLowerCase();
+      return (
+        posLower === typeCodeLower ||
+        typeNameLower.includes(posLower) ||
+        posLower.includes(typeCodeLower)
+      );
+    });
+
+    return matched?.id ?? "";
+  }, [positionId, poolTypeCode, poolTypesQuery.data, positionsQuery.data]);
+
+  const availableCities = useMemo(() => {
+    if (!province) return [];
+    const found = (locationsQuery.data ?? []).find((l) => l.province === province);
+    return found?.cities ?? [];
+  }, [province, locationsQuery.data]);
 
   const isDirty =
-    positionId !== "" ||
     accountId !== "" ||
     headcountNeeded !== 1 ||
     reason.trim() !== "" ||
@@ -73,7 +104,7 @@ export function RequestPoolHeadcountModal({
       setErrorMessage("Please select a pool type.");
       return;
     }
-    if (!positionId) {
+    if (!effectivePositionId) {
       setErrorMessage("Please select a pool position.");
       return;
     }
@@ -82,18 +113,22 @@ export function RequestPoolHeadcountModal({
       return;
     }
     if (headcountNeeded < 1) {
-      setErrorMessage("Headcount must be at least 1.");
+      setErrorMessage("Required HC must be at least 1.");
+      return;
+    }
+    if (!reason.trim()) {
+      setErrorMessage("Please enter a reason / justification.");
       return;
     }
 
     mutation.mutate(
       {
         poolTypeCode,
-        positionId,
+        positionId: effectivePositionId,
         requestingAccountId: accountId,
         headcountNeeded,
-        priority: priority.toLowerCase(),
-        reason: reason.trim() || null,
+        priority: "normal",
+        reason: reason.trim(),
         requestedProvince: province.trim() || null,
         requestedCity: city.trim() || null,
       },
@@ -136,7 +171,10 @@ export function RequestPoolHeadcountModal({
             </label>
             <select
               value={poolTypeCode}
-              onChange={(e) => setPoolTypeCode(e.target.value)}
+              onChange={(e) => {
+                setPoolTypeCode(e.target.value);
+                setPositionId("");
+              }}
               className="w-full text-sm rounded-lg border border-border-default bg-surface px-3 py-2 text-text-primary focus:border-brand-primary focus:outline-hidden"
             >
               {(poolTypesQuery.data ?? []).map((t) => (
@@ -152,7 +190,7 @@ export function RequestPoolHeadcountModal({
               Pool Position <span className="text-danger-text">*</span>
             </label>
             <select
-              value={positionId}
+              value={effectivePositionId}
               onChange={(e) => setPositionId(e.target.value)}
               className="w-full text-sm rounded-lg border border-border-default bg-surface px-3 py-2 text-text-primary focus:border-brand-primary focus:outline-hidden"
             >
@@ -183,61 +221,89 @@ export function RequestPoolHeadcountModal({
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-text-secondary mb-1">
-                Headcount Needed <span className="text-danger-text">*</span>
-              </label>
+          <div>
+            <label className="block text-xs font-semibold text-text-secondary mb-1">
+              Required HC <span className="text-danger-text">*</span>
+            </label>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setHeadcountNeeded((prev) => Math.max(1, prev - 1))}
+                disabled={headcountNeeded <= 1}
+                aria-label="Decrease Required HC"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-default bg-surface text-text-primary hover:bg-surface-hover disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
+              >
+                <Minus className="h-4 w-4" />
+              </button>
               <input
                 type="number"
                 min={1}
                 max={50}
                 value={headcountNeeded}
-                onChange={(e) => setHeadcountNeeded(Number(e.target.value))}
-                className="w-full text-sm rounded-lg border border-border-default bg-surface px-3 py-2 text-text-primary focus:border-brand-primary focus:outline-hidden"
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  if (!Number.isNaN(val)) {
+                    setHeadcountNeeded(Math.min(50, Math.max(1, val)));
+                  }
+                }}
+                className="w-full text-center text-sm rounded-lg border border-border-default bg-surface px-3 py-2 text-text-primary focus:border-brand-primary focus:outline-hidden"
               />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-text-secondary mb-1">Priority</label>
-              <select
-                value={priority}
-                onChange={(e) => setPriority(e.target.value)}
-                className="w-full text-sm rounded-lg border border-border-default bg-surface px-3 py-2 text-text-primary focus:border-brand-primary focus:outline-hidden"
+              <button
+                type="button"
+                onClick={() => setHeadcountNeeded((prev) => Math.min(50, prev + 1))}
+                disabled={headcountNeeded >= 50}
+                aria-label="Increase Required HC"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-default bg-surface text-text-primary hover:bg-surface-hover disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
               >
-                <option value="Normal">Normal</option>
-                <option value="High">Urgent / High</option>
-                <option value="Critical">Critical</option>
-              </select>
+                <Plus className="h-4 w-4" />
+              </button>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-text-secondary mb-1">Target Province</label>
-              <input
-                type="text"
+              <select
                 value={province}
-                onChange={(e) => setProvince(e.target.value)}
-                placeholder="e.g. Metro Manila, Cebu"
+                onChange={(e) => {
+                  setProvince(e.target.value);
+                  setCity("");
+                }}
                 className="w-full text-sm rounded-lg border border-border-default bg-surface px-3 py-2 text-text-primary focus:border-brand-primary focus:outline-hidden"
-              />
+              >
+                <option value="">Select Province</option>
+                {(locationsQuery.data ?? []).map((loc) => (
+                  <option key={loc.province} value={loc.province}>
+                    {loc.province}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-text-secondary mb-1">Target City</label>
-              <input
-                type="text"
+              <select
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                placeholder="e.g. Quezon City, Makati"
-                className="w-full text-sm rounded-lg border border-border-default bg-surface px-3 py-2 text-text-primary focus:border-brand-primary focus:outline-hidden"
-              />
+                disabled={!province}
+                className="w-full text-sm rounded-lg border border-border-default bg-surface px-3 py-2 text-text-primary focus:border-brand-primary focus:outline-hidden disabled:opacity-50"
+              >
+                <option value="">{province ? "Select City" : "Select Province first"}</option>
+                {availableCities.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-text-secondary mb-1">Reason / Justification</label>
+            <label className="block text-xs font-semibold text-text-secondary mb-1">
+              Reason / Justification <span className="text-danger-text">*</span>
+            </label>
             <textarea
               rows={2}
+              required
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Operational reasons for expanding pool required slots..."
