@@ -238,16 +238,21 @@ export default function DashboardPage() {
       }
     }
 
+    const mosesGroupMatch = groupKpiData?.find(
+      (g) => g.groupCode?.toUpperCase() === "GHQ"
+    );
+    const mosesVacancy = mosesGroupMatch?.vacant ?? 0;
+
     result.push({
       groupName: "MOSES HQ",
       plantilla: mosesPlantilla,
       pipeline: mosesHrEmploc,
-      vacancy: 0,
+      vacancy: mosesVacancy,
       required: 0,
       understaffedCount: 0,
       fillRatePct: null,
       slaStatus: "Standby",
-      isActiveGroup: mosesPlantilla > 0 || mosesHrEmploc > 0,
+      isActiveGroup: mosesPlantilla > 0 || mosesHrEmploc > 0 || mosesVacancy > 0,
       isMosesHq: true,
     });
 
