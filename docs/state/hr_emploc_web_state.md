@@ -60,7 +60,9 @@ The KPI summary bar sits above the main grid to provide immediate insight into w
 
 ---
 
-## 4. Dense Table Layout & Column Structure
+## 4. Dense Table Layout, Card View Parity & Column Structure
+
+Both **Table** (`HrEmplocTable`) and **Card** (`HrEmplocCardList`, `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3`) views are supported across all 5 operational queues (`Pending`, `For Emploc`, `Correction`, `Review`, `Deployed`), matching Vacancy & Plantilla view-toggle parity. The segmented `Table` / `Cards` toggle sits in the status-tab bar right-hand action group alongside `Saved View` and `Export Data`, persists via `localStorage` (`ohm_hr_emploc_view_mode`) with URL `?view=card|table` override, and auto-switches page size (`10` in Table ↔ `12` in Cards). All Card footer buttons strictly enforce `row.rowCapabilities` and the 3-day Deployed revert guard.
 
 Admin users must scan hundreds of incoming recruits. We enforce the **Compact Grid** layout standard (`py-2 px-3`, cells `text-sm`, headers `text-xs uppercase font-semibold text-gray-500`) to maximize information density:
 

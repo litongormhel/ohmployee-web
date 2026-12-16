@@ -17,12 +17,15 @@ import {
   X,
   Download,
   ChevronDown,
+  LayoutGrid,
+  Table2,
 } from "lucide-react";
 import { Modal } from "@/components/shared/Modal";
 import {
   HrEmplocTable,
   type HrEmplocQueue,
 } from "@/components/hr-emploc/HrEmplocTable";
+import { HrEmplocCardList } from "@/components/hr-emploc/HrEmplocCardList";
 import { HrEmplocDetailDrawer } from "@/components/hr-emploc/HrEmplocDetailDrawer";
 import {
   getWebHrEmplocSummary,
@@ -103,8 +106,34 @@ function HrEmplocPageContent() {
   const urlSearch = (searchParams.get("search") || searchParams.get("emploc_no") || searchParams.get("q") || "").trim();
   const urlId = searchParams.get("id") || searchParams.get("emplocId") || searchParams.get("selected") || null;
   const urlQueue = searchParams.get("queue") || searchParams.get("tab") || searchParams.get("status");
+  const urlView = (searchParams.get("view") || searchParams.get("display") || "").toLowerCase();
 
   const validQueue = normalizeHrEmplocQueue(urlQueue) || "pending";
+
+  // Restore view mode from URL param or localStorage on mount (survives refresh)
+  const [viewMode, setViewMode] = useState<"table" | "card">(() => {
+    if (urlView === "card" || urlView === "cards") return "card";
+    if (urlView === "table") return "table";
+    if (typeof window === "undefined") return "table";
+    try {
+      const stored = localStorage.getItem("ohm_hr_emploc_view_mode");
+      if (stored === "card" || stored === "table") {
+        return stored;
+      }
+    } catch (e) {
+      console.error("Failed to read HR Emploc view mode from localStorage:", e);
+    }
+    return "table";
+  });
+
+  // Persist view mode to localStorage when it changes
+  useEffect(() => {
+    try {
+      localStorage.setItem("ohm_hr_emploc_view_mode", viewMode);
+    } catch (e) {
+      console.error("Failed to persist HR Emploc view mode to localStorage:", e);
+    }
+  }, [viewMode]);
 
   // Search params tracking for reactive in-render state adjustment
   const [prevUrlSearch, setPrevUrlSearch] = useState(urlSearch);
@@ -117,7 +146,7 @@ function HrEmplocPageContent() {
   const [accountId, setAccountId] = useState("");
   const [groupId, setGroupId] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<number>(10);
+  const [pageSize, setPageSize] = useState<number>(() => (viewMode === "card" ? 12 : 10));
   const [selectedId, setSelectedId] = useState<string | null>(urlId);
 
   // Adjust state during render when URL search params change
@@ -596,8 +625,52 @@ function HrEmplocPageContent() {
           })}
         </div>
 
-        {/* Right-hand side actions: Saved View & Export Data dropdown */}
+        {/* Right-hand side actions: View Toggle, Saved View & Export Data dropdown */}
         <div className="ml-auto shrink-0 flex items-center gap-2">
+          {/* Table / Cards View Toggle (Parity with Vacancy & Plantilla) */}
+          <div
+            className="inline-flex h-9 shrink-0 items-center rounded-lg border border-border-subtle bg-surface-muted p-0.5"
+            role="group"
+            aria-label="View mode"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setViewMode("table");
+                setPageSize(10);
+                setPage(1);
+              }}
+              aria-pressed={viewMode === "table"}
+              className={`inline-flex h-7.5 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                viewMode === "table"
+                  ? "bg-surface text-text-primary shadow-2xs"
+                  : "text-text-secondary hover:text-text-primary"
+              }`}
+              title="Table view"
+            >
+              <Table2 className="w-3.5 h-3.5 shrink-0" />
+              <span>Table</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setViewMode("card");
+                setPageSize(12);
+                setPage(1);
+              }}
+              aria-pressed={viewMode === "card"}
+              className={`inline-flex h-7.5 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                viewMode === "card"
+                  ? "bg-surface text-text-primary shadow-2xs"
+                  : "text-text-secondary hover:text-text-primary"
+              }`}
+              title="Card view"
+            >
+              <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+              <span>Cards</span>
+            </button>
+          </div>
+
           {/* Saved View */}
           <button
             type="button"
@@ -837,44 +910,83 @@ function HrEmplocPageContent() {
         </div>
       </form>
 
-      {/* Roster Grid Component with Restructured Columns & Row Actions */}
-      <HrEmplocTable
-        errorKind={listErrorKind}
-        isLoading={listQuery.isLoading}
-        onPageChange={updatePage}
-        onPageSizeChange={(newPageSize) => {
-          setPageSize(newPageSize);
-          setPage(1);
-          setSelectedId(null);
-        }}
-        onRetry={retryQueryReads}
-        onSelect={selectRow}
-        onAddEmploc={(row) => setAssignTarget(row)}
-        onEditEmploc={(row) => {
-          setEditModalInitialTab("edit");
-          setEditTarget(row);
-        }}
-        onForCorrection={(row) => setCorrectionTarget(row)}
-        onUploadDocs={(row) => setUploadTarget(row)}
-        onApproveReview={(row) => setAssignTarget(row)}
-        onRevertReview={(row) => setRevertReviewTarget(row)}
-        onRevertToPending={(row) => {
-          setEditModalInitialTab("revert");
-          setEditTarget(row);
-        }}
-        onViewDocs={(row) => {
-          if (row.attachments && row.attachments.length > 0) {
-            setPreviewTarget({ attachments: row.attachments, initialIndex: 0 });
-          }
-        }}
-        page={page}
-        pageSize={pageSize}
-        rows={rows}
-        selectedId={selectedId}
-        queue={queue}
-        queueLabel={activeQueueLabel}
-        totalCount={totalCount}
-      />
+      {/* Roster View: Table or Cards */}
+      {viewMode === "card" ? (
+        <HrEmplocCardList
+          errorKind={listErrorKind}
+          isLoading={listQuery.isLoading}
+          onPageChange={updatePage}
+          onPageSizeChange={(newPageSize) => {
+            setPageSize(newPageSize);
+            setPage(1);
+            setSelectedId(null);
+          }}
+          onRetry={retryQueryReads}
+          onSelect={selectRow}
+          onAddEmploc={(row) => setAssignTarget(row)}
+          onEditEmploc={(row) => {
+            setEditModalInitialTab("edit");
+            setEditTarget(row);
+          }}
+          onForCorrection={(row) => setCorrectionTarget(row)}
+          onUploadDocs={(row) => setUploadTarget(row)}
+          onApproveReview={(row) => setAssignTarget(row)}
+          onRevertReview={(row) => setRevertReviewTarget(row)}
+          onRevertToPending={(row) => {
+            setEditModalInitialTab("revert");
+            setEditTarget(row);
+          }}
+          onViewDocs={(row) => {
+            if (row.attachments && row.attachments.length > 0) {
+              setPreviewTarget({ attachments: row.attachments, initialIndex: 0 });
+            }
+          }}
+          page={page}
+          pageSize={pageSize}
+          rows={rows}
+          selectedId={selectedId}
+          queue={queue}
+          totalCount={totalCount}
+        />
+      ) : (
+        <HrEmplocTable
+          errorKind={listErrorKind}
+          isLoading={listQuery.isLoading}
+          onPageChange={updatePage}
+          onPageSizeChange={(newPageSize) => {
+            setPageSize(newPageSize);
+            setPage(1);
+            setSelectedId(null);
+          }}
+          onRetry={retryQueryReads}
+          onSelect={selectRow}
+          onAddEmploc={(row) => setAssignTarget(row)}
+          onEditEmploc={(row) => {
+            setEditModalInitialTab("edit");
+            setEditTarget(row);
+          }}
+          onForCorrection={(row) => setCorrectionTarget(row)}
+          onUploadDocs={(row) => setUploadTarget(row)}
+          onApproveReview={(row) => setAssignTarget(row)}
+          onRevertReview={(row) => setRevertReviewTarget(row)}
+          onRevertToPending={(row) => {
+            setEditModalInitialTab("revert");
+            setEditTarget(row);
+          }}
+          onViewDocs={(row) => {
+            if (row.attachments && row.attachments.length > 0) {
+              setPreviewTarget({ attachments: row.attachments, initialIndex: 0 });
+            }
+          }}
+          page={page}
+          pageSize={pageSize}
+          rows={rows}
+          selectedId={selectedId}
+          queue={queue}
+          queueLabel={activeQueueLabel}
+          totalCount={totalCount}
+        />
+      )}
 
       {/* Selected Details Aside Inspector */}
       <HrEmplocDetailDrawer

@@ -1,3 +1,11 @@
+﻿## 2026-12-16 — ohm#hr-emploc-table-card-view: HR Emploc Table & Card View Parity
+- **Change**: Added Table / Cards segmented toggle (Table2 / LayoutGrid) to src/app/(dashboard)/hr-emploc/page.tsx with localStorage (ohm_hr_emploc_view_mode) + URL ?view= persistence and auto-synced page sizes (10 Table <-> 12 Cards). Created src/components/hr-emploc/HrEmplocCardList.tsx (4-column desktop grid xl:grid-cols-4) covering all 5 queues (pending, or_emploc, correction, eview, deployed) with strict owCapabilities action parity, 3-day Deployed revert guard, loading skeletons, DataState, and TablePagination.
+- **Verification**: 
+pm run check:adr FRESH, 
+px tsc --noEmit 0 errors, 
+px eslint on hr-emploc/page.tsx and HrEmplocCardList.tsx 0 errors / 0 warnings. UI-only (zero DB/migration changes).
+
+---
 ## 2026-12-16 — ohm#floating-cards-4col: Floating Tab Cards 4-Column Desktop Grid
 - **Change**: Updated the Plantilla Floating tab Cards grid in `src/app/(dashboard)/plantilla/page.tsx:2907` from `grid-cols-1 md:grid-cols-2 xl:grid-cols-3` to `grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4` (scoped strictly to `statusTab === "floating"`; all other tabs remain 3-column).
 - **Verification**: `npm run check:adr` FRESH, `npx tsc --noEmit` 0 errors, `npx eslint 'src/app/(dashboard)/plantilla/page.tsx'` 0 errors. UI-only (zero DB/migration changes).
