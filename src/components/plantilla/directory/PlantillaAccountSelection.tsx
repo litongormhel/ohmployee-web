@@ -260,6 +260,7 @@ export function PlantillaAccountSelection({
     return {
       accounts: sortedAccounts.length,
       actual,
+      required,
       vacant,
       pipeline,
       leave,
@@ -525,7 +526,7 @@ export function PlantillaAccountSelection({
                     onClick={() => handleSort("hc")}
                     className="inline-flex items-center justify-end gap-1.5 hover:text-text-primary transition-colors cursor-pointer"
                   >
-                    <span>HC ({tableTotals.actual.toLocaleString()})</span>
+                    <span>HC ({tableTotals.actual.toLocaleString()}/{tableTotals.required.toLocaleString()})</span>
                     {renderSortIcon("hc")}
                   </button>
                 </th>
