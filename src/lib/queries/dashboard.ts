@@ -274,10 +274,11 @@ export async function fetchDashboardSlaBreaches(): Promise<DashboardSlaBreachIte
   });
 }
 
-export function useDashboardSlaBreaches() {
+export function useDashboardSlaBreaches(enabled = true) {
   return useQuery({
     queryKey: ["dashboard", "sla-breaches"],
     queryFn: fetchDashboardSlaBreaches,
+    enabled,
     staleTime: 30000,
   });
 }
@@ -367,10 +368,11 @@ export async function fetchDashboardUnderstaffedStores(): Promise<DashboardUnder
   return Array.from(storeMap.values());
 }
 
-export function useDashboardUnderstaffedStores() {
+export function useDashboardUnderstaffedStores(enabled = true) {
   return useQuery({
     queryKey: ["dashboard", "understaffed-stores"],
     queryFn: fetchDashboardUnderstaffedStores,
+    enabled,
     staleTime: 30000,
   });
 }
