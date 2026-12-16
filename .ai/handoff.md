@@ -1,3 +1,8 @@
+## 2026-12-16 — ohm#hr-emploc-modal-dedup-actions: Remove Duplicate Upload Docs & Add Emploc Buttons in Detail Modal
+- **Change**: Removed duplicate Upload Docs and + Add Emploc buttons from the Requirements & Attachments card header in src/components/hr-emploc/HrEmplocDetailDrawer.tsx, keeping only the top-right modal headerActions. Audited VacancyDetailDrawer.tsx and TeamDirectoryDetailDrawer.tsx (only other modals using headerActions) — confirmed zero duplicate buttons.
+- **Verification**: npx tsc --noEmit 0 errors, npx eslint src/components/hr-emploc/HrEmplocDetailDrawer.tsx 0 errors / 0 warnings. UI-only (zero DB/migration changes).
+
+---
 ## 2026-12-16 — ohm#hr-emploc-detail-deficiency-remarks: Show For Correction Deficiency Items & Remarks in HR Emploc Detail & Upload Modals
 - **Change**: Updated normalizeDetailRow in src/lib/queries/hr_emploc.ts and src/lib/queries/hr_emploc_normalizers.ts to extract deficiencyIssues/deficiencySummary from deficiency_summary.issues (with correction_reason fallback) and preserve array correctionReason instead of coercing via asObject. Added a prominent Returned for Correction deficiency callout card in src/components/hr-emploc/HrEmplocDetailDrawer.tsx (listing each tagged requirement badge + item comment + HR remarks) and passed real deficiencyIssues into asListItem. Added a Deficiencies to Resolve summary banner and fixed item.code check in src/components/hr-emploc/UploadDocsModal.tsx. Added contract test assertions in src/lib/queries/__tests__/hr_emploc_contract.test.mjs.
 - **Verification**: npm run check:adr FRESH, npx tsc --noEmit 0 errors, npx eslint 0 errors / 0 warnings, node --test src/lib/queries/__tests__/hr_emploc_contract.test.mjs 6/6 passed. UI/normalizer-only (zero DB/migration changes).

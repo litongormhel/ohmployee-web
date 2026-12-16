@@ -791,37 +791,9 @@ export function HrEmplocDetailDrawer({
                 <h3 className="text-xs font-semibold text-text-muted uppercase tracking-wider">
                   Requirements & Attachments
                 </h3>
-                <div className="flex items-center gap-2">
-                  <Badge className="bg-surface-muted text-text-muted border border-border-subtle text-[10px]">
-                    {(detail.attachments || []).length} Files
-                  </Badge>
-                  {detail.rowCapabilities.can_upload_docs &&
-                    (detail.hrStatus.toLowerCase().trim() === "pending" ||
-                      detail.hrStatus.toLowerCase().trim() === "for correction" ||
-                      detail.hrStatus.toLowerCase().trim() === "for_correction") &&
-                    onUploadDocs && (
-                      <button
-                        type="button"
-                        onClick={() => onUploadDocs(asListItem(detail))}
-                        className="inline-flex items-center gap-1 rounded bg-brand-button hover:bg-brand-button-hover px-2.5 py-1 text-xs font-semibold text-brand-button-text shadow-2xs transition-colors cursor-pointer"
-                        title="Upload Documents"
-                      >
-                        <Upload className="h-3.5 w-3.5" />
-                        <span>Upload Docs</span>
-                      </button>
-                    )}
-                  {detail.rowCapabilities.can_assign_employee_no && onAddEmploc && (
-                    <button
-                      type="button"
-                      onClick={() => onAddEmploc(asListItem(detail))}
-                      className="inline-flex items-center gap-1 rounded bg-emerald-600 hover:bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white shadow-2xs transition-colors cursor-pointer"
-                      title="Assign Emploc Number & Deploy to Plantilla"
-                    >
-                      <UserCheck className="h-3.5 w-3.5" />
-                      <span>+ Add Emploc</span>
-                    </button>
-                  )}
-                </div>
+                <Badge className="bg-surface-muted text-text-muted border border-border-subtle text-[10px]">
+                  {(detail.attachments || []).length} Files
+                </Badge>
               </div>
 
               {/* Remarks if any (avoid duplicating HR remarks already shown in top Deficiency card) */}
