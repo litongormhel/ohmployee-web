@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { AdminFilterBar } from "@/components/shared/AdminFilterBar";
 import { Modal } from "@/components/shared/Modal";
 import { UsersTable } from "@/components/users/UsersTable";
+import { UsersCardList } from "@/components/users/UsersCardList";
 import { UserDetailModal } from "@/components/users/UserDetailDrawer";
 import { CreateUserModal } from "@/components/users/CreateUserModal";
 import { AccountRequestsModal } from "@/components/more/AccountRequestsModal";
@@ -30,6 +31,8 @@ import {
   Clock,
   AlertTriangle,
   CheckCircle2,
+  LayoutGrid,
+  Table2,
 } from "lucide-react";
 
 export default function UsersPage() {
@@ -57,9 +60,30 @@ export default function UsersPage() {
   const [selectedRoleFilter, setSelectedRoleFilter] = useState("All");
   const [selectedGroupFilter, setSelectedGroupFilter] = useState("All");
 
+  // View mode ("table" | "card") persisted in localStorage
+  const [viewMode, setViewMode] = useState<"table" | "card">(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const stored = localStorage.getItem("ohm_users_view_mode");
+        if (stored === "card" || stored === "table") return stored;
+      } catch {
+        // ignore storage errors
+      }
+    }
+    return "table";
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("ohm_users_view_mode", viewMode);
+    } catch {
+      // ignore storage errors
+    }
+  }, [viewMode]);
+
   // Pagination state
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(() => (viewMode === "card" ? 12 : 10));
 
   // Drawer & Modal selection state
   const [selectedUser, setSelectedUser] = useState<UserProfileItem | null>(null);
@@ -401,6 +425,46 @@ export default function UsersPage() {
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <div
+              role="group"
+              aria-label="View mode"
+              className="inline-flex h-9 items-center rounded-lg border border-border-default bg-surface p-0.5 shadow-2xs"
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setViewMode("table");
+                  setPageSize(10);
+                  setPage(1);
+                }}
+                aria-pressed={viewMode === "table"}
+                className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition cursor-pointer ${
+                  viewMode === "table"
+                    ? "bg-tab-active-bg text-tab-active-text shadow-2xs"
+                    : "text-text-secondary hover:text-text-primary"
+                }`}
+              >
+                <Table2 className="h-3.5 w-3.5 shrink-0" />
+                <span>Table</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setViewMode("card");
+                  setPageSize(12);
+                  setPage(1);
+                }}
+                aria-pressed={viewMode === "card"}
+                className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition cursor-pointer ${
+                  viewMode === "card"
+                    ? "bg-tab-active-bg text-tab-active-text shadow-2xs"
+                    : "text-text-secondary hover:text-text-primary"
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
+                <span>Cards</span>
+              </button>
+            </div>
             <Link
               href="/users/temp-permissions"
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-default bg-surface px-3.5 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary shadow-2xs hover:bg-surface-hover transition cursor-pointer"
@@ -500,28 +564,52 @@ export default function UsersPage() {
           }
         />
 
-        {/* Data Table with compact row spacing, kebab menu, and standard bottom pagination */}
-        <UsersTable
-          users={paginatedUsers}
-          selectedUser={selectedUser}
-          onSelectUser={(u) => setSelectedUser(u)}
-          isLoading={isLoading}
-          canManageUser={canManageUser}
-          page={page}
-          pageSize={pageSize}
-          totalCount={filteredUsers.length}
-          onPageChange={(newPage) => setPage(newPage)}
-          onPageSizeChange={(newSize) => {
-            setPageSize(newSize);
-            setPage(1);
-          }}
-          onToggleStatus={(u) => setStatusTargetUser(u)}
-          onResetPassword={(u) => setResetPwTargetUser(u)}
-          onArchiveUser={(u) => setArchiveTargetUser(u)}
-          isSuperAdmin={isSuperAdmin}
-          lastLoginMap={lastLoginMap}
-          onNotifyDormant={handleNotifyDormant}
-        />
+        {/* Data Table or Card Grid with compact spacing, actions, and standard bottom pagination */}
+        {viewMode === "card" ? (
+          <UsersCardList
+            users={paginatedUsers}
+            selectedUser={selectedUser}
+            onSelectUser={(u) => setSelectedUser(u)}
+            isLoading={isLoading}
+            canManageUser={canManageUser}
+            page={page}
+            pageSize={pageSize}
+            totalCount={filteredUsers.length}
+            onPageChange={(newPage) => setPage(newPage)}
+            onPageSizeChange={(newSize) => {
+              setPageSize(newSize);
+              setPage(1);
+            }}
+            onToggleStatus={(u) => setStatusTargetUser(u)}
+            onResetPassword={(u) => setResetPwTargetUser(u)}
+            onArchiveUser={(u) => setArchiveTargetUser(u)}
+            isSuperAdmin={isSuperAdmin}
+            lastLoginMap={lastLoginMap}
+            onNotifyDormant={handleNotifyDormant}
+          />
+        ) : (
+          <UsersTable
+            users={paginatedUsers}
+            selectedUser={selectedUser}
+            onSelectUser={(u) => setSelectedUser(u)}
+            isLoading={isLoading}
+            canManageUser={canManageUser}
+            page={page}
+            pageSize={pageSize}
+            totalCount={filteredUsers.length}
+            onPageChange={(newPage) => setPage(newPage)}
+            onPageSizeChange={(newSize) => {
+              setPageSize(newSize);
+              setPage(1);
+            }}
+            onToggleStatus={(u) => setStatusTargetUser(u)}
+            onResetPassword={(u) => setResetPwTargetUser(u)}
+            onArchiveUser={(u) => setArchiveTargetUser(u)}
+            isSuperAdmin={isSuperAdmin}
+            lastLoginMap={lastLoginMap}
+            onNotifyDormant={handleNotifyDormant}
+          />
+        )}
       </div>
 
       {/* User Detail & Edit Modal */}
