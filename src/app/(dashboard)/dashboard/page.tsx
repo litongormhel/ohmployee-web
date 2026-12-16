@@ -215,6 +215,8 @@ export default function DashboardPage() {
           groupName: match.groupName || match.groupCode || cg.name,
           plantilla: match.actual,
           pipeline: match.pipeline,
+          pip: match.pip ?? 0,
+          hr: match.hr ?? 0,
           vacancy: match.vacant,
           required: match.required,
           understaffedCount: match.vacant > 0 ? 1 : 0,
@@ -228,6 +230,8 @@ export default function DashboardPage() {
           groupName: cg.name,
           plantilla: "—",
           pipeline: "—",
+          pip: "—",
+          hr: "—",
           vacancy: "—",
           required: 0,
           understaffedCount: 0,
@@ -245,6 +249,8 @@ export default function DashboardPage() {
     const mosesActual = mosesGroupMatch?.actual ?? mosesPlantilla;
     const mosesVacant = mosesGroupMatch?.vacant ?? 0;
     const mosesPipeline = mosesGroupMatch?.pipeline ?? mosesHrEmploc;
+    const mosesPip = mosesGroupMatch?.pip ?? 0;
+    const mosesHr = mosesGroupMatch?.hr ?? mosesHrEmploc;
     const mosesFillPct =
       mosesRequired > 0
         ? Math.round((mosesActual / mosesRequired) * 1000) / 10
@@ -263,6 +269,8 @@ export default function DashboardPage() {
       groupName: "MOSES HQ",
       plantilla: mosesActual,
       pipeline: mosesPipeline,
+      pip: mosesPip,
+      hr: mosesHr,
       vacancy: mosesVacant,
       required: mosesRequired,
       understaffedCount: 0,

@@ -15,6 +15,8 @@ export interface GroupWorkforceRow {
   groupName: string;
   plantilla: number | string;
   pipeline: number | string;
+  pip: number | string;
+  hr: number | string;
   vacancy: number | string;
   required: number;
   understaffedCount: number;

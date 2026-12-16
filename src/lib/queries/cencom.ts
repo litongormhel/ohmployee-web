@@ -152,6 +152,8 @@ export type CencomGroupKpiItem = {
   actual: number;
   vacant: number;
   pipeline: number;
+  pip?: number;
+  hr?: number;
   mfr: number;
   mfrPercent: number;
   projectedMfr: number;
@@ -172,6 +174,8 @@ export type CencomGroupAccountItem = {
   actual: number;
   vacant: number;
   pipeline: number;
+  pip?: number;
+  hr?: number;
   mfr: number;
   mfrPercent: number;
   projectedMfr: number;
@@ -192,6 +196,8 @@ export type CencomGroupDetail = {
   actual: number;
   vacant: number;
   pipeline: number;
+  pip?: number;
+  hr?: number;
   mfr: number;
   mfrPercent: number;
   healthStatus: "healthy" | "at_risk" | "critical";
@@ -373,6 +379,8 @@ export async function fetchCencomGroupAllocationKpi(): Promise<CencomGroupKpiIte
     const rawVacant = Number(row.slot_vacant_hc ?? row.open_hc ?? 0);
     const rawRequired = Number(row.required_hc ?? 0);
     const pipeline = Number(row.pipeline_count ?? 0);
+    const pip = Number(row.pip_count ?? 0);
+    const hr = Number(row.hr_count ?? 0);
 
     const normalized = normalizeSlotAuthorityMetrics(rawRequired, rawActual, rawVacant);
 

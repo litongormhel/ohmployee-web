@@ -175,8 +175,10 @@ export function ExecutiveOverviewTab({
                   <thead>
                     <tr className="border-b border-table-rule-section bg-table-header text-xs font-semibold uppercase tracking-wide text-text-secondary">
                       <th className="py-2.5 px-4 sm:px-5 whitespace-nowrap">Group</th>
+                      <th className="py-2.5 px-3 text-center whitespace-nowrap">REQ</th>
                       <th className="py-2.5 px-3 text-center whitespace-nowrap">ACT</th>
                       <th className="py-2.5 px-3 text-center whitespace-nowrap">VAC</th>
+                      <th className="py-2.5 px-3 text-center whitespace-nowrap">PIP</th>
                       <th className="py-2.5 px-3 text-center whitespace-nowrap">HR</th>
                       <th className="py-2.5 px-4 text-center whitespace-nowrap">Fill rate (MFR)</th>
                       <th className="py-2.5 px-4 sm:px-5 text-right whitespace-nowrap">Status</th>
@@ -200,9 +202,9 @@ export function ExecutiveOverviewTab({
                             <div className="font-semibold text-text-primary text-sm">
                               {row.groupName}
                             </div>
-                            <div className="text-[11px] text-text-muted tabular-nums">
-                              {`Required: ${row.required}`}
-                            </div>
+                          </td>
+                          <td className="py-2.5 px-3 text-center font-medium tabular-nums text-sm text-text-secondary">
+                            {row.required}
                           </td>
                           <td className="py-2.5 px-3 text-center font-medium tabular-nums text-sm text-text-primary">
                             {row.plantilla}
@@ -215,7 +217,10 @@ export function ExecutiveOverviewTab({
                             {row.vacancy}
                           </td>
                           <td className="py-2.5 px-3 text-center font-medium tabular-nums text-text-secondary text-sm">
-                            {row.pipeline}
+                            {row.pip}
+                          </td>
+                          <td className="py-2.5 px-3 text-center font-medium tabular-nums text-text-secondary text-sm">
+                            {row.hr}
                           </td>
                           <td className="py-2.5 px-4 text-center">
                             {row.fillRatePct !== null ? (
