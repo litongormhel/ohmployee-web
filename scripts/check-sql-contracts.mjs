@@ -2303,8 +2303,9 @@ function main() {
     }
   }
 
-  // Anti-regression: list_web_vacancies(p_status => 'open') must exclude member stores of Coverage Groups
-  // whose coverage_slots are already in pipeline/hr_processing/active (no 0.5 roving orphans in Open).
+  // Anti-regression: list_web_vacancies(p_status => 'open') AND get_web_vacancy_summary
+  // must both exclude member stores of Coverage Groups whose coverage_slots are already in
+  // pipeline/hr_processing/active (no 0.5 roving orphans in Open or Open badge drift).
   {
     const latestListVac = [...migrationEntries].reverse().find((e) =>
       /CREATE\s+OR\s+REPLACE\s+FUNCTION\s+(?:public\.)?list_web_vacancies\b/i.test(e.content)
@@ -2314,6 +2315,17 @@ function main() {
       if (!/coverage_slots\s+cs_p[\s\S]*?slot_status\s+IN\s*\(\s*'pipeline'\s*,\s*'hr_processing'\s*,\s*'active'\s*\)/i.test(clean)) {
         violations.push(
           `[Vacancy Open CG Guard] ${latestListVac.file} (list_web_vacancies) must exclude member stores of Coverage Groups with pipeline/hr_processing/active coverage_slots from Open tab.`
+        );
+      }
+    }
+    const latestVacSummary = [...migrationEntries].reverse().find((e) =>
+      /CREATE\s+OR\s+REPLACE\s+FUNCTION\s+(?:public\.)?get_web_vacancy_summary\b/i.test(e.content)
+    );
+    if (latestVacSummary) {
+      const clean = stripSqlComments(latestVacSummary.content);
+      if (!/coverage_slots\s+cs_p[\s\S]*?slot_status\s+IN\s*\(\s*'pipeline'\s*,\s*'hr_processing'\s*,\s*'active'\s*\)/i.test(clean)) {
+        violations.push(
+          `[Vacancy Open CG Guard] ${latestVacSummary.file} (get_web_vacancy_summary) must exclude member stores of Coverage Groups with pipeline/hr_processing/active coverage_slots from Open badge count.`
         );
       }
     }
