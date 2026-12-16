@@ -7,7 +7,7 @@ import { useCurrentUser } from "@/lib/auth";
 import { canEditApplicantProfile, isOwner } from "@/lib/rbac";
 import { Modal } from "@/components/shared/Modal";
 import { RequiredAsterisk } from "@/components/shared/RequiredAsterisk";
-import { isValidPersonName, PERSON_NAME_ERROR_MESSAGE } from "@/lib/utils/inputValidation";
+import { isValidPersonName, normalizePhMobile, PERSON_NAME_ERROR_MESSAGE } from "@/lib/utils/inputValidation";
 
 export interface EditApplicantTarget {
   applicantId: string;
@@ -153,10 +153,7 @@ function EditApplicantModalContent({
     !updateMutation.isPending;
 
   const handleContactChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value.replace(/[^0-9]/g, "");
-    if (val.length <= 11) {
-      setContactNumber(val);
-    }
+    setContactNumber(normalizePhMobile(e.target.value));
   };
 
   const handleInitialSubmit = (e: React.FormEvent) => {

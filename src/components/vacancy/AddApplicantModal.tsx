@@ -7,7 +7,7 @@ import { useCurrentUser } from "@/lib/auth";
 import { Modal } from "@/components/shared/Modal";
 import { RequiredAsterisk } from "@/components/shared/RequiredAsterisk";
 import { formatPosition } from "@/lib/utils/displayText";
-import { isValidPersonName, PERSON_NAME_ERROR_MESSAGE } from "@/lib/utils/inputValidation";
+import { isValidPersonName, normalizePhMobile, PERSON_NAME_ERROR_MESSAGE } from "@/lib/utils/inputValidation";
 
 export interface VacancyContextSummary {
   vcode: string;
@@ -167,11 +167,7 @@ function AddApplicantModalContent({
     !endorseMutation.isPending;
 
   const handleContactChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // Keep numeric characters only
-    const val = e.target.value.replace(/[^0-9]/g, "");
-    if (val.length <= 11) {
-      setContactNumber(val);
-    }
+    setContactNumber(normalizePhMobile(e.target.value));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
