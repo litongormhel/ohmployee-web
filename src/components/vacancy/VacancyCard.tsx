@@ -1,6 +1,7 @@
 import React from "react";
 import { CheckCircle2, Plus, RotateCcw, TrendingUp } from "lucide-react";
 import { formatAccountName, formatPersonName, formatPosition, formatStoreName } from "@/lib/utils/displayText";
+import { computeAnchorHcShare } from "@/lib/utils/headcountFormatting";
 import { getAgingColorClasses } from "./VacancyDetailDrawer";
 import { formatOnboardDate, isOnBoardStatus } from "./VacancyTable";
 
@@ -25,7 +26,7 @@ export function VacancyCard({
   onWithdrawClosure,
   footerBadgeText,
 }: VacancyCardRow) {
-  const codeDisplay = row.vcode || row.cgCode || "—";
+  const codeDisplay = row.cgCode || row.vcode || "—";
   const rawName = row.storeName || "Unnamed Store";
   const cleanStoreName = formatStoreName(rawName).replace(/\s*\([^)]*\)/g, "").trim();
   const isRoving = Boolean(
@@ -52,8 +53,19 @@ export function VacancyCard({
         ? "Advance"
         : null;
   const rowHcTotal = row.hcTotal ?? row.headcount ?? 1;
-  const assignedCount = row.assignedStoreDetails?.length || row.assignedStores?.length || 0;
-  const rovingSlotShare = row.slotShare ?? (isRoving && assignedCount > 1 ? Math.round((1.0 / assignedCount) * 100) / 100 : null);
+  const assignedDetails = row.assignedStoreDetails ?? [];
+  const assignedCount = assignedDetails.length || row.assignedStores?.length || 0;
+  const storeIdx = assignedDetails.findIndex(
+    (d) =>
+      (row.vcode && d.vcode && d.vcode.toUpperCase() === row.vcode.toUpperCase()) ||
+      (row.storeName && d.storeName && d.storeName.toLowerCase() === row.storeName.toLowerCase())
+  );
+  const rovingSlotShare =
+    row.slotShare ??
+    (isRoving && assignedCount > 1
+      ? computeAnchorHcShare(storeIdx >= 0 ? storeIdx + 1 : 2, assignedCount)
+      : null);
+  const hcDisplay = isRoving && rovingSlotShare != null ? rovingSlotShare : rowHcTotal;
   const rawRemarks = (
     (status === "failed_backout" ? row.dropoutReason : null) ||
     row.remarks ||
@@ -245,7 +257,7 @@ export function VacancyCard({
               ? formatOnboardDate(row.hiredDate)
               : status === "failed_backout"
                 ? formatOnboardDate(row.dropoutDate)
-                : `HC: ${rowHcTotal}`}
+                : `HC: ${hcDisplay}`}
           </span>
         </div>
       </div>

@@ -22,7 +22,7 @@ import {
   formatPosition,
   formatStoreName,
 } from "@/lib/utils/displayText";
-import { formatHeadcountValue } from "@/lib/utils/headcountFormatting";
+import { computeAnchorHcShare, formatHeadcountValue } from "@/lib/utils/headcountFormatting";
 import {
   getInitials,
   formatDate,
@@ -430,7 +430,7 @@ export function StoreVacancyTable({
           </thead>
           <tbody className="divide-y divide-table-rule">
             {rows.map((row) => {
-              const codeDisplay = row.vcode || row.cgCode || "—";
+              const codeDisplay = row.cgCode || row.vcode || "—";
               const rawName = row.storeName || "Unnamed Store";
               const cleanStoreName = formatStoreName(rawName).replace(/\s*\([^)]*\)/g, "").trim();
               const isRoving = Boolean(
@@ -450,8 +450,18 @@ export function StoreVacancyTable({
                 row.closureReason ||
                 ""
               ).trim() || "—";
-              const assignedCount = row.assignedStoreDetails?.length || row.assignedStores?.length || 0;
-              const rovingSlotShare = row.slotShare ?? (isRoving && assignedCount > 1 ? Math.round((1.0 / assignedCount) * 100) / 100 : null);
+              const assignedDetails = row.assignedStoreDetails ?? [];
+              const assignedCount = assignedDetails.length || row.assignedStores?.length || 0;
+              const storeIdx = assignedDetails.findIndex(
+                (d) =>
+                  (row.vcode && d.vcode && d.vcode.toUpperCase() === row.vcode.toUpperCase()) ||
+                  (row.storeName && d.storeName && d.storeName.toLowerCase() === row.storeName.toLowerCase())
+              );
+              const rovingSlotShare =
+                row.slotShare ??
+                (isRoving && assignedCount > 1
+                  ? computeAnchorHcShare(storeIdx >= 0 ? storeIdx + 1 : 2, assignedCount)
+                  : null);
               const hcDisplay = isRoving && rovingSlotShare != null ? rovingSlotShare : 1;
 
               return (
