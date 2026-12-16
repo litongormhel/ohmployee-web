@@ -2333,6 +2333,11 @@ function main() {
           `[Vacancy Summary Guard] ${latestVacSummary.file} (get_web_vacancy_summary) filters by p_employment_type but does not project vl.employment_type in scoped_all.`
         );
       }
+      if (!/PARTITION\s+BY\s+oe\.open_cg_id/i.test(clean)) {
+        violations.push(
+          `[Vacancy Open CG Dedup Guard] ${latestVacSummary.file} (get_web_vacancy_summary) must deduplicate open Coverage Group member stores by open_cg_id so roving HC is counted once per CG.`
+        );
+      }
     }
   }
 
