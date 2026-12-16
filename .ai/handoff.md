@@ -1,4 +1,9 @@
-﻿## 2026-12-15 — ohm#fix-store-view-pending-deactivation-ghost-row: Guard Store View activeAllocations Against Non-Deployed Employees
+## 2026-12-16 — ohm#floating-cards-4col: Floating Tab Cards 4-Column Desktop Grid
+- **Change**: Updated the Plantilla Floating tab Cards grid in `src/app/(dashboard)/plantilla/page.tsx:2907` from `grid-cols-1 md:grid-cols-2 xl:grid-cols-3` to `grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4` (scoped strictly to `statusTab === "floating"`; all other tabs remain 3-column).
+- **Verification**: `npm run check:adr` FRESH, `npx tsc --noEmit` 0 errors, `npx eslint 'src/app/(dashboard)/plantilla/page.tsx'` 0 errors. UI-only (zero DB/migration changes).
+
+---
+## 2026-12-15 — ohm#fix-store-view-pending-deactivation-ghost-row: Guard Store View activeAllocations Against Non-Deployed Employees
 - **Root Cause**: `Super 8 Dau (VAC-MNL-099)` does not exist in `public.stores` (legacy slots closed 2026-11-26, vacancy closed/archived 2026-12-01), but `DELA CRUZ, JUAN SANTOS` (`Pending Deactivation`) still held an active `employee_store_allocations` row (`store_id = NULL`). Store View's `activeAllocations.forEach` loop (`src/app/(dashboard)/plantilla/page.tsx:1805`) lacked the `isDeployed` status guard used by `allEmployees.forEach`, synthesizing a phantom `Standby (0 Quota)` row.
 - **Fix**: Added the matching `isDeployed` check (`Active`/`On Leave` only) to `activeAllocations.forEach` in `src/app/(dashboard)/plantilla/page.tsx`.
 - **Verification**: `check:adr` FRESH, `npx tsc --noEmit` 0 errors, `npx eslint` on `plantilla/page.tsx`. UI-only (zero DB/migration changes).
