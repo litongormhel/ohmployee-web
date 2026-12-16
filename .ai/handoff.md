@@ -1,4 +1,12 @@
-﻿## 2026-12-16 — ohm#hr-emploc-card-typography-parity: Match HR Emploc Card Fonts to Vacancy & Remove Avatar Circle
+﻿## 2026-12-16 — ohm#hr-emploc-card-icon-actions: OHM-Themed Icon-Only Actions on HR Emploc Cards
+- **Change**: Converted all queue actions in src/components/hr-emploc/HrEmplocCardList.tsx to compact h-7 w-7 soft-tinted OHM-theme icon-only buttons in the top-right header (1:1 VacancyCard.tsx parity, with 	itle/ria-label tooltips: neutral OHM surface for Upload/Edit/Docs, OHM brand/dark-emerald tint for Add Emploc/Approve, --status-warning-* for Tag Deficiency, --status-danger-* for Revert) and unified the footer to the Group - Account pill + SLA/Deployed Date indicator.
+- **Verification**: 
+pm run check:adr FRESH, 
+px tsc --noEmit 0 errors, 
+px eslint 'src/components/hr-emploc/HrEmplocCardList.tsx' 0 errors / 0 warnings. UI-only (zero DB/migration changes).
+
+---
+## 2026-12-16 — ohm#hr-emploc-card-typography-parity: Match HR Emploc Card Fonts to Vacancy & Remove Avatar Circle
 - **Root Cause**: HrEmplocCardList.tsx used undefined 	ext-2xs and 	ext-3xs Tailwind classes (not configured in globals.css), causing secondary labels, badges, and remarks to fall back to 16px browser default text, and rendered an initials avatar circle not present in VacancyCard.tsx.
 - **Change**: Replaced all 	ext-2xs/	ext-3xs classes in src/components/hr-emploc/HrEmplocCardList.tsx with VacancyCard.tsx's exact scale (	ext-sm name, 	ext-xs code/position/account/remarks, 	ext-[11px] store/HRCO/docs, 	ext-[10px] SLA/date/group/deficiency pills, p-3 card padding) and removed the initials avatar circle + getInitials helper.
 - **Verification**: 

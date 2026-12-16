@@ -5,7 +5,6 @@ import { useState } from "react";
 import {
   AlertCircle,
   AlertTriangle,
-  Building2,
   Calendar,
   CheckCircle2,
   Edit3,
@@ -213,40 +212,12 @@ export function HrEmplocCardList({
           const isWithin3Days =
             !deployedAt || nowMs - deployedAt <= 3 * 24 * 60 * 60 * 1000;
 
-          const hasCardActions = (() => {
-            if (queue === "pending") {
-              return (
-                (caps.can_upload_docs && Boolean(onUploadDocs)) ||
-                (caps.can_assign_employee_no && Boolean(onAddEmploc))
-              );
-            }
-            if (queue === "for_emploc") {
-              return (
-                (caps.can_assign_employee_no && Boolean(onAddEmploc)) ||
-                (caps.can_tag_deficiency && Boolean(onForCorrection))
-              );
-            }
-            if (queue === "correction") {
-              return (
-                (caps.can_upload_docs || caps.can_submit_correction) &&
-                Boolean(onUploadDocs)
-              );
-            }
-            if (queue === "review") {
-              return (
-                (caps.can_review_approve && Boolean(onApproveReview)) ||
-                (caps.can_review_return && Boolean(onRevertReview)) ||
-                (row.docCount > 0 && Boolean(onViewDocs))
-              );
-            }
-            if (isDeployedQueue) {
-              return (
-                (caps.can_edit_emploc_no && Boolean(onEditEmploc)) ||
-                (caps.can_revert_to_pending && Boolean(onRevertToPending))
-              );
-            }
-            return false;
-          })();
+          const groupDisplay = (row.groupName?.trim() || "").replace(/^group\s+/i, "G");
+          const accountDisplay = row.accountName ? formatAccountName(row.accountName) : "";
+          const groupAccountDisplay =
+            [groupDisplay ? formatDisplayText(groupDisplay) : "", accountDisplay]
+              .filter(Boolean)
+              .join(" - ") || "--";
 
           return (
             <div
@@ -322,50 +293,198 @@ export function HrEmplocCardList({
                     )}
                   </div>
 
-                  {/* Top-Right Indicator: SLA Badge (active queues) or Deployed Date (deployed queue) */}
+                  {/* Top-Right Compact Icon Actions (OHM Theme + 1:1 VacancyCard Parity) */}
                   <div className="shrink-0 flex items-center gap-1">
-                    {isPendingDeletion && (
-                      <span title="Record Locked: Pending Deletion">
-                        <LockKeyhole className="h-3.5 w-3.5 text-status-danger" />
-                      </span>
+                    {/* Pending Tab Icon Actions */}
+                    {queue === "pending" && (
+                      <>
+                        {caps.can_upload_docs && onUploadDocs && (
+                          <button
+                            type="button"
+                            disabled={isPendingDeletion}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onUploadDocs(row);
+                            }}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border-default bg-surface-muted text-text-primary transition hover:bg-surface-hover cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                            title="Upload Docs (Move to For Emploc)"
+                            aria-label={`Upload Docs for ${displayName}`}
+                          >
+                            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+
+                        {caps.can_assign_employee_no && onAddEmploc && (
+                          <button
+                            type="button"
+                            disabled={isPendingDeletion}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onAddEmploc(row);
+                            }}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-brand-200 bg-brand-50 text-brand-700 transition hover:bg-brand-100 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-400 dark:hover:bg-emerald-500/25 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                            title="Add Emploc & Deploy to Plantilla"
+                            aria-label={`Add Emploc for ${displayName}`}
+                          >
+                            <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </>
                     )}
-                    {isDeployedQueue ? (
-                      <span className="inline-flex items-center gap-1 rounded border border-border-default bg-surface-muted px-1.5 py-0.5 text-[10px] font-semibold text-text-secondary whitespace-nowrap">
-                        <Calendar className="h-3 w-3 text-text-muted" />
-                        <span>{formatDeployedDate(row.hiredDate)}</span>
-                      </span>
-                    ) : (
-                      <span
-                        className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold tabular-nums whitespace-nowrap ${getSlaBadgeClass(
-                          row.slaElapsedDays,
-                          row.slaBreached
-                        )}`}
-                        title={
-                          row.slaBreached
-                            ? `SLA Breached (${row.slaElapsedDays} days elapsed)`
-                            : `${row.slaElapsedDays} day(s) in queue`
-                        }
-                      >
-                        {row.slaElapsedDays}d
-                      </span>
+
+                    {/* For Emploc Tab Icon Actions */}
+                    {queue === "for_emploc" && (
+                      <>
+                        {caps.can_tag_deficiency && onForCorrection && (
+                          <button
+                            type="button"
+                            disabled={isPendingDeletion}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onForCorrection(row);
+                            }}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-text)] transition hover:opacity-85 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                            title="Tag Deficiency (Send to For Correction)"
+                            aria-label={`Tag Deficiency for ${displayName}`}
+                          >
+                            <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+
+                        {caps.can_assign_employee_no && onAddEmploc && (
+                          <button
+                            type="button"
+                            disabled={isPendingDeletion}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onAddEmploc(row);
+                            }}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-brand-200 bg-brand-50 text-brand-700 transition hover:bg-brand-100 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-400 dark:hover:bg-emerald-500/25 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                            title="Add Emploc & Deploy to Plantilla"
+                            aria-label={`Add Emploc for ${displayName}`}
+                          >
+                            <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </>
+                    )}
+
+                    {/* Correction Tab Icon Actions */}
+                    {queue === "correction" &&
+                      (caps.can_upload_docs || caps.can_submit_correction) &&
+                      onUploadDocs && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onUploadDocs(row);
+                          }}
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-brand-200 bg-brand-50 text-brand-700 transition hover:bg-brand-100 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-400 dark:hover:bg-emerald-500/25 cursor-pointer"
+                          title="Upload Correction Docs & Submit"
+                          aria-label={`Upload Correction Docs for ${displayName}`}
+                        >
+                          <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      )}
+
+                    {/* Review Tab Icon Actions */}
+                    {queue === "review" && (
+                      <>
+                        {row.docCount > 0 && onViewDocs && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onViewDocs(row);
+                            }}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border-default bg-surface-muted text-text-secondary transition hover:bg-surface-hover hover:text-text-primary cursor-pointer"
+                            title={`Preview Attachments (${row.docCount})`}
+                            aria-label={`Preview ${row.docCount} attachment(s) for ${displayName}`}
+                          >
+                            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+
+                        {caps.can_review_return && onRevertReview && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onRevertReview(row);
+                            }}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] text-[var(--status-danger-text)] transition hover:opacity-85 cursor-pointer"
+                            title="Revert to Correction"
+                            aria-label={`Revert ${displayName} to Correction`}
+                          >
+                            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+
+                        {caps.can_review_approve && onApproveReview && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onApproveReview(row);
+                            }}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-brand-200 bg-brand-50 text-brand-700 transition hover:bg-brand-100 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-400 dark:hover:bg-emerald-500/25 cursor-pointer"
+                            title="Approve Review & Deploy"
+                            aria-label={`Approve and deploy ${displayName}`}
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </>
+                    )}
+
+                    {/* Deployed Tab Icon Actions */}
+                    {isDeployedQueue && (
+                      <>
+                        {caps.can_edit_emploc_no && onEditEmploc && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onEditEmploc(row);
+                            }}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border-default bg-surface-muted text-text-secondary transition hover:bg-surface-hover hover:text-text-primary cursor-pointer"
+                            title="Edit Emploc Number"
+                            aria-label={`Edit Emploc Number for ${displayName}`}
+                          >
+                            <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+
+                        {caps.can_revert_to_pending && onRevertToPending && (
+                          <button
+                            type="button"
+                            disabled={!isWithin3Days}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (isWithin3Days) onRevertToPending(row);
+                            }}
+                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] text-[var(--status-danger-text)] transition ${
+                              isWithin3Days
+                                ? "hover:opacity-85 cursor-pointer"
+                                : "opacity-40 cursor-not-allowed"
+                            }`}
+                            title={
+                              isWithin3Days
+                                ? "Revert Deployed record to Pending (within 3-day window)"
+                                : "Revert window expired (3-day limit)"
+                            }
+                            aria-label={`Revert ${displayName} to Pending`}
+                          >
+                            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </>
                     )}
                   </div>
                 </div>
 
-                {/* Metadata Block: Account / Group / Store / HRCO */}
+                {/* Metadata Block: Store / HRCO */}
                 <div className="space-y-1 text-xs text-text-secondary">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <Building2 className="h-3.5 w-3.5 text-text-muted shrink-0" />
-                    <span className="truncate font-medium text-text-primary">
-                      {row.accountName ? formatAccountName(row.accountName) : "--"}
-                    </span>
-                    {row.groupName && (
-                      <span className="shrink-0 rounded bg-surface-muted border border-border-subtle px-1.5 py-0.2 text-[10px] font-medium text-text-muted truncate max-w-[100px]">
-                        {formatDisplayText(row.groupName)}
-                      </span>
-                    )}
-                  </div>
-
                   {row.storeName && (
                     <div className="flex items-center gap-1.5 min-w-0">
                       <MapPin className="h-3.5 w-3.5 text-text-muted shrink-0" />
@@ -426,198 +545,43 @@ export function HrEmplocCardList({
                 )}
               </div>
 
-              {/* Footer Actions (Strictly Capability-Driven) */}
-              {hasCardActions && (
-                <div className="mt-2.5 pt-2 border-t border-border-subtle flex flex-wrap items-center justify-end gap-1.5">
-                  {/* Pending Tab Actions */}
-                  {queue === "pending" && (
-                    <>
-                      {caps.can_upload_docs && onUploadDocs && (
-                        <button
-                          type="button"
-                          disabled={isPendingDeletion}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onUploadDocs(row);
-                          }}
-                          className="inline-flex items-center gap-1 rounded-md bg-brand-button hover:bg-brand-button-hover px-2.5 py-1 text-xs font-semibold text-brand-button-text shadow-2xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                          title="Upload Requirements & Move to For Emploc"
-                        >
-                          <Upload className="h-3.5 w-3.5" />
-                          <span>Upload Docs</span>
-                        </button>
-                      )}
+              {/* Compact Footer Bar (1:1 VacancyCard Parity: Group - Account pill + SLA / Deployed Date) */}
+              <div className="mt-2.5 pt-2 border-t border-border-subtle flex items-center justify-between gap-2 text-xs text-text-secondary">
+                <span
+                  className="inline-flex max-w-[75%] items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted text-text-secondary border border-border-default truncate"
+                  title={groupAccountDisplay}
+                >
+                  {groupAccountDisplay}
+                </span>
 
-                      {caps.can_assign_employee_no && onAddEmploc && (
-                        <button
-                          type="button"
-                          disabled={isPendingDeletion}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onAddEmploc(row);
-                          }}
-                          className="inline-flex items-center gap-1 rounded-md bg-emerald-600 hover:bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white shadow-2xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                          title="Assign Emploc Number & Deploy to Plantilla"
-                        >
-                          <UserCheck className="h-3.5 w-3.5" />
-                          <span>+ Add Emploc</span>
-                        </button>
-                      )}
-                    </>
+                <div className="shrink-0 flex items-center gap-1">
+                  {isPendingDeletion && (
+                    <span title="Record Locked: Pending Deletion">
+                      <LockKeyhole className="h-3.5 w-3.5 text-status-danger" />
+                    </span>
                   )}
-
-                  {/* For Emploc Tab Actions */}
-                  {queue === "for_emploc" && (
-                    <>
-                      {caps.can_tag_deficiency && onForCorrection && (
-                        <button
-                          type="button"
-                          disabled={isPendingDeletion}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onForCorrection(row);
-                          }}
-                          className="inline-flex items-center gap-1 rounded-md border border-border-default bg-surface px-2.5 py-1 text-xs font-semibold text-text-primary shadow-2xs hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                          title="Tag deficiencies and send to For Correction"
-                        >
-                          <AlertCircle className="h-3.5 w-3.5 text-status-warning" />
-                          <span>! For Correction</span>
-                        </button>
-                      )}
-
-                      {caps.can_assign_employee_no && onAddEmploc && (
-                        <button
-                          type="button"
-                          disabled={isPendingDeletion}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onAddEmploc(row);
-                          }}
-                          className="inline-flex items-center gap-1 rounded-md bg-brand-button hover:bg-brand-button-hover px-2.5 py-1 text-xs font-semibold text-brand-button-text shadow-2xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                          title="Assign Emploc Number & Deploy to Plantilla"
-                        >
-                          <UserCheck className="h-3.5 w-3.5" />
-                          <span>+ Add Emploc</span>
-                        </button>
-                      )}
-                    </>
-                  )}
-
-                  {/* Correction Tab Actions */}
-                  {queue === "correction" &&
-                    (caps.can_upload_docs || caps.can_submit_correction) &&
-                    onUploadDocs && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onUploadDocs(row);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-md bg-brand-button hover:bg-brand-button-hover px-2.5 py-1 text-xs font-semibold text-brand-button-text shadow-2xs transition-colors cursor-pointer"
-                        title="Upload correction documents and submit"
-                      >
-                        <Upload className="h-3.5 w-3.5" />
-                        <span>Upload Docs</span>
-                      </button>
-                    )}
-
-                  {/* Review Tab Actions + Attachment Preview */}
-                  {queue === "review" && (
-                    <>
-                      {row.docCount > 0 && onViewDocs && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onViewDocs(row);
-                          }}
-                          className="mr-auto inline-flex items-center gap-1 rounded-md border border-border-default bg-surface-subtle px-2 py-1 text-[11px] font-medium text-text-primary hover:bg-surface-hover hover:border-brand-primary cursor-pointer transition"
-                          title="Preview submitted correction attachments"
-                        >
-                          <Eye className="h-3 w-3 text-brand-primary" />
-                          <span>
-                            {row.docCount > 1 ? `Docs (${row.docCount})` : "Docs"}
-                          </span>
-                        </button>
-                      )}
-
-                      {caps.can_review_return && onRevertReview && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onRevertReview(row);
-                          }}
-                          className="inline-flex items-center gap-1 rounded-md border border-status-danger/30 bg-surface px-2.5 py-1 text-xs font-semibold text-status-danger shadow-2xs hover:bg-status-danger/10 transition-colors cursor-pointer"
-                          title="Return back to Correction"
-                        >
-                          <RotateCcw className="h-3.5 w-3.5" />
-                          <span>Revert</span>
-                        </button>
-                      )}
-
-                      {caps.can_review_approve && onApproveReview && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onApproveReview(row);
-                          }}
-                          className="inline-flex items-center gap-1 rounded-md bg-brand-button hover:bg-brand-button-hover px-2.5 py-1 text-xs font-semibold text-brand-button-text shadow-2xs transition-colors cursor-pointer"
-                          title="Approve review and deploy candidate"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          <span>Approve</span>
-                        </button>
-                      )}
-                    </>
-                  )}
-
-                  {/* Deployed Tab Actions */}
-                  {isDeployedQueue && (
-                    <>
-                      {caps.can_edit_emploc_no && onEditEmploc && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onEditEmploc(row);
-                          }}
-                          className="inline-flex items-center gap-1 rounded-md border border-border-default bg-surface hover:bg-surface-hover px-2 py-1 text-xs font-semibold text-text-primary shadow-2xs transition-colors cursor-pointer"
-                          title="Edit Emploc Number"
-                        >
-                          <Edit3 className="h-3.5 w-3.5" />
-                          <span>Edit Emploc #</span>
-                        </button>
-                      )}
-
-                      {caps.can_revert_to_pending && onRevertToPending && (
-                        <button
-                          type="button"
-                          disabled={!isWithin3Days}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (isWithin3Days) onRevertToPending(row);
-                          }}
-                          className={`inline-flex items-center gap-1 rounded-md border border-status-danger/30 bg-surface px-2 py-1 text-xs font-semibold text-status-danger shadow-2xs transition-colors ${
-                            isWithin3Days
-                              ? "hover:bg-status-danger/10 cursor-pointer"
-                              : "opacity-40 cursor-not-allowed"
-                          }`}
-                          title={
-                            isWithin3Days
-                              ? "Revert Deployed record to Pending (within 3-day window)"
-                              : "Revert window expired (3-day limit)"
-                          }
-                        >
-                          <RotateCcw className="h-3.5 w-3.5" />
-                          <span>Revert</span>
-                        </button>
-                      )}
-                    </>
+                  {isDeployedQueue ? (
+                    <span className="inline-flex items-center gap-1 text-[11px] text-text-muted whitespace-nowrap">
+                      <Calendar className="h-3 w-3 shrink-0" />
+                      <span>{formatDeployedDate(row.hiredDate)}</span>
+                    </span>
+                  ) : (
+                    <span
+                      className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold tabular-nums whitespace-nowrap ${getSlaBadgeClass(
+                        row.slaElapsedDays,
+                        row.slaBreached
+                      )}`}
+                      title={
+                        row.slaBreached
+                          ? `SLA Breached (${row.slaElapsedDays} days elapsed)`
+                          : `${row.slaElapsedDays} day(s) in queue`
+                      }
+                    >
+                      {row.slaElapsedDays}d
+                    </span>
                   )}
                 </div>
-              )}
+              </div>
             </div>
           );
         })}
