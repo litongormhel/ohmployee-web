@@ -3,7 +3,6 @@
 import { useState, useMemo } from "react";
 import {
   BarChart3,
-  CheckCircle2,
   ChevronRight,
   Download,
   Filter,
@@ -15,12 +14,8 @@ import {
   RefreshCw,
   Search,
   ShieldAlert,
-  Sparkles,
   Table2,
-  UserCheck,
-  Users,
 } from "lucide-react";
-import { MetricCard } from "@/components/shared/MetricCard";
 import { TablePagination } from "@/components/shared/TablePagination";
 import { DataState } from "@/components/shared/DataState";
 import { StatusBadge, type BadgeVariant } from "@/components/ui/StatusBadge";
@@ -141,21 +136,6 @@ export function MosesHqPoolView() {
   const summaries = useMemo(() => summariesQuery.data ?? [], [summariesQuery.data]);
   const employees = useMemo(() => employeesQuery.data ?? [], [employeesQuery.data]);
 
-  // Summary aggregation
-  const overallSummary = useMemo(() => {
-    return summaries.reduce(
-      (acc, s) => ({
-        budgeted: acc.budgeted + s.requiredHc,
-        active: acc.active + s.totalCount,
-        deployed: acc.deployed + s.deployedCount,
-        available: acc.available + s.availableCount,
-        review: acc.review + s.reviewCount,
-        vacant: acc.vacant + s.vacantHc,
-      }),
-      { budgeted: 0, active: 0, deployed: 0, available: 0, review: 0, vacant: 0 }
-    );
-  }, [summaries]);
-
   // Pagination slice
   const paginatedEmployees = useMemo(() => {
     const start = (page - 1) * pageSize;
@@ -242,46 +222,6 @@ export function MosesHqPoolView() {
             <BarChart3 className="h-3.5 w-3.5 text-brand-primary" /> Analytics
           </button>
         </div>
-      </div>
-
-      {/* KPI Metrics Strip */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        <MetricCard
-          label="Budgeted Slots"
-          value={overallSummary.budgeted}
-          variant="neutral"
-          icon={Layers}
-        />
-        <MetricCard
-          label="Active Personnel"
-          value={overallSummary.active}
-          variant="neutral"
-          icon={Users}
-        />
-        <MetricCard
-          label="Deployed"
-          value={overallSummary.deployed}
-          variant="positive"
-          icon={UserCheck}
-        />
-        <MetricCard
-          label="Available"
-          value={overallSummary.available}
-          variant="positive"
-          icon={CheckCircle2}
-        />
-        <MetricCard
-          label="Under Review"
-          value={overallSummary.review}
-          variant={overallSummary.review > 0 ? "warning" : "neutral"}
-          icon={ShieldAlert}
-        />
-        <MetricCard
-          label="Vacant Slots"
-          value={overallSummary.vacant}
-          variant={overallSummary.vacant > 0 ? "warning" : "positive"}
-          icon={Sparkles}
-        />
       </div>
 
       {/* Filter and Tab Section */}

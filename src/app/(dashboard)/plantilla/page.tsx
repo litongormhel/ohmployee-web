@@ -2390,29 +2390,7 @@ function PlantillaPageContent() {
 
   if (viewMode === "moses_pool") {
     return (
-      <div className="flex h-full min-h-[calc(100vh-7rem)] flex-col gap-5 text-text-primary">
-        <AdminPageHeader
-          categoryTag="Admin panel"
-          moduleName="Plantilla"
-          title={
-            <nav className="flex items-center gap-1.5 text-xs" aria-label="Breadcrumb">
-              <button
-                type="button"
-                onClick={() => handleSwitchView("store")}
-                className="inline-flex items-center gap-1 font-medium text-text-secondary hover:text-brand-600 transition-colors cursor-pointer"
-              >
-                <ArrowLeft className="h-3 w-3" />
-                <span>Plantilla Directory</span>
-              </button>
-              <span className="text-text-muted/60">/</span>
-              <span className="text-sm font-semibold text-text-primary leading-tight">
-                MOSES HQ Pool Management
-              </span>
-            </nav>
-          }
-          subtitle="Tracking, filtering, and managing non-plantilla pooled personnel (Relievers, Commandos, Seasonals)."
-          icon={Users}
-        />
+      <div className="flex h-full min-h-[calc(100vh-7rem)] flex-col gap-4 text-text-primary">
         <MosesHqPoolView />
       </div>
     );
