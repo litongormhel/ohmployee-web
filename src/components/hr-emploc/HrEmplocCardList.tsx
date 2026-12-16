@@ -495,15 +495,16 @@ export function HrEmplocCardList({
                   )}
 
                   {!isDeficiencyQueue && (
-                    <div className="flex items-center gap-1.5 min-w-0 text-[11px]">
-                      <span className="text-text-muted shrink-0">HRCO:</span>
-                      <div className="min-w-0 truncate">
+                    <div className="flex items-start gap-1.5 min-w-0 text-[11px]">
+                      <span className="text-text-muted shrink-0 leading-snug">HRCO:</span>
+                      <div className="min-w-0 flex-1">
                         <InheritedHrcoBadge
                           hrcos={getHrcosForRecord({
                             accountId: row.accountId,
                             groupId: row.groupId,
                           })}
                           fallbackName={row.hrcoName}
+                          showAll
                         />
                       </div>
                     </div>

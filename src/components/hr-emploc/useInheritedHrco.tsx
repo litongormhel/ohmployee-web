@@ -154,6 +154,7 @@ export interface InheritedHrcoBadgeProps {
   groupId?: string | null;
   fallbackName?: string | null;
   className?: string;
+  showAll?: boolean;
 }
 
 export function InheritedHrcoBadge({
@@ -162,6 +163,7 @@ export function InheritedHrcoBadge({
   groupId,
   fallbackName,
   className = "",
+  showAll = false,
 }: InheritedHrcoBadgeProps) {
   const { getHrcosForRecord } = useInheritedHrcoMap();
 
@@ -182,10 +184,21 @@ export function InheritedHrcoBadge({
   }
 
   if (resolvedHrcos.length > 1) {
-    const primaryName = formatHrcoName(resolvedHrcos[0]);
-    const allNames = resolvedHrcos.map((name) => formatHrcoName(name)).join(", ");
+    const formattedNames = resolvedHrcos.map((name) => formatHrcoName(name));
+    const allNames = formattedNames.join(" • ");
+    if (showAll) {
+      return (
+        <span
+          className={`text-table-text-sub leading-snug line-clamp-2 ${className}`}
+          title={formattedNames.join(", ")}
+        >
+          {allNames}
+        </span>
+      );
+    }
+    const primaryName = formattedNames[0];
     return (
-      <div className={`flex items-center gap-1.5 ${className}`} title={allNames}>
+      <div className={`flex items-center gap-1.5 ${className}`} title={formattedNames.join(", ")}>
         <span className="text-table-text-sub truncate max-w-[120px]">{primaryName}</span>
         <span className="shrink-0 rounded-full bg-brand-50 border border-brand-200 px-1.5 py-0.2 text-[10px] font-semibold text-brand-700 cursor-help dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700">
           +{resolvedHrcos.length - 1}

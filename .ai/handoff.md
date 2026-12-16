@@ -1,4 +1,12 @@
-﻿## 2026-12-16 — ohm#hr-emploc-deployed-card-date: Remove Calendar Icon on Deployed Tab Cards
+﻿## 2026-12-16 — ohm#hr-emploc-card-show-all-hrco: Show All Assigned HRCOs in HR Emploc Cards
+- **Change**: Added optional showAll?: boolean prop (default alse) to InheritedHrcoBadge in src/components/hr-emploc/useInheritedHrco.tsx and enabled showAll in src/components/hr-emploc/HrEmplocCardList.tsx so multiple assigned HRCOs display cleanly separated by  •  (wrapping up to 2 lines with full-list tooltip) instead of collapsing into +1.
+- **Verification**: 
+pm run check:adr FRESH, 
+px tsc --noEmit 0 errors, 
+px eslint on useInheritedHrco.tsx and HrEmplocCardList.tsx 0 errors / 0 warnings. UI-only (zero DB/migration changes).
+
+---
+## 2026-12-16 — ohm#hr-emploc-deployed-card-date: Remove Calendar Icon on Deployed Tab Cards
 - **Change**: Removed the Calendar icon (and unused import) from the Deployed date footer in src/components/hr-emploc/HrEmplocCardList.tsx to match Vacancy cards' plain date footer styling.
 - **Verification**: 
 pm run check:adr FRESH, 
