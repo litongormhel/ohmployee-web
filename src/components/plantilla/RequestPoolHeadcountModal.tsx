@@ -21,7 +21,7 @@ export function RequestPoolHeadcountModal({
   onClose,
   onSuccess,
 }: RequestPoolHeadcountModalProps) {
-  const [poolTypeCode, setPoolTypeCode] = useState<string>("RELIEVER");
+  const [poolTypeCode, setPoolTypeCode] = useState<string>("");
   const [positionId, setPositionId] = useState<string>("");
   const [accountId, setAccountId] = useState<string>("");
   const [headcountNeeded, setHeadcountNeeded] = useState<number>(1);
@@ -35,18 +35,27 @@ export function RequestPoolHeadcountModal({
   const positionsQuery = usePoolPositions();
   const locationsQuery = useStoreLocations(isOpen);
 
+  const effectivePoolTypeCode = useMemo(() => {
+    const types = poolTypesQuery.data ?? [];
+    if (poolTypeCode && types.some((t) => (t.code || t.name.toUpperCase()) === poolTypeCode)) {
+      return poolTypeCode;
+    }
+    const first = types[0];
+    return first ? first.code || first.name.toUpperCase() : "";
+  }, [poolTypeCode, poolTypesQuery.data]);
+
   // Automatically match Pool Position to selected Workforce Pool Type
   const effectivePositionId = useMemo(() => {
     if (positionId) return positionId;
     const types = poolTypesQuery.data ?? [];
     const positions = positionsQuery.data ?? [];
-    if (!poolTypeCode || positions.length === 0) return "";
+    if (!effectivePoolTypeCode || positions.length === 0) return "";
 
     const selectedType = types.find(
-      (t) => (t.code || t.name.toUpperCase()) === poolTypeCode
+      (t) => (t.code || t.name.toUpperCase()) === effectivePoolTypeCode
     );
     const typeNameLower = (selectedType?.name ?? "").toLowerCase();
-    const typeCodeLower = poolTypeCode.toLowerCase();
+    const typeCodeLower = effectivePoolTypeCode.toLowerCase();
 
     const matched = positions.find((p) => {
       const posLower = p.name.toLowerCase();
@@ -58,7 +67,7 @@ export function RequestPoolHeadcountModal({
     });
 
     return matched?.id ?? "";
-  }, [positionId, poolTypeCode, poolTypesQuery.data, positionsQuery.data]);
+  }, [positionId, effectivePoolTypeCode, poolTypesQuery.data, positionsQuery.data]);
 
   const availableCities = useMemo(() => {
     if (!province) return [];
@@ -100,7 +109,7 @@ export function RequestPoolHeadcountModal({
     e.preventDefault();
     setErrorMessage(null);
 
-    if (!poolTypeCode) {
+    if (!effectivePoolTypeCode) {
       setErrorMessage("Please select a pool type.");
       return;
     }
@@ -123,7 +132,7 @@ export function RequestPoolHeadcountModal({
 
     mutation.mutate(
       {
-        poolTypeCode,
+        poolTypeCode: effectivePoolTypeCode,
         positionId: effectivePositionId,
         requestingAccountId: accountId,
         headcountNeeded,
@@ -170,7 +179,7 @@ export function RequestPoolHeadcountModal({
               Workforce Pool Type <span className="text-danger-text">*</span>
             </label>
             <select
-              value={poolTypeCode}
+              value={effectivePoolTypeCode}
               onChange={(e) => {
                 setPoolTypeCode(e.target.value);
                 setPositionId("");
