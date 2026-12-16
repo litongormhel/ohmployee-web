@@ -2328,6 +2328,11 @@ function main() {
           `[Vacancy Open CG Guard] ${latestVacSummary.file} (get_web_vacancy_summary) must exclude member stores of Coverage Groups with pipeline/hr_processing/active coverage_slots from Open badge count.`
         );
       }
+      if (/\bp_employment_type\b/i.test(clean) && !/\bvl\.employment_type\b/i.test(clean)) {
+        violations.push(
+          `[Vacancy Summary Guard] ${latestVacSummary.file} (get_web_vacancy_summary) filters by p_employment_type but does not project vl.employment_type in scoped_all.`
+        );
+      }
     }
   }
 
