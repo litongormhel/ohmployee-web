@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ThemeProvider } from "@/providers/ThemeProvider";
 import { createClient } from "@/lib/supabase/client";
+import { GlobalInputSanitizer } from "@/components/GlobalInputSanitizer";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(() => new QueryClient());
@@ -26,7 +27,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>{children}</ThemeProvider>
+      <ThemeProvider>
+        <GlobalInputSanitizer />
+        {children}
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

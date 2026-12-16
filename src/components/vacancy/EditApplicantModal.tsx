@@ -7,6 +7,7 @@ import { useCurrentUser } from "@/lib/auth";
 import { canEditApplicantProfile, isOwner } from "@/lib/rbac";
 import { Modal } from "@/components/shared/Modal";
 import { RequiredAsterisk } from "@/components/shared/RequiredAsterisk";
+import { isValidPersonName, PERSON_NAME_ERROR_MESSAGE } from "@/lib/utils/inputValidation";
 
 export interface EditApplicantTarget {
   applicantId: string;
@@ -113,9 +114,9 @@ function EditApplicantModalContent({
   const isContactValid =
     normalizedContact.length === 11 && normalizedContact.startsWith("09");
 
-  const isFirstNameValid = trimmedFirstName.length > 0;
-  const isMiddleNameValid = trimmedMiddleName.length > 0;
-  const isLastNameValid = trimmedLastName.length > 0;
+  const isFirstNameValid = isValidPersonName(trimmedFirstName);
+  const isMiddleNameValid = isValidPersonName(trimmedMiddleName, { allowNA: true });
+  const isLastNameValid = isValidPersonName(trimmedLastName);
   const isReasonValid = trimmedReason.length > 0;
 
   // Check if any field differs from current
@@ -174,12 +175,24 @@ function EditApplicantModalContent({
       setFormError("First name is required.");
       return;
     }
+    if (!isFirstNameValid) {
+      setFormError(`First name: ${PERSON_NAME_ERROR_MESSAGE}`);
+      return;
+    }
     if (!trimmedMiddleName) {
       setFormError("Middle name is required. Enter NA if not applicable.");
       return;
     }
+    if (!isMiddleNameValid) {
+      setFormError(`Middle name: ${PERSON_NAME_ERROR_MESSAGE}`);
+      return;
+    }
     if (!trimmedLastName) {
       setFormError("Last name is required.");
+      return;
+    }
+    if (!isLastNameValid) {
+      setFormError(`Last name: ${PERSON_NAME_ERROR_MESSAGE}`);
       return;
     }
     if (!isContactValid) {
@@ -309,6 +322,7 @@ function EditApplicantModalContent({
               <input
                 id={lastNameId}
                 type="text"
+                data-input-validation="name"
                 disabled={isLockedStatus || isBlockedByEditLimit || updateMutation.isPending}
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
@@ -321,7 +335,9 @@ function EditApplicantModalContent({
                 }`}
               />
               {touched.lastName && !isLastNameValid && (
-                <p className="mt-1 text-[11px] text-text-secondary">Last name is required.</p>
+                <p className="mt-1 text-[11px] text-text-secondary">
+                  {!trimmedLastName ? "Last name is required." : PERSON_NAME_ERROR_MESSAGE}
+                </p>
               )}
             </div>
 
@@ -333,6 +349,7 @@ function EditApplicantModalContent({
               <input
                 id={firstNameId}
                 type="text"
+                data-input-validation="name"
                 disabled={isLockedStatus || isBlockedByEditLimit || updateMutation.isPending}
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
@@ -345,7 +362,9 @@ function EditApplicantModalContent({
                 }`}
               />
               {touched.firstName && !isFirstNameValid && (
-                <p className="mt-1 text-[11px] text-text-secondary">First name is required.</p>
+                <p className="mt-1 text-[11px] text-text-secondary">
+                  {!trimmedFirstName ? "First name is required." : PERSON_NAME_ERROR_MESSAGE}
+                </p>
               )}
             </div>
 
@@ -358,6 +377,7 @@ function EditApplicantModalContent({
               <input
                 id={middleNameId}
                 type="text"
+                data-input-validation="name-na"
                 disabled={isLockedStatus || isBlockedByEditLimit || updateMutation.isPending}
                 value={middleName}
                 onChange={(e) => setMiddleName(e.target.value)}
@@ -370,7 +390,9 @@ function EditApplicantModalContent({
                 }`}
               />
               {touched.middleName && !isMiddleNameValid && (
-                <p className="mt-1 text-[11px] text-text-secondary">Middle name or NA is required.</p>
+                <p className="mt-1 text-[11px] text-text-secondary">
+                  {!trimmedMiddleName ? "Middle name or NA is required." : PERSON_NAME_ERROR_MESSAGE}
+                </p>
               )}
             </div>
 

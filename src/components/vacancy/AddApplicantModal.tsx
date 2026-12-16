@@ -7,6 +7,7 @@ import { useCurrentUser } from "@/lib/auth";
 import { Modal } from "@/components/shared/Modal";
 import { RequiredAsterisk } from "@/components/shared/RequiredAsterisk";
 import { formatPosition } from "@/lib/utils/displayText";
+import { isValidPersonName, PERSON_NAME_ERROR_MESSAGE } from "@/lib/utils/inputValidation";
 
 export interface VacancyContextSummary {
   vcode: string;
@@ -152,9 +153,9 @@ function AddApplicantModalContent({
   const isContactValid =
     normalizedContact.length === 11 && normalizedContact.startsWith("09");
 
-  const isFirstNameValid = trimmedFirstName.length > 0;
-  const isMiddleNameValid = trimmedMiddleName.length > 0;
-  const isLastNameValid = trimmedLastName.length > 0;
+  const isFirstNameValid = isValidPersonName(trimmedFirstName);
+  const isMiddleNameValid = isValidPersonName(trimmedMiddleName, { allowNA: true });
+  const isLastNameValid = isValidPersonName(trimmedLastName);
 
   const isFormValid =
     isFirstNameValid &&
@@ -182,12 +183,24 @@ function AddApplicantModalContent({
       setFormError("First name is required.");
       return;
     }
+    if (!isFirstNameValid) {
+      setFormError(`First name: ${PERSON_NAME_ERROR_MESSAGE}`);
+      return;
+    }
     if (!trimmedMiddleName) {
       setFormError("Middle name is required.");
       return;
     }
+    if (!isMiddleNameValid) {
+      setFormError(`Middle name: ${PERSON_NAME_ERROR_MESSAGE}`);
+      return;
+    }
     if (!trimmedLastName) {
       setFormError("Last name is required.");
+      return;
+    }
+    if (!isLastNameValid) {
+      setFormError(`Last name: ${PERSON_NAME_ERROR_MESSAGE}`);
       return;
     }
     if (!isContactValid) {
@@ -393,6 +406,7 @@ function AddApplicantModalContent({
                 <input
                   id={firstNameId}
                   type="text"
+                  data-input-validation="name"
                   required
                   value={firstName}
                   onBlur={() =>
@@ -401,14 +415,14 @@ function AddApplicantModalContent({
                   onChange={(e) => setFirstName(e.target.value)}
                   placeholder="e.g. Juan"
                   className={`w-full h-9 rounded-md border bg-surface-base px-3 text-xs text-text-primary outline-none placeholder:text-text-muted focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors ${
-                    (submitted || touched.firstName) && !trimmedFirstName
+                    (submitted || touched.firstName) && !isFirstNameValid
                       ? "border-border-strong focus:border-brand-500"
                       : "border-border-subtle"
                   }`}
                 />
-                {(submitted || touched.firstName) && !trimmedFirstName && (
+                {(submitted || touched.firstName) && !isFirstNameValid && (
                   <p className="mt-1 text-[11px] text-danger-text">
-                    First name is required.
+                    {!trimmedFirstName ? "First name is required." : PERSON_NAME_ERROR_MESSAGE}
                   </p>
                 )}
               </div>
@@ -423,6 +437,7 @@ function AddApplicantModalContent({
                 <input
                   id={middleNameId}
                   type="text"
+                  data-input-validation="name-na"
                   required
                   value={middleName}
                   onBlur={() =>
@@ -431,14 +446,14 @@ function AddApplicantModalContent({
                   onChange={(e) => setMiddleName(e.target.value)}
                   placeholder="e.g. Santos"
                   className={`w-full h-9 rounded-md border bg-surface-base px-3 text-xs text-text-primary outline-none placeholder:text-text-muted focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors ${
-                    (submitted || touched.middleName) && !trimmedMiddleName
+                    (submitted || touched.middleName) && !isMiddleNameValid
                       ? "border-danger-border focus:border-danger-text"
                       : "border-border-subtle"
                   }`}
                 />
-                {(submitted || touched.middleName) && !trimmedMiddleName && (
+                {(submitted || touched.middleName) && !isMiddleNameValid && (
                   <p className="mt-1 text-[11px] text-danger-text">
-                    Middle name is required.
+                    {!trimmedMiddleName ? "Middle name is required." : PERSON_NAME_ERROR_MESSAGE}
                   </p>
                 )}
               </div>
@@ -453,6 +468,7 @@ function AddApplicantModalContent({
                 <input
                   id={lastNameId}
                   type="text"
+                  data-input-validation="name"
                   required
                   value={lastName}
                   onBlur={() =>
@@ -461,14 +477,14 @@ function AddApplicantModalContent({
                   onChange={(e) => setLastName(e.target.value)}
                   placeholder="e.g. Dela Cruz"
                   className={`w-full h-9 rounded-md border bg-surface-base px-3 text-xs text-text-primary outline-none placeholder:text-text-muted focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors ${
-                    (submitted || touched.lastName) && !trimmedLastName
+                    (submitted || touched.lastName) && !isLastNameValid
                       ? "border-danger-border focus:border-danger-text"
                       : "border-border-subtle"
                   }`}
                 />
-                {(submitted || touched.lastName) && !trimmedLastName && (
+                {(submitted || touched.lastName) && !isLastNameValid && (
                   <p className="mt-1 text-[11px] text-danger-text">
-                    Last name is required.
+                    {!trimmedLastName ? "Last name is required." : PERSON_NAME_ERROR_MESSAGE}
                   </p>
                 )}
               </div>

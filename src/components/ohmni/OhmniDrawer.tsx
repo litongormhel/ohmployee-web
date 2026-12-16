@@ -1882,6 +1882,7 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
           <div className="p-3 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-base)] shadow-sm focus-within:border-border-strong transition-all">
             <textarea
               ref={textareaRef}
+              data-allow-special-chars="true"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
