@@ -28,11 +28,13 @@ export interface VacancyFilterToolbarProps {
   groups: Array<{ id: string; name: string }>;
   agingBucket: string;
   urgency: string;
+  employmentType: string;
   vacantFrom: string;
   vacantTo: string;
   onApplyAdvancedFilters: (filters: {
     agingBucket: string;
     urgency: string;
+    employmentType: string;
     vacantFrom: string;
     vacantTo: string;
   }) => void;
@@ -56,6 +58,7 @@ export function VacancyFilterToolbar({
   groups,
   agingBucket,
   urgency,
+  employmentType,
   vacantFrom,
   vacantTo,
   onApplyAdvancedFilters,
@@ -68,6 +71,7 @@ export function VacancyFilterToolbar({
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [draftAging, setDraftAging] = useState(agingBucket);
   const [draftUrgency, setDraftUrgency] = useState(urgency);
+  const [draftEmploymentType, setDraftEmploymentType] = useState(employmentType);
   const [draftVacantFrom, setDraftVacantFrom] = useState(vacantFrom);
   const [draftVacantTo, setDraftVacantTo] = useState(vacantTo);
 
@@ -75,6 +79,7 @@ export function VacancyFilterToolbar({
     if (open) {
       setDraftAging(agingBucket);
       setDraftUrgency(urgency);
+      setDraftEmploymentType(employmentType);
       setDraftVacantFrom(vacantFrom);
       setDraftVacantTo(vacantTo);
     }
@@ -84,6 +89,7 @@ export function VacancyFilterToolbar({
   const activeSecondaryCount = [
     Boolean(agingBucket),
     Boolean(urgency),
+    Boolean(employmentType),
     Boolean(vacantFrom || vacantTo),
   ].filter(Boolean).length;
 
@@ -93,6 +99,7 @@ export function VacancyFilterToolbar({
       groupId ||
       agingBucket ||
       urgency ||
+      employmentType ||
       vacantFrom ||
       vacantTo,
   );
@@ -106,6 +113,7 @@ export function VacancyFilterToolbar({
     onApplyAdvancedFilters({
       agingBucket: draftAging,
       urgency: draftUrgency,
+      employmentType: draftEmploymentType,
       vacantFrom: draftVacantFrom,
       vacantTo: draftVacantTo,
     });
@@ -115,6 +123,7 @@ export function VacancyFilterToolbar({
   const handleResetDraftFilters = () => {
     setDraftAging("");
     setDraftUrgency("");
+    setDraftEmploymentType("");
     setDraftVacantFrom("");
     setDraftVacantTo("");
     onResetAdvancedFilters();
@@ -271,6 +280,26 @@ export function VacancyFilterToolbar({
                   <option value="High">High</option>
                   <option value="Medium">Medium</option>
                   <option value="Normal">Normal</option>
+                </select>
+              </div>
+
+              {/* Deployment Type (Roving / Stationary) */}
+              <div className="space-y-1">
+                <label
+                  htmlFor="popover-filter-employment-type"
+                  className="block text-[11px] font-medium text-text-secondary"
+                >
+                  Deployment Type
+                </label>
+                <select
+                  id="popover-filter-employment-type"
+                  className="h-9 w-full rounded-md border border-border-default bg-surface-base px-2.5 text-xs text-text-primary outline-none focus:border-brand-500"
+                  onChange={(e) => setDraftEmploymentType(e.target.value)}
+                  value={draftEmploymentType}
+                >
+                  <option value="">All types</option>
+                  <option value="Roving">Roving</option>
+                  <option value="Stationary">Stationary</option>
                 </select>
               </div>
 

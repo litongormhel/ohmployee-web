@@ -600,6 +600,7 @@ function getListRpcParams(params: VacancyListParams, pageSize: number, offset: n
     p_group_id:     asUuidFilter(params.groupId),
     p_aging_bucket: normalizeAgingBucket(params.agingBucket) ?? null,
     p_urgency:      normalizeUrgency(params.urgency) ?? null,
+    p_employment_type: asTrimmedString(params.employmentType) ?? null,
     p_search:       asTrimmedString(params.search) ?? null,
     p_vacant_from:  asDateFilter(params.vacantFrom) ?? null,
     p_vacant_to:    asDateFilter(params.vacantTo) ?? null,

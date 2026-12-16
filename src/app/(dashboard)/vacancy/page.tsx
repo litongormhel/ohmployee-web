@@ -160,6 +160,7 @@ function VacancyPageContent() {
   const [accountId, setAccountId] = useState("");
   const [groupId, setGroupId] = useState("");
   const [urgency, setUrgency] = useState("");
+  const [employmentType, setEmploymentType] = useState("");
   const [vacantFrom, setVacantFrom] = useState("");
   const [vacantTo, setVacantTo] = useState("");
   const [page, setPage] = useState(1);
@@ -276,13 +277,14 @@ function VacancyPageContent() {
       accountId: accountId || undefined,
       groupId: groupId || undefined,
       urgency: urgency || undefined,
+      employmentType: employmentType || undefined,
       vacantFrom: vacantFrom || undefined,
       vacantTo: vacantTo || undefined,
       page,
       pageSize,
       showAllBackout: status === "failed_backout" ? showAllBackout : undefined,
     }),
-    [accountId, agingBucket, groupId, page, pageSize, search, showAllBackout, status, urgency, vacantFrom, vacantTo],
+    [accountId, agingBucket, employmentType, groupId, page, pageSize, search, showAllBackout, status, urgency, vacantFrom, vacantTo],
   );
 
   const currentFilters: VacancyFilterState = useMemo(
@@ -519,11 +521,13 @@ function VacancyPageContent() {
   function handleApplyAdvancedFilters(filters: {
     agingBucket: string;
     urgency: string;
+    employmentType: string;
     vacantFrom: string;
     vacantTo: string;
   }) {
     setAgingBucket(filters.agingBucket);
     setUrgency(filters.urgency);
+    setEmploymentType(filters.employmentType);
     setVacantFrom(filters.vacantFrom);
     setVacantTo(filters.vacantTo);
     setPage(1);
@@ -533,6 +537,7 @@ function VacancyPageContent() {
   function handleResetAdvancedFilters() {
     setAgingBucket("");
     setUrgency("");
+    setEmploymentType("");
     setVacantFrom("");
     setVacantTo("");
     setPage(1);
@@ -546,6 +551,7 @@ function VacancyPageContent() {
     setGroupId("");
     setAgingBucket("");
     setUrgency("");
+    setEmploymentType("");
     setVacantFrom("");
     setVacantTo("");
     setPage(1);
@@ -1127,6 +1133,7 @@ function VacancyPageContent() {
         groups={uniqueGroups}
         agingBucket={agingBucket}
         urgency={urgency}
+        employmentType={employmentType}
         vacantFrom={vacantFrom}
         vacantTo={vacantTo}
         onApplyAdvancedFilters={handleApplyAdvancedFilters}

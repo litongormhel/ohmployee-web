@@ -257,6 +257,7 @@ export type VacancyListParams = {
   groupId?: string;
   position?: string;
   urgency?: string;
+  employmentType?: string;
   vacantFrom?: string;
   vacantTo?: string;
   page: number;
@@ -506,6 +507,7 @@ export type VacancyExportFilters = {
   groupId?: string;
   position?: string;
   urgency?: string;
+  employmentType?: string;
   vacantFrom?: string;
   vacantTo?: string;
   sortBy?: string;
