@@ -75,6 +75,12 @@ test("Contract: normalizeDetailRow parses real get_web_hr_emploc_detail row", ()
   assert.ok(Array.isArray(detail.attachments), "Attachments should be an array");
   assert.ok(Array.isArray(detail.coveredStores), "Covered stores should be an array");
   assert.ok(Array.isArray(detail.auditLogsTimeline), "Audit logs should be an array");
+  assert.ok(Array.isArray(detail.deficiencyIssues), "deficiencyIssues should be an array");
+  assert.equal(detail.deficiencyIssues.length, 4, "Fixture has 4 deficiency issues");
+  const incompleteIssue = detail.deficiencyIssues.find((i) => i.code === "INCOMPLETE_REQUIREMENT");
+  assert.ok(incompleteIssue, "Should preserve INCOMPLETE_REQUIREMENT issue");
+  assert.equal(incompleteIssue.comment, "Submit new file", "Should preserve item-level deficiency comment");
+  assert.ok(Array.isArray(detail.correctionReason), "Array correction_reason should not be coerced to {}");
 });
 
 test("Contract: normalizeCapabilities parses all 25 role x queue combinations from A2", () => {

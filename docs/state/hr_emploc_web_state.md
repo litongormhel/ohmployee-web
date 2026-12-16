@@ -152,7 +152,11 @@ When a row is selected, the centered Detail Modal opens (`Modal`, `maxWidthClass
 3. **Placement Parameters Card**:
    - `Vacancy Code (VCode)`, `Account`, `Store / Location`, `Assignment Type`, `Position Title`, `HRCO Coordinator` (inherited from User Management Group/Account matrix via `<InheritedHrcoBadge />`), `Hired Date`, and `Employee ID` (rendered with prominent badge when assigned).
    - Covered stores list if `Assignment Type = 'Roving'`.
-4. **SLA & Aging Performance Card**:
+4. **For Correction / Deficiency Details Card (Overview & Documents Top Banner)**:
+   - Displayed at the top of `Overview & Documents` whenever `hr_status` is `For Correction` or `For Review` and `deficiencyIssues` or `hrRemarks` are present.
+   - Lists each tagged requirement badge (`Incomplete Docs`, `Invalid SSS`, `Invalid Pag-IBIG`, `Invalid PhilHealth`) alongside its item-level comment (e.g., `"No picture attached"`), plus any distinct overall `HR Compliance Remarks` and reviewer attribution (`requestedByName`).
+   - Also surfaced inside `UploadDocsModal` in Correction mode so Ops coordinators see missing items while uploading.
+5. **SLA & Aging Performance Card**:
    - `Elapsed Compliance Time`: Freezes once deployed and displays `Completed in X days`. Active records display `X Days`.
    - `Baseline Request Date`: Formatted baseline date.
    - SLA breach alert badge & Tier 1/2 escalation notifications (active only while in progress).

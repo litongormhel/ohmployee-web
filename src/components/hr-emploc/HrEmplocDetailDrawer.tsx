@@ -375,8 +375,8 @@ export function HrEmplocDetailDrawer({
     employeeNo: detailRow.employeeNo,
     assignmentType: detailRow.assignmentType,
     coveredStoresCount: (detailRow.coveredStores || []).length,
-    deficiencySummary: null,
-    deficiencyIssues: [],
+    deficiencySummary: detailRow.deficiencySummary ?? null,
+    deficiencyIssues: detailRow.deficiencyIssues ?? [],
     correctionReason: detailRow.correctionReason ?? null,
     requestedByName: detailRow.requestedByName ?? null,
     hrcoRemarks: detailRow.hrRemarks ?? null,
@@ -648,8 +648,82 @@ export function HrEmplocDetailDrawer({
               </div>
             )}
 
-            {activeTab === "overview" && (
+            {activeTab === "overview" && (() => {
+              const normalizedHrStatus = detail.hrStatus.toLowerCase().trim();
+              const isCorrectionOrReview =
+                normalizedHrStatus === "for correction" ||
+                normalizedHrStatus === "for_correction" ||
+                normalizedHrStatus === "for review" ||
+                normalizedHrStatus === "for_review";
+              const showDeficiencyBanner =
+                isCorrectionOrReview &&
+                (detail.deficiencyIssues.length > 0 || Boolean(detail.hrRemarks));
+              const hrRemarkAlreadyShownInIssue =
+                Boolean(detail.hrRemarks) &&
+                detail.deficiencyIssues.some(
+                  (issue) =>
+                    issue.comment &&
+                    issue.comment.trim().toLowerCase() === detail.hrRemarks!.trim().toLowerCase()
+                );
+
+              return (
               <div className="space-y-4">
+                {/* For Correction / Deficiency Details Callout */}
+                {showDeficiencyBanner && (
+                  <div className="rounded-md border border-[var(--status-warning-border,theme(colors.amber.200))] bg-[var(--status-warning-bg,theme(colors.amber.50))] p-4 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--status-warning-text,theme(colors.amber.700))]" />
+                        <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--status-warning-text,theme(colors.amber.700))]">
+                          {normalizedHrStatus.includes("review")
+                            ? "Flagged Deficiencies (Under Review)"
+                            : "Returned for Correction — Action Required"}
+                        </h3>
+                      </div>
+                      {detail.requestedByName && (
+                        <span className="text-[11px] text-text-muted">
+                          Flagged by <span className="font-medium text-text-primary">{detail.requestedByName}</span>
+                        </span>
+                      )}
+                    </div>
+
+                    {detail.deficiencyIssues.length > 0 && (
+                      <ul className="space-y-1.5">
+                        {detail.deficiencyIssues.map((issue, idx) => (
+                          <li
+                            key={`${issue.code}-${idx}`}
+                            className="flex flex-wrap items-baseline gap-2 rounded border border-[var(--status-warning-border,theme(colors.amber.200))] bg-surface px-2.5 py-2 text-xs"
+                          >
+                            <span className="inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-[10px] font-semibold bg-[var(--status-warning-bg,theme(colors.amber.100))] text-[var(--status-warning-text,theme(colors.amber.800))] border border-[var(--status-warning-border,theme(colors.amber.200))]">
+                              {issue.label}
+                            </span>
+                            {issue.comment ? (
+                              <span className="text-text-primary font-medium leading-relaxed">
+                                {issue.comment}
+                              </span>
+                            ) : (
+                              <span className="text-text-muted italic">
+                                Flagged as deficient
+                              </span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {detail.hrRemarks && !hrRemarkAlreadyShownInIssue && (
+                      <div className="rounded border border-[var(--status-warning-border,theme(colors.amber.200))] bg-surface px-2.5 py-2">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+                          HR Compliance Remarks
+                        </div>
+                        <p className="mt-0.5 text-xs text-text-primary leading-relaxed">
+                          &quot;{detail.hrRemarks}&quot;
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {/* Section 4: SLA & Aging Performance Card */}
                 <div className="rounded-md border border-border-subtle p-4 space-y-3 bg-surface">
                   <div className="flex items-center justify-between">
@@ -750,10 +824,10 @@ export function HrEmplocDetailDrawer({
                 </div>
               </div>
 
-              {/* Remarks if any */}
-              {(detail.hrRemarks || detail.opsRemarks) && (
+              {/* Remarks if any (avoid duplicating HR remarks already shown in top Deficiency card) */}
+              {((!showDeficiencyBanner && detail.hrRemarks) || detail.opsRemarks) && (
                 <div className="space-y-2 border-b border-border-subtle pb-3">
-                  {detail.hrRemarks && (
+                  {!showDeficiencyBanner && detail.hrRemarks && (
                     <div>
                       <div className="text-[10px] font-semibold text-text-muted">
                         HR Compliance Remarks
@@ -1018,7 +1092,8 @@ export function HrEmplocDetailDrawer({
             )}
           </div>
         </div>
-      )}
+              );
+            })()}
 
       {activeTab === "history" && (
         /* Section 7: Specific Activity History Trail Card (Capped at 10) */

@@ -1,3 +1,8 @@
+## 2026-12-16 — ohm#hr-emploc-detail-deficiency-remarks: Show For Correction Deficiency Items & Remarks in HR Emploc Detail & Upload Modals
+- **Change**: Updated normalizeDetailRow in src/lib/queries/hr_emploc.ts and src/lib/queries/hr_emploc_normalizers.ts to extract deficiencyIssues/deficiencySummary from deficiency_summary.issues (with correction_reason fallback) and preserve array correctionReason instead of coercing via asObject. Added a prominent Returned for Correction deficiency callout card in src/components/hr-emploc/HrEmplocDetailDrawer.tsx (listing each tagged requirement badge + item comment + HR remarks) and passed real deficiencyIssues into asListItem. Added a Deficiencies to Resolve summary banner and fixed item.code check in src/components/hr-emploc/UploadDocsModal.tsx. Added contract test assertions in src/lib/queries/__tests__/hr_emploc_contract.test.mjs.
+- **Verification**: npm run check:adr FRESH, npx tsc --noEmit 0 errors, npx eslint 0 errors / 0 warnings, node --test src/lib/queries/__tests__/hr_emploc_contract.test.mjs 6/6 passed. UI/normalizer-only (zero DB/migration changes).
+
+---
 ﻿## 2026-12-16 — ohm#hr-emploc-card-show-all-hrco: Show All Assigned HRCOs in HR Emploc Cards
 - **Change**: Added optional showAll?: boolean prop (default alse) to InheritedHrcoBadge in src/components/hr-emploc/useInheritedHrco.tsx and enabled showAll in src/components/hr-emploc/HrEmplocCardList.tsx so multiple assigned HRCOs display cleanly separated by  •  (wrapping up to 2 lines with full-list tooltip) instead of collapsing into +1.
 - **Verification**: 

@@ -235,7 +235,9 @@ export type HrEmplocDetailItem = {
   hrRemarks: string | null;
   requestedByName: string | null;
   requirementOverallStatus: string | null;
-  correctionReason: Record<string, unknown>;
+  deficiencySummary: string | null;
+  deficiencyIssues: HrEmplocDeficiencyIssue[];
+  correctionReason: Record<string, unknown> | Array<unknown> | null;
   uploadedAttachments: CorrectionAttachmentItem[];
   attachments: HrEmplocAttachment[];
   docCount: number;
@@ -646,7 +648,31 @@ export function normalizeDetailRow(row: HrEmplocRpcRow): HrEmplocDetailItem | nu
       ? latestDeletionRequest
       : null;
 
-  const opsRemarks = normalizeHrEmplocRemarks(row, caps);
+  const opsRemarks = asString(row.ops_remarks ?? row.opsRemarks ?? caps.ops_remarks) ?? null;
+
+  const defSummary = asObject(row.deficiency_summary ?? row.deficiencySummary);
+  const rawCorrectionReason = row.correction_reason ?? row.correctionReason ?? caps.correction_reason;
+  const rawIssues = Array.isArray(defSummary.issues)
+    ? defSummary.issues
+    : Array.isArray(rawCorrectionReason)
+      ? rawCorrectionReason
+      : [];
+  const deficiencyIssues: HrEmplocDeficiencyIssue[] = rawIssues.map((item) => {
+    const obj = asObject(item);
+    const code = asString(obj.code ?? obj.type ?? obj.key) ?? "OTHER";
+    return {
+      code,
+      label: asString(obj.label) ?? code,
+      comment: asString(obj.comment ?? obj.note ?? obj.remarks) ?? null,
+    };
+  });
+  const deficiencySummary = summarizeDeficiency(row.deficiency_summary ?? row.deficiencySummary);
+  const correctionReason: Record<string, unknown> | Array<unknown> | null =
+    Array.isArray(rawCorrectionReason)
+      ? rawCorrectionReason
+      : rawCorrectionReason && typeof rawCorrectionReason === "object"
+        ? (rawCorrectionReason as Record<string, unknown>)
+        : null;
 
   return {
     id,
@@ -670,7 +696,9 @@ export function normalizeDetailRow(row: HrEmplocRpcRow): HrEmplocDetailItem | nu
     hrRemarks: asString(row.hr_remarks ?? row.hrRemarks) ?? null,
     requestedByName: asString(row.hr_reviewed_by ?? row.hrReviewedBy ?? row.requested_by_name ?? row.requestedByName) ?? null,
     requirementOverallStatus: asString(row.requirement_overall_status ?? row.requirementOverallStatus) ?? null,
-    correctionReason: asObject(row.correction_reason ?? row.correctionReason),
+    deficiencySummary,
+    deficiencyIssues,
+    correctionReason,
     uploadedAttachments,
     attachments,
     docCount,

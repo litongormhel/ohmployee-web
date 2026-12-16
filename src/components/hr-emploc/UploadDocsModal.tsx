@@ -6,6 +6,7 @@ import {
   FileText,
   Loader2,
   AlertCircle,
+  AlertTriangle,
   Trash2,
   CheckCircle2,
   X,
@@ -278,14 +279,14 @@ export function UploadDocsModal({
       // statutory-only corrections (SSS, Pag-IBIG, PhilHealth) only require notes if no docs are uploaded.
       if (isCorrectionMode) {
         const rawReason = row.correctionReason;
-        const reasonItems: Array<{ key?: string }> = Array.isArray(rawReason)
-          ? (rawReason as Array<{ key?: string }>)
+        const reasonItems: Array<{ code?: string; key?: string }> = Array.isArray(rawReason)
+          ? (rawReason as Array<{ code?: string; key?: string }>)
           : rawReason && typeof rawReason === "object" && Array.isArray((rawReason as { items?: unknown }).items)
-            ? ((rawReason as { items: Array<{ key?: string }> }).items)
+            ? ((rawReason as { items: Array<{ code?: string; key?: string }> }).items)
             : [];
-        const hasIncompleteDocs = reasonItems.some(
-          (item) => item?.key === "INCOMPLETE_REQUIREMENT"
-        );
+        const hasIncompleteDocs =
+          reasonItems.some((item) => (item?.code ?? item?.key) === "INCOMPLETE_REQUIREMENT") ||
+          (row.deficiencyIssues ?? []).some((issue) => issue.code === "INCOMPLETE_REQUIREMENT");
         if (hasIncompleteDocs && totalDocs === 0) {
           setGlobalError({
             code: "CORRECTION_DOCS_MISSING",
@@ -345,6 +346,38 @@ export function UploadDocsModal({
       maxWidthClass="max-w-2xl"
     >
       <div className="flex flex-col gap-4 text-xs">
+        {/* HR Correction Deficiency Summary Banner */}
+        {isCorrectionMode && ((row.deficiencyIssues?.length ?? 0) > 0 || Boolean(row.hrcoRemarks)) && (
+          <div className="rounded-lg border border-[var(--status-warning-border,theme(colors.amber.200))] bg-[var(--status-warning-bg,theme(colors.amber.50))] p-3 space-y-2">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--status-warning-text,theme(colors.amber.700))]">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+              <span>Deficiencies to Resolve</span>
+            </div>
+            {(row.deficiencyIssues?.length ?? 0) > 0 && (
+              <ul className="space-y-1">
+                {row.deficiencyIssues.map((issue, idx) => (
+                  <li key={`${issue.code}-${idx}`} className="flex flex-wrap items-baseline gap-1.5 text-xs">
+                    <span className="inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-[10px] font-semibold bg-surface text-[var(--status-warning-text,theme(colors.amber.800))] border border-[var(--status-warning-border,theme(colors.amber.200))]">
+                      {issue.label}
+                    </span>
+                    {issue.comment && (
+                      <span className="text-text-primary font-medium">{issue.comment}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {row.hrcoRemarks &&
+              !(row.deficiencyIssues ?? []).some(
+                (i) => i.comment && i.comment.trim().toLowerCase() === row.hrcoRemarks!.trim().toLowerCase()
+              ) && (
+                <p className="text-xs text-text-primary italic">
+                  HR Remarks: &quot;{row.hrcoRemarks}&quot;
+                </p>
+              )}
+          </div>
+        )}
+
         {/* Global Error Banner */}
         {globalError && (
           <div className="flex items-start gap-2.5 rounded-lg border border-status-danger/30 bg-status-danger/10 p-3 text-status-danger">
