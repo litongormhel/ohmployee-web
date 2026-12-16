@@ -85,7 +85,7 @@ async function main() {
   }
 
   console.log(
-    `[db:smoke:staging] ✔ LIVE RPC SMOKE OK — Open: ${result.all_open} (Roving: ${result.roving_open}, Stationary: ${result.stationary_open}) | Pipeline: ${result.all_pipeline} (Roving: ${result.roving_pipeline}, Stationary: ${result.stationary_pipeline})`
+    `[db:smoke:staging] ✔ LIVE RPC SMOKE OK — Open Parity: Vacancy=${result.all_open} / Dashboard=${result.dashboard_open} / CENCOM=${result.cencom_open} (Roving: ${result.roving_open}, Stationary: ${result.stationary_open}) | Pipeline: ${result.all_pipeline} (Roving: ${result.roving_pipeline}, Stationary: ${result.stationary_pipeline})`
   );
 }
 
