@@ -240,6 +240,37 @@ export function PlantillaAccountSelection({
     });
   }, [allowedAccounts, accountSearch, effectiveSelectorGroupId, getAccountSummary, sortKey, sortDir]);
 
+  const tableTotals = useMemo(() => {
+    const groups = new Set<string>();
+    let actual = 0;
+    let required = 0;
+    let vacant = 0;
+    let pipeline = 0;
+    let leave = 0;
+
+    for (const acc of sortedAccounts) {
+      const gLabel = formatGroupLabel(acc.groupName);
+      if (gLabel !== "—") groups.add(gLabel);
+      actual += acc.actual;
+      required += acc.required;
+      vacant += acc.vacant;
+      pipeline += acc.hrProcess;
+      leave += acc.leave;
+    }
+
+    const mfr = required > 0 ? Math.round((actual / required) * 100) : 0;
+
+    return {
+      accounts: sortedAccounts.length,
+      groups: groups.size,
+      actual,
+      vacant,
+      pipeline,
+      leave,
+      mfr,
+    };
+  }, [sortedAccounts]);
+
   if (isLoading) {
     return (
       <DataState
@@ -478,7 +509,7 @@ export function PlantillaAccountSelection({
                     onClick={() => handleSort("name")}
                     className="inline-flex items-center gap-1.5 hover:text-text-primary transition-colors cursor-pointer"
                   >
-                    <span>Account</span>
+                    <span>Account ({tableTotals.accounts})</span>
                     {renderSortIcon("name")}
                   </button>
                 </th>
@@ -488,7 +519,7 @@ export function PlantillaAccountSelection({
                     onClick={() => handleSort("group")}
                     className="inline-flex items-center gap-1.5 hover:text-text-primary transition-colors cursor-pointer"
                   >
-                    <span>Group</span>
+                    <span>Group ({tableTotals.groups})</span>
                     {renderSortIcon("group")}
                   </button>
                 </th>
@@ -498,7 +529,7 @@ export function PlantillaAccountSelection({
                     onClick={() => handleSort("hc")}
                     className="inline-flex items-center justify-end gap-1.5 hover:text-text-primary transition-colors cursor-pointer"
                   >
-                    <span>HC</span>
+                    <span>HC ({tableTotals.actual.toLocaleString()})</span>
                     {renderSortIcon("hc")}
                   </button>
                 </th>
@@ -508,7 +539,7 @@ export function PlantillaAccountSelection({
                     onClick={() => handleSort("vacant")}
                     className="inline-flex items-center justify-end gap-1.5 hover:text-text-primary transition-colors cursor-pointer"
                   >
-                    <span>Vacant</span>
+                    <span>Vacant ({tableTotals.vacant.toLocaleString()})</span>
                     {renderSortIcon("vacant")}
                   </button>
                 </th>
@@ -518,7 +549,7 @@ export function PlantillaAccountSelection({
                     onClick={() => handleSort("pipeline")}
                     className="inline-flex items-center justify-end gap-1.5 hover:text-text-primary transition-colors cursor-pointer"
                   >
-                    <span>Pipeline</span>
+                    <span>Pipeline ({tableTotals.pipeline.toLocaleString()})</span>
                     {renderSortIcon("pipeline")}
                   </button>
                 </th>
@@ -528,7 +559,7 @@ export function PlantillaAccountSelection({
                     onClick={() => handleSort("leave")}
                     className="inline-flex items-center justify-end gap-1.5 hover:text-text-primary transition-colors cursor-pointer"
                   >
-                    <span>Leave</span>
+                    <span>Leave ({tableTotals.leave.toLocaleString()})</span>
                     {renderSortIcon("leave")}
                   </button>
                 </th>
@@ -538,7 +569,7 @@ export function PlantillaAccountSelection({
                     onClick={() => handleSort("mfr")}
                     className="inline-flex items-center gap-1.5 hover:text-text-primary transition-colors cursor-pointer"
                   >
-                    <span>MFR</span>
+                    <span>MFR ({tableTotals.mfr}%)</span>
                     {renderSortIcon("mfr")}
                   </button>
                 </th>
