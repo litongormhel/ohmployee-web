@@ -2303,6 +2303,22 @@ function main() {
     }
   }
 
+  // Anti-regression: list_web_vacancies(p_status => 'open') must exclude member stores of Coverage Groups
+  // whose coverage_slots are already in pipeline/hr_processing/active (no 0.5 roving orphans in Open).
+  {
+    const latestListVac = [...migrationEntries].reverse().find((e) =>
+      /CREATE\s+OR\s+REPLACE\s+FUNCTION\s+(?:public\.)?list_web_vacancies\b/i.test(e.content)
+    );
+    if (latestListVac) {
+      const clean = stripSqlComments(latestListVac.content);
+      if (!/coverage_slots\s+cs_p[\s\S]*?slot_status\s+IN\s*\(\s*'pipeline'\s*,\s*'hr_processing'\s*,\s*'active'\s*\)/i.test(clean)) {
+        violations.push(
+          `[Vacancy Open CG Guard] ${latestListVac.file} (list_web_vacancies) must exclude member stores of Coverage Groups with pipeline/hr_processing/active coverage_slots from Open tab.`
+        );
+      }
+    }
+  }
+
   if (violations.length > 0) {
     console.error("\n======================================================================");
     console.error("  [SQL CONTRACT & ANTI-REGRESSION GATE FAILED]");

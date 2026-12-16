@@ -67,7 +67,12 @@ export function VacancyCard({
     (isRoving && assignedCount > 1
       ? computeAnchorHcShare(storeIdx >= 0 ? storeIdx + 1 : 2, assignedCount)
       : null);
-  const hcDisplay = isRoving && rovingSlotShare != null ? rovingSlotShare : rowHcTotal;
+  const hcDisplay =
+    isRoving && (storeBadge.extraStoresCount > 0 || status === "pipeline")
+      ? 1
+      : isRoving && rovingSlotShare != null
+        ? rovingSlotShare
+        : rowHcTotal;
   const rawRemarks = (
     (status === "failed_backout" ? row.dropoutReason : null) ||
     row.remarks ||
