@@ -2277,6 +2277,27 @@ function main() {
     }
   }
 
+  // Anti-regression: v_account_allocation_kpi.slot_vacant_hc & open_hc must derive from slot CTEs
+  // (svn.vacant_slots + svr.vacant_hc + csk.slot_vacant_hc) matching required_hc, never raw v.open_hc row count.
+  {
+    const latestKpiView = [...migrationEntries].reverse().find((e) =>
+      /CREATE\s+OR\s+REPLACE\s+VIEW\s+(?:public\.)?v_account_allocation_kpi\b/i.test(e.content)
+    );
+    if (latestKpiView) {
+      const clean = stripSqlComments(latestKpiView.content);
+      if (/COALESCE\s*\(\s*v\.open_hc\s*,\s*0\s*\)(?:::\s*numeric\s*\(\s*12\s*,\s*4\s*\))?\s+AS\s+slot_vacant_hc/i.test(clean)) {
+        violations.push(
+          `[Account KPI Parity Guard] ${latestKpiView.file} sets slot_vacant_hc from raw v.open_hc instead of slot-derived (svn.vacant_slots + svr.vacant_hc + csk.slot_vacant_hc).`
+        );
+      }
+      if (!/svn\.vacant_slots[\s\S]*?svr\.vacant_hc[\s\S]*?csk\.slot_vacant_hc[\s\S]*?AS\s+slot_vacant_hc/i.test(clean)) {
+        violations.push(
+          `[Account KPI Parity Guard] ${latestKpiView.file} must derive slot_vacant_hc from svn.vacant_slots + svr.vacant_hc + csk.slot_vacant_hc to preserve Actual + Pipeline + Vacant = Required.`
+        );
+      }
+    }
+  }
+
   if (violations.length > 0) {
     console.error("\n======================================================================");
     console.error("  [SQL CONTRACT & ANTI-REGRESSION GATE FAILED]");
