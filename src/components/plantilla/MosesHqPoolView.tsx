@@ -9,12 +9,14 @@ import {
   Filter,
   History,
   Layers,
+  LayoutGrid,
   MapPin,
   Plus,
   RefreshCw,
   Search,
   ShieldAlert,
   Sparkles,
+  Table2,
   UserCheck,
   Users,
 } from "lucide-react";
@@ -84,7 +86,27 @@ export function MosesHqPoolView() {
   const [availabilityFilter, setAvailabilityFilter] = useState<string>("all");
   const [search, setSearch] = useState<string>("");
   const [page, setPage] = useState<number>(1);
-  const [pageSize, setPageSize] = useState<number>(10);
+  const [viewMode, setViewMode] = useState<"table" | "cards">(() => {
+    if (typeof window === "undefined") return "table";
+    try {
+      const saved = window.localStorage.getItem("ohm_moses_hq_pool_view_mode");
+      return saved === "cards" ? "cards" : "table";
+    } catch {
+      return "table";
+    }
+  });
+  const [pageSize, setPageSize] = useState<number>(() => (viewMode === "cards" ? 12 : 10));
+
+  const handleViewModeChange = (mode: "table" | "cards") => {
+    setViewMode(mode);
+    setPageSize(mode === "cards" ? 12 : 10);
+    setPage(1);
+    try {
+      window.localStorage.setItem("ohm_moses_hq_pool_view_mode", mode);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   // Detail & Drawer states
   const [selectedEmployee, setSelectedEmployee] = useState<WorkforcePoolEmployee | null>(null);
@@ -160,58 +182,52 @@ export function MosesHqPoolView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Top Banner / Actions Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-xl border border-border-default bg-surface text-text-primary shadow-xs">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-bold tracking-tight">Moses HQ Workforce Pool</span>
-            <span className="text-[11px] font-bold bg-surface-muted text-brand-primary border border-border-default px-2 py-0.5 rounded-full">
-              Mobile Parity
-            </span>
-          </div>
-          <p className="text-xs text-text-secondary max-w-xl">
-            Command center for managing non-plantilla mobile workforce (Relievers, Commandos, Seasonals),
-            cross-store temporary coverage deployments, and slot replenishment.
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-4 rounded-xl border border-border-default bg-surface text-text-primary shadow-xs">
+        <div>
+          <h2 className="text-base font-bold tracking-tight">Moses HQ Workforce Pool</h2>
+          <p className="text-xs text-text-secondary">
+            Manage non-plantilla mobile workforce, temporary store coverage, and slot replenishment.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           {canMutatePool && (
             <button
               type="button"
               onClick={() => setIsHeadcountModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-brand-button-text bg-brand-button rounded-lg hover:bg-brand-secondary transition-colors cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-brand-button-text bg-brand-button rounded-lg hover:bg-brand-secondary transition-colors cursor-pointer shadow-xs"
             >
-              <Plus className="h-3.5 w-3.5" /> Request Pool Headcount
+              <Plus className="h-3.5 w-3.5" /> Request Headcount
             </button>
           )}
           <button
             type="button"
             onClick={() => setIsOpenSlotsOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-text-primary bg-surface-muted hover:bg-surface-hover border border-border-default rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-text-primary bg-surface-muted hover:bg-surface-hover border border-border-default rounded-lg transition-colors cursor-pointer"
           >
             <Layers className="h-3.5 w-3.5" /> Approved Slots
           </button>
           <button
             type="button"
             onClick={() => setIsReviewQueueOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-text-primary bg-surface-muted hover:bg-surface-hover border border-border-default rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-text-primary bg-surface-muted hover:bg-surface-hover border border-border-default rounded-lg transition-colors cursor-pointer"
           >
             <ShieldAlert className="h-3.5 w-3.5" /> Review Queue
           </button>
           <button
             type="button"
             onClick={() => setIsRequestHistoryOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-text-primary bg-surface-muted hover:bg-surface-hover border border-border-default rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-text-primary bg-surface-muted hover:bg-surface-hover border border-border-default rounded-lg transition-colors cursor-pointer"
           >
-            <History className="h-3.5 w-3.5" /> Request History
+            <History className="h-3.5 w-3.5" /> History
           </button>
           {canExportPool && (
             <button
               type="button"
               onClick={handleExport}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-text-primary bg-surface-muted hover:bg-surface-hover border border-border-default rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-text-primary bg-surface-muted hover:bg-surface-hover border border-border-default rounded-lg transition-colors cursor-pointer"
               title="Export pool personnel to Excel"
             >
               <Download className="h-3.5 w-3.5" /> Export
@@ -220,10 +236,10 @@ export function MosesHqPoolView() {
           <button
             type="button"
             onClick={() => setIsAnalyticsOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-text-primary bg-surface-muted hover:bg-surface-hover border border-border-default rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-text-primary bg-surface-muted hover:bg-surface-hover border border-border-default rounded-lg transition-colors cursor-pointer"
             title="Open Workforce Analytics"
           >
-            <BarChart3 className="h-3.5 w-3.5 text-brand-primary" /> Workforce Analytics
+            <BarChart3 className="h-3.5 w-3.5 text-brand-primary" /> Analytics
           </button>
         </div>
       </div>
@@ -269,44 +285,72 @@ export function MosesHqPoolView() {
       </div>
 
       {/* Filter and Tab Section */}
-      <div className="p-4 rounded-xl border border-border-default bg-surface shadow-xs space-y-4">
-        {/* Pool Type Tabs */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle pb-3">
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedPoolType("all");
-              setPage(1);
-            }}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
-              selectedPoolType === "all"
-                ? "bg-brand-button text-brand-button-text shadow-xs"
-                : "bg-surface-muted text-text-secondary hover:bg-surface-hover hover:text-text-primary"
-            }`}
-          >
-            All Pools ({summaries.reduce((acc, s) => acc + s.totalCount, 0)})
-          </button>
+      <div className="p-3.5 rounded-xl border border-border-default bg-surface shadow-xs space-y-3">
+        {/* Pool Type Tabs + View Toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedPoolType("all");
+                setPage(1);
+              }}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                selectedPoolType === "all"
+                  ? "bg-brand-button text-brand-button-text shadow-xs"
+                  : "bg-surface-muted text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+              }`}
+            >
+              All Pools ({summaries.reduce((acc, s) => acc + s.totalCount, 0)})
+            </button>
 
-          {poolTypes.map((pt) => {
-            const sum = summaries.find((s) => s.poolType.id === pt.id);
-            return (
-              <button
-                key={pt.id}
-                type="button"
-                onClick={() => {
-                  setSelectedPoolType(pt.id);
-                  setPage(1);
-                }}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
-                  selectedPoolType === pt.id
-                    ? "bg-brand-button text-brand-button-text shadow-xs"
-                    : "bg-surface-muted text-text-secondary hover:bg-surface-hover hover:text-text-primary"
-                }`}
-              >
-                {pt.name} ({sum?.totalCount ?? 0})
-              </button>
-            );
-          })}
+            {poolTypes.map((pt) => {
+              const sum = summaries.find((s) => s.poolType.id === pt.id);
+              return (
+                <button
+                  key={pt.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedPoolType(pt.id);
+                    setPage(1);
+                  }}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                    selectedPoolType === pt.id
+                      ? "bg-brand-button text-brand-button-text shadow-xs"
+                      : "bg-surface-muted text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+                  }`}
+                >
+                  {pt.name} ({sum?.totalCount ?? 0})
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Segmented Table / Cards Toggle */}
+          <div className="inline-flex items-center rounded-lg border border-border-default bg-surface-muted p-0.5">
+            <button
+              type="button"
+              onClick={() => handleViewModeChange("table")}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                viewMode === "table"
+                  ? "bg-surface text-text-primary shadow-xs"
+                  : "text-text-secondary hover:text-text-primary"
+              }`}
+            >
+              <Table2 className="h-3.5 w-3.5" /> Table
+            </button>
+            <button
+              type="button"
+              onClick={() => handleViewModeChange("cards")}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                viewMode === "cards"
+                  ? "bg-surface text-text-primary shadow-xs"
+                  : "text-text-secondary hover:text-text-primary"
+              }`}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" /> Cards
+            </button>
+          </div>
         </div>
 
         {/* Search & Availability Filters */}
@@ -373,106 +417,173 @@ export function MosesHqPoolView() {
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-table-header border-b border-table-rule text-table-text-muted font-bold text-xs">
-                  <tr>
-                    <th className="py-3 px-4">Employee</th>
-                    <th className="py-3 px-4">Pool Type</th>
-                    <th className="py-3 px-4">Availability</th>
-                    <th className="py-3 px-4">Current Deployment</th>
-                    <th className="py-3 px-4">Load</th>
-                    <th className="py-3 px-4">Position</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-table-rule text-table-text">
-                  {paginatedEmployees.map((emp) => {
-                    const initials = emp.employeeName
-                      .split(" ")
-                      .map((p) => p[0])
-                      .slice(0, 2)
-                      .join("")
-                      .toUpperCase();
+            {viewMode === "table" ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-table-header border-b border-table-rule text-table-text-muted font-bold text-xs">
+                    <tr>
+                      <th className="py-3 px-4">Employee</th>
+                      <th className="py-3 px-4">Pool Type</th>
+                      <th className="py-3 px-4">Availability</th>
+                      <th className="py-3 px-4">Current Deployment</th>
+                      <th className="py-3 px-4">Load</th>
+                      <th className="py-3 px-4">Position</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-table-rule text-table-text">
+                    {paginatedEmployees.map((emp) => {
+                      const initials = emp.employeeName
+                        .split(" ")
+                        .map((p) => p[0])
+                        .slice(0, 2)
+                        .join("")
+                        .toUpperCase();
 
-                    return (
-                      <tr
-                        key={emp.id}
-                        onClick={() => setSelectedEmployee(emp)}
-                        className="hover:bg-table-row-hover cursor-pointer transition-colors"
-                      >
-                        <td className="py-3 px-4">
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-muted text-brand-primary font-bold text-xs border border-border-default">
-                              {initials || "EM"}
-                            </div>
-                            <div>
-                              <div className="font-semibold text-table-text hover:text-brand-primary transition-colors text-sm">
-                                {emp.employeeName}
+                      return (
+                        <tr
+                          key={emp.id}
+                          onClick={() => setSelectedEmployee(emp)}
+                          className="hover:bg-table-row-hover cursor-pointer transition-colors"
+                        >
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-3">
+                              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-muted text-brand-primary font-bold text-xs border border-border-default">
+                                {initials || "EM"}
                               </div>
-                              <div className="text-xs text-table-text-muted mt-0.5">
-                                {emp.employeeNo} {emp.vcode ? `• ${emp.vcode}` : ""}
+                              <div>
+                                <div className="font-semibold text-table-text hover:text-brand-primary transition-colors text-sm">
+                                  {emp.employeeName}
+                                </div>
+                                <div className="text-xs text-table-text-muted mt-0.5">
+                                  {emp.employeeNo} {emp.vcode ? `• ${emp.vcode}` : ""}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        </td>
+                          </td>
 
-                        <td className="py-3 px-4">
-                          <span className="font-medium text-text-primary bg-surface-muted px-2 py-0.5 rounded text-xs border border-border-default">
-                            {emp.poolTypeName}
-                          </span>
-                        </td>
-
-                        <td className="py-3 px-4">
-                          <div className="flex items-center gap-1.5">
-                            <StatusBadge variant={getAvailabilityVariant(emp.availabilityStatus)}>
-                              {emp.availabilityStatus}
-                            </StatusBadge>
-                            {emp.hasPendingRequest && (
-                              <span className="text-[10px] font-bold text-pct-warn-text bg-pct-warn-bg px-1.5 py-0.5 rounded border border-pct-warn-border">
-                                Req
-                              </span>
-                            )}
-                          </div>
-                        </td>
-
-                        <td className="py-3 px-4">
-                          {emp.primaryDeploymentStore ? (
-                            <div className="flex items-center gap-1.5 text-text-primary font-medium text-sm">
-                              <MapPin className="h-3.5 w-3.5 text-brand-primary shrink-0" />
-                              <span className="truncate max-w-[180px]">
-                                {emp.primaryDeploymentStore}
-                              </span>
-                            </div>
-                          ) : (
-                            <span className="text-text-muted italic text-xs">Not deployed</span>
-                          )}
-                        </td>
-
-                        <td className="py-3 px-4">
-                          <div className="flex items-center gap-1.5">
-                            {getLoadLevelIndicator(emp.deploymentLoadLevel)}
-                            <span className="capitalize text-text-secondary text-xs">
-                              {emp.deploymentLoadLevel || "Normal"}
+                          <td className="py-3 px-4">
+                            <span className="font-medium text-text-primary bg-surface-muted px-2 py-0.5 rounded text-xs border border-border-default">
+                              {emp.poolTypeName}
                             </span>
+                          </td>
+
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-1.5">
+                              <StatusBadge variant={getAvailabilityVariant(emp.availabilityStatus)}>
+                                {emp.availabilityStatus}
+                              </StatusBadge>
+                              {emp.hasPendingRequest && (
+                                <span className="text-[10px] font-bold text-pct-warn-text bg-pct-warn-bg px-1.5 py-0.5 rounded border border-pct-warn-border">
+                                  Req
+                                </span>
+                              )}
+                            </div>
+                          </td>
+
+                          <td className="py-3 px-4">
+                            {emp.primaryDeploymentStore ? (
+                              <div className="flex items-center gap-1.5 text-text-primary font-medium text-sm">
+                                <MapPin className="h-3.5 w-3.5 text-brand-primary shrink-0" />
+                                <span className="truncate max-w-[180px]">
+                                  {emp.primaryDeploymentStore}
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="text-text-muted italic text-xs">Not deployed</span>
+                            )}
+                          </td>
+
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-1.5">
+                              {getLoadLevelIndicator(emp.deploymentLoadLevel)}
+                              <span className="capitalize text-text-secondary text-xs">
+                                {emp.deploymentLoadLevel || "Normal"}
+                              </span>
+                            </div>
+                          </td>
+
+                          <td className="py-3 px-4 text-text-secondary text-sm">
+                            {emp.position || "Pooled Staff"}
+                          </td>
+
+                          <td className="py-3 px-4 text-right">
+                            <span className="inline-flex items-center text-brand-primary font-semibold gap-1 hover:underline text-xs">
+                              Manage <ChevronRight className="h-3.5 w-3.5" />
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                {paginatedEmployees.map((emp) => (
+                  <div
+                    key={emp.id}
+                    onClick={() => setSelectedEmployee(emp)}
+                    className="group flex flex-col justify-between gap-3 p-3.5 rounded-xl border border-border-default bg-surface hover:border-brand-primary/50 hover:shadow-sm transition-all cursor-pointer"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-semibold text-sm text-text-primary group-hover:text-brand-primary transition-colors line-clamp-1">
+                            {emp.employeeName}
                           </div>
-                        </td>
+                          <div className="text-[11px] text-text-muted mt-0.5">
+                            {emp.employeeNo} {emp.vcode ? `• ${emp.vcode}` : ""}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <StatusBadge variant={getAvailabilityVariant(emp.availabilityStatus)}>
+                            {emp.availabilityStatus}
+                          </StatusBadge>
+                          {emp.hasPendingRequest && (
+                            <span className="text-[10px] font-bold text-pct-warn-text bg-pct-warn-bg px-1.5 py-0.5 rounded border border-pct-warn-border">
+                              Req
+                            </span>
+                          )}
+                        </div>
+                      </div>
 
-                        <td className="py-3 px-4 text-text-secondary text-sm">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                        <span className="font-medium text-text-primary bg-surface-muted px-2 py-0.5 rounded text-[11px] border border-border-default">
+                          {emp.poolTypeName}
+                        </span>
+                        <span className="text-text-secondary text-[11px] truncate">
                           {emp.position || "Pooled Staff"}
-                        </td>
+                        </span>
+                      </div>
 
-                        <td className="py-3 px-4 text-right">
-                          <span className="inline-flex items-center text-brand-primary font-semibold gap-1 hover:underline text-xs">
-                            Manage <ChevronRight className="h-3.5 w-3.5" />
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                      <div className="pt-1 text-xs">
+                        {emp.primaryDeploymentStore ? (
+                          <div className="flex items-center gap-1.5 text-text-primary font-medium">
+                            <MapPin className="h-3.5 w-3.5 text-brand-primary shrink-0" />
+                            <span className="truncate">{emp.primaryDeploymentStore}</span>
+                          </div>
+                        ) : (
+                          <span className="text-text-muted italic text-xs">Not deployed</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-border-subtle text-xs">
+                      <div className="flex items-center gap-1.5">
+                        {getLoadLevelIndicator(emp.deploymentLoadLevel)}
+                        <span className="capitalize text-text-secondary text-[11px]">
+                          {emp.deploymentLoadLevel || "Normal"}
+                        </span>
+                      </div>
+                      <span className="inline-flex items-center text-brand-primary font-semibold gap-0.5 group-hover:underline text-xs">
+                        Manage <ChevronRight className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
 
             <div className="border-t border-border-default px-4 py-3">
               <TablePagination
