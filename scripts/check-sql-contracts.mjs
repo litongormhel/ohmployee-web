@@ -2295,6 +2295,11 @@ function main() {
           `[Account KPI Parity Guard] ${latestKpiView.file} must derive slot_vacant_hc from svn.vacant_slots + svr.vacant_hc + csk.slot_vacant_hc to preserve Actual + Pipeline + Vacant = Required.`
         );
       }
+      if (!/separation_status[\s\S]*?Floating/i.test(clean)) {
+        violations.push(
+          `[Account KPI Floating Guard] ${latestKpiView.file} must exclude Floating employees (separation_status <> 'Floating') from active_unallocated_plantilla/filled in v_account_allocation_kpi.`
+        );
+      }
     }
   }
 

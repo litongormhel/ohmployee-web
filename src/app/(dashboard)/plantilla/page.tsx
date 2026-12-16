@@ -784,7 +784,7 @@ function PlantillaPageContent() {
       if (!accountId) return [];
       const supabase = createClient();
 
-      const [emplocRes, vacRes] = await Promise.all([
+      const [emplocRes, vacRes, deployedEmpRes, movedEmplocRes] = await Promise.all([
         supabase
           .from("hr_emploc")
           .select("id, applicant_id, applicant_name, vcode, store_name, position, status, hired_date, date_requested, hrco_name, requirement_overall_status, coverage_group_id, covered_stores")
@@ -798,6 +798,19 @@ function PlantillaPageContent() {
           .eq("account_id", accountId)
           .is("deleted_at", null)
           .eq("is_archived", false),
+        supabase
+          .from("plantilla")
+          .select("employee_name, coverage_group_id")
+          .eq("account_id", accountId)
+          .in("status", ["Active", "On Leave", "on_leave"])
+          .or("is_deleted.is.null,is_deleted.eq.false")
+          .or("is_archived.is.null,is_archived.eq.false"),
+        supabase
+          .from("hr_emploc")
+          .select("applicant_id, applicant_name")
+          .eq("account_id", accountId)
+          .eq("status", "Moved to Plantilla")
+          .is("deleted_at", null),
       ]);
 
       if (emplocRes.error) {
@@ -806,6 +819,25 @@ function PlantillaPageContent() {
       if (vacRes.error) {
         console.error("[PostgREST Schema Error] vacancies for pipeline candidates:", vacRes.error);
       }
+      if (deployedEmpRes.error) {
+        console.error("[PostgREST Schema Error] plantilla deployed names for pipeline dedup:", deployedEmpRes.error);
+      }
+      if (movedEmplocRes.error) {
+        console.error("[PostgREST Schema Error] hr_emploc moved-to-plantilla for pipeline dedup:", movedEmplocRes.error);
+      }
+
+      const deployedNameKeys = new Set<string>();
+      (deployedEmpRes.data ?? []).forEach((p) => {
+        const nk = String(p.employee_name || "").toLowerCase().trim();
+        if (nk) deployedNameKeys.add(nk);
+      });
+      const movedApplicantIds = new Set<string>();
+      const movedNameKeys = new Set<string>();
+      (movedEmplocRes.data ?? []).forEach((m) => {
+        if (m.applicant_id) movedApplicantIds.add(String(m.applicant_id));
+        const nk = String(m.applicant_name || "").toLowerCase().trim();
+        if (nk) movedNameKeys.add(nk);
+      });
 
       const emplocRows = emplocRes.data ?? [];
       const vacRows = (vacRes.data ?? []).filter((v) => !v.is_pool_vacancy);
@@ -995,8 +1027,8 @@ function PlantillaPageContent() {
               [app.last_name, app.first_name, app.middle_name].filter(Boolean).join(", ");
             const nameKey = fullName.toLowerCase().trim();
 
-            if (appId && seenApplicantIds.has(appId)) continue;
-            if (nameKey && (seenNameKeys.has(`${vkUpper}::${nameKey}`) || seenNameKeys.has(nameKey))) continue;
+            if (appId && (seenApplicantIds.has(appId) || movedApplicantIds.has(appId))) continue;
+            if (nameKey && (seenNameKeys.has(`${vkUpper}::${nameKey}`) || seenNameKeys.has(nameKey) || deployedNameKeys.has(nameKey) || movedNameKeys.has(nameKey))) continue;
 
             if (appId) seenApplicantIds.add(appId);
             if (nameKey) {
