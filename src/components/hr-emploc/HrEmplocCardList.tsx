@@ -5,7 +5,6 @@ import { useState } from "react";
 import {
   AlertCircle,
   AlertTriangle,
-  Calendar,
   CheckCircle2,
   Edit3,
   Eye,
@@ -562,9 +561,8 @@ export function HrEmplocCardList({
                     </span>
                   )}
                   {isDeployedQueue ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] text-text-muted whitespace-nowrap">
-                      <Calendar className="h-3 w-3 shrink-0" />
-                      <span>{formatDeployedDate(row.hiredDate)}</span>
+                    <span className="text-[11px] text-text-muted whitespace-nowrap">
+                      {formatDeployedDate(row.hiredDate)}
                     </span>
                   ) : (
                     <span

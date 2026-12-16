@@ -1,4 +1,12 @@
-﻿## 2026-12-16 — ohm#hr-emploc-card-fullwidth-name: Full-Width 2-Line Applicant Name in HR Emploc Cards
+﻿## 2026-12-16 — ohm#hr-emploc-deployed-card-date: Remove Calendar Icon on Deployed Tab Cards
+- **Change**: Removed the Calendar icon (and unused import) from the Deployed date footer in src/components/hr-emploc/HrEmplocCardList.tsx to match Vacancy cards' plain date footer styling.
+- **Verification**: 
+pm run check:adr FRESH, 
+px tsc --noEmit 0 errors, 
+px eslint 'src/components/hr-emploc/HrEmplocCardList.tsx' 0 errors / 0 warnings. UI-only (zero DB/migration changes).
+
+---
+## 2026-12-16 — ohm#hr-emploc-card-fullwidth-name: Full-Width 2-Line Applicant Name in HR Emploc Cards
 - **Change**: Separated the VCode + Icons top header row from the applicant name & position block in src/components/hr-emploc/HrEmplocCardList.tsx so long names span 100% card width and wrap cleanly up to 2 lines (line-clamp-2 leading-snug) with full-name tooltip on hover.
 - **Verification**: 
 pm run check:adr FRESH, 
