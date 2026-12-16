@@ -1,4 +1,13 @@
-﻿## 2026-12-16 — ohm#hr-emploc-table-card-view: HR Emploc Table & Card View Parity
+﻿## 2026-12-16 — ohm#hr-emploc-card-typography-parity: Match HR Emploc Card Fonts to Vacancy & Remove Avatar Circle
+- **Root Cause**: HrEmplocCardList.tsx used undefined 	ext-2xs and 	ext-3xs Tailwind classes (not configured in globals.css), causing secondary labels, badges, and remarks to fall back to 16px browser default text, and rendered an initials avatar circle not present in VacancyCard.tsx.
+- **Change**: Replaced all 	ext-2xs/	ext-3xs classes in src/components/hr-emploc/HrEmplocCardList.tsx with VacancyCard.tsx's exact scale (	ext-sm name, 	ext-xs code/position/account/remarks, 	ext-[11px] store/HRCO/docs, 	ext-[10px] SLA/date/group/deficiency pills, p-3 card padding) and removed the initials avatar circle + getInitials helper.
+- **Verification**: 
+pm run check:adr FRESH, 
+px tsc --noEmit 0 errors, 
+px eslint 'src/components/hr-emploc/HrEmplocCardList.tsx' 0 errors / 0 warnings. UI-only (zero DB/migration changes).
+
+---
+## 2026-12-16 — ohm#hr-emploc-table-card-view: HR Emploc Table & Card View Parity
 - **Change**: Added Table / Cards segmented toggle (Table2 / LayoutGrid) to src/app/(dashboard)/hr-emploc/page.tsx with localStorage (ohm_hr_emploc_view_mode) + URL ?view= persistence and auto-synced page sizes (10 Table <-> 12 Cards). Created src/components/hr-emploc/HrEmplocCardList.tsx (4-column desktop grid xl:grid-cols-4) covering all 5 queues (pending, or_emploc, correction, eview, deployed) with strict owCapabilities action parity, 3-day Deployed revert guard, loading skeletons, DataState, and TablePagination.
 - **Verification**: 
 pm run check:adr FRESH, 

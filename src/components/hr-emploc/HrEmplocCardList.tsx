@@ -57,18 +57,6 @@ type HrEmplocCardListProps = {
   onEditEmploc?: (row: HrEmplocListItem) => void;
 };
 
-function getInitials(name?: string | null): string {
-  if (!name) return "--";
-  const parts = name
-    .replace(/,/g, " ")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (parts.length === 0) return "--";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
-
 function formatDeployedDate(dateStr?: string | null): string {
   if (!dateStr) return "--";
   const parsed = new Date(dateStr.includes("T") ? dateStr : `${dateStr}T00:00:00`);
@@ -154,23 +142,22 @@ export function HrEmplocCardList({
           {Array.from({ length: Math.min(pageSize, 12) }).map((_, idx) => (
             <div
               key={idx}
-              className="h-[196px] rounded-xl border border-border-default bg-surface-base p-4 shadow-xs animate-pulse flex flex-col justify-between"
+              className="h-[168px] rounded-xl border border-border-default bg-surface-base p-3 shadow-xs animate-pulse flex flex-col justify-between"
             >
-              <div className="flex items-start gap-3">
-                <div className="h-10 w-10 rounded-full bg-surface-muted shrink-0" />
-                <div className="flex-1 space-y-2">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex-1 space-y-1.5">
+                  <div className="h-3 w-1/3 rounded bg-surface-muted" />
                   <div className="h-4 w-3/4 rounded bg-surface-muted" />
                   <div className="h-3 w-1/2 rounded bg-surface-muted" />
                 </div>
-                <div className="h-5 w-10 rounded-md bg-surface-muted shrink-0" />
+                <div className="h-5 w-9 rounded bg-surface-muted shrink-0" />
               </div>
-              <div className="space-y-2 mt-3">
+              <div className="space-y-1.5 mt-2">
                 <div className="h-3 w-5/6 rounded bg-surface-muted" />
                 <div className="h-3 w-2/3 rounded bg-surface-muted" />
               </div>
-              <div className="pt-2.5 border-t border-border-subtle flex items-center justify-between">
-                <div className="h-4 w-20 rounded bg-surface-muted" />
-                <div className="h-7 w-24 rounded-md bg-surface-muted" />
+              <div className="pt-2 border-t border-border-subtle flex items-center justify-end gap-1.5">
+                <div className="h-6 w-20 rounded-md bg-surface-muted" />
               </div>
             </div>
           ))}
@@ -220,7 +207,6 @@ export function HrEmplocCardList({
           const displayName = row.applicantName
             ? formatPersonName(row.applicantName)
             : "--";
-          const initials = getInitials(displayName);
           const isSelected = selectedId === row.id;
 
           const deployedAt = row.hiredDate ? new Date(row.hiredDate).getTime() : 0;
@@ -278,7 +264,7 @@ export function HrEmplocCardList({
                   onSelect(row);
                 }
               }}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border border-l-4 p-4 text-left shadow-xs transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-primary ${getQueueAccentClass(
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border border-l-4 p-3 text-left shadow-xs transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-primary ${getQueueAccentClass(
                 queue,
                 isPendingDeletion
               )} ${
@@ -293,54 +279,47 @@ export function HrEmplocCardList({
                   : "border-border-default bg-surface-base"
               }`}
             >
-              {/* Top Header: Avatar + Name + VCode/EmpNo + SLA/Date Badge */}
-              <div className="space-y-3">
-                <div className="flex items-start gap-2.5">
-                  <div className="h-9 w-9 shrink-0 rounded-full bg-surface-muted border border-border-default text-brand-primary font-bold text-xs flex items-center justify-center shadow-2xs">
-                    {initials}
-                  </div>
-
+              {/* Top Header: Code + Name + Position + SLA/Date Badge (Parity with VacancyCard) */}
+              <div className="space-y-2">
+                <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
+                      {isDeployedQueue && row.employeeNo ? (
+                        <span className="text-xs font-bold text-text-primary">
+                          {row.employeeNo}
+                        </span>
+                      ) : row.vcode ? (
+                        <span className="text-xs font-bold text-text-primary">
+                          {row.vcode}
+                        </span>
+                      ) : null}
                       {isPendingDeletion && (
-                        <span className="inline-flex items-center gap-1 rounded bg-[var(--danger-bg)] text-[var(--danger-text)] border border-[var(--danger-border)] px-1.5 py-0.5 text-3xs font-bold">
+                        <span className="inline-flex items-center gap-1 rounded bg-[var(--danger-bg)] text-[var(--danger-text)] border border-[var(--danger-border)] px-1.5 py-0.5 text-[10px] font-bold">
                           <AlertTriangle className="h-3 w-3 shrink-0" />
                           <span>For Deletion</span>
                         </span>
                       )}
-                      <h4
-                        className={`text-sm font-bold truncate group-hover:text-brand-primary transition-colors ${
-                          isPendingDeletion
-                            ? "text-text-muted line-through"
-                            : "text-text-primary"
-                        }`}
-                        title={displayName}
-                      >
-                        {displayName}
-                      </h4>
                     </div>
 
-                    <div className="mt-0.5 flex items-center gap-1.5 text-2xs text-text-muted truncate">
-                      {isDeployedQueue && row.employeeNo ? (
-                        <span className="font-mono font-bold text-text-primary">
-                          {row.employeeNo}
-                        </span>
-                      ) : row.vcode ? (
-                        <span className="font-mono text-text-secondary">
-                          {row.vcode}
-                        </span>
-                      ) : null}
-                      {(isDeployedQueue ? row.employeeNo : row.vcode) &&
-                        row.positionTitle && (
-                          <span className="text-text-muted/40">•</span>
-                        )}
-                      <span
-                        className="font-semibold text-brand-primary truncate"
-                        title={row.positionTitle || undefined}
+                    <h4
+                      className={`mt-0.5 text-sm font-bold truncate group-hover:text-brand-primary transition-colors ${
+                        isPendingDeletion
+                          ? "text-text-muted line-through"
+                          : "text-text-primary"
+                      }`}
+                      title={displayName}
+                    >
+                      {displayName}
+                    </h4>
+
+                    {row.positionTitle && (
+                      <p
+                        className="text-xs text-text-secondary truncate"
+                        title={row.positionTitle}
                       >
-                        {row.positionTitle ? formatPosition(row.positionTitle) : "--"}
-                      </span>
-                    </div>
+                        {formatPosition(row.positionTitle)}
+                      </p>
+                    )}
                   </div>
 
                   {/* Top-Right Indicator: SLA Badge (active queues) or Deployed Date (deployed queue) */}
@@ -351,13 +330,13 @@ export function HrEmplocCardList({
                       </span>
                     )}
                     {isDeployedQueue ? (
-                      <span className="inline-flex items-center gap-1 rounded-md border border-border-default bg-surface-muted px-2 py-0.5 text-3xs font-medium text-text-secondary whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1 rounded border border-border-default bg-surface-muted px-1.5 py-0.5 text-[10px] font-semibold text-text-secondary whitespace-nowrap">
                         <Calendar className="h-3 w-3 text-text-muted" />
                         <span>{formatDeployedDate(row.hiredDate)}</span>
                       </span>
                     ) : (
                       <span
-                        className={`inline-flex items-center rounded-md px-2 py-0.5 text-2xs whitespace-nowrap ${getSlaBadgeClass(
+                        className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold tabular-nums whitespace-nowrap ${getSlaBadgeClass(
                           row.slaElapsedDays,
                           row.slaBreached
                         )}`}
@@ -374,14 +353,14 @@ export function HrEmplocCardList({
                 </div>
 
                 {/* Metadata Block: Account / Group / Store / HRCO */}
-                <div className="space-y-1.5 text-xs text-text-secondary">
+                <div className="space-y-1 text-xs text-text-secondary">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <Building2 className="h-3.5 w-3.5 text-text-muted shrink-0" />
                     <span className="truncate font-medium text-text-primary">
                       {row.accountName ? formatAccountName(row.accountName) : "--"}
                     </span>
                     {row.groupName && (
-                      <span className="shrink-0 rounded bg-surface-muted border border-border-subtle px-1.5 py-0.2 text-3xs font-medium text-text-muted truncate max-w-[100px]">
+                      <span className="shrink-0 rounded bg-surface-muted border border-border-subtle px-1.5 py-0.2 text-[10px] font-medium text-text-muted truncate max-w-[100px]">
                         {formatDisplayText(row.groupName)}
                       </span>
                     )}
@@ -390,14 +369,14 @@ export function HrEmplocCardList({
                   {row.storeName && (
                     <div className="flex items-center gap-1.5 min-w-0">
                       <MapPin className="h-3.5 w-3.5 text-text-muted shrink-0" />
-                      <span className="truncate text-text-secondary" title={row.storeName}>
+                      <span className="truncate text-[11px] text-text-secondary" title={row.storeName}>
                         {row.storeName}
                       </span>
                     </div>
                   )}
 
                   {!isDeficiencyQueue && (
-                    <div className="flex items-center gap-1.5 min-w-0 text-2xs">
+                    <div className="flex items-center gap-1.5 min-w-0 text-[11px]">
                       <span className="text-text-muted shrink-0">HRCO:</span>
                       <div className="min-w-0 truncate">
                         <InheritedHrcoBadge
@@ -414,30 +393,30 @@ export function HrEmplocCardList({
 
                 {/* Deficiency Reasons & Remarks (Correction & Review queues) */}
                 {isDeficiencyQueue && (
-                  <div className="space-y-1.5 rounded-lg border border-border-subtle bg-surface-muted/60 p-2.5">
+                  <div className="space-y-1.5 rounded-lg border border-border-subtle bg-surface-muted/60 p-2">
                     <div className="flex flex-wrap items-center gap-1">
                       {row.deficiencyIssues && row.deficiencyIssues.length > 0 ? (
                         row.deficiencyIssues.map((issue) => (
                           <span
                             key={issue.code}
-                            className="rounded border border-status-warning/40 bg-status-warning/10 px-1.5 py-0.5 text-3xs font-medium text-status-warning whitespace-nowrap"
+                            className="rounded border border-status-warning/40 bg-status-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-status-warning whitespace-nowrap"
                             title={issue.comment || issue.label}
                           >
                             {issue.label || issue.code}
                           </span>
                         ))
                       ) : row.deficiencySummary ? (
-                        <span className="rounded border border-status-warning/40 bg-status-warning/10 px-1.5 py-0.5 text-3xs font-medium text-status-warning">
+                        <span className="rounded border border-status-warning/40 bg-status-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-status-warning">
                           {row.deficiencySummary}
                         </span>
                       ) : (
-                        <span className="text-3xs text-text-muted">No deficiency tags</span>
+                        <span className="text-[10px] text-text-muted">No deficiency tags</span>
                       )}
                     </div>
 
                     {row.remarks && (
                       <p
-                        className="text-2xs text-text-secondary italic line-clamp-2"
+                        className="text-xs text-text-secondary italic line-clamp-2 leading-snug"
                         title={row.remarks}
                       >
                         &ldquo;{row.remarks}&rdquo;
@@ -449,7 +428,7 @@ export function HrEmplocCardList({
 
               {/* Footer Actions (Strictly Capability-Driven) */}
               {hasCardActions && (
-                <div className="mt-3.5 pt-2.5 border-t border-border-subtle flex flex-wrap items-center justify-end gap-1.5">
+                <div className="mt-2.5 pt-2 border-t border-border-subtle flex flex-wrap items-center justify-end gap-1.5">
                   {/* Pending Tab Actions */}
                   {queue === "pending" && (
                     <>
@@ -552,7 +531,7 @@ export function HrEmplocCardList({
                             e.stopPropagation();
                             onViewDocs(row);
                           }}
-                          className="mr-auto inline-flex items-center gap-1 rounded-md border border-border-default bg-surface-subtle px-2 py-1 text-2xs font-medium text-text-primary hover:bg-surface-hover hover:border-brand-primary cursor-pointer transition"
+                          className="mr-auto inline-flex items-center gap-1 rounded-md border border-border-default bg-surface-subtle px-2 py-1 text-[11px] font-medium text-text-primary hover:bg-surface-hover hover:border-brand-primary cursor-pointer transition"
                           title="Preview submitted correction attachments"
                         >
                           <Eye className="h-3 w-3 text-brand-primary" />
