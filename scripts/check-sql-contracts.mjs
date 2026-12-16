@@ -2339,6 +2339,17 @@ function main() {
         );
       }
     }
+    const latestVacView = [...migrationEntries].reverse().find((e) =>
+      /CREATE\s+OR\s+REPLACE\s+VIEW\s+(?:public\.)?vw_vacancy_list\b/i.test(e.content)
+    );
+    if (latestVacView) {
+      const clean = stripSqlComments(latestVacView.content);
+      if (!/'confirmed_onboard'::text[\s\S]*?'hired'::text/i.test(clean)) {
+        violations.push(
+          `[Vacancy Pipeline Guard] ${latestVacView.file} (vw_vacancy_list) must exclude 'hired' alongside 'confirmed_onboard' from active_applicant_count.`
+        );
+      }
+    }
   }
 
   if (violations.length > 0) {
