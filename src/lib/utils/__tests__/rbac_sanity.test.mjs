@@ -31,7 +31,6 @@ import {
   canPerformDrawerAction,
   DRAWER_ACTION_RULES,
   canEditHiredDate,
-  canReopenVacancySlot,
   canRequestApplicantMovement,
   canExportVacancyDataset,
   canApproveDeficiencyCorrection,
@@ -220,9 +219,9 @@ test("Sanity 3: Module-level allowance (isModuleAllowedForUser) across all 13 mo
   }
 });
 
-test("Sanity 4: Authoritative Drawer Actions (canPerformDrawerAction) for all 33 actions", () => {
+test("Sanity 4: Authoritative Drawer Actions (canPerformDrawerAction) for all 32 actions", () => {
   const allActionKeys = Object.keys(DRAWER_ACTION_RULES);
-  assert.equal(allActionKeys.length, 33, "Must have exactly 33 drawer action rules");
+  assert.equal(allActionKeys.length, 32, "Must have exactly 32 drawer action rules");
 
   // 1. Super Admin (100) must be allowed on EVERY single action unconditionally
   for (const act of allActionKeys) {
@@ -344,7 +343,6 @@ test("Sanity 4: Authoritative Drawer Actions (canPerformDrawerAction) for all 33
 test("Sanity 5: All 33 individual convenience helpers match canPerformDrawerAction 1:1", () => {
   const helpers = [
     { fn: canEditHiredDate, act: "Edit Hired Date" },
-    { fn: canReopenVacancySlot, act: "Reopen Vacancy Slot" },
     { fn: canRequestApplicantMovement, act: "Request Applicant Movement" },
     { fn: canExportVacancyDataset, act: "Export Full Vacancy Dataset" },
     { fn: canApproveDeficiencyCorrection, act: "Approve Deficiency Correction Review" },
@@ -424,23 +422,14 @@ test("Sanity 6: Specialized vacancy, applicant, and quota RBAC functions", () =>
     assert.equal(canRequestVacancyClosure(r.key), expected, `canRequestVacancyClosure mismatch for ${r.name}`);
   }
 
-  // canRequestHeadcountAdjustment (Super Admin only: level >= 100)
+  // canRequestHeadcountAdjustment (Ops Team: isOpsTeam)
   for (const r of ALL_ROLES) {
-    assert.equal(canRequestHeadcountAdjustment(r.key), r.level >= 100);
+    assert.equal(canRequestHeadcountAdjustment(r.key), isOpsTeam(r.key));
   }
 
-  // canReviseHeadcountQuota (SA, HA, Encoder: Data Team + SA, and Ops: OM, TL, ATL, HRCO)
+  // canReviseHeadcountQuota (Owner or Super Admin: level >= 100)
   for (const r of ALL_ROLES) {
-    const expected = [
-      AppRole.SUPER_ADMIN,
-      AppRole.HEAD_ADMIN,
-      AppRole.ENCODER,
-      AppRole.OM,
-      AppRole.TL,
-      AppRole.ATL,
-      AppRole.HRCO,
-    ].includes(r.key);
-    assert.equal(canReviseHeadcountQuota(r.key), expected);
+    assert.equal(canReviseHeadcountQuota(r.key), isOwner(r.key) || r.level >= 100);
   }
 });
 
