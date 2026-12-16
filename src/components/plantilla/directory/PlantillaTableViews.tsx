@@ -23,6 +23,7 @@ import {
   formatStoreName,
 } from "@/lib/utils/displayText";
 import { computeAnchorHcShare, formatHeadcountValue } from "@/lib/utils/headcountFormatting";
+import { getConsolidatedStoreBadge } from "@/lib/utils/vacancyGrouping";
 import {
   getInitials,
   formatDate,
@@ -431,8 +432,9 @@ export function StoreVacancyTable({
           <tbody className="divide-y divide-table-rule">
             {rows.map((row) => {
               const codeDisplay = row.cgCode || row.vcode || "—";
-              const rawName = row.storeName || "Unnamed Store";
-              const cleanStoreName = formatStoreName(rawName).replace(/\s*\([^)]*\)/g, "").trim();
+              const storeBadge = getConsolidatedStoreBadge(row);
+              const cleanStoreName = formatStoreName(storeBadge.anchorName);
+              const formattedStoresTooltip = storeBadge.memberStoreNames.map((n) => formatStoreName(n)).join(" • ");
               const isRoving = Boolean(
                 row.employmentType?.toLowerCase() === "roving" ||
                 row.cgCode ||
@@ -488,8 +490,16 @@ export function StoreVacancyTable({
                     )}
                   </td>
                   <td className="px-3.5 py-2 font-medium text-table-text">
-                    <div className="flex items-center gap-1.5 flex-wrap">
+                    <div
+                      className="flex items-center gap-1.5 flex-wrap"
+                      title={storeBadge.extraStoresCount > 0 ? formattedStoresTooltip : undefined}
+                    >
                       <span className="font-bold text-xs">{cleanStoreName}</span>
+                      {storeBadge.extraStoresCount > 0 && (
+                        <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-surface-muted text-text-secondary border border-border-default">
+                          +{storeBadge.extraStoresCount} {storeBadge.extraStoresCount === 1 ? "store" : "stores"}
+                        </span>
+                      )}
                       {isRoving && (
                         <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-blue-50 text-brand-700 border border-brand-200 dark:bg-brand-950 dark:text-brand-300 dark:border-brand-800">
                           Roving

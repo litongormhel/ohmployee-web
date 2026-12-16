@@ -2,6 +2,7 @@ import React from "react";
 import { CheckCircle2, Plus, RotateCcw, TrendingUp } from "lucide-react";
 import { formatAccountName, formatPersonName, formatPosition, formatStoreName } from "@/lib/utils/displayText";
 import { computeAnchorHcShare } from "@/lib/utils/headcountFormatting";
+import { getConsolidatedStoreBadge } from "@/lib/utils/vacancyGrouping";
 import { getAgingColorClasses } from "./VacancyDetailDrawer";
 import { formatOnboardDate, isOnBoardStatus } from "./VacancyTable";
 
@@ -27,8 +28,9 @@ export function VacancyCard({
   footerBadgeText,
 }: VacancyCardRow) {
   const codeDisplay = row.cgCode || row.vcode || "—";
-  const rawName = row.storeName || "Unnamed Store";
-  const cleanStoreName = formatStoreName(rawName).replace(/\s*\([^)]*\)/g, "").trim();
+  const storeBadge = getConsolidatedStoreBadge(row);
+  const cleanStoreName = formatStoreName(storeBadge.anchorName);
+  const formattedStoresTooltip = storeBadge.memberStoreNames.map((n) => formatStoreName(n)).join(" • ");
   const isRoving = Boolean(
     row.employmentType?.toLowerCase() === "roving" ||
     row.cgCode ||
@@ -114,9 +116,19 @@ export function VacancyCard({
                 </span>
               )}
             </div>
-            <h4 className="text-sm font-bold text-text-primary truncate mt-0.5 group-hover:text-brand-primary transition-colors">
-              {cleanStoreName}
-            </h4>
+            <div
+              className="flex items-center gap-1.5 mt-0.5 min-w-0"
+              title={storeBadge.extraStoresCount > 0 ? formattedStoresTooltip : undefined}
+            >
+              <h4 className="text-sm font-bold text-text-primary truncate group-hover:text-brand-primary transition-colors">
+                {cleanStoreName}
+              </h4>
+              {storeBadge.extraStoresCount > 0 && (
+                <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-surface-muted text-text-secondary border border-border-default shrink-0">
+                  +{storeBadge.extraStoresCount} {storeBadge.extraStoresCount === 1 ? "store" : "stores"}
+                </span>
+              )}
+            </div>
             {status === "open" && locationDisplay && (
               <p className="text-[11px] text-text-muted truncate" title={locationDisplay}>
                 {locationDisplay}

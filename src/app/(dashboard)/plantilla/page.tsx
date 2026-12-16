@@ -83,6 +83,7 @@ import {
   type PipelineCandidateItem,
 } from "@/components/plantilla/directory/types";
 import { EmptyTabState } from "@/components/plantilla/directory/EmptyTabState";
+import { consolidateRovingCoverageGroupVacancies } from "@/lib/utils/vacancyGrouping";
 import { useInheritedHrcoMap } from "@/components/hr-emploc/useInheritedHrco";
 import { PlantillaFilterToolbar } from "@/components/plantilla/directory/PlantillaFilterToolbar";
 import { PlantillaAccountSelection } from "@/components/plantilla/directory/PlantillaAccountSelection";
@@ -1549,8 +1550,13 @@ function PlantillaPageContent() {
     });
   }, [pipelineCandidates, search, areaCityFilter, storeLookupMap]);
 
+  const consolidatedEmployeeVacancies = useMemo(
+    () => consolidateRovingCoverageGroupVacancies(allVacancies),
+    [allVacancies]
+  );
+
   const filteredVacancies = useMemo(() => {
-    return allVacancies.filter((v) => {
+    return consolidatedEmployeeVacancies.filter((v) => {
       const stage = resolveVacancyWorkflowStage(v);
       if (vacancySubFilter === "open") {
         if (stage !== "Vacancy - Open" && stage !== "Vacancy - Pipeline" && stage !== "Vacancy - Closure") return false;
@@ -1561,12 +1567,25 @@ function PlantillaPageContent() {
       if (search.trim()) {
         const q = search.toLowerCase().trim();
         const store = (v.storeName || "").toLowerCase();
+        const memberStores = (v.assignedStores ?? []).join(" ").toLowerCase();
+        const memberVcodes = (v.assignedStoreDetails ?? []).map((d) => d.vcode || "").join(" ").toLowerCase();
         const pos = (v.position_title || "").toLowerCase();
-        const vcode = (v.vcode || v.cgCode || "").toLowerCase();
+        const vcode = (v.vcode || "").toLowerCase();
+        const cgCode = (v.cgCode || "").toLowerCase();
         const applicant = (v.applicantName || "").toLowerCase();
         const remarks = (v.remarks || v.opsRemarks || v.recruitmentRemarks || v.hrRemarks || "").toLowerCase();
         const stageStr = stage.toLowerCase();
-        if (!store.includes(q) && !pos.includes(q) && !vcode.includes(q) && !applicant.includes(q) && !remarks.includes(q) && !stageStr.includes(q)) return false;
+        if (
+          !store.includes(q) &&
+          !memberStores.includes(q) &&
+          !memberVcodes.includes(q) &&
+          !pos.includes(q) &&
+          !vcode.includes(q) &&
+          !cgCode.includes(q) &&
+          !applicant.includes(q) &&
+          !remarks.includes(q) &&
+          !stageStr.includes(q)
+        ) return false;
       }
 
       if (areaCityFilter) {
@@ -1598,7 +1617,7 @@ function PlantillaPageContent() {
 
       return true;
     });
-  }, [allVacancies, vacancySubFilter, search, areaCityFilter, assignmentType, storeLookupMap]);
+  }, [consolidatedEmployeeVacancies, vacancySubFilter, search, areaCityFilter, assignmentType, storeLookupMap]);
 
   // Discover stores deployed to active/on-leave employees or open vacancies not yet in storesUnderAccountQuery
   const unmappedStoreNames = useMemo(() => {

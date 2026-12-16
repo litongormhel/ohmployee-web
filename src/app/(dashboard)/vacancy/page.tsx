@@ -23,6 +23,7 @@ import {
   type VacancyStatus,
 } from "@/components/vacancy/VacancyTable";
 import { TablePagination } from "@/components/shared/TablePagination";
+import { consolidateRovingCoverageGroupVacancies } from "@/lib/utils/vacancyGrouping";
 import { VacancyCardList } from "@/components/vacancy/VacancyCardList";
 import { VacancyDetailDrawer } from "@/components/vacancy/VacancyDetailDrawer";
 import { VacancyFilterToolbar } from "@/components/vacancy/VacancyFilterToolbar";
@@ -344,7 +345,10 @@ function VacancyPageContent() {
     retry: false,
   });
 
-  const rows = listQuery.data?.data ?? [];
+  const rows = useMemo(() => {
+    const raw = listQuery.data?.data ?? [];
+    return status === "open" ? consolidateRovingCoverageGroupVacancies(raw) : raw;
+  }, [listQuery.data?.data, status]);
   const totalCount = listQuery.data?.totalCount ?? 0;
   const listErrorKind = getErrorKind(listQuery.error);
   const summaryErrorKind = getErrorKind(summaryQuery.error);
