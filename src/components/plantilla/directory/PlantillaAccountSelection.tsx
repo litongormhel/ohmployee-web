@@ -612,9 +612,19 @@ export function PlantillaAccountSelection({
                       <span className="text-text-secondary">/{account.required}</span>
                     </td>
                     <td className="py-3 px-3 text-right text-xs tabular-nums whitespace-nowrap">
-                      <span className={account.vacant > 0 ? "font-bold text-text-primary" : "text-text-secondary"}>
-                        {account.vacant}
-                      </span>
+                      {account.isPoolAccount ? (
+                        <span
+                          className={account.vacant > 0 ? "font-bold text-text-primary" : "text-text-secondary"}
+                          title="Workforce Pool open slots (excluded from regular client Vacancy / CENCOM counts)"
+                        >
+                          {account.vacant}{" "}
+                          <span className="text-[10px] font-medium text-text-secondary">(Pool)</span>
+                        </span>
+                      ) : (
+                        <span className={account.vacant > 0 ? "font-bold text-text-primary" : "text-text-secondary"}>
+                          {account.vacant}
+                        </span>
+                      )}
                     </td>
                     <td className="py-3 px-3 text-right text-xs tabular-nums whitespace-nowrap text-text-secondary">
                       {account.isPoolAccount ? (
@@ -745,8 +755,15 @@ export function PlantillaAccountSelection({
                       <strong className="text-text-primary font-bold">{account.required}</strong>
                     </span>
                     <span className="text-text-secondary/40">•</span>
-                    <span>
-                      Vacant <strong className="text-text-primary font-bold">{account.vacant}</strong>
+                    <span
+                      title={
+                        account.isPoolAccount
+                          ? "Workforce Pool open slots (excluded from regular client Vacancy / CENCOM counts)"
+                          : undefined
+                      }
+                    >
+                      {account.isPoolAccount ? "Pool Open" : "Vacant"}{" "}
+                      <strong className="text-text-primary font-bold">{account.vacant}</strong>
                     </span>
                     {!account.isPoolAccount && (
                       <>
