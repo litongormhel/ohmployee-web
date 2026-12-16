@@ -252,44 +252,22 @@ export function HrEmplocCardList({
             >
               {/* Top Header: Code + Name + Position + SLA/Date Badge (Parity with VacancyCard) */}
               <div className="space-y-2">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      {isDeployedQueue && row.employeeNo ? (
-                        <span className="text-xs font-bold text-text-primary">
-                          {row.employeeNo}
-                        </span>
-                      ) : row.vcode ? (
-                        <span className="text-xs font-bold text-text-primary">
-                          {row.vcode}
-                        </span>
-                      ) : null}
-                      {isPendingDeletion && (
-                        <span className="inline-flex items-center gap-1 rounded bg-[var(--danger-bg)] text-[var(--danger-text)] border border-[var(--danger-border)] px-1.5 py-0.5 text-[10px] font-bold">
-                          <AlertTriangle className="h-3 w-3 shrink-0" />
-                          <span>For Deletion</span>
-                        </span>
-                      )}
-                    </div>
-
-                    <h4
-                      className={`mt-0.5 text-sm font-bold truncate group-hover:text-brand-primary transition-colors ${
-                        isPendingDeletion
-                          ? "text-text-muted line-through"
-                          : "text-text-primary"
-                      }`}
-                      title={displayName}
-                    >
-                      {displayName}
-                    </h4>
-
-                    {row.positionTitle && (
-                      <p
-                        className="text-xs text-text-secondary truncate"
-                        title={row.positionTitle}
-                      >
-                        {formatPosition(row.positionTitle)}
-                      </p>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                    {isDeployedQueue && row.employeeNo ? (
+                      <span className="text-xs font-bold text-text-primary">
+                        {row.employeeNo}
+                      </span>
+                    ) : row.vcode ? (
+                      <span className="text-xs font-bold text-text-primary">
+                        {row.vcode}
+                      </span>
+                    ) : null}
+                    {isPendingDeletion && (
+                      <span className="inline-flex items-center gap-1 rounded bg-[var(--danger-bg)] text-[var(--danger-text)] border border-[var(--danger-border)] px-1.5 py-0.5 text-[10px] font-bold">
+                        <AlertTriangle className="h-3 w-3 shrink-0" />
+                        <span>For Deletion</span>
+                      </span>
                     )}
                   </div>
 
@@ -481,6 +459,29 @@ export function HrEmplocCardList({
                       </>
                     )}
                   </div>
+                </div>
+
+                {/* Full-Width Applicant Name (2-line wrap) & Position */}
+                <div className="min-w-0">
+                  <h4
+                    className={`text-sm font-bold leading-snug line-clamp-2 group-hover:text-brand-primary transition-colors ${
+                      isPendingDeletion
+                        ? "text-text-muted line-through"
+                        : "text-text-primary"
+                    }`}
+                    title={displayName}
+                  >
+                    {displayName}
+                  </h4>
+
+                  {row.positionTitle && (
+                    <p
+                      className="mt-0.5 text-xs text-text-secondary truncate"
+                      title={row.positionTitle}
+                    >
+                      {formatPosition(row.positionTitle)}
+                    </p>
+                  )}
                 </div>
 
                 {/* Metadata Block: Store / HRCO */}
