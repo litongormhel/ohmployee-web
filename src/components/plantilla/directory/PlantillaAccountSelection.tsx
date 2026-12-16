@@ -241,7 +241,6 @@ export function PlantillaAccountSelection({
   }, [allowedAccounts, accountSearch, effectiveSelectorGroupId, getAccountSummary, sortKey, sortDir]);
 
   const tableTotals = useMemo(() => {
-    const groups = new Set<string>();
     let actual = 0;
     let required = 0;
     let vacant = 0;
@@ -249,8 +248,6 @@ export function PlantillaAccountSelection({
     let leave = 0;
 
     for (const acc of sortedAccounts) {
-      const gLabel = formatGroupLabel(acc.groupName);
-      if (gLabel !== "—") groups.add(gLabel);
       actual += acc.actual;
       required += acc.required;
       vacant += acc.vacant;
@@ -262,7 +259,6 @@ export function PlantillaAccountSelection({
 
     return {
       accounts: sortedAccounts.length,
-      groups: groups.size,
       actual,
       vacant,
       pipeline,
@@ -519,7 +515,7 @@ export function PlantillaAccountSelection({
                     onClick={() => handleSort("group")}
                     className="inline-flex items-center gap-1.5 hover:text-text-primary transition-colors cursor-pointer"
                   >
-                    <span>Group ({tableTotals.groups})</span>
+                    <span>Group</span>
                     {renderSortIcon("group")}
                   </button>
                 </th>
