@@ -403,6 +403,8 @@ export async function fetchCencomGroupAllocationKpi(): Promise<CencomGroupKpiIte
       actual: normalized.actual,
       vacant: normalized.vacant,
       pipeline,
+      pip,
+      hr,
       mfr: normalized.mfr,
       mfrPercent: normalized.mfrPercent,
       projectedMfr,
