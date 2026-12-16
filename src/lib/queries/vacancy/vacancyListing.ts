@@ -578,16 +578,17 @@ function getSummaryRpcParams(
   params: Partial<
     Pick<
       VacancyListParams,
-      "status" | "search" | "accountId" | "groupId" | "urgency" | "vacantFrom" | "vacantTo"
+      "status" | "search" | "accountId" | "groupId" | "urgency" | "employmentType" | "vacantFrom" | "vacantTo"
     >
   >,
 ) {
   return {
-    p_status:      params.status ? tabToRpcStatus(params.status) : null,
-    p_account_id:  asUuidFilter(params.accountId),
-    p_group_id:    asUuidFilter(params.groupId),
-    p_urgency:     normalizeUrgency(params.urgency) ?? null,
-    p_search:      asTrimmedString(params.search) ?? null,
+    p_status:          params.status ? tabToRpcStatus(params.status) : null,
+    p_account_id:      asUuidFilter(params.accountId),
+    p_group_id:        asUuidFilter(params.groupId),
+    p_urgency:         normalizeUrgency(params.urgency) ?? null,
+    p_employment_type: asTrimmedString(params.employmentType) ?? null,
+    p_search:          asTrimmedString(params.search) ?? null,
     p_vacant_from: asDateFilter(params.vacantFrom) ?? null,
     p_vacant_to:   asDateFilter(params.vacantTo) ?? null,
   };

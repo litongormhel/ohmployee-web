@@ -317,12 +317,13 @@ function VacancyPageContent() {
       accountId: accountId || undefined,
       groupId: groupId || undefined,
       urgency: urgency || undefined,
+      employmentType: employmentType || undefined,
       vacantFrom: vacantFrom || undefined,
       vacantTo: vacantTo || undefined,
       page: 1,
       pageSize: 1,
     }),
-    [accountId, agingBucket, groupId, search, urgency, vacantFrom, vacantTo],
+    [accountId, agingBucket, employmentType, groupId, search, urgency, vacantFrom, vacantTo],
   );
 
   const summaryQuery = useQuery({
@@ -333,6 +334,7 @@ function VacancyPageContent() {
       accountId,
       groupId,
       urgency,
+      employmentType,
       vacantFrom,
       vacantTo,
     ],
