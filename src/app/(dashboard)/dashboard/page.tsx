@@ -241,18 +241,34 @@ export default function DashboardPage() {
     const mosesGroupMatch = groupKpiData?.find(
       (g) => g.groupCode?.toUpperCase() === "GHQ"
     );
-    const mosesVacancy = mosesGroupMatch?.vacant ?? 0;
+    const mosesRequired = mosesGroupMatch?.required ?? 0;
+    const mosesActual = mosesGroupMatch?.actual ?? mosesPlantilla;
+    const mosesVacant = mosesGroupMatch?.vacant ?? 0;
+    const mosesPipeline = mosesGroupMatch?.pipeline ?? mosesHrEmploc;
+    const mosesFillPct =
+      mosesRequired > 0
+        ? Math.round((mosesActual / mosesRequired) * 1000) / 10
+        : null;
+    const mosesSlaStatus =
+      mosesRequired > 0
+        ? evaluateGroupMfrStatus({
+            required: mosesRequired,
+            actual: mosesActual,
+            vacant: mosesVacant,
+            fillRatePct: mosesFillPct,
+          })
+        : "Standby";
 
     result.push({
       groupName: "MOSES HQ",
-      plantilla: mosesPlantilla,
-      pipeline: mosesHrEmploc,
-      vacancy: mosesVacancy,
-      required: 0,
+      plantilla: mosesActual,
+      pipeline: mosesPipeline,
+      vacancy: mosesVacant,
+      required: mosesRequired,
       understaffedCount: 0,
-      fillRatePct: null,
-      slaStatus: "Standby",
-      isActiveGroup: mosesPlantilla > 0 || mosesHrEmploc > 0 || mosesVacancy > 0,
+      fillRatePct: mosesFillPct,
+      slaStatus: mosesSlaStatus,
+      isActiveGroup: mosesActual > 0 || mosesPipeline > 0 || mosesVacant > 0 || mosesRequired > 0,
       isMosesHq: true,
     });
 

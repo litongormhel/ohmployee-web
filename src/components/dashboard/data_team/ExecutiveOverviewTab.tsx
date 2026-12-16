@@ -201,7 +201,7 @@ export function ExecutiveOverviewTab({
                               {row.groupName}
                             </div>
                             <div className="text-[11px] text-text-muted tabular-nums">
-                              {row.isMosesHq ? "Reliever & Pool Scope" : `Required: ${row.required}`}
+                              {`Required: ${row.required}`}
                             </div>
                           </td>
                           <td className="py-2.5 px-3 text-center font-medium tabular-nums text-sm text-text-primary">
