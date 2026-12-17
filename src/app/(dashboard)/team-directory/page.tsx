@@ -5,6 +5,8 @@ import {
   RotateCcw,
   Search,
 } from "lucide-react";
+import { useCurrentUser } from "@/lib/auth";
+import { isOpsTeam } from "@/lib/rbac";
 import { MetricCard } from "@/components/shared/MetricCard";
 import { TeamDirectoryTable } from "@/components/team-directory/TeamDirectoryTable";
 import { TeamDirectoryDetailDrawer } from "@/components/team-directory/TeamDirectoryDetailDrawer";
@@ -22,6 +24,9 @@ export default function TeamDirectoryPage() {
   const [selectedUser, setSelectedUser] = useState<TeamDirectoryUser | null>(
     null
   );
+
+  const currentUser = useCurrentUser();
+  const userIsOps = isOpsTeam(currentUser);
 
   const { allUsers, summary, isLoading, error, refetch } =
     useTeamDirectoryRoster();
@@ -184,21 +189,25 @@ export default function TeamDirectoryPage() {
         </div>
 
         {/* Group Scope Filter Dropdown */}
-        <div className="min-w-[170px]">
-          <select
-            value={selectedGroup}
-            onChange={(e) => setSelectedGroup(e.target.value)}
-            className="h-10 w-full rounded-md border border-border-default bg-surface-base px-3 text-sm text-text-primary outline-none transition-colors focus:border-brand-500"
-            aria-label="Filter by Group Scope"
-          >
-            <option value="ALL">All Groups ({groupOptions.length})</option>
-            {groupOptions.map((grp) => (
-              <option key={grp} value={grp}>
-                {grp}
+        {(!userIsOps || (!isLoading && groupOptions.length > 1)) && (
+          <div className="min-w-[170px]">
+            <select
+              value={selectedGroup}
+              onChange={(e) => setSelectedGroup(e.target.value)}
+              className="h-10 w-full rounded-md border border-border-default bg-surface-base px-3 text-sm text-text-primary outline-none transition-colors focus:border-brand-500"
+              aria-label="Filter by Group Scope"
+            >
+              <option value="ALL">
+                {userIsOps ? "All Assigned Groups" : "All Groups"} ({groupOptions.length})
               </option>
-            ))}
-          </select>
-        </div>
+              {groupOptions.map((grp) => (
+                <option key={grp} value={grp}>
+                  {grp}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {/* Reset Filter Button */}
         {hasActiveFilters && (

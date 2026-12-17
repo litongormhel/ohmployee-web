@@ -9,6 +9,8 @@ import {
   ShieldAlert,
   Users,
 } from "lucide-react";
+import { useCurrentUser } from "@/lib/auth";
+import { isOpsTeam } from "@/lib/rbac";
 import { ReportsCatalogTab } from "@/components/reports/ReportsCatalogTab";
 import { FloatingStaffTab } from "@/components/reports/FloatingStaffTab";
 import { TeamPerformanceTab } from "@/components/reports/TeamPerformanceTab";
@@ -23,6 +25,8 @@ type ReportTab =
   | "custom";
 
 function ReportsPageContent() {
+  const currentUser = useCurrentUser();
+  const userIsOps = isOpsTeam(currentUser);
   const router = useRouter();
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab");
@@ -92,17 +96,19 @@ function ReportsPageContent() {
           Team Performance
         </button>
 
-        <button
-          onClick={() => handleTabChange("data_integrity")}
-          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition whitespace-nowrap cursor-pointer ${
-            activeTab === "data_integrity"
-              ? "bg-tab-active-bg text-tab-active-text border border-tab-active-border shadow-2xs"
-              : "text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-transparent"
-          }`}
-        >
-          <ShieldAlert className="w-3.5 h-3.5" />
-          Data Integrity
-        </button>
+        {!userIsOps && (
+          <button
+            onClick={() => handleTabChange("data_integrity")}
+            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition whitespace-nowrap cursor-pointer ${
+              activeTab === "data_integrity"
+                ? "bg-tab-active-bg text-tab-active-text border border-tab-active-border shadow-2xs"
+                : "text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-transparent"
+            }`}
+          >
+            <ShieldAlert className="w-3.5 h-3.5" />
+            Data Integrity
+          </button>
+        )}
 
         <button
           onClick={() => handleTabChange("custom")}
@@ -127,7 +133,7 @@ function ReportsPageContent() {
         )}
         {activeTab === "floating" && <FloatingStaffTab />}
         {activeTab === "team_performance" && <TeamPerformanceTab />}
-        {activeTab === "data_integrity" && <DataIntegrityTab />}
+        {!userIsOps && activeTab === "data_integrity" && <DataIntegrityTab />}
         {activeTab === "custom" && <CustomReportTab />}
       </div>
     </div>

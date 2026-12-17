@@ -409,7 +409,7 @@ export function PlantillaAccountSelection({
             className="h-10 w-full rounded-lg border border-border-default bg-surface-base px-3 text-sm text-text-primary outline-none focus:border-brand-500 transition-colors"
           />
         </div>
-        {uniqueGroups.length > 0 && (
+        {(hasAllScope ? uniqueGroups.length > 0 : uniqueGroups.length > 1) && (
           <select
             value={effectiveSelectorGroupId}
             onChange={(e) => onSelectorGroupIdChange(e.target.value)}
