@@ -60,6 +60,7 @@ import {
   isOpsTeam,
 } from "@/lib/rbac";
 import { ReviseHeadcountQuotaModal } from "@/components/modals/ReviseHeadcountQuotaModal";
+import { AssignRelieverModal } from "@/components/plantilla/AssignRelieverModal";
 import { RequestHeadcountAdjustmentModal } from "@/components/modals/RequestHeadcountAdjustmentModal";
 import { AddApplicantModal } from "@/components/vacancy/AddApplicantModal";
 import { AdvancePipelineModal } from "@/components/vacancy/AdvancePipelineModal";
@@ -266,6 +267,7 @@ export function VacancyDetailDrawer({
 
   // Sub-modal states
   const [isReviseQuotaModalOpen, setIsReviseQuotaModalOpen] = useState(false);
+  const [isAssignRelieverModalOpen, setIsAssignRelieverModalOpen] = useState(false);
   const [isRequestAdjustmentModalOpen, setIsRequestAdjustmentModalOpen] = useState(false);
   const [isAddApplicantModalOpen, setIsAddApplicantModalOpen] = useState(false);
   const [isAdvancePipelineModalOpen, setIsAdvancePipelineModalOpen] = useState(false);
@@ -463,6 +465,7 @@ export function VacancyDetailDrawer({
 
   const isAnySubModalOpen = Boolean(
     isReviseQuotaModalOpen ||
+    isAssignRelieverModalOpen ||
     isRequestAdjustmentModalOpen ||
     isAddApplicantModalOpen ||
     isAdvancePipelineModalOpen ||
@@ -518,6 +521,25 @@ export function VacancyDetailDrawer({
       headerActions={
         !isLoading && detail && !isHiredTab && (canReviseQuota || canRequestAdjustment || userCanRequestClosure || isPendingClosure) ? (
           <div className="flex flex-wrap items-center justify-end gap-1.5">
+            {canReviseQuota && detail.derivedStatus?.toLowerCase() !== "closed" && detail.storeId && detail.accountId && (
+              <button
+                type="button"
+                disabled={isPendingClosure || ((detail.hcTotal ?? 1) <= 1 && Boolean(detail.hasReliever))}
+                onClick={() => setIsAssignRelieverModalOpen(true)}
+                className="inline-flex items-center gap-1 rounded-md border border-border-subtle bg-surface-muted/60 px-2 py-1 text-[11px] font-medium text-text-primary hover:bg-surface-muted hover:border-border-default transition cursor-pointer shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed"
+                title={
+                  isPendingClosure
+                    ? "Disabled while a closure request is pending"
+                    : (detail.hcTotal ?? 1) <= 1 && detail.hasReliever
+                      ? "A reliever is already active on this single-HC store"
+                      : "Assign an available reliever from Moses HQ Pool"
+                }
+              >
+                <Users className="h-3 w-3 text-brand-600" />
+                <span>Assign Reliever</span>
+              </button>
+            )}
+
             {canReviseQuota && (
               <button
                 type="button"
@@ -1778,6 +1800,21 @@ export function VacancyDetailDrawer({
               onSuccess={() => {
                 setIsRequestClosureModalOpen(false);
                 refetch();
+              }}
+            />
+          )}
+
+          {isAssignRelieverModalOpen && detail.storeId && detail.accountId && (
+            <AssignRelieverModal
+              isOpen={isAssignRelieverModalOpen}
+              onClose={() => setIsAssignRelieverModalOpen(false)}
+              accountId={detail.accountId}
+              vacancy={{
+                id: vacancyId ?? detail.vcode,
+                vcode: detail.vcode,
+                storeId: detail.storeId,
+                storeName: detail.storeName,
+                positionTitle: detail.position_title,
               }}
             />
           )}

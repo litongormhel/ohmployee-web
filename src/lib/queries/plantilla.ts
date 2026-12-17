@@ -4475,7 +4475,7 @@ export async function assignRelieverCoverage({
 }: {
   employeeId: string;
   poolTypeId?: string | null;
-  coveredPlantillaId: string;
+  coveredPlantillaId?: string | null;
   assignedAccountId: string;
   assignedStoreId: string;
   startDate: string;
@@ -4488,7 +4488,7 @@ export async function assignRelieverCoverage({
     .insert({
       employee_id: employeeId,
       pool_type_id: poolTypeId || null,
-      covered_plantilla_id: coveredPlantillaId,
+      covered_plantilla_id: coveredPlantillaId ?? null,
       assigned_account_id: assignedAccountId,
       assigned_store_id: assignedStoreId,
       deployment_type: "Reliever",

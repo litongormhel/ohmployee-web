@@ -9,12 +9,19 @@ import { assignRelieverCoverage } from "@/lib/queries/plantilla";
 import type { ActionModalProps } from "@/types/modal";
 
 export interface AssignRelieverModalProps extends ActionModalProps {
-  employee: {
+  employee?: {
     id: string;
     displayName: string;
     employeeNo: string;
     storeId?: string | null;
     storeName?: string | null;
+  };
+  vacancy?: {
+    id: string;
+    vcode: string;
+    storeId: string;
+    storeName?: string | null;
+    positionTitle?: string | null;
   };
   accountId: string;
 }
@@ -23,6 +30,7 @@ export function AssignRelieverModal({
   isOpen,
   onClose,
   employee,
+  vacancy,
   accountId,
   onSuccess,
 }: AssignRelieverModalProps) {
@@ -59,24 +67,33 @@ export function AssignRelieverModal({
     );
   }, [poolEmployeesQuery.data, search]);
 
+  const targetStoreId = employee?.storeId ?? vacancy?.storeId ?? null;
+  const targetLabel = employee
+    ? `${employee.displayName} (${employee.employeeNo})`
+    : vacancy
+      ? `${vacancy.vcode}${vacancy.storeName ? ` — ${vacancy.storeName}` : ""}`
+      : "";
+
   const mutation = useMutation({
     mutationFn: async () => {
       if (!selectedReliever) throw new Error("Please select a reliever.");
-      if (!employee.storeId) throw new Error("On-leave employee has no assigned store.");
+      if (!targetStoreId) throw new Error("Target store assignment is missing.");
 
       return assignRelieverCoverage({
         employeeId: selectedReliever.id,
         poolTypeId: selectedReliever.poolTypeId,
-        coveredPlantillaId: employee.id,
+        coveredPlantillaId: employee?.id ?? null,
         assignedAccountId: accountId,
-        assignedStoreId: employee.storeId,
+        assignedStoreId: targetStoreId,
         startDate,
         endDate,
-        notes: notes.trim() || `Covering ${employee.displayName} (${employee.employeeNo})`,
+        notes: notes.trim() || `Covering ${targetLabel}`,
       });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["plantilla"] });
+      queryClient.invalidateQueries({ queryKey: ["vacancy-detail"] });
+      queryClient.invalidateQueries({ queryKey: ["vacancies"] });
       queryClient.invalidateQueries({ queryKey: ["workforce-pool"] });
       queryClient.invalidateQueries({ queryKey: ["v_workforce_store_temporary_coverage"] });
       onSuccess?.();
@@ -94,8 +111,8 @@ export function AssignRelieverModal({
       setErrorMessage("Please select an available reliever from Moses HQ Pool.");
       return;
     }
-    if (!employee.storeId) {
-      setErrorMessage("The on-leave employee does not have a primary store assignment.");
+    if (!targetStoreId) {
+      setErrorMessage("Target does not have a primary store assignment.");
       return;
     }
     mutation.mutate();
@@ -106,7 +123,7 @@ export function AssignRelieverModal({
       isOpen={isOpen}
       onClose={onClose}
       title="Assign Reliever (Moses HQ Pool)"
-      subtitle={`Temporary coverage for ${employee.displayName} (${employee.employeeNo})`}
+      subtitle={`Temporary coverage for ${targetLabel}`}
       icon={UserCheck}
       maxWidthClass="max-w-xl"
     >
@@ -118,15 +135,19 @@ export function AssignRelieverModal({
           </div>
         )}
 
-        {/* Target Employee & Store Summary */}
+        {/* Target Employee / Vacancy & Store Summary */}
         <div className="rounded-lg border border-border-default bg-surface-muted/40 p-3 text-xs space-y-1">
           <div className="flex justify-between">
-            <span className="text-text-muted">On-Leave Member:</span>
-            <span className="font-semibold text-text-primary">{employee.displayName}</span>
+            <span className="text-text-muted">{employee ? "On-Leave Member:" : "Vacancy Code:"}</span>
+            <span className="font-semibold text-text-primary">
+              {employee ? employee.displayName : vacancy?.vcode ?? "—"}
+            </span>
           </div>
           <div className="flex justify-between">
             <span className="text-text-muted">Assigned Store:</span>
-            <span className="font-semibold text-text-primary">{employee.storeName || "—"}</span>
+            <span className="font-semibold text-text-primary">
+              {employee?.storeName || vacancy?.storeName || "—"}
+            </span>
           </div>
         </div>
 
