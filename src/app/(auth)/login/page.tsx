@@ -1,4 +1,3 @@
-// app/(auth)/login/page.tsx
 'use client'
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client'
 import Image from 'next/image'
@@ -7,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react'
+import { TourContent } from '@/components/Tour'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -16,6 +16,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [showTour, setShowTour] = useState(false)
 
   const isConfigured = isSupabaseConfigured()
   const configError = !isConfigured
@@ -90,6 +91,29 @@ export default function LoginPage() {
         queryClient.clear()
       } catch {}
 
+      // Show tour on first login for approved accounts only
+      if (!showTour) {
+        const { data: rpcData, error: rpcError } = await supabase.rpc(
+          'get_web_current_user_context'
+        )
+
+        if (rpcError) {
+          console.error("[login] get_web_current_user_context RPC error:", rpcError)
+          router.replace('/vacancy')
+          router.refresh()
+          return
+        }
+
+        const rpcRow = rpcData && Array.isArray(rpcData) ? rpcData[0] : rpcData
+        const accessStatus = rpcRow?.access_status ?? rpcRow?.status
+
+        // Only show tour for approved accounts (access_status === "allowed")
+        if (accessStatus === "allowed") {
+          setShowTour(true)
+          return
+        }
+      }
+
       router.replace('/vacancy')
       router.refresh()
     } catch (err) {
@@ -143,6 +167,14 @@ export default function LoginPage() {
               <AlertCircle className="h-5 w-5 shrink-0" />
               <span>{error}</span>
             </div>
+          )}
+
+          {showTour && (
+            <TourContent onClose={() => {
+              setShowTour(false)
+              router.replace('/vacancy')
+              router.refresh()
+            }} />
           )}
 
           <form onSubmit={handleLogin} className="space-y-4">
