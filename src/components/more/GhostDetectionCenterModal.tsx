@@ -3,13 +3,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
+  Archive,
   CheckCircle2,
   CheckSquare,
   Clock,
   FileText,
   Filter,
   Loader2,
+  Lock,
   RefreshCw,
+  RotateCcw,
   Search,
   ShieldAlert,
   Users2,
@@ -27,6 +30,7 @@ import { TablePagination } from "@/components/shared/TablePagination";
 import {
   bulkUpdateGhostCaseStatus,
   GhostEmployeeCase,
+  revertGhostCaseToOpen,
   submitGhostVerificationNote,
   updateGhostCaseStatus,
   useGhostEmployeesQuery,
@@ -40,7 +44,7 @@ export interface GhostDetectionCenterModalProps {
   isPage?: boolean;
 }
 
-type TabCategory = "open" | "type_a" | "type_b" | "breached" | "resolved";
+type TabCategory = "open" | "type_a" | "type_b" | "breached" | "resolved" | "archived";
 
 export function GhostDetectionCenterModal({
   isOpen = false,
@@ -58,6 +62,7 @@ export function GhostDetectionCenterModal({
   const isHeadAdmin = roleLevel >= 90;
   const isEncoder = role === AppRole.ENCODER;
   const canMutateStatus = isSuperAdmin || isHeadAdmin || isEncoder;
+  const canRevertOrRestore = isSuperAdmin || isHeadAdmin;
 
   // Filters & Tabs
   const [activeTab, setActiveTab] = useState<TabCategory>("open");
@@ -71,15 +76,21 @@ export function GhostDetectionCenterModal({
   const [isActionModalOpen, setIsActionModalOpen] = useState(false);
   const [newVerificationNote, setNewVerificationNote] = useState("");
   const [targetStatus, setTargetStatus] = useState<
-    "Cleared" | "For Encoding" | "Confirmed Ghost" | "For Termination" | "Under Investigation"
+    "Cleared" | "For Encoding" | "Confirmed Ghost" | "For Termination" | "Under Investigation" | "Archived"
   >("Under Investigation");
   const [actionRemarks, setActionRemarks] = useState("");
   const [assignedEncoderName, setAssignedEncoderName] = useState("");
   const [isSubmittingAction, setIsSubmittingAction] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
+  // Revert / Restore Modal State (SA/HA only)
+  const [revertTargetCase, setRevertTargetCase] = useState<GhostEmployeeCase | null>(null);
+  const [revertReason, setRevertReason] = useState("");
+  const [isSubmittingRevert, setIsSubmittingRevert] = useState(false);
+  const [revertError, setRevertError] = useState<string | null>(null);
+
   // Bulk Selection & Bulk Action Modal State
-  type BulkTargetStatus = "Cleared" | "For Encoding" | "Confirmed Ghost" | "For Termination";
+  type BulkTargetStatus = "Cleared" | "For Encoding" | "Confirmed Ghost" | "For Termination" | "Archived";
   const selectionScopeKey = `${activeTab}|${selectedAccount}|${searchQuery}`;
   const [selectionState, setSelectionState] = useState<{
     scopeKey: string;
@@ -102,7 +113,8 @@ export function GhostDetectionCenterModal({
   const headerCheckboxRef = useRef<HTMLInputElement | null>(null);
 
   // Query Ghost cases
-  const statusCategory = activeTab === "resolved" ? "resolved" : "all";
+  const statusCategory =
+    activeTab === "resolved" ? "resolved" : activeTab === "archived" ? "archived" : "all";
   const ghostTypeFilter =
     activeTab === "type_a" ? "Type A" : activeTab === "type_b" ? "Type B" : undefined;
 
@@ -139,13 +151,28 @@ export function GhostDetectionCenterModal({
 
   const isBreachedSla = useCallback(
     (createdAt: string, status: string) => {
-      const isClosed = ["Cleared", "Resolved", "Auto Resolved", "Confirmed Ghost", "For Termination"].includes(
-        status
-      );
+      const isClosed = [
+        "Cleared",
+        "Resolved",
+        "Auto Resolved",
+        "Confirmed Ghost",
+        "For Termination",
+        "Archived",
+      ].includes(status);
       if (isClosed) return false;
       return getAgeHours(createdAt) > 7 * 24; // > 7 days (1 week)
     },
     [getAgeHours]
+  );
+
+  const isWithin72Hours = useCallback(
+    (resolvedAt: string | null) => {
+      if (!resolvedAt) return false;
+      const resolvedMs = new Date(resolvedAt).getTime();
+      if (Number.isNaN(resolvedMs)) return false;
+      return (currentTimestamp - resolvedMs) <= 72 * 60 * 60 * 1000;
+    },
+    [currentTimestamp]
   );
 
   // KPI Metrics
@@ -155,8 +182,13 @@ export function GhostDetectionCenterModal({
     let typeBCount = 0;
     let breachedCount = 0;
     let resolvedCount = 0;
+    let archivedCount = 0;
 
     allCases.forEach((c) => {
+      if (c.status === "Archived") {
+        archivedCount++;
+        return;
+      }
       const isClosed = ["Cleared", "Resolved", "Auto Resolved", "Confirmed Ghost", "For Termination"].includes(
         c.status
       );
@@ -170,21 +202,24 @@ export function GhostDetectionCenterModal({
       }
     });
 
-    return { openCount, typeACount, typeBCount, breachedCount, resolvedCount };
+    return { openCount, typeACount, typeBCount, breachedCount, resolvedCount, archivedCount };
   }, [allCases, isBreachedSla]);
 
   // Tab Filtering & Search
   const filteredCases = useMemo(() => {
     return allCases.filter((item) => {
-      const isClosed = ["Cleared", "Resolved", "Auto Resolved", "Confirmed Ghost", "For Termination"].includes(
+      const isArchived = item.status === "Archived";
+      const isResolved = ["Cleared", "Resolved", "Auto Resolved", "Confirmed Ghost", "For Termination"].includes(
         item.status
       );
+      const isClosed = isResolved || isArchived;
 
       if (activeTab === "open" && isClosed) return false;
       if (activeTab === "type_a" && (isClosed || item.ghostType !== "Type A")) return false;
       if (activeTab === "type_b" && (isClosed || item.ghostType !== "Type B")) return false;
       if (activeTab === "breached" && !isBreachedSla(item.createdAt, item.status)) return false;
-      if (activeTab === "resolved" && !isClosed) return false;
+      if (activeTab === "resolved" && !isResolved) return false;
+      if (activeTab === "archived" && !isArchived) return false;
 
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
@@ -208,7 +243,9 @@ export function GhostDetectionCenterModal({
   }, [filteredCases, safePage]);
 
   // Bulk Selection Derived State (Open tabs only, Data Team only)
-  const showBulkControls = canMutateStatus && activeTab !== "resolved";
+  const showBulkControls = canMutateStatus && activeTab !== "resolved" && activeTab !== "archived";
+  const showActionsColumn =
+    activeTab !== "resolved" && activeTab !== "archived" ? true : canRevertOrRestore;
 
   const effectiveSelectedCases = useMemo(() => {
     if (!showBulkControls) return [];
@@ -332,6 +369,40 @@ export function GhostDetectionCenterModal({
     } finally {
       setIsSubmittingBulk(false);
       setBulkProgress(null);
+    }
+  };
+
+  const handleOpenRevertModal = (c: GhostEmployeeCase) => {
+    setRevertTargetCase(c);
+    setRevertReason("");
+    setRevertError(null);
+  };
+
+  const handleExecuteRevert = async () => {
+    if (!revertTargetCase) return;
+    if (!revertReason.trim()) {
+      setRevertError("Reason is required to revert or restore a ghost case.");
+      return;
+    }
+
+    setIsSubmittingRevert(true);
+    setRevertError(null);
+    try {
+      const actorName = currentUser?.displayName || currentUser?.email || "Operations Actor";
+      await revertGhostCaseToOpen({
+        caseId: revertTargetCase.id,
+        previousStatus: revertTargetCase.status,
+        actorName,
+        actorRole: roleName,
+        reason: revertReason.trim(),
+      });
+      await queryClient.invalidateQueries({ queryKey: ["ghost-employees"] });
+      setRevertTargetCase(null);
+      setRevertReason("");
+    } catch (err) {
+      setRevertError(err instanceof Error ? err.message : "Failed to revert case.");
+    } finally {
+      setIsSubmittingRevert(false);
     }
   };
 
@@ -469,6 +540,22 @@ export function GhostDetectionCenterModal({
             >
               Resolved ({metrics.resolvedCount})
             </button>
+            {canMutateStatus && (
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("archived");
+                  setCurrentPage(1);
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  activeTab === "archived"
+                    ? "bg-slate-600 text-white shadow-2xs"
+                    : "text-text-secondary hover:text-text-primary hover:bg-surface-hover"
+                }`}
+              >
+                Archived ({metrics.archivedCount})
+              </button>
+            )}
           </div>
 
           {/* Account Selector & Search */}
@@ -584,6 +671,13 @@ export function GhostDetectionCenterModal({
               >
                 For Encoding
               </button>
+              <button
+                type="button"
+                onClick={() => handleOpenBulkModal("Archived")}
+                className="rounded-xl border border-border-default bg-surface-primary text-text-secondary px-3 py-1.5 text-xs font-semibold hover:text-text-primary hover:bg-surface-hover transition cursor-pointer inline-flex items-center gap-1"
+              >
+                <Archive className="h-3.5 w-3.5" /> Archive
+              </button>
             </div>
           </div>
         )}
@@ -625,7 +719,7 @@ export function GhostDetectionCenterModal({
                     <th className="py-2.5 px-4">Anomaly Type</th>
                     <th className="py-2.5 px-4">Status</th>
                     <th className="py-2.5 px-4">SLA / Age</th>
-                    <th className="py-2.5 px-4 text-right">Actions</th>
+                    {showActionsColumn && <th className="py-2.5 px-4 text-right">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border-subtle bg-surface-primary text-xs">
@@ -731,15 +825,41 @@ export function GhostDetectionCenterModal({
                           </div>
                         </td>
 
-                        <td className="py-3 px-4 text-right">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenActionModal(c)}
-                            className="rounded-xl border border-border-default bg-surface-primary px-3 py-1 text-xs font-semibold text-text-primary hover:border-brand-primary hover:text-brand-primary transition cursor-pointer shadow-2xs"
-                          >
-                            {canMutateStatus ? "Triage / Resolve" : "Verify / Note"}
-                          </button>
-                        </td>
+                        {showActionsColumn && (
+                          <td className="py-3 px-4 text-right">
+                            {activeTab === "resolved" ? (
+                              isWithin72Hours(c.resolvedAt) ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenRevertModal(c)}
+                                  className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-600 hover:bg-amber-500/20 transition cursor-pointer inline-flex items-center gap-1.5"
+                                >
+                                  <RotateCcw className="h-3 w-3" /> Revert (72h)
+                                </button>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-text-muted">
+                                  <Lock className="h-3 w-3" /> Locked (&gt;72h)
+                                </span>
+                              )
+                            ) : activeTab === "archived" ? (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenRevertModal(c)}
+                                className="rounded-xl border border-border-default bg-surface-primary px-3 py-1 text-xs font-semibold text-text-primary hover:border-brand-primary hover:text-brand-primary transition cursor-pointer inline-flex items-center gap-1.5"
+                              >
+                                <RotateCcw className="h-3 w-3" /> Restore
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenActionModal(c)}
+                                className="rounded-xl border border-border-default bg-surface-primary px-3 py-1 text-xs font-semibold text-text-primary hover:border-brand-primary hover:text-brand-primary transition cursor-pointer shadow-2xs"
+                              >
+                                {canMutateStatus ? "Triage / Resolve" : "Verify / Note"}
+                              </button>
+                            )}
+                          </td>
+                        )}
                       </tr>
                     );
                   })}
@@ -862,7 +982,13 @@ export function GhostDetectionCenterModal({
                       value={targetStatus}
                       onChange={(e) =>
                         setTargetStatus(
-                          e.target.value as "Cleared" | "For Encoding" | "Confirmed Ghost" | "For Termination" | "Under Investigation"
+                          e.target.value as
+                            | "Cleared"
+                            | "For Encoding"
+                            | "Confirmed Ghost"
+                            | "For Termination"
+                            | "Under Investigation"
+                            | "Archived"
                         )
                       }
                       className="w-full rounded-xl border border-border-default bg-surface-primary py-2 px-3 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-brand-primary"
@@ -872,6 +998,7 @@ export function GhostDetectionCenterModal({
                       <option value="Cleared">Cleared (False Positive / Resolved)</option>
                       <option value="Confirmed Ghost">Confirmed Ghost (Fraud / Block Payroll)</option>
                       <option value="For Termination">For Termination</option>
+                      <option value="Archived">Archived (Move out of Active Queue)</option>
                     </select>
                   </div>
 
@@ -988,6 +1115,7 @@ export function GhostDetectionCenterModal({
                   <option value="Confirmed Ghost">Confirmed Ghost (Fraud / Block Payroll)</option>
                   <option value="For Termination">For Termination</option>
                   <option value="For Encoding">For Encoding (Assigns 72h Deadline)</option>
+                  <option value="Archived">Archived (Move out of Active Queue)</option>
                 </select>
               </div>
 
@@ -1026,6 +1154,74 @@ export function GhostDetectionCenterModal({
               <div className="rounded-xl bg-danger-surface p-3 text-xs text-danger-text border border-danger-border flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
                 <span>{bulkError}</span>
+              </div>
+            )}
+          </div>
+        </Modal>
+      )}
+
+      {/* Revert (72h) / Restore Archived Confirmation Modal (SA/HA only) */}
+      {revertTargetCase && canRevertOrRestore && (
+        <Modal
+          isOpen={Boolean(revertTargetCase)}
+          onClose={() => {
+            if (!isSubmittingRevert) setRevertTargetCase(null);
+          }}
+          title={
+            <div className="flex items-center gap-2">
+              <RotateCcw className="h-5 w-5 text-amber-500" />
+              <span>
+                {revertTargetCase.status === "Archived"
+                  ? `Restore Archived Case: ${revertTargetCase.employeeNo}`
+                  : `Revert Resolved Case: ${revertTargetCase.employeeNo}`}
+              </span>
+            </div>
+          }
+          subtitle={`${revertTargetCase.fullName} • Previous Status: ${revertTargetCase.status}`}
+          maxWidthClass="max-w-lg"
+          footer={
+            <div className="flex items-center justify-between w-full">
+              <button
+                type="button"
+                onClick={() => setRevertTargetCase(null)}
+                disabled={isSubmittingRevert}
+                className="rounded-xl border border-border-default bg-surface-primary px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover transition cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleExecuteRevert}
+                disabled={isSubmittingRevert}
+                className="rounded-xl bg-amber-600 text-white px-5 py-2 text-xs font-semibold shadow-xs hover:bg-amber-700 transition cursor-pointer disabled:opacity-50 inline-flex items-center gap-2"
+              >
+                {isSubmittingRevert && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {revertTargetCase.status === "Archived" ? "Restore to Open" : "Revert to Open"}
+              </button>
+            </div>
+          }
+        >
+          <div className="space-y-4">
+            <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-text-primary">
+              This will move the case back to <strong>Under Investigation</strong> and log your reason in the case audit trail.
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-text-secondary block">
+                Audit Reason (Required)
+              </label>
+              <textarea
+                rows={3}
+                value={revertReason}
+                onChange={(e) => setRevertReason(e.target.value)}
+                disabled={isSubmittingRevert}
+                placeholder="e.g. Resolved in error during batch cleanup — needs further HR verification."
+                className="w-full rounded-xl border border-border-default bg-surface-primary p-3 text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-1 focus:ring-brand-primary"
+              />
+            </div>
+            {revertError && (
+              <div className="rounded-xl bg-danger-surface p-3 text-xs text-danger-text border border-danger-border flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <span>{revertError}</span>
               </div>
             )}
           </div>

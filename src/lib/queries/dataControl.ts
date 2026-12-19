@@ -1372,7 +1372,14 @@ export interface GhostEmployeeCase {
   employeeNo: string;
   fullName: string;
   ghostType: "Type A" | "Type B";
-  status: "Under Investigation" | "For Encoding" | "Cleared" | "Confirmed Ghost" | "For Termination" | "Resolved";
+  status:
+    | "Under Investigation"
+    | "For Encoding"
+    | "Cleared"
+    | "Confirmed Ghost"
+    | "For Termination"
+    | "Resolved"
+    | "Archived";
   account: string | null;
   storeName: string | null;
   position: string | null;
@@ -1394,7 +1401,7 @@ export interface GhostEmployeeCase {
 
 export async function fetchGhostEmployees(filters?: {
   account?: string;
-  statusCategory?: "open" | "resolved" | "all";
+  statusCategory?: "open" | "resolved" | "archived" | "all";
   ghostType?: "Type A" | "Type B";
 }): Promise<GhostEmployeeCase[]> {
   const supabase = createClient();
@@ -1415,13 +1422,15 @@ export async function fetchGhostEmployees(filters?: {
     query = query.not(
       "status",
       "in",
-      '("Cleared","Resolved","Auto Resolved","Confirmed Ghost","For Termination")'
+      '("Cleared","Resolved","Auto Resolved","Confirmed Ghost","For Termination","Archived")'
     );
   } else if (filters?.statusCategory === "resolved") {
     query = query.in(
       "status",
       ["Cleared", "Resolved", "Auto Resolved", "Confirmed Ghost", "For Termination"]
     );
+  } else if (filters?.statusCategory === "archived") {
+    query = query.eq("status", "Archived");
   }
 
   const { data, error } = await query;
@@ -1459,7 +1468,7 @@ export async function fetchGhostEmployees(filters?: {
 
 export function useGhostEmployeesQuery(filters?: {
   account?: string;
-  statusCategory?: "open" | "resolved" | "all";
+  statusCategory?: "open" | "resolved" | "archived" | "all";
   ghostType?: "Type A" | "Type B";
 }) {
   return useQuery({
@@ -1510,7 +1519,13 @@ export async function submitGhostVerificationNote(params: {
 
 export async function updateGhostCaseStatus(params: {
   caseId: string;
-  status: "Cleared" | "For Encoding" | "Confirmed Ghost" | "For Termination" | "Under Investigation";
+  status:
+    | "Cleared"
+    | "For Encoding"
+    | "Confirmed Ghost"
+    | "For Termination"
+    | "Under Investigation"
+    | "Archived";
   actorName: string;
   actorRole: string;
   remarks: string;
@@ -1525,7 +1540,12 @@ export async function updateGhostCaseStatus(params: {
     updated_at: new Date().toISOString(),
   };
 
-  if (params.status === "Cleared" || params.status === "Confirmed Ghost" || params.status === "For Termination") {
+  if (
+    params.status === "Cleared" ||
+    params.status === "Confirmed Ghost" ||
+    params.status === "For Termination" ||
+    params.status === "Archived"
+  ) {
     updates.resolved_at = new Date().toISOString();
     updates.auto_resolved = false;
   }
@@ -1552,7 +1572,13 @@ export async function updateGhostCaseStatus(params: {
 
 export async function bulkUpdateGhostCaseStatus(params: {
   caseIds: string[];
-  status: "Cleared" | "For Encoding" | "Confirmed Ghost" | "For Termination" | "Under Investigation";
+  status:
+    | "Cleared"
+    | "For Encoding"
+    | "Confirmed Ghost"
+    | "For Termination"
+    | "Under Investigation"
+    | "Archived";
   actorName: string;
   actorRole: string;
   remarks: string;
@@ -1574,7 +1600,12 @@ export async function bulkUpdateGhostCaseStatus(params: {
     updated_at: nowIso,
   };
 
-  if (params.status === "Cleared" || params.status === "Confirmed Ghost" || params.status === "For Termination") {
+  if (
+    params.status === "Cleared" ||
+    params.status === "Confirmed Ghost" ||
+    params.status === "For Termination" ||
+    params.status === "Archived"
+  ) {
     updates.resolved_at = nowIso;
     updates.auto_resolved = false;
   }
@@ -1617,6 +1648,53 @@ export async function bulkUpdateGhostCaseStatus(params: {
   }
 
   return { updatedCount };
+}
+
+export async function revertGhostCaseToOpen(params: {
+  caseId: string;
+  previousStatus: string;
+  actorName: string;
+  actorRole: string;
+  reason: string;
+}): Promise<void> {
+  const supabase = createClient();
+  const nowIso = new Date().toISOString();
+  const timestamp = new Date().toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  const actionLabel = params.previousStatus === "Archived" ? "RESTORED" : "REVERTED";
+  const auditLine = `[${timestamp}] [${actionLabel} from ${params.previousStatus}] ${params.actorName} (${params.actorRole}): ${params.reason}`;
+
+  const { data: current } = await supabase
+    .from("possible_ghost_employees")
+    .select("resolution_notes")
+    .eq("id", params.caseId)
+    .single();
+
+  const combinedNotes = current?.resolution_notes
+    ? `${current.resolution_notes}\n\n${auditLine}`
+    : auditLine;
+
+  const { error } = await supabase
+    .from("possible_ghost_employees")
+    .update({
+      status: "Under Investigation",
+      resolved_at: null,
+      auto_resolved: false,
+      resolution_remarks: params.reason,
+      resolution_notes: combinedNotes,
+      updated_at: nowIso,
+    })
+    .eq("id", params.caseId);
+
+  if (error) {
+    console.error("[PostgREST Schema Error] revertGhostCaseToOpen failed:", error);
+    throw error;
+  }
 }
 
 // ============================================================================
