@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   Layers,
   RefreshCw,
-  Sparkles,
   TrendingDown,
   TrendingUp,
   X,
@@ -22,7 +21,6 @@ import {
   useActivePositions,
   useApproveHeadcountRequest,
   useRejectHeadcountRequest,
-  useGenerateVcodeFromHeadcountRequest,
   type HeadcountRequestItem,
   type ApprovalStatusTab,
 } from "@/lib/queries/requests";
@@ -113,30 +111,6 @@ export function HeadcountDataTable({
 
   const approveMutation = useApproveHeadcountRequest();
   const rejectMutation = useRejectHeadcountRequest();
-  const generateVcodeMutation = useGenerateVcodeFromHeadcountRequest();
-  const [generatingId, setGeneratingId] = useState<string | null>(null);
-  const [generateError, setGenerateError] = useState<{ id: string; message: string } | null>(null);
-
-  const handleGenerateVcode = async (req: HeadcountRequestItem) => {
-    setGeneratingId(req.id);
-    setGenerateError(null);
-    try {
-      await generateVcodeMutation.mutateAsync(req.id);
-      setBulkFeedback({
-        type: "success",
-        message: `Successfully generated VCode for ${req.storeName || req.positionName || "request"}.`,
-      });
-    } catch (err: unknown) {
-      const errMsg = err instanceof Error ? err.message : "Failed to generate VCode.";
-      setGenerateError({ id: req.id, message: errMsg });
-      setBulkFeedback({
-        type: "error",
-        message: `Failed to generate VCode for ${req.storeName || "request"}: ${errMsg}`,
-      });
-    } finally {
-      setGeneratingId(null);
-    }
-  };
 
   const isAllSelected =
     paginatedRequests.length > 0 && paginatedRequests.every((r) => selectedIds.has(r.id));
@@ -323,7 +297,6 @@ export function HeadcountDataTable({
   const isBusy =
     approveMutation.isPending ||
     rejectMutation.isPending ||
-    generateVcodeMutation.isPending ||
     isBulkProcessing;
 
   return (
@@ -616,42 +589,6 @@ export function HeadcountDataTable({
                         </div>
                       ) : isApproved ? (
                         (() => {
-                          const hasCreatedVcode = Boolean(
-                            request.createdVcode ||
-                              (request.createdVcodes && request.createdVcodes.length > 0)
-                          );
-                          const isPendingVcode =
-                            reqStatus === "approved_pending_vcode" ||
-                            (!request.isQuotaAmendment && !hasCreatedVcode);
-
-                          if (isPendingVcode) {
-                            return (
-                              <div className="inline-flex flex-col items-end gap-1">
-                                <button
-                                  type="button"
-                                  onClick={() => handleGenerateVcode(request)}
-                                  disabled={isBusy || generatingId === request.id}
-                                  className="inline-flex h-7 items-center justify-center gap-1.5 rounded-md border border-border-default bg-surface-subtle px-2.5 text-xs font-medium text-text-primary hover:bg-surface-hover disabled:opacity-50 transition cursor-pointer"
-                                  title="Mint VCode and create plantilla slot"
-                                >
-                                  {generatingId === request.id ? (
-                                    <RefreshCw className="h-3 w-3 animate-spin" />
-                                  ) : (
-                                    <Sparkles className="h-3 w-3 text-text-brand-bold" />
-                                  )}
-                                  <span>Generate VCode</span>
-                                </button>
-                                {generateError?.id === request.id && (
-                                  <span
-                                    className="text-2xs text-text-danger max-w-[140px] truncate"
-                                    title={generateError.message}
-                                  >
-                                    {generateError.message}
-                                  </span>
-                                )}
-                              </div>
-                            );
-                          }
 
                           return (
                             <div className="inline-flex flex-col items-end gap-0.5">
