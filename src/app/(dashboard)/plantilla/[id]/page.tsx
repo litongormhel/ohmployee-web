@@ -2,7 +2,7 @@
 import { EditWorkTermsModal } from "@/components/plantilla/EditWorkTermsModal";
 import { fetchPlantillaCompensation } from "@/lib/queries/plantillaWorkTerms";
 
-import { useState, useMemo, Suspense } from "react";
+import { useState, useEffect, useMemo, Suspense } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -319,6 +319,21 @@ function PlantillaEmployeeDetailContent() {
   const [activeTab, setActiveTab] = useState<CategoryTab>("employment");
   const [showAllActivity, setShowAllActivity] = useState(false);
   const [isMasked, setIsMasked] = useState(true);
+  const [revealSecondsLeft, setRevealSecondsLeft] = useState(0);
+
+  useEffect(() => {
+    if (isMasked) return;
+    const interval = setInterval(() => {
+      setRevealSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setIsMasked(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [isMasked]);
   const [actionFeedback, setActionFeedback] = useState<{
     type: "info" | "success" | "error";
     message: string;
@@ -1428,12 +1443,31 @@ function PlantillaEmployeeDetailContent() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setIsMasked(!isMasked)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-border-default bg-surface-muted hover:bg-surface-base text-text-secondary hover:text-text-primary transition cursor-pointer"
-                        title={isMasked ? "Reveal benefit numbers" : "Mask benefit numbers"}
+                        onClick={() => {
+                          if (isMasked) {
+                            setRevealSecondsLeft(60);
+                            setIsMasked(false);
+                          } else {
+                            setIsMasked(true);
+                            setRevealSecondsLeft(0);
+                          }
+                        }}
+                        disabled={!data.lastMikaSyncedAt}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-border-default bg-surface-muted hover:bg-surface-base text-text-secondary hover:text-text-primary transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                        title={
+                          !data.lastMikaSyncedAt
+                            ? "Sync from MIKA first to view benefit numbers"
+                            : isMasked
+                              ? "Reveal benefit numbers (auto-masks after 60s)"
+                              : "Mask benefit numbers"
+                        }
                       >
                         {isMasked ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                        <span>{isMasked ? "Reveal Numbers" : "Mask Numbers"}</span>
+                        <span>
+                          {isMasked
+                            ? "Reveal Numbers"
+                            : `Mask Numbers (${revealSecondsLeft}s)`}
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -1448,7 +1482,9 @@ function PlantillaEmployeeDetailContent() {
                         <div>
                           <p className="text-xs font-semibold text-text-secondary">Social Security System (SSS)</p>
                           <p className="text-sm font-bold text-text-primary mt-0.5">
-                            {formatBenefitValue(data.maskedFields?.governmentIds?.sss, isMasked)}
+                            {data.lastMikaSyncedAt
+                              ? formatBenefitValue(data.maskedFields?.governmentIds?.sss, isMasked)
+                              : "Not synced with MIKA"}
                           </p>
                         </div>
                       </div>
@@ -1463,7 +1499,9 @@ function PlantillaEmployeeDetailContent() {
                         <div>
                           <p className="text-xs font-semibold text-text-secondary">PhilHealth Number</p>
                           <p className="text-sm font-bold text-text-primary mt-0.5">
-                            {formatBenefitValue(data.maskedFields?.governmentIds?.philhealth, isMasked)}
+                            {data.lastMikaSyncedAt
+                              ? formatBenefitValue(data.maskedFields?.governmentIds?.philhealth, isMasked)
+                              : "Not synced with MIKA"}
                           </p>
                         </div>
                       </div>
@@ -1478,7 +1516,9 @@ function PlantillaEmployeeDetailContent() {
                         <div>
                           <p className="text-xs font-semibold text-text-secondary">Pag-IBIG (HDMF) Number</p>
                           <p className="text-sm font-bold text-text-primary mt-0.5">
-                            {formatBenefitValue(data.maskedFields?.governmentIds?.pagibig, isMasked)}
+                            {data.lastMikaSyncedAt
+                              ? formatBenefitValue(data.maskedFields?.governmentIds?.pagibig, isMasked)
+                              : "Not synced with MIKA"}
                           </p>
                         </div>
                       </div>
@@ -1493,7 +1533,9 @@ function PlantillaEmployeeDetailContent() {
                         <div>
                           <p className="text-xs font-semibold text-text-secondary">Tax Identification No. (TIN)</p>
                           <p className="text-sm font-bold text-text-primary mt-0.5">
-                            {formatBenefitValue(data.maskedFields?.governmentIds?.tin, isMasked)}
+                            {data.lastMikaSyncedAt
+                              ? formatBenefitValue(data.maskedFields?.governmentIds?.tin, isMasked)
+                              : "Not synced with MIKA"}
                           </p>
                         </div>
                       </div>
@@ -1508,12 +1550,14 @@ function PlantillaEmployeeDetailContent() {
                         <div>
                           <p className="text-xs font-semibold text-text-secondary">Payroll ATM Account</p>
                           <p className="text-sm font-bold text-text-primary mt-0.5">
-                            {formatBenefitValue(
-                              data.maskedFields?.governmentIds?.atmNumber ||
-                                data.maskedFields?.governmentIds?.atmNumberMasked,
-                              isMasked,
-                              data.maskedFields?.governmentIds?.atmNumberMasked
-                            )}
+                            {data.lastMikaSyncedAt
+                              ? formatBenefitValue(
+                                  data.maskedFields?.governmentIds?.atmNumber ||
+                                    data.maskedFields?.governmentIds?.atmNumberMasked,
+                                  isMasked,
+                                  data.maskedFields?.governmentIds?.atmNumberMasked
+                                )
+                              : "Not synced with MIKA"}
                           </p>
                         </div>
                       </div>
