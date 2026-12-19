@@ -110,6 +110,7 @@ export default function DashboardPage() {
   const metricsQuery = useQuery({
     queryKey: ["dashboard", "metrics", scopeParams.groupId, scopeParams.accountId],
     queryFn: () => getDashboardMetrics(scopeParams),
+    staleTime: 60_000,
     placeholderData: keepPreviousData,
   });
 
@@ -121,6 +122,7 @@ export default function DashboardPage() {
       scopeParams.accountId,
     ],
     queryFn: () => getDashboardOperationalAnalytics(scopeParams),
+    staleTime: 60_000,
     placeholderData: keepPreviousData,
   });
 
