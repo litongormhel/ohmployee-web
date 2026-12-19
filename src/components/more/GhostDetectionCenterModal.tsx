@@ -112,12 +112,7 @@ export function GhostDetectionCenterModal({
   const [bulkError, setBulkError] = useState<string | null>(null);
   const headerCheckboxRef = useRef<HTMLInputElement | null>(null);
 
-  // Query Ghost cases
-  const statusCategory =
-    activeTab === "resolved" ? "resolved" : activeTab === "archived" ? "archived" : "all";
-  const ghostTypeFilter =
-    activeTab === "type_a" ? "Type A" : activeTab === "type_b" ? "Type B" : undefined;
-
+  // Query all Ghost cases for the selected account so tab counts stay accurate across tab switches
   const {
     data: allCases = [],
     isLoading,
@@ -125,8 +120,7 @@ export function GhostDetectionCenterModal({
     isRefetching,
   } = useGhostEmployeesQuery({
     account: selectedAccount !== "ALL" ? selectedAccount : undefined,
-    statusCategory,
-    ghostType: ghostTypeFilter,
+    statusCategory: "all",
   });
 
   // Unique Accounts for Dropdown
