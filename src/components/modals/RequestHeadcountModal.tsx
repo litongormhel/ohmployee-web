@@ -12,6 +12,7 @@ import {
   Plus,
   ShieldAlert,
   Sparkles,
+  Trash2,
   UsersRound,
   X,
   ArrowRight,
@@ -252,6 +253,25 @@ function RequestHeadcountModalDialog({
 
   const [requestType, setRequestType] = useState<RequestType>("Additional Headcount");
   const [headcountNeeded, setHeadcountNeeded] = useState<number>(1);
+  const [extraPositionRows, setExtraPositionRows] = useState<
+    Array<{ id: string; positionId: string; headcount: number }>
+  >([]);
+
+  const canAddExtraPositions =
+    workforceType === "stationary" && requestType !== "HC Reduction";
+  const activeExtraRows = canAddExtraPositions ? extraPositionRows : [];
+  const totalHeadcountNeeded =
+    headcountNeeded + activeExtraRows.reduce((sum, r) => sum + r.headcount, 0);
+  const usedPositionIds = useMemo(() => {
+    const ids = new Set<string>();
+    if (selectedPositionId && selectedPositionId !== "__OTHER__") {
+      ids.add(selectedPositionId);
+    }
+    activeExtraRows.forEach((r) => {
+      if (r.positionId) ids.add(r.positionId);
+    });
+    return ids;
+  }, [selectedPositionId, activeExtraRows]);
 
   // Form Fields - Timeline & Urgency
   const todayStr = useMemo(() => formatDate(new Date()), []);
@@ -529,17 +549,46 @@ function RequestHeadcountModalDialog({
       payload.source_new_store_request_id = sourceNewStoreRequestId;
     }
 
-    submitMutation.mutate(payload, {
-      onSuccess: (data) => {
-        onSuccess?.(data);
+    if (activeExtraRows.length === 0) {
+      submitMutation.mutate(payload, {
+        onSuccess: (data) => {
+          onSuccess?.(data);
+          onClose();
+        },
+        onError: (err) => {
+          setSubmissionError(
+            err.message || "Failed to submit headcount request. Please try again."
+          );
+        },
+      });
+      return;
+    }
+
+    (async () => {
+      try {
+        let lastResult: SubmitHeadcountRequestResult | undefined;
+        lastResult = await submitMutation.mutateAsync(payload);
+        for (const row of activeExtraRows) {
+          const rowPos = positions.find((p) => p.id === row.positionId);
+          const rowPayload: SubmitHeadcountRequestInput = {
+            ...payload,
+            position_id: row.positionId,
+            proposed_position_title: null,
+            position_name: rowPos?.position_name || undefined,
+            headcount_needed: row.headcount,
+          };
+          lastResult = await submitMutation.mutateAsync(rowPayload);
+        }
+        if (lastResult) onSuccess?.(lastResult);
         onClose();
-      },
-      onError: (err) => {
+      } catch (err) {
         setSubmissionError(
-          err.message || "Failed to submit headcount request. Please try again."
+          err instanceof Error
+            ? err.message
+            : "Failed to submit headcount request. Please try again."
         );
-      },
-    });
+      }
+    })();
   };
 
   const isFormDirty = Boolean(
@@ -1135,6 +1184,121 @@ function RequestHeadcountModalDialog({
                     </button>
                   </div>
                 </div>
+
+                {/* Extra Position Rows (Stationary non-reduction) */}
+                {canAddExtraPositions && activeExtraRows.length > 0 && (
+                  <div className="space-y-2 pt-1">
+                    {activeExtraRows.map((row, idx) => (
+                      <div
+                        key={row.id}
+                        className="flex flex-col sm:flex-row sm:items-center gap-2 rounded-lg border border-border-subtle bg-surface-muted/30 p-2.5"
+                      >
+                        <select
+                          value={row.positionId}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setExtraPositionRows((prev) =>
+                              prev.map((r) => (r.id === row.id ? { ...r, positionId: val } : r))
+                            );
+                          }}
+                          aria-label={`Additional position ${idx + 2}`}
+                          className="flex-1 rounded-md border border-border-default bg-surface-base px-3 py-1.5 text-sm text-text-primary outline-none focus:border-brand-500 shadow-xs"
+                        >
+                          {positions.map((pos) => {
+                            const isTaken =
+                              pos.id !== row.positionId && usedPositionIds.has(pos.id);
+                            return (
+                              <option key={pos.id} value={pos.id} disabled={isTaken}>
+                                {formatPosition(pos.position_name)}
+                              </option>
+                            );
+                          })}
+                        </select>
+
+                        <div className="flex items-center justify-between sm:justify-end gap-2">
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={row.headcount <= 1}
+                              onClick={() =>
+                                setExtraPositionRows((prev) =>
+                                  prev.map((r) =>
+                                    r.id === row.id
+                                      ? { ...r, headcount: Math.max(1, r.headcount - 1) }
+                                      : r
+                                  )
+                                )
+                              }
+                              className="flex h-7 w-7 items-center justify-center rounded-md border border-border-default bg-surface-base text-text-secondary hover:bg-surface-hover disabled:opacity-40 transition-colors"
+                              aria-label="Decrease row headcount"
+                            >
+                              <Minus className="h-3 w-3" />
+                            </button>
+                            <span className="w-8 text-center text-sm font-bold text-text-primary">
+                              {row.headcount}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExtraPositionRows((prev) =>
+                                  prev.map((r) =>
+                                    r.id === row.id ? { ...r, headcount: r.headcount + 1 } : r
+                                  )
+                                )
+                              }
+                              className="flex h-7 w-7 items-center justify-center rounded-md border border-border-default bg-surface-base text-text-secondary hover:bg-surface-hover transition-colors"
+                              aria-label="Increase row headcount"
+                            >
+                              <Plus className="h-3 w-3" />
+                            </button>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExtraPositionRows((prev) =>
+                                prev.filter((r) => r.id !== row.id)
+                              )
+                            }
+                            className="flex h-7 w-7 items-center justify-center rounded-md text-text-muted hover:text-red-600 hover:bg-red-50 transition-colors"
+                            aria-label="Remove position"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {canAddExtraPositions && positions.length > usedPositionIds.size && (
+                  <div className="flex items-center justify-between pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextPos = positions.find((p) => !usedPositionIds.has(p.id));
+                        if (!nextPos) return;
+                        setExtraPositionRows((prev) => [
+                          ...prev,
+                          {
+                            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                            positionId: nextPos.id,
+                            headcount: 1,
+                          },
+                        ]);
+                      }}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 hover:text-brand-700 transition-colors"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Add Position
+                    </button>
+                    {activeExtraRows.length > 0 && (
+                      <span className="text-[11px] font-medium text-text-muted">
+                        Total: {totalHeadcountNeeded} HC across {activeExtraRows.length + 1} positions
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* SECTION 4: TIMELINE & URGENCY (Bypassed if HC Reduction) */}
@@ -1323,10 +1487,39 @@ function RequestHeadcountModalDialog({
                   <div>
                     <span className="text-[11px] font-semibold text-text-muted">Headcount</span>
                     <div className="text-sm font-bold text-brand-700 mt-0.5">
-                      {headcountNeeded} {headcountNeeded === 1 ? "Slot" : "Slots"}
+                      {totalHeadcountNeeded} {totalHeadcountNeeded === 1 ? "Slot" : "Slots"}
                     </div>
                   </div>
                 </div>
+
+                {activeExtraRows.length > 0 && (
+                  <div className="px-3.5 py-2.5 bg-surface-muted/30 space-y-1">
+                    <span className="text-[11px] font-semibold text-text-muted block">
+                      Positions Breakdown ({activeExtraRows.length + 1})
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      <span className="inline-flex items-center rounded-md bg-surface-base border border-border-subtle px-2 py-0.5 text-xs font-medium text-text-primary">
+                        {formatPosition(
+                          isProposingNewPosition
+                            ? proposedPositionTitle.trim()
+                            : selectedPosition?.position_name || ""
+                        )}{" "}
+                        × {headcountNeeded}
+                      </span>
+                      {activeExtraRows.map((r) => {
+                        const p = positions.find((pos) => pos.id === r.positionId);
+                        return (
+                          <span
+                            key={r.id}
+                            className="inline-flex items-center rounded-md bg-surface-base border border-border-subtle px-2 py-0.5 text-xs font-medium text-text-primary"
+                          >
+                            {formatPosition(p?.position_name || "")} × {r.headcount}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {requestType !== "HC Reduction" && (
                   <div className="p-3.5 grid grid-cols-3 gap-3">
