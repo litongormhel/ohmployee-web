@@ -95,6 +95,8 @@ export function TeamPerformanceTab({
         "MFR Rate": `${(e.mfr * 100).toFixed(1)}%`,
         "Aged Vacancies": e.agedVacancies,
         "Late HR Updates": e.lateHrUpdates,
+        "MIKA Issues": e.mikaIssues,
+        "Payroll Issues": e.payrollIssues,
         HRCO: e.hrcoName || "—",
         "Active HC": e.actualHc,
         "Vacant HC": e.vacantHc,
@@ -115,6 +117,8 @@ export function TeamPerformanceTab({
         "MFR Rate": `${(e.mfr * 100).toFixed(1)}%`,
         "Aged Vacancies": e.agedVacancies,
         "Late HR Updates": e.lateHrUpdates,
+        "MIKA Issues": e.mikaIssues,
+        "Payroll Issues": e.payrollIssues,
         HRCO: e.hrcoName || "—",
         "Active HC": e.actualHc,
         "Vacant HC": e.vacantHc,
@@ -334,6 +338,8 @@ export function TeamPerformanceTab({
                   <th className="py-2 px-3 text-center whitespace-nowrap">MFR rate</th>
                   <th className="py-2 px-3 text-center whitespace-nowrap">Aged vacancies</th>
                   <th className="py-2 px-3 text-center whitespace-nowrap">Late HR</th>
+                  <th className="py-2 px-3 text-center whitespace-nowrap">MIKA</th>
+                  <th className="py-2 px-3 text-center whitespace-nowrap">Payroll</th>
                   <th className="py-2 px-3 whitespace-nowrap">Operations Manager</th>
                   <th className="py-2 px-3 text-right whitespace-nowrap">Actions</th>
                 </tr>
@@ -389,6 +395,24 @@ export function TeamPerformanceTab({
                           <span className="text-text-muted text-xs">0</span>
                         )}
                       </td>
+                      <td className="py-2 px-3 text-center">
+                        {entry.mikaIssues > 0 ? (
+                          <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-bold bg-danger-subtle text-danger border border-danger-border">
+                            {entry.mikaIssues}
+                          </span>
+                        ) : (
+                          <span className="text-text-muted text-xs">0</span>
+                        )}
+                      </td>
+                      <td className="py-2 px-3 text-center">
+                        {entry.payrollIssues > 0 ? (
+                          <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-bold bg-surface-subtle text-text-primary border border-border-default">
+                            {entry.payrollIssues}
+                          </span>
+                        ) : (
+                          <span className="text-text-muted text-xs">0</span>
+                        )}
+                      </td>
                       <td className="py-2 px-3 text-text-secondary text-xs">
                         {entry.hrcoName || "—"}
                       </td>
@@ -419,7 +443,7 @@ export function TeamPerformanceTab({
         <div className="flex flex-col border-t border-border-subtle bg-surface-muted/30">
           <div className="flex items-center justify-between px-4 py-2.5 text-xs text-text-muted border-b border-border-subtle/50">
             <span>
-              Ranked {filteredLeaderboard.length} account scorecards • Weighted operational discipline index
+              Ranked {filteredLeaderboard.length} account scorecards • 100-pt KPI (45% MFR • 15% Aged Vac • 15% Late HR • 15% MIKA • 10% Payroll)
             </span>
           </div>
           {filteredLeaderboard.length > 0 && (

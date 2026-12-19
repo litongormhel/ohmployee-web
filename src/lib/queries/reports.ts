@@ -103,6 +103,8 @@ export interface TeamPerformanceEntry {
   mfr: number;
   agedVacancies: number;
   lateHrUpdates: number;
+  mikaIssues: number;
+  payrollIssues: number;
   actualHc: number;
   vacantHc: number;
   requiredHc: number;
@@ -463,6 +465,8 @@ export async function fetchTeamPerformanceSummary(
       mfr: Number(j.mfr ?? 0),
       agedVacancies: Number(j.aged_vacancies ?? 0),
       lateHrUpdates: Number(j.late_hr_updates ?? 0),
+      mikaIssues: Number(j.mika_issues ?? 0),
+      payrollIssues: Number(j.payroll_issues ?? 0),
       actualHc: Number(j.actual_hc ?? 0),
       vacantHc: Number(j.vacant_hc ?? 0),
       requiredHc: Number(j.required_hc ?? 0),
@@ -819,6 +823,8 @@ export async function fetchCustomReportPreview(options: {
         mfr: `${(e.mfr * 100).toFixed(1)}%`,
         aged_vacancies: e.agedVacancies,
         late_hr_updates: e.lateHrUpdates,
+        mika_issues: e.mikaIssues,
+        payroll_issues: e.payrollIssues,
         hrco_name: e.hrcoName ?? "—",
         actual_hc: e.actualHc,
         vacant_hc: e.vacantHc,
