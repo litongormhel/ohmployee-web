@@ -217,10 +217,15 @@ function NewStoreRequestModalDialog({
     enabled: !propProvinces || propProvinces.length === 0 || mode === "roving",
   });
   const availableProvinces = useMemo(() => {
-    if (propProvinces && propProvinces.length > 0 && mode === "stationary") {
-      return propProvinces;
-    }
-    return dbProvinces;
+    const raw =
+      propProvinces && propProvinces.length > 0 && mode === "stationary"
+        ? propProvinces
+        : dbProvinces;
+    const metroIdx = raw.findIndex(
+      (p) => p.trim().toLowerCase() === "metro manila"
+    );
+    if (metroIdx <= 0) return raw;
+    return [raw[metroIdx], ...raw.slice(0, metroIdx), ...raw.slice(metroIdx + 1)];
   }, [propProvinces, dbProvinces, mode]);
 
   const { data: dbCities = [] } = useRefCities(province, {
@@ -656,17 +661,13 @@ function NewStoreRequestModalDialog({
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Account Scope Badge or Selector */}
-            <div className="rounded-lg border border-border-default bg-surface-muted p-3 flex items-center justify-between gap-3">
-              <span className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
-                <Building2 className="h-4 w-4 text-text-muted" />
-                Target Account
-              </span>
-              {initialAccountId ? (
-                <span className="inline-flex items-center rounded-md bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-700/10">
-                  {resolvedAccountName}
+            {/* Account Selector (hidden when already scoped inside an Account) */}
+            {!initialAccountId && (
+              <div className="rounded-lg border border-border-default bg-surface-muted p-3 flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
+                  <Building2 className="h-4 w-4 text-text-muted" />
+                  Target Account
                 </span>
-              ) : (
                 <div className="flex flex-col items-end gap-2">
                   <select
                     value={resolvedAccountId}
@@ -703,8 +704,8 @@ function NewStoreRequestModalDialog({
                     />
                   )}
                 </div>
-              )}
-            </div>
+              </div>
+            )}
 
             {/* Deployment Mode Toggle */}
             <div className="space-y-1.5">
