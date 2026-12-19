@@ -758,7 +758,7 @@ function MorePageContent() {
     return operationsTiles.filter((tile) => {
       if (tile.minRoleLevel && roleLevel < tile.minRoleLevel) return false;
       if (tile.id === "payroll_review_center") {
-        return isHeadAdmin || isEncoder || isOperationsManager;
+        return isHeadAdmin || isEncoder || isOperationsManager || roleLevel >= 40;
       }
       if (tile.id === "ghost_detection") {
         return isHeadAdmin || isEncoder || isOperationsManager || roleLevel >= 40;
@@ -1107,34 +1107,36 @@ function MorePageContent() {
                 </span>
               </button>
 
-              <button
-                type="button"
-                role="tab"
-                aria-selected={dataControlSubTab === "batch_imports"}
-                onClick={() => handleSubTabChange("batch_imports")}
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  dataControlSubTab === "batch_imports"
-                    ? "bg-surface-primary text-text-primary shadow-2xs border border-border-default font-bold"
-                    : "text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-transparent"
-                }`}
-              >
-                <Upload className="w-3.5 h-3.5 text-text-muted" />
-                <span>Batch Imports</span>
-                <span
-                  className={`px-1.5 py-0.5 rounded-full text-xs font-bold ${
+              {visibleBatchImportTiles.length > 0 && (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={dataControlSubTab === "batch_imports"}
+                  onClick={() => handleSubTabChange("batch_imports")}
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     dataControlSubTab === "batch_imports"
-                      ? "bg-surface-subtle text-text-primary"
-                      : "bg-surface-primary text-text-muted"
+                      ? "bg-surface-primary text-text-primary shadow-2xs border border-border-default font-bold"
+                      : "text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-transparent"
                   }`}
                 >
-                  {visibleBatchImportTiles.length}
-                </span>
-              </button>
+                  <Upload className="w-3.5 h-3.5 text-text-muted" />
+                  <span>Batch Imports</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-xs font-bold ${
+                      dataControlSubTab === "batch_imports"
+                        ? "bg-surface-subtle text-text-primary"
+                        : "bg-surface-primary text-text-muted"
+                    }`}
+                  >
+                    {visibleBatchImportTiles.length}
+                  </span>
+                </button>
+              )}
             </div>
 
             {/* Card Grid with smooth transitions */}
             <div className="pt-1 transition-all duration-200 ease-in-out">
-              {dataControlSubTab === "operations" ? (
+              {dataControlSubTab === "operations" || visibleBatchImportTiles.length === 0 ? (
                 <div
                   key="operations-grid"
                   className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-in fade-in-50 duration-200"
