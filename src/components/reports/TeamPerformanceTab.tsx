@@ -157,7 +157,6 @@ export function TeamPerformanceTab({
     </div>
   );
 
-  const showGroupDropdown = groups.length > 1;
   const showAccountDropdown = accounts.length > 1;
 
   return (
@@ -248,26 +247,25 @@ export function TeamPerformanceTab({
 
         {/* Dropdowns & Search */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-2 border-t border-border-subtle">
-          {showGroupDropdown && (
-            <div className="sm:w-56 shrink-0">
-              <select
-                value={selectedGroupId}
-                onChange={(e) => {
-                  setSelectedGroupId(e.target.value);
-                  setSelectedAccountId("");
-                  setPage(1);
-                }}
-                className="w-full h-8 px-2.5 text-xs bg-surface-base border border-border-default rounded-md focus:outline-hidden focus:border-brand-default focus:ring-1 focus:ring-brand-default cursor-pointer text-text-primary"
-              >
-                <option value="">All Groups</option>
-                {groups.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+          <div className="sm:w-56 shrink-0">
+            <select
+              value={selectedGroupId}
+              disabled={groups.length === 0}
+              onChange={(e) => {
+                setSelectedGroupId(e.target.value);
+                setSelectedAccountId("");
+                setPage(1);
+              }}
+              className="w-full h-8 px-2.5 text-xs bg-surface-base border border-border-default rounded-md focus:outline-hidden focus:border-brand-default focus:ring-1 focus:ring-brand-default cursor-pointer text-text-primary disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <option value="">All Groups</option>
+              {groups.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
           {showAccountDropdown && (
             <div className="sm:w-56 shrink-0">
