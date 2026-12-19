@@ -32,7 +32,7 @@ export function TeamPerformanceTab({
   const [searchQuery, setSearchQuery] = useState("");
   const [severityFilter, setSeverityFilter] = useState<string>("all");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(15);
+  const [pageSize, setPageSize] = useState(10);
 
   const [drilldownAccount, setDrilldownAccount] = useState<{
     id: string;
@@ -289,7 +289,7 @@ export function TeamPerformanceTab({
             <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-text-muted pointer-events-none" />
             <input
               type="text"
-              placeholder="Search account, group, coordinator..."
+              placeholder="Search account, group, operations manager..."
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
@@ -334,7 +334,7 @@ export function TeamPerformanceTab({
                   <th className="py-2 px-3 text-center whitespace-nowrap">MFR rate</th>
                   <th className="py-2 px-3 text-center whitespace-nowrap">Aged vacancies</th>
                   <th className="py-2 px-3 text-center whitespace-nowrap">Late HR</th>
-                  <th className="py-2 px-3 whitespace-nowrap">Coordinator</th>
+                  <th className="py-2 px-3 whitespace-nowrap">Operations Manager</th>
                   <th className="py-2 px-3 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
@@ -427,7 +427,7 @@ export function TeamPerformanceTab({
               page={safePage}
               pageSize={pageSize}
               totalCount={totalCount}
-              pageSizeOptions={[15, 25, 50, 100]}
+              pageSizeOptions={[10, 25, 50, 100]}
               onPageChange={(newPage) => setPage(newPage)}
               onPageSizeChange={(newSize) => {
                 setPageSize(newSize);
