@@ -1042,18 +1042,21 @@ function RequestHeadcountModalDialog({
                     </label>
                     <select
                       value={selectedPositionId}
+                      disabled={workforceType === "stationary" && Boolean(selectedStore)}
                       onChange={(e) => {
                         setSelectedPositionId(e.target.value);
                         if (e.target.value !== "__OTHER__") setProposedPositionTitle("");
                       }}
-                      className="w-full rounded-md border border-border-default bg-surface-base px-3 py-2 text-sm text-text-primary outline-none focus:border-brand-500 shadow-xs"
+                      className="w-full rounded-md border border-border-default bg-surface-base px-3 py-2 text-sm text-text-primary outline-none focus:border-brand-500 shadow-xs disabled:bg-surface-muted disabled:text-text-muted disabled:cursor-not-allowed"
                     >
                       {positions.map((pos) => (
                         <option key={pos.id} value={pos.id}>
                           {formatPosition(pos.position_name)}
                         </option>
                       ))}
-                      <option value="__OTHER__">Others / Request New</option>
+                      {!(workforceType === "stationary" && Boolean(selectedStore)) && (
+                        <option value="__OTHER__">Others / Request New</option>
+                      )}
                     </select>
                     {isProposingNewPosition && (
                       <input
