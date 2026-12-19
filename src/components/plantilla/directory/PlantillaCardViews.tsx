@@ -1,4 +1,3 @@
-import React from "react";
 import { formatHrcoName } from "@/lib/utils/formatName";
 import {
   ChevronRight,
@@ -7,8 +6,6 @@ import {
   AlertCircle,
   UserCheck,
   RotateCw,
-  Clock,
-  User,
   Building,
   Calendar,
   UserMinus,
@@ -20,7 +17,6 @@ import type {
   ActiveCoverageItem,
 } from "@/lib/queries/plantilla";
 import { getFloatingDurationDays } from "@/lib/queries/plantilla";
-import type { VacancyListItem } from "@/lib/queries/vacancy";
 import {
   formatPersonName,
   formatPosition,
@@ -29,7 +25,6 @@ import {
 import {
   getInitials,
   formatDate,
-  resolveVacancyWorkflowStage,
   resolveLeaveDetails,
   getEdrLapseStatus,
   FloatingDoleBadge,
@@ -294,131 +289,6 @@ export function EmployeeOnLeaveCard({
             <span>Return</span>
           </button>
         </div>
-      </div>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Vacancy Card Component
-// ---------------------------------------------------------------------------
-
-export function VacancyCard({
-  row,
-  onSelect,
-}: {
-  row: VacancyListItem;
-  onSelect: () => void;
-  storeLookupMap: StoreLookupMap;
-}) {
-  const codeDisplay = row.vcode || row.cgCode || "—";
-  const rawName = row.storeName || "Unnamed Store";
-  const cleanStoreName = formatStoreName(rawName).replace(/\s*\([^)]*\)/g, "").trim();
-  const isRoving = Boolean(
-    row.employmentType?.toLowerCase() === "roving" ||
-    row.cgCode ||
-    row.vcode?.startsWith("CG-")
-  );
-  const hasApplicant = Boolean(row.applicantName && row.applicantName.trim() !== "" && row.applicantName.trim() !== "—");
-  const applicantDisplay = hasApplicant ? formatPersonName(row.applicantName) : null;
-  const stage = resolveVacancyWorkflowStage(row);
-  const rowHcTotal = row.hcTotal ?? row.headcount ?? 1;
-  const assignedCount = row.assignedStoreDetails?.length || row.assignedStores?.length || 0;
-  const rovingSlotShare = row.slotShare ?? (isRoving && assignedCount > 1 ? Math.round((1.0 / assignedCount) * 100) / 100 : null);
-  const hcDisplay = isRoving && rovingSlotShare != null ? rovingSlotShare : 1;
-  const remarksDisplay = (
-    row.remarks ||
-    row.opsRemarks ||
-    row.recruitmentRemarks ||
-    row.hrRemarks ||
-    row.closureReason ||
-    ""
-  ).trim();
-
-  return (
-    <div
-      role="button"
-      tabIndex={0}
-      onClick={onSelect}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onSelect();
-        }
-      }}
-      className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-border-default bg-surface-base p-4 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-primary hover:shadow-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-primary border-l-4 border-l-sky-500"
-    >
-      <div>
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-text-primary">
-                {codeDisplay}
-              </span>
-              {row.cgCode && row.vcode && row.cgCode !== row.vcode && (
-                <span className="text-[10px] text-text-muted">
-                  ({row.vcode})
-                </span>
-              )}
-              {isRoving && (
-                <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-blue-50 text-brand-700 border border-brand-200 dark:bg-brand-950 dark:text-brand-300 dark:border-brand-800">
-                  Roving
-                </span>
-              )}
-            </div>
-            <h4 className="text-sm font-bold text-text-primary truncate mt-0.5 group-hover:text-brand-primary transition-colors">
-              {cleanStoreName}
-            </h4>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span
-              title={
-                isRoving && rovingSlotShare != null
-                  ? `${hcDisplay} roving headcount share (${row.slotFraction || `1/${assignedCount}`}) across ${assignedCount} stores`
-                  : "1 approved headcount"
-              }
-              className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/80 dark:text-red-300 dark:border-red-800 shrink-0"
-            >
-              {hcDisplay}
-            </span>
-            <ChevronRight className="h-5 w-5 text-text-muted/60 transition-transform group-hover:translate-x-0.5" />
-          </div>
-        </div>
-
-        <div className="mt-2 flex items-center justify-between text-xs text-text-muted">
-          <span className="font-medium text-text-secondary truncate">
-            {row.position_title ? formatPosition(row.position_title) : "Store Personnel"}
-          </span>
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-text-muted">
-            <Clock className="h-3 w-3" />
-            {row.agingDays != null ? `${row.agingDays}d aging` : "—"}
-          </span>
-        </div>
-
-        {applicantDisplay && (
-          <div className="mt-2.5 flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-muted/50 px-2.5 py-1.5 text-xs text-text-secondary">
-            <User className="h-3.5 w-3.5 text-text-muted shrink-0" />
-            <span className="truncate font-medium">{applicantDisplay}</span>
-          </div>
-        )}
-
-        {remarksDisplay && (
-          <div className="mt-2 flex items-start gap-1.5 rounded-lg border border-border-subtle bg-surface-muted/30 px-2.5 py-1.5 text-xs text-text-secondary" title={remarksDisplay}>
-            <span className="truncate italic font-medium">
-              &ldquo;{remarksDisplay}&rdquo;
-            </span>
-          </div>
-        )}
-      </div>
-
-      <div className="mt-3.5 pt-2.5 border-t border-border-subtle flex items-center justify-between gap-2 text-xs text-text-secondary">
-        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted text-text-secondary border border-border-default">
-          {stage}
-        </span>
-        <span className="text-[11px] text-text-muted">
-          HC Capacity: {rowHcTotal}
-        </span>
       </div>
     </div>
   );

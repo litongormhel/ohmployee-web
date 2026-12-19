@@ -38,23 +38,3 @@ export function TablePageSkeleton({
     </div>
   );
 }
-
-export function CardGridSkeleton({ cards = 6 }: { cards?: number }) {
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 animate-pulse" aria-label="Loading cards">
-      {Array.from({ length: cards }).map((_, i) => (
-        <div
-          key={i}
-          className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3"
-        >
-          <div className="flex items-center justify-between">
-            <div className="h-5 w-36 rounded bg-[var(--surface-hover)]" />
-            <div className="h-5 w-16 rounded-full bg-[var(--surface-hover)]" />
-          </div>
-          <div className="h-3.5 w-2/3 rounded bg-[var(--surface-hover)]" />
-          <div className="h-3.5 w-1/2 rounded bg-[var(--surface-hover)]" />
-        </div>
-      ))}
-    </div>
-  );
-}

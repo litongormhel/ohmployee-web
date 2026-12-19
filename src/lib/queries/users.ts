@@ -680,14 +680,6 @@ export function useUsersList() {
   });
 }
 
-export function useUserCounts() {
-  return useQuery({
-    queryKey: ["users-counts"],
-    queryFn: () => fetchUserCounts(),
-    staleTime: 60 * 1000,
-  });
-}
-
 export function useRolesQuery() {
   return useQuery({
     queryKey: ["users-roles"],

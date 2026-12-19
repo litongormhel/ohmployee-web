@@ -862,91 +862,6 @@ export type ReviewCorrectionResult = {
   reviewedAt: string;
 };
 
-export async function reviewWebHrEmplocCorrection(
-  params: ReviewCorrectionParams,
-): Promise<ReviewCorrectionResult> {
-  const supabase = createClient();
-  const { data, error } = await supabase.rpc("review_web_hr_emploc_correction", {
-    p_hr_emploc_id: params.hrEmplocId,
-    p_decision: params.decision,
-    p_resolved_keys: params.resolvedKeys ?? [],
-    p_remarks: params.remarks ?? null,
-    p_employee_no: params.employeeNo?.trim() || null,
-    p_confirm_reuse: params.confirmReuse === true,
-    p_reuse_reason: params.reuseReason?.trim() || null,
-  });
-
-  if (error) {
-    throwHrEmplocError(error);
-  }
-
-  const row = asObject(data);
-  return {
-    ok: asBoolean(row.ok),
-    hrEmplocId: asString(row.hr_emploc_id) ?? params.hrEmplocId,
-    decision: asString(row.decision) ?? params.decision,
-    newHrStatus: asString(row.new_hr_status) ?? (params.decision === "approve" ? "Complete" : "For Correction"),
-    correctionReason: asObject(row.correction_reason),
-    reviewedAt: asString(row.reviewed_at) ?? new Date().toISOString(),
-  };
-}
-
-/**
- * Checks whether the tagged deficiency items consist exclusively of benefits-related issues:
- * SSS, PhilHealth (PH), and/or Pag-IBIG.
- * Matches Mobile app parity rule: When benefits-only, document upload is hidden.
- */
-export function isBenefitsOnlyCorrection(
-  correctionReason: unknown,
-  deficiencyIssues?: HrEmplocDeficiencyIssue[] | null
-): boolean {
-  const codes: string[] = [];
-
-  if (Array.isArray(deficiencyIssues) && deficiencyIssues.length > 0) {
-    for (const issue of deficiencyIssues) {
-      if (issue.code) codes.push(issue.code.toUpperCase().trim());
-      else if (issue.label) codes.push(issue.label.toUpperCase().trim());
-    }
-  } else if (Array.isArray(correctionReason)) {
-    for (const item of correctionReason) {
-      if (typeof item === "string") {
-        codes.push(item.toUpperCase().trim());
-      } else if (item && typeof item === "object") {
-        const c = (item as Record<string, unknown>).code ?? (item as Record<string, unknown>).type;
-        if (typeof c === "string") codes.push(c.toUpperCase().trim());
-      }
-    }
-  } else if (correctionReason && typeof correctionReason === "object") {
-    const c = (correctionReason as Record<string, unknown>).type ?? (correctionReason as Record<string, unknown>).code;
-    if (typeof c === "string") codes.push(c.toUpperCase().trim());
-  }
-
-  if (codes.length === 0) {
-    return false;
-  }
-
-  const benefitsCodes = new Set([
-    "INVALID_SSS",
-    "INVALID_PHILHEALTH",
-    "INVALID_PAGIBIG",
-    "SSS",
-    "PHILHEALTH",
-    "PAGIBIG",
-    "PAG-IBIG",
-    "PH",
-  ]);
-
-  return codes.every((code) => {
-    if (benefitsCodes.has(code)) return true;
-    const normalized = code.replace(/[^A-Z]/g, "");
-    return (
-      normalized.includes("SSS") ||
-      normalized.includes("PHILHEALTH") ||
-      normalized.includes("PAGIBIG")
-    );
-  });
-}
-
 // ─── Scoped Document Lifecycle (Stage 2b) ────────────────────────────────────
 
 export type AuthorizeDocUploadParams = {
@@ -1080,8 +995,6 @@ export async function getHrEmplocDocSignedUrl(
 
   return data.signedUrl;
 }
-
-export const getCorrectionAttachmentSignedUrl = getHrEmplocDocSignedUrl;
 
 /**
  * Submits HRCO correction notes, transitioning the record from 'For Correction' to 'For Review'.
@@ -1294,82 +1207,6 @@ export async function withdrawEmplocDeletionRequest(
 // ─── React Query Mutation Hooks ──────────────────────────────────────────────
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-
-export function useAuthorizeDocUpload() {
-  return useMutation({
-    mutationFn: (params: AuthorizeDocUploadParams) => authorizeHrEmplocDocUpload(params),
-  });
-}
-
-export function useRegisterDoc() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (params: RegisterDocParams) => registerHrEmplocDocument(params),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["hr_emplocs"] });
-      queryClient.invalidateQueries({ queryKey: ["hr-emploc-list"] });
-      queryClient.invalidateQueries({ queryKey: ["hr_emploc_summary"] });
-      queryClient.invalidateQueries({ queryKey: ["hr-emploc-summary"] });
-      queryClient.invalidateQueries({ queryKey: ["hr_emploc_detail", variables.hrEmplocId] });
-      queryClient.invalidateQueries({ queryKey: ["hr-emploc-detail", variables.hrEmplocId] });
-    },
-  });
-}
-
-export function useRemoveDoc() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (attachmentId: string) => removeHrEmplocDocument(attachmentId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hr_emplocs"] });
-      queryClient.invalidateQueries({ queryKey: ["hr-emploc-list"] });
-      queryClient.invalidateQueries({ queryKey: ["hr_emploc_summary"] });
-      queryClient.invalidateQueries({ queryKey: ["hr-emploc-summary"] });
-      queryClient.invalidateQueries({ queryKey: ["hr_emploc_detail"] });
-      queryClient.invalidateQueries({ queryKey: ["hr-emploc-detail"] });
-    },
-  });
-}
-
-export function useSubmitHrEmplocRequirements() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (params: { hrEmplocId: string; notes?: string | null }) =>
-      submitHrEmplocRequirements(params),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["hr_emplocs"] });
-      queryClient.invalidateQueries({ queryKey: ["hr-emploc-list"] });
-      queryClient.invalidateQueries({ queryKey: ["hr_emploc_summary"] });
-      queryClient.invalidateQueries({ queryKey: ["hr-emploc-summary"] });
-      queryClient.invalidateQueries({ queryKey: ["hr_emploc_detail", variables.hrEmplocId] });
-      queryClient.invalidateQueries({ queryKey: ["hr-emploc-detail", variables.hrEmplocId] });
-    },
-  });
-}
-
-export function useAssignEmployeeNo() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (params: AssignEmployeeNoParams) => assignHrEmplocNumber(params),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["hr_emplocs"] });
-      queryClient.invalidateQueries({ queryKey: ["hr-emploc-list"] });
-      queryClient.invalidateQueries({ queryKey: ["hr_emploc_summary"] });
-      queryClient.invalidateQueries({ queryKey: ["hr-emploc-summary"] });
-      queryClient.invalidateQueries({ queryKey: ["hr_emploc_detail", variables.hrEmplocId] });
-      queryClient.invalidateQueries({ queryKey: ["hr-emploc-detail", variables.hrEmplocId] });
-      queryClient.invalidateQueries({ queryKey: ["plantilla"] });
-      queryClient.invalidateQueries({ queryKey: ["vacancies"] });
-      queryClient.invalidateQueries({ queryKey: ["vacancy-list"] });
-      queryClient.invalidateQueries({ queryKey: ["vacancy-summary"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
-    },
-  });
-}
 
 export function useBulkMoveToPlantilla() {
   const queryClient = useQueryClient();

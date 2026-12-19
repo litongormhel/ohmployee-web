@@ -924,44 +924,6 @@ export function useRequestPoolConversion() {
   });
 }
 
-export function useApprovePoolConversion() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ requestId, notes }: { requestId: string; notes?: string }) => {
-      const supabase = createClient();
-      const { data, error } = await supabase.rpc("approve_pool_conversion", {
-        p_request_id: requestId,
-        p_notes: notes || null,
-      });
-      if (error) throw new Error(error.message);
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["workforce"] });
-      queryClient.invalidateQueries({ queryKey: ["plantilla"] });
-    },
-  });
-}
-
-export function useRejectPoolConversion() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ requestId, reason }: { requestId: string; reason: string }) => {
-      const supabase = createClient();
-      const { data, error } = await supabase.rpc("reject_pool_conversion", {
-        p_request_id: requestId,
-        p_reason: reason,
-      });
-      if (error) throw new Error(error.message);
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["workforce"] });
-      queryClient.invalidateQueries({ queryKey: ["plantilla"] });
-    },
-  });
-}
-
 export function useWithdrawRelieverCoverage() {
   const queryClient = useQueryClient();
   return useMutation({

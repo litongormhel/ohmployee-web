@@ -45,9 +45,6 @@ export function AddApplicantModal({
   );
 }
 
-export const EndorseApplicantModal = AddApplicantModal;
-export type EndorseApplicantModalProps = AddApplicantModalProps;
-
 function AddApplicantModalContent({
   isOpen,
   vacancy,

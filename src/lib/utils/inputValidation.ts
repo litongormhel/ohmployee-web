@@ -18,7 +18,6 @@ export const PERSON_NAME_DISALLOWED_REGEX = /[^A-Za-z\u00C0-\u00FF\s.'-]/g;
 export const STANDARD_TEXT_ALLOWED_REGEX = /^[A-Za-z0-9\u00C0-\u00FF\s.,'()/-]+$/;
 export const STANDARD_TEXT_DISALLOWED_REGEX = /[^A-Za-z0-9\u00C0-\u00FF\s.,'()/-]/g;
 
-export const CODE_ALLOWED_REGEX = /^[A-Za-z0-9_-]+$/;
 export const CODE_DISALLOWED_REGEX = /[^A-Za-z0-9_-]/g;
 
 // Strips emojis, variation selectors, keycaps, zero-width & bidi control chars, and C0/C1 controls (except \n, \r, \t)

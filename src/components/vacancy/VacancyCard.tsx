@@ -1,4 +1,3 @@
-import React from "react";
 import { CheckCircle2, Plus, RotateCcw, TrendingUp } from "lucide-react";
 import { formatAccountName, formatPersonName, formatPosition, formatStoreName } from "@/lib/utils/displayText";
 import { computeAnchorHcShare } from "@/lib/utils/headcountFormatting";

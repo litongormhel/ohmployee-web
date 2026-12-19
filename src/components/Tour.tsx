@@ -1,22 +1,36 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useSyncExternalStore } from "react"
 
 const TOUR_KEY = "ohmployee_tour_completed"
+let tourListeners: Array<() => void> = []
+
+function subscribeTour(listener: () => void) {
+  tourListeners.push(listener)
+  return () => {
+    tourListeners = tourListeners.filter((l) => l !== listener)
+  }
+}
+
+function getTourSnapshot() {
+  return localStorage.getItem(TOUR_KEY) === "1"
+}
+
+function getTourServerSnapshot() {
+  return null
+}
 
 export function useTour() {
-  const [hasCompleted, setHasCompleted] = useState<boolean | null>(null)
-
-  useEffect(() => {
-    if (typeof window === "undefined") return
-    const completed = localStorage.getItem(TOUR_KEY) === "1"
-    setHasCompleted(completed)
-  }, [])
+  const hasCompleted = useSyncExternalStore(
+    subscribeTour,
+    getTourSnapshot,
+    getTourServerSnapshot
+  )
 
   const markCompleted = () => {
     if (typeof window === "undefined") return
     localStorage.setItem(TOUR_KEY, "1")
-    setHasCompleted(true)
+    tourListeners.forEach((l) => l())
   }
 
   return { hasCompleted, markCompleted }
@@ -29,10 +43,9 @@ export function TourContent({ onClose }: { onClose: () => void }) {
     if (hasCompleted) {
       onClose()
     }
-  }, [hasCompleted])
+  }, [hasCompleted, onClose])
 
   if (hasCompleted) {
-    onClose()
     return null
   }
 
@@ -52,7 +65,7 @@ export function TourContent({ onClose }: { onClose: () => void }) {
         </div>
 
         <p className="text-text-secondary text-lg mb-8">
-          We're glad you're here. This tour will show you the basics of getting started.
+          We&apos;re glad you&apos;re here. This tour will show you the basics of getting started.
         </p>
 
         <div className="space-y-4">

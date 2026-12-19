@@ -194,33 +194,6 @@ export async function getDashboardOperationalAnalytics(
 }
 
 // ---------------------------------------------------------------------------
-// React Query hooks
-// ---------------------------------------------------------------------------
-
-export function useDashboardMetrics(
-  params?: DashboardFilterParams
-): UseQueryResult<DashboardMetrics, DashboardDataError> {
-  return useQuery({
-    queryKey: ["dashboard", "metrics", params?.accountId ?? null, params?.groupId ?? null],
-    queryFn: () => getDashboardMetrics(params),
-  });
-}
-
-export function useDashboardOperationalAnalytics(
-  params?: DashboardFilterParams
-): UseQueryResult<DashboardOperationalAnalytics, DashboardDataError> {
-  return useQuery({
-    queryKey: [
-      "dashboard",
-      "operational-analytics",
-      params?.accountId ?? null,
-      params?.groupId ?? null,
-    ],
-    queryFn: () => getDashboardOperationalAnalytics(params),
-  });
-}
-
-// ---------------------------------------------------------------------------
 // SLA Breaches & Understaffed Stores Live Queries
 // ---------------------------------------------------------------------------
 

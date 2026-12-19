@@ -473,22 +473,6 @@ export function useCurrentUser() {
   return data?.currentUser ?? null;
 }
 
-/**
- * Super Admin, Head Admin, and Encoder are permitted to perform direct quota overrides.
- */
-export function isQuotaOverrideRole(roleKeyOrName?: string | null): boolean {
-  if (!roleKeyOrName) return false;
-  const normalized = roleKeyOrName.toLowerCase().replace(/[^a-z0-9]/g, "_");
-  const raw = roleKeyOrName.toLowerCase().replace(/[^a-z0-9]/g, "");
-  return (
-    normalized === "super_admin" ||
-    raw === "superadmin" ||
-    normalized === "head_admin" ||
-    raw === "headadmin" ||
-    normalized === "encoder" ||
-    raw === "encoder"
-  );
-}
 
 /**
  * Operations roles (OM, TL, ATL, HRCO) and Admins (Super Admin, Head Admin)
@@ -580,19 +564,6 @@ export function isVacancyExportRole(roleKeyOrName?: string | null): boolean {
   );
 }
 
-/**
- * Checks if the role is Encoder or Data Team.
- */
-export function isEncoder(roleKeyOrName?: string | null): boolean {
-  if (!roleKeyOrName) return false;
-  const normalized = roleKeyOrName.toLowerCase().replace(/[^a-z0-9]/g, "_");
-  return (
-    normalized === "encoder" ||
-    normalized.includes("encoder") ||
-    normalized === "data_team" ||
-    normalized.includes("data_team")
-  );
-}
 
 
 

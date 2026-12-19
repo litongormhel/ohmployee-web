@@ -1832,21 +1832,6 @@ export function useCoverageGroupDetail(coverageGroupId: string | null) {
   });
 }
 
-export function useCreateDirectCoverageGroup() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: createDirectCoverageGroup,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["coverage-groups"] });
-      queryClient.invalidateQueries({ queryKey: ["coverage-group-detail"] });
-      queryClient.invalidateQueries({ queryKey: ["coverage-group-eligible-stores"] });
-      queryClient.invalidateQueries({ queryKey: ["plantilla"] });
-      queryClient.invalidateQueries({ queryKey: ["web-plantilla-summary"] });
-      queryClient.invalidateQueries({ queryKey: ["store-staffing"] });
-    },
-  });
-}
-
 export interface CoverageGroupEmployeeItem {
   id: string;
   fullName: string;
@@ -2064,14 +2049,6 @@ export async function fetchAccountPositionOptions(accountId?: string | null): Pr
   }));
 }
 
-export function useAccountPositionOptions(accountId?: string | null) {
-  return useQuery({
-    queryKey: ["account-position-options", accountId || "all"],
-    queryFn: () => fetchAccountPositionOptions(accountId),
-    enabled: true,
-  });
-}
-
 export interface EligibleCoverageStoreItem {
   storeId: string;
   storeName: string;
@@ -2103,16 +2080,6 @@ export function useCoverageGroupEligibleStores(accountId?: string | null) {
     queryKey: ["coverage-group-eligible-stores", accountId],
     queryFn: () => (accountId ? fetchCoverageGroupEligibleStores(accountId) : Promise.resolve([])),
     enabled: !!accountId,
-  });
-}
-
-export function useArchiveDirectCoverageGroup() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: archiveDirectCoverageGroup,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["coverage-groups"] });
-    },
   });
 }
 

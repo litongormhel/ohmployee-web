@@ -1,4 +1,3 @@
-import React from "react";
 import { VacancyCard } from "./VacancyCard";
 
 export type VacancyCardListProps = {

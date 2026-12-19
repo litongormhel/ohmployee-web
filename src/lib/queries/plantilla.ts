@@ -1696,77 +1696,6 @@ export async function listWebPlantillaEmployees(params: PlantillaEmployeeListPar
   };
 }
 
-export async function fetchUnassignedHrcoCount(accountId: string): Promise<number> {
-  if (!accountId) return 0;
-  const supabase = createClient();
-  try {
-    const { data, error } = await supabase.rpc("get_plantilla_unassigned_hrco_count", {
-      p_account_id: accountId,
-    });
-    if (!error && typeof data === "number" && data > 0) {
-      return data;
-    }
-  } catch {
-    // Fallback
-  }
-
-  try {
-    const fallbackRes = await listWebPlantillaEmployees({
-      page: 1,
-      accountId,
-      activeState: "active",
-      pageSize: 1,
-    });
-    return fallbackRes.totalCount;
-  } catch {
-    return 0;
-  }
-}
-
-export async function fetchNeedsHrcoEmployees(
-  accountId: string,
-  search?: string
-): Promise<PlantillaEmployeeListItem[]> {
-  if (!accountId) return [];
-  const supabase = createClient();
-  try {
-    const { data, error } = await supabase.rpc("get_plantilla_needs_hrco_employees", {
-      p_account_id: accountId,
-    });
-    if (!error && Array.isArray(data) && data.length > 0) {
-      const rows = (data as Record<string, unknown>[])
-        .map((row) => normalizeEmployeeListRow(asObject(row)))
-        .filter((row): row is PlantillaEmployeeListItem => row !== null);
-      if (search && search.trim()) {
-        const q = search.trim().toLowerCase();
-        return rows.filter((r) =>
-          [r.firstName, r.lastName, r.employeeNo, r.primaryStoreName, r.positionTitle]
-            .filter(Boolean)
-            .join(" ")
-            .toLowerCase()
-            .includes(q)
-        );
-      }
-      return rows;
-    }
-  } catch {
-    // Fallback
-  }
-
-  try {
-    const fallbackRes = await listWebPlantillaEmployees({
-      page: 1,
-      accountId,
-      search: search?.trim() || undefined,
-      activeState: "active",
-      pageSize: 200,
-    });
-    return fallbackRes.data;
-  } catch {
-    return [];
-  }
-}
-
 export async function listWebPlantillaStoreStaffing(params: PlantillaStoreStaffingListParams) {
   const supabase = createClient();
   const { page, pageSize, offset } = clampPage(
@@ -3074,28 +3003,6 @@ export type PlantillaAccountStatusCount = {
   status: string;
   rowCount: number;
 };
-
-export async function getPlantillaAccountStatusCounts(
-  accountIds: string[],
-): Promise<PlantillaAccountStatusCount[]> {
-  const supabase = createClient();
-  const { data, error } = await supabase.rpc("get_plantilla_account_status_counts", {
-    p_account_ids: accountIds,
-  });
-
-  if (error) {
-    throwPlantillaError(error);
-  }
-
-  return asArray(data).map((row) => {
-    const obj = asObject(row);
-    return {
-      accountId: asString(obj.account_id) ?? "",
-      status: asString(obj.status) ?? "",
-      rowCount: asCount(obj.row_count),
-    };
-  });
-}
 
 // ---------------------------------------------------------------------------
 // Lifecycle Action Mutation Types & Contracts

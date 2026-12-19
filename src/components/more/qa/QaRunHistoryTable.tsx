@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { CheckCircle2, Clock, ShieldAlert, ShieldCheck, XCircle } from "lucide-react";
 import type { QaRunSummary } from "@/lib/queries/governance";
 
