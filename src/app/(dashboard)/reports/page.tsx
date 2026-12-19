@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   FileBarChart2,
@@ -31,6 +31,7 @@ function ReportsPageContent() {
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab");
   const reportParam = searchParams.get("report");
+  const [actionsContainer, setActionsContainer] = useState<HTMLDivElement | null>(null);
 
   // Backward-compatible query redirects for legacy qa and drift tabs
   useEffect(() => {
@@ -121,6 +122,11 @@ function ReportsPageContent() {
           <FileSpreadsheet className="w-3.5 h-3.5" />
           Custom Report Builder
         </button>
+
+        <div
+          ref={setActionsContainer}
+          className="ml-auto flex items-center gap-2 shrink-0"
+        />
       </div>
 
       {/* Tab Panels */}
@@ -131,7 +137,9 @@ function ReportsPageContent() {
             onSwitchTab={handleTabChange}
           />
         )}
-        {activeTab === "floating" && <FloatingStaffTab />}
+        {activeTab === "floating" && (
+          <FloatingStaffTab actionsContainer={actionsContainer} />
+        )}
         {activeTab === "team_performance" && <TeamPerformanceTab />}
         {!userIsOps && activeTab === "data_integrity" && <DataIntegrityTab />}
         {activeTab === "custom" && <CustomReportTab />}

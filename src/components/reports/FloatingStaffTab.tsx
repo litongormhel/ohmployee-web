@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Download,
   FileSpreadsheet,
@@ -23,7 +24,11 @@ function getBucket(days: number): "under30" | "between30And60" | "over60" {
   return "over60";
 }
 
-export function FloatingStaffTab() {
+export function FloatingStaffTab({
+  actionsContainer,
+}: {
+  actionsContainer?: HTMLDivElement | null;
+}) {
   const [selectedGroupId, setSelectedGroupId] = useState<string>("");
   const [selectedAccountId, setSelectedAccountId] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -134,51 +139,41 @@ export function FloatingStaffTab() {
     );
   };
 
+  const actionButtons = (
+    <div className="flex items-center gap-2">
+      <button
+        onClick={() => refetch()}
+        disabled={isLoading || isRefetching}
+        className="flex items-center gap-1.5 h-7 px-2.5 text-xs font-semibold text-text-secondary bg-surface-base hover:bg-surface-hover border border-border-default rounded-lg transition cursor-pointer disabled:opacity-50"
+      >
+        <RefreshCw className={`w-3.5 h-3.5 ${isRefetching ? "animate-spin text-brand-primary" : ""}`} />
+        Refresh
+      </button>
+      <button
+        onClick={handleExportXlsx}
+        disabled={isLoading || !filteredRows.length}
+        className="flex items-center gap-1.5 h-7 px-2.5 text-xs font-semibold text-text-secondary bg-surface-base hover:bg-surface-hover border border-border-default rounded-lg transition cursor-pointer disabled:opacity-50"
+      >
+        <FileSpreadsheet className="w-3.5 h-3.5" />
+        Export XLSX
+      </button>
+      <button
+        onClick={handleExportCsv}
+        disabled={isLoading || !filteredRows.length}
+        className="flex items-center gap-1.5 h-7 px-2.5 text-xs font-semibold text-text-secondary bg-surface-base hover:bg-surface-hover border border-border-default rounded-lg transition cursor-pointer disabled:opacity-50"
+      >
+        <Download className="w-3.5 h-3.5" />
+        CSV
+      </button>
+    </div>
+  );
+
+  const showGroupDropdown = groups.length > 1;
+  const showAccountDropdown = accounts.length > 1;
+
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border-subtle">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold text-text-secondary bg-surface-subtle px-2 py-0.5 rounded border border-border-default">
-              Operational Staffing
-            </span>
-          </div>
-          <h2 className="text-lg font-bold text-text-primary mt-0.5 tracking-tight">
-            Floating Staff Monitoring & Aging
-          </h2>
-          <p className="text-xs text-text-secondary mt-0.5">
-            Track unassigned and floating personnel duration, identify aged retention risks, and reassign workforce capacity.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => refetch()}
-            disabled={isLoading || isRefetching}
-            className="flex items-center gap-1.5 h-7 px-2.5 text-xs font-semibold text-text-secondary bg-surface-base hover:bg-surface-hover border border-border-default rounded-lg transition cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRefetching ? "animate-spin text-brand-primary" : ""}`} />
-            Refresh
-          </button>
-          <button
-            onClick={handleExportXlsx}
-            disabled={isLoading || !filteredRows.length}
-            className="flex items-center gap-1.5 h-7 px-2.5 text-xs font-semibold text-text-secondary bg-surface-base hover:bg-surface-hover border border-border-default rounded-lg transition cursor-pointer disabled:opacity-50"
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5" />
-            Export XLSX
-          </button>
-          <button
-            onClick={handleExportCsv}
-            disabled={isLoading || !filteredRows.length}
-            className="flex items-center gap-1.5 h-7 px-2.5 text-xs font-semibold text-text-secondary bg-surface-base hover:bg-surface-hover border border-border-default rounded-lg transition cursor-pointer disabled:opacity-50"
-          >
-            <Download className="w-3.5 h-3.5" />
-            CSV
-          </button>
-        </div>
-      </div>
+      {actionsContainer && createPortal(actionButtons, actionsContainer)}
 
       {/* KPI Cards Strip (Clickable Bucket Filters) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -259,45 +254,49 @@ export function FloatingStaffTab() {
       </div>
 
       {/* Filter Toolbar */}
-      <div className="p-3 rounded-lg border border-border-default bg-surface-base shadow-2xs grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-        <div>
-          <select
-            value={selectedGroupId}
-            onChange={(e) => {
-              setSelectedGroupId(e.target.value);
-              setSelectedAccountId("");
-              setPage(1);
-            }}
-            className="w-full h-7 px-2 text-xs bg-surface-base border border-border-default rounded-md focus:outline-hidden focus:border-brand-default focus:ring-1 focus:ring-brand-default cursor-pointer text-text-primary"
-          >
-            <option value="">All Groups</option>
-            {groups.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div className="p-3 rounded-lg border border-border-default bg-surface-base shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        {showGroupDropdown && (
+          <div className="sm:w-56 shrink-0">
+            <select
+              value={selectedGroupId}
+              onChange={(e) => {
+                setSelectedGroupId(e.target.value);
+                setSelectedAccountId("");
+                setPage(1);
+              }}
+              className="w-full h-7 px-2 text-xs bg-surface-base border border-border-default rounded-md focus:outline-hidden focus:border-brand-default focus:ring-1 focus:ring-brand-default cursor-pointer text-text-primary"
+            >
+              <option value="">All Groups</option>
+              {groups.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
-        <div>
-          <select
-            value={selectedAccountId}
-            onChange={(e) => {
-              setSelectedAccountId(e.target.value);
-              setPage(1);
-            }}
-            className="w-full h-7 px-2 text-xs bg-surface-base border border-border-default rounded-md focus:outline-hidden focus:border-brand-default focus:ring-1 focus:ring-brand-default cursor-pointer text-text-primary"
-          >
-            <option value="">All Accounts</option>
-            {filteredAccounts.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        {showAccountDropdown && (
+          <div className="sm:w-56 shrink-0">
+            <select
+              value={selectedAccountId}
+              onChange={(e) => {
+                setSelectedAccountId(e.target.value);
+                setPage(1);
+              }}
+              className="w-full h-7 px-2 text-xs bg-surface-base border border-border-default rounded-md focus:outline-hidden focus:border-brand-default focus:ring-1 focus:ring-brand-default cursor-pointer text-text-primary"
+            >
+              <option value="">All Accounts</option>
+              {filteredAccounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
-        <div className="relative">
+        <div className="relative flex-1">
           <Search className="w-3.5 h-3.5 absolute left-2.5 top-2 text-text-muted pointer-events-none" />
           <input
             type="text"
