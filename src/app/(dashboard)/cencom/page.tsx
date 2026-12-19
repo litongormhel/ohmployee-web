@@ -202,7 +202,7 @@ function CencomPageContent() {
                   isNormalized={displayedIsNormalized}
                   actual={displayedActual}
                   required={displayedRequired}
-                  isLoading={isLoadingKpi || isLoadingGroups}
+                  isLoading={selectedGroup === null ? isLoadingKpi : isLoadingGroups}
                 />
               </div>
 
@@ -213,14 +213,14 @@ function CencomPageContent() {
                   value={displayedRequired}
                   subtitle="Plantilla slot capacity"
                   badge="Authorized"
-                  isLoading={isLoadingKpi || isLoadingGroups}
+                  isLoading={selectedGroup === null ? isLoadingKpi : isLoadingGroups}
                 />
                 <CencomKpiCard
                   label="Total actual"
                   value={displayedActual}
                   subtitle="Employees on board"
                   badge="Active"
-                  isLoading={isLoadingKpi || isLoadingGroups}
+                  isLoading={selectedGroup === null ? isLoadingKpi : isLoadingGroups}
                 />
                 <CencomKpiCard
                   label="Open vacancies"
@@ -231,7 +231,7 @@ function CencomPageContent() {
                       : "Open headcount positions"
                   }
                   badge={displayedVacant === 0 ? "Zero vacant" : "Unfilled"}
-                  isLoading={isLoadingKpi || isLoadingGroups}
+                  isLoading={selectedGroup === null ? isLoadingKpi : isLoadingGroups}
                 />
                 <CencomKpiCard
                   label="Deployed stores"

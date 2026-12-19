@@ -453,23 +453,36 @@ export async function fetchCencomStoreStats(): Promise<CencomStoreStats> {
   const supabase = createClient();
 
   try {
-    const { data, error } = await supabase
-      .from("stores")
-      .select("id, is_active")
-      .or("is_archived.is.null,is_archived.eq.false")
-      .is("suppressed_by_batch_id", null);
+    const [totalRes, activeRes] = await Promise.all([
+      supabase
+        .from("stores")
+        .select("id", { count: "exact", head: true })
+        .or("is_archived.is.null,is_archived.eq.false")
+        .is("suppressed_by_batch_id", null),
+      supabase
+        .from("stores")
+        .select("id", { count: "exact", head: true })
+        .or("is_archived.is.null,is_archived.eq.false")
+        .is("suppressed_by_batch_id", null)
+        .eq("is_active", true),
+    ]);
 
-    if (error || !data) {
+    if (totalRes.error || activeRes.error) {
+      console.error(
+        "[PostgREST Schema Error] fetchCencomStoreStats",
+        totalRes.error ?? activeRes.error,
+      );
       return { totalStores: 0, activeStores: 0, deploymentRate: 0 };
     }
 
-    const totalStores = data.length;
-    const activeStores = data.filter((s) => s.is_active).length;
+    const totalStores = totalRes.count ?? 0;
+    const activeStores = activeRes.count ?? 0;
     const deploymentRate =
       totalStores > 0 ? Math.round((activeStores / totalStores) * 1000) / 10 : 0;
 
     return { totalStores, activeStores, deploymentRate };
-  } catch {
+  } catch (err) {
+    console.error("[PostgREST Schema Error] fetchCencomStoreStats", err);
     return { totalStores: 0, activeStores: 0, deploymentRate: 0 };
   }
 }
