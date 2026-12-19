@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import {
   AlertTriangle,
   ArrowRight,
@@ -24,7 +25,11 @@ import { DataIntegrityDetailModal } from "./DataIntegrityDetailModal";
 
 type SectionType = "late_hr" | "vacancy_delay" | "ghost_occupancy" | "pipeline_no_vacancy";
 
-export function DataIntegrityTab() {
+export function DataIntegrityTab({
+  actionsContainer,
+}: {
+  actionsContainer?: HTMLDivElement | null;
+}) {
   const [selectedGroupId, setSelectedGroupId] = useState<string>("");
   const [selectedAccountId, setSelectedAccountId] = useState<string>("");
   const [activeSection, setActiveSection] = useState<{
@@ -124,51 +129,41 @@ export function DataIntegrityTab() {
     );
   };
 
+  const actionButtons = (
+    <div className="flex items-center gap-2">
+      <button
+        onClick={() => refetch()}
+        disabled={isLoading || isRefetching}
+        className="flex items-center gap-1.5 h-7 px-2.5 text-xs font-semibold text-text-secondary bg-surface-base hover:bg-surface-hover border border-border-default rounded-lg transition cursor-pointer disabled:opacity-50"
+      >
+        <RefreshCw className={`w-3.5 h-3.5 ${isRefetching ? "animate-spin text-brand-primary" : ""}`} />
+        Refresh
+      </button>
+      <button
+        onClick={handleExportSummaryXlsx}
+        disabled={isLoading || !summary}
+        className="flex items-center gap-1.5 h-7 px-2.5 text-xs font-semibold text-text-secondary bg-surface-base hover:bg-surface-hover border border-border-default rounded-lg transition cursor-pointer disabled:opacity-50"
+      >
+        <FileSpreadsheet className="w-3.5 h-3.5" />
+        Export XLSX
+      </button>
+      <button
+        onClick={handleExportSummaryCsv}
+        disabled={isLoading || !summary}
+        className="flex items-center gap-1.5 h-7 px-2.5 text-xs font-semibold text-text-secondary bg-surface-base hover:bg-surface-hover border border-border-default rounded-lg transition cursor-pointer disabled:opacity-50"
+      >
+        <Download className="w-3.5 h-3.5" />
+        CSV
+      </button>
+    </div>
+  );
+
+  const showGroupDropdown = groups.length > 1;
+  const showAccountDropdown = accounts.length > 1;
+
   return (
     <div className="space-y-4 animate-in fade-in duration-150">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border-subtle">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold text-danger bg-danger-subtle px-2 py-0.5 rounded border border-danger-border">
-              Data Audit &amp; Compliance
-            </span>
-          </div>
-          <h2 className="text-lg font-bold text-text-primary mt-0.5 tracking-tight">
-            Workforce Data Integrity &amp; Delay Audit
-          </h2>
-          <p className="text-xs text-text-secondary mt-0.5">
-            Identify delayed status updates, stale ghost occupancies, unlinked applicants, and workforce data drift across accounts.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => refetch()}
-            disabled={isLoading || isRefetching}
-            className="flex items-center gap-1.5 h-8 px-2.5 text-xs font-semibold text-text-secondary bg-surface-base hover:bg-surface-hover border border-border-default rounded-md transition cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRefetching ? "animate-spin text-brand-primary" : ""}`} />
-            Refresh
-          </button>
-          <button
-            onClick={handleExportSummaryXlsx}
-            disabled={isLoading || !summary}
-            className="flex items-center gap-1.5 h-8 px-2.5 text-xs font-semibold text-text-secondary bg-surface-base hover:bg-surface-hover border border-border-default rounded-md transition cursor-pointer disabled:opacity-50"
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5" />
-            Export XLSX
-          </button>
-          <button
-            onClick={handleExportSummaryCsv}
-            disabled={isLoading || !summary}
-            className="flex items-center gap-1.5 h-8 px-2.5 text-xs font-semibold text-text-secondary bg-surface-base hover:bg-surface-hover border border-border-default rounded-md transition cursor-pointer disabled:opacity-50"
-          >
-            <Download className="w-3.5 h-3.5" />
-            CSV
-          </button>
-        </div>
-      </div>
+      {actionsContainer && createPortal(actionButtons, actionsContainer)}
 
       {/* KPI Cards Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -218,40 +213,46 @@ export function DataIntegrityTab() {
       </div>
 
       {/* Scope Filter Strip */}
-      <div className="p-3 rounded-lg border border-border-default bg-surface-base shadow-2xs grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div>
-          <select
-            value={selectedGroupId}
-            onChange={(e) => {
-              setSelectedGroupId(e.target.value);
-              setSelectedAccountId("");
-            }}
-            className="w-full h-8 px-2.5 text-xs bg-surface-base border border-border-default rounded-md focus:outline-hidden focus:border-brand-default focus:ring-1 focus:ring-brand-default cursor-pointer text-text-primary"
-          >
-            <option value="">All Groups (Entire Organization)</option>
-            {groups.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
-              </option>
-            ))}
-          </select>
-        </div>
+      {(showGroupDropdown || showAccountDropdown) && (
+        <div className="p-3 rounded-lg border border-border-default bg-surface-base shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          {showGroupDropdown && (
+            <div className="flex-1">
+              <select
+                value={selectedGroupId}
+                onChange={(e) => {
+                  setSelectedGroupId(e.target.value);
+                  setSelectedAccountId("");
+                }}
+                className="w-full h-8 px-2.5 text-xs bg-surface-base border border-border-default rounded-md focus:outline-hidden focus:border-brand-default focus:ring-1 focus:ring-brand-default cursor-pointer text-text-primary"
+              >
+                <option value="">All Groups (Entire Organization)</option>
+                {groups.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
-        <div>
-          <select
-            value={selectedAccountId}
-            onChange={(e) => setSelectedAccountId(e.target.value)}
-            className="w-full h-8 px-2.5 text-xs bg-surface-base border border-border-default rounded-md focus:outline-hidden focus:border-brand-default focus:ring-1 focus:ring-brand-default cursor-pointer text-text-primary"
-          >
-            <option value="">All Accounts</option>
-            {filteredAccounts.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
+          {showAccountDropdown && (
+            <div className="flex-1">
+              <select
+                value={selectedAccountId}
+                onChange={(e) => setSelectedAccountId(e.target.value)}
+                className="w-full h-8 px-2.5 text-xs bg-surface-base border border-border-default rounded-md focus:outline-hidden focus:border-brand-default focus:ring-1 focus:ring-brand-default cursor-pointer text-text-primary"
+              >
+                <option value="">All Accounts</option>
+                {filteredAccounts.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
-      </div>
+      )}
 
       {/* 4 Section Cards Grid */}
       {isLoading ? (

@@ -140,9 +140,15 @@ function ReportsPageContent() {
         {activeTab === "floating" && (
           <FloatingStaffTab actionsContainer={actionsContainer} />
         )}
-        {activeTab === "team_performance" && <TeamPerformanceTab />}
-        {!userIsOps && activeTab === "data_integrity" && <DataIntegrityTab />}
-        {activeTab === "custom" && <CustomReportTab />}
+        {activeTab === "team_performance" && (
+          <TeamPerformanceTab actionsContainer={actionsContainer} />
+        )}
+        {!userIsOps && activeTab === "data_integrity" && (
+          <DataIntegrityTab actionsContainer={actionsContainer} />
+        )}
+        {activeTab === "custom" && (
+          <CustomReportTab actionsContainer={actionsContainer} />
+        )}
       </div>
     </div>
   );

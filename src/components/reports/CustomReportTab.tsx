@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Calendar,
   CheckSquare,
@@ -157,7 +158,11 @@ const SOURCES: Record<CustomReportSource, SourceConfig> = {
   },
 };
 
-export function CustomReportTab() {
+export function CustomReportTab({
+  actionsContainer,
+}: {
+  actionsContainer?: HTMLDivElement | null;
+}) {
   const [selectedSource, setSelectedSource] = useState<CustomReportSource>("vacancy");
   const [datePreset, setDatePreset] = useState<CustomReportDateOption>("last30");
   const [customStart, setCustomStart] = useState("");
@@ -388,49 +393,35 @@ export function CustomReportTab() {
     exportToCsv(exportRows, `Custom_${selectedSource}_Report${dateSuffix}`);
   };
 
+  const actionButtons = hasGenerated ? (
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        onClick={handleExportXlsx}
+        disabled={!filteredResults.length}
+        className="flex items-center gap-1.5 h-7 px-2.5 text-xs font-semibold text-text-secondary bg-surface-base hover:bg-surface-hover border border-border-default rounded-lg transition cursor-pointer disabled:opacity-50"
+      >
+        <FileSpreadsheet className="w-3.5 h-3.5" />
+        Export XLSX
+      </button>
+      <button
+        type="button"
+        onClick={handleExportCsv}
+        disabled={!filteredResults.length}
+        className="flex items-center gap-1.5 h-7 px-2.5 text-xs font-semibold text-text-secondary bg-surface-base hover:bg-surface-hover border border-border-default rounded-lg transition cursor-pointer disabled:opacity-50"
+      >
+        <Download className="w-3.5 h-3.5" />
+        CSV
+      </button>
+    </div>
+  ) : null;
+
+  const showGroupDropdown = groups.length > 1;
+  const showAccountDropdown = accounts.length > 1;
+
   return (
     <div className="space-y-4 animate-in fade-in duration-150">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border-subtle">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded border border-brand-200">
-              Query Builder
-            </span>
-          </div>
-          <h2 className="text-lg font-bold text-text-primary mt-0.5 tracking-tight">
-            Custom Report Builder &amp; Data Exporter
-          </h2>
-          <p className="text-xs text-text-secondary mt-0.5">
-            Configure custom data sources, toggle columns, scope filters, and export high-density workforce datasets to XLSX/CSV.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {hasGenerated && (
-            <>
-              <button
-                type="button"
-                onClick={handleExportXlsx}
-                disabled={!filteredResults.length}
-                className="flex items-center gap-1.5 h-8 px-2.5 text-xs font-semibold text-text-primary bg-surface hover:bg-surface-hover border border-border-default rounded-md transition cursor-pointer disabled:opacity-50"
-              >
-                <FileSpreadsheet className="w-3.5 h-3.5" />
-                Export XLSX
-              </button>
-              <button
-                type="button"
-                onClick={handleExportCsv}
-                disabled={!filteredResults.length}
-                className="flex items-center gap-1.5 h-8 px-2.5 text-xs font-semibold text-text-secondary bg-surface-base hover:bg-surface-hover border border-border-default rounded-md transition cursor-pointer disabled:opacity-50"
-              >
-                <Download className="w-3.5 h-3.5" />
-                CSV
-              </button>
-            </>
-          )}
-        </div>
-      </div>
+      {actionsContainer && actionButtons && createPortal(actionButtons, actionsContainer)}
 
       {/* 1. Report Data Source Selector */}
       <div className="space-y-1.5">
@@ -478,44 +469,48 @@ export function CustomReportTab() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {activeConfig.hasGroupAccount && (
             <>
-              <div>
-                <label className="block text-[11px] font-semibold text-text-secondary mb-1">
-                  Group Scope
-                </label>
-                <select
-                  value={selectedGroupId}
-                  onChange={(e) => {
-                    setSelectedGroupId(e.target.value);
-                    setSelectedAccountId("");
-                  }}
-                  className="w-full h-8 px-2.5 text-xs bg-surface-base border border-border-default rounded-md focus:outline-hidden focus:border-brand-500 cursor-pointer"
-                >
-                  <option value="">All Groups</option>
-                  {groups.map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {showGroupDropdown && (
+                <div>
+                  <label className="block text-[11px] font-semibold text-text-secondary mb-1">
+                    Group Scope
+                  </label>
+                  <select
+                    value={selectedGroupId}
+                    onChange={(e) => {
+                      setSelectedGroupId(e.target.value);
+                      setSelectedAccountId("");
+                    }}
+                    className="w-full h-8 px-2.5 text-xs bg-surface-base border border-border-default rounded-md focus:outline-hidden focus:border-brand-500 cursor-pointer"
+                  >
+                    <option value="">All Groups</option>
+                    {groups.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
-              <div>
-                <label className="block text-[11px] font-semibold text-text-secondary mb-1">
-                  Account Scope
-                </label>
-                <select
-                  value={selectedAccountId}
-                  onChange={(e) => setSelectedAccountId(e.target.value)}
-                  className="w-full h-8 px-2.5 text-xs bg-surface-base border border-border-default rounded-md focus:outline-hidden focus:border-brand-500 cursor-pointer"
-                >
-                  <option value="">All Accounts</option>
-                  {filteredAccounts.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {showAccountDropdown && (
+                <div>
+                  <label className="block text-[11px] font-semibold text-text-secondary mb-1">
+                    Account Scope
+                  </label>
+                  <select
+                    value={selectedAccountId}
+                    onChange={(e) => setSelectedAccountId(e.target.value)}
+                    className="w-full h-8 px-2.5 text-xs bg-surface-base border border-border-default rounded-md focus:outline-hidden focus:border-brand-500 cursor-pointer"
+                  >
+                    <option value="">All Accounts</option>
+                    {filteredAccounts.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </>
           )}
 
