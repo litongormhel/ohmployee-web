@@ -12,12 +12,10 @@ import {
   Filter,
   Inbox,
   Mail,
-  RefreshCw,
   Search,
   Sparkles,
   X,
 } from "lucide-react";
-import { AdminPageHeader } from "@/components/shared/AdminPageHeader";
 import { TablePagination } from "@/components/shared/TablePagination";
 import {
   useNotifications,
@@ -142,7 +140,6 @@ function NotificationsPageContent() {
   const {
     data: allNotifications = [],
     isLoading,
-    isRefetching,
     refetch: refetchList,
     error,
   } = useNotifications({ tab: activeTab, limit: 500 });
@@ -468,51 +465,6 @@ function NotificationsPageContent() {
 
   return (
     <div className="space-y-5">
-      {/* Top Header */}
-      <AdminPageHeader
-        categoryTag="Admin panel"
-        moduleName="Notifications"
-        title="Alerts & Activity Center"
-        subtitle="Operational alerts, approval actions, and system notices"
-        icon={Bell}
-        actionSlot={
-          <div className="flex items-center gap-2">
-            {/* Scope-Aware Mark All as Read */}
-            <button
-              type="button"
-              onClick={() => setConfirmMarkAllOpen(true)}
-              disabled={unreadFilteredCount === 0 || batchMutation.isPending}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-default bg-surface-base px-3.5 py-2 text-xs font-semibold text-text-secondary hover:border-border-strong hover:bg-surface-hover hover:text-text-primary transition cursor-pointer shadow-2xs disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <CheckCheck className="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />
-              <span>
-                {batchMutation.isPending
-                  ? "Marking..."
-                  : hasActiveFilters
-                  ? `Mark Filtered Read (${unreadFilteredCount})`
-                  : "Mark All as Read"}
-              </span>
-            </button>
-
-            {/* Refresh */}
-            <button
-              type="button"
-              onClick={handleRefresh}
-              disabled={isRefetching || isLoading}
-              title="Refresh notifications"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-default bg-surface-base text-text-secondary hover:border-border-strong hover:bg-surface-hover hover:text-text-primary transition cursor-pointer shadow-2xs disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${
-                  isRefetching || isLoading ? "animate-spin text-brand-600" : ""
-                }`}
-                aria-hidden="true"
-              />
-            </button>
-          </div>
-        }
-      />
-
       {/* Header Summary Strip (Unread · Needs Action · Today) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="flex items-center justify-between p-3 rounded-xl border border-border-default bg-surface-base shadow-2xs">
@@ -626,6 +578,23 @@ function NotificationsPageContent() {
               );
             })}
           </nav>
+
+          {/* Scope-Aware Mark All as Read */}
+          <button
+            type="button"
+            onClick={() => setConfirmMarkAllOpen(true)}
+            disabled={unreadFilteredCount === 0 || batchMutation.isPending}
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border-default bg-surface-base px-3.5 py-2 text-xs font-semibold text-text-secondary hover:border-border-strong hover:bg-surface-hover hover:text-text-primary transition cursor-pointer shadow-2xs disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <CheckCheck className="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />
+            <span>
+              {batchMutation.isPending
+                ? "Marking..."
+                : hasActiveFilters
+                ? `Mark Filtered Read (${unreadFilteredCount})`
+                : "Mark All as Read"}
+            </span>
+          </button>
         </div>
 
         {/* Secondary Filter Bar: Module Chips + Search Input + Needs Action Switch */}
