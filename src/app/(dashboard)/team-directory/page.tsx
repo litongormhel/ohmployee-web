@@ -7,7 +7,6 @@ import {
 } from "lucide-react";
 import { useCurrentUser } from "@/lib/auth";
 import { isOpsTeam } from "@/lib/rbac";
-import { MetricCard } from "@/components/shared/MetricCard";
 import { TeamDirectoryTable } from "@/components/team-directory/TeamDirectoryTable";
 import { TeamDirectoryDetailDrawer } from "@/components/team-directory/TeamDirectoryDetailDrawer";
 import {
@@ -28,7 +27,7 @@ export default function TeamDirectoryPage() {
   const currentUser = useCurrentUser();
   const userIsOps = isOpsTeam(currentUser);
 
-  const { allUsers, summary, isLoading, error, refetch } =
+  const { allUsers, isLoading, error, refetch } =
     useTeamDirectoryRoster();
 
   // Extract distinct sorted role names
@@ -121,38 +120,6 @@ export default function TeamDirectoryPage() {
 
   return (
     <div className="space-y-6">
-
-      {/* Top KPI Metrics Bar */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard
-          label="Total Members"
-          value={summary.totalMembers}
-          helperText="Active directory profiles"
-          isLoading={isLoading}
-          isError={Boolean(error)}
-        />
-        <MetricCard
-          label="Operations Leadership"
-          value={summary.opsLeadershipCount}
-          helperText="OM, TL & ATL field supervisors"
-          isLoading={isLoading}
-          isError={Boolean(error)}
-        />
-        <MetricCard
-          label="HR Coordinators"
-          value={summary.hrcoCount}
-          helperText="Assigned store coordinators (HRCO)"
-          isLoading={isLoading}
-          isError={Boolean(error)}
-        />
-        <MetricCard
-          label="Active Scopes"
-          value={summary.activeScopesCount}
-          helperText="Jurisdictions & store clusters"
-          isLoading={isLoading}
-          isError={Boolean(error)}
-        />
-      </div>
 
       {/* Filter & Multi-Field Search Bar */}
       <div className="flex flex-wrap items-center gap-2.5 rounded-md border border-border-default bg-surface-base p-3 shadow-2xs">
