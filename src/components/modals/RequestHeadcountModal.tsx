@@ -1091,7 +1091,6 @@ function RequestHeadcountModalDialog({
                     </label>
                     <select
                       value={selectedPositionId}
-                      disabled={workforceType === "stationary" && Boolean(selectedStore)}
                       onChange={(e) => {
                         setSelectedPositionId(e.target.value);
                         if (e.target.value !== "__OTHER__") setProposedPositionTitle("");
