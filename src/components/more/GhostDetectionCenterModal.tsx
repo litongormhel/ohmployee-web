@@ -717,7 +717,9 @@ export function GhostDetectionCenterModal({
                     <th className="py-2.5 px-4">Account & Store</th>
                     <th className="py-2.5 px-4">Employee</th>
                     <th className="py-2.5 px-4">Anomaly Type</th>
-                    <th className="py-2.5 px-4">Status</th>
+                    <th className="py-2.5 px-4">
+                      {activeTab === "archived" ? "Remarks" : "Status"}
+                    </th>
                     <th className="py-2.5 px-4">SLA / Age</th>
                     {showActionsColumn && <th className="py-2.5 px-4 text-right">Actions</th>}
                   </tr>
@@ -782,26 +784,39 @@ export function GhostDetectionCenterModal({
                         </td>
 
                         <td className="py-3 px-4">
-                          <div className="space-y-1">
-                            <span
-                              className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                                c.status === "Cleared" || c.status === "Resolved" || c.autoResolved
-                                  ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                                  : c.status === "For Encoding"
-                                  ? "bg-blue-500/15 text-blue-400 border border-blue-500/30"
-                                  : c.status === "Confirmed Ghost" || c.status === "For Termination"
-                                  ? "bg-red-500/20 text-red-400 border border-red-500/40"
-                                  : "bg-surface-subtle text-text-secondary border border-border-default"
-                              }`}
-                            >
-                              {c.status}
-                            </span>
-                            {c.assignedEncoder && (
-                              <span className="text-[10px] text-text-muted block">
-                                Encoder: {c.assignedEncoder}
+                          {activeTab === "archived" ? (
+                            <div className="space-y-0.5 max-w-xs">
+                              <span className="text-xs text-text-primary block line-clamp-2">
+                                {c.resolutionRemarks || "No remarks provided"}
                               </span>
-                            )}
-                          </div>
+                              <span className="text-[11px] text-text-muted block">
+                                Archived by {c.resolvedBy || "Data Team"}
+                                {c.resolvedByRole ? ` (${c.resolvedByRole})` : ""}
+                                {c.resolvedAt ? ` • ${new Date(c.resolvedAt).toLocaleDateString()}` : ""}
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="space-y-1">
+                              <span
+                                className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                  c.status === "Cleared" || c.status === "Resolved" || c.autoResolved
+                                    ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                                    : c.status === "For Encoding"
+                                    ? "bg-blue-500/15 text-blue-400 border border-blue-500/30"
+                                    : c.status === "Confirmed Ghost" || c.status === "For Termination"
+                                    ? "bg-red-500/20 text-red-400 border border-red-500/40"
+                                    : "bg-surface-subtle text-text-secondary border border-border-default"
+                                }`}
+                              >
+                                {c.status}
+                              </span>
+                              {c.assignedEncoder && (
+                                <span className="text-[10px] text-text-muted block">
+                                  Encoder: {c.assignedEncoder}
+                                </span>
+                              )}
+                            </div>
+                          )}
                         </td>
 
                         <td className="py-3 px-4">
