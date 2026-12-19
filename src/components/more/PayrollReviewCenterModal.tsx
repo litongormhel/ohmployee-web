@@ -4,11 +4,14 @@ import { useMemo, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
+  Download,
   FileText,
   Loader2,
   MessageSquare,
   RefreshCw,
+  ShieldAlert,
   X,
 } from "lucide-react";
 import { useCurrentUser } from "@/lib/auth";
@@ -19,6 +22,7 @@ import {
   PayrollReviewDetailItem,
   PayrollReviewSessionItem,
   submitOpsPayrollReviewComment,
+  useGhostEmployeesQuery,
   usePayrollReviewSessions,
 } from "@/lib/queries/dataControl";
 import { Modal } from "@/components/shared/Modal";
@@ -54,6 +58,63 @@ export function PayrollReviewCenterModal({
   const [opsComment, setOpsComment] = useState<string>("");
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [isGhostHoldExpanded, setIsGhostHoldExpanded] = useState(false);
+
+  const { data: resolvedGhostCases = [] } = useGhostEmployeesQuery({
+    statusCategory: "resolved",
+  });
+
+  const ghostHoldCases = useMemo(
+    () =>
+      resolvedGhostCases.filter(
+        (c) => c.status === "Confirmed Ghost" || c.status === "For Termination"
+      ),
+    [resolvedGhostCases]
+  );
+
+  const handleExportGhostHoldCsv = () => {
+    if (ghostHoldCases.length === 0) return;
+    const headers = [
+      "Employee No",
+      "Full Name",
+      "Account",
+      "Store",
+      "Anomaly Type",
+      "Status",
+      "Resolved By",
+      "Resolved Role",
+      "Resolved At",
+      "Remarks",
+    ];
+    const escapeCsv = (val: string | null | undefined) => {
+      const s = String(val ?? "");
+      return `"${s.replace(/"/g, '""')}"`;
+    };
+    const rows = ghostHoldCases.map((c) =>
+      [
+        c.employeeNo,
+        c.fullName,
+        c.account || "",
+        c.storeName || "",
+        c.ghostType,
+        c.status,
+        c.resolvedBy || "",
+        c.resolvedByRole || "",
+        c.resolvedAt ? new Date(c.resolvedAt).toISOString() : "",
+        c.resolutionRemarks || "",
+      ]
+        .map(escapeCsv)
+        .join(",")
+    );
+    const csv = [headers.join(","), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `mika-payroll-hold-revocation-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const {
     data: sessions = [],
@@ -182,6 +243,64 @@ export function PayrollReviewCenterModal({
           <div className="rounded-xl border border-danger-border bg-danger-surface p-3.5 flex items-start gap-3">
             <AlertCircle className="h-5 w-5 text-danger-text shrink-0 mt-0.5" />
             <p className="text-xs font-medium text-danger-text">{actionError}</p>
+          </div>
+        )}
+
+        {/* MIKA Payroll Hold / Biometric Revocation Handoff Banner */}
+        {!selectedSession && ghostHoldCases.length > 0 && (
+          <div className="rounded-2xl border border-rose-500/30 bg-rose-500/5 overflow-hidden">
+            <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setIsGhostHoldExpanded((prev) => !prev)}
+                className="flex items-center gap-2 text-left cursor-pointer"
+              >
+                <ShieldAlert className="h-4 w-4 text-rose-500 shrink-0" />
+                <span className="text-xs font-bold text-text-primary">
+                  MIKA Payroll Hold / Biometric Revocation Alerts ({ghostHoldCases.length})
+                </span>
+                {isGhostHoldExpanded ? (
+                  <ChevronDown className="h-4 w-4 text-text-muted" />
+                ) : (
+                  <ChevronRight className="h-4 w-4 text-text-muted" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={handleExportGhostHoldCsv}
+                className="rounded-xl border border-rose-500/30 bg-surface-primary px-3 py-1.5 text-xs font-semibold text-rose-500 hover:bg-rose-500/10 transition cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <Download className="h-3.5 w-3.5" /> Export Revocation CSV
+              </button>
+            </div>
+            {isGhostHoldExpanded && (
+              <div className="border-t border-rose-500/20 max-h-56 overflow-y-auto divide-y divide-border-subtle bg-surface-primary">
+                {ghostHoldCases.map((c) => (
+                  <div
+                    key={c.id}
+                    className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+                  >
+                    <div>
+                      <span className="font-bold text-text-primary">{c.employeeNo}</span>
+                      <span className="text-text-secondary ml-2">{c.fullName}</span>
+                      <span className="text-text-muted block text-[11px]">
+                        {c.account || "—"} • {c.storeName || "Unassigned Store"}
+                      </span>
+                    </div>
+                    <div className="text-right">
+                      <span className="inline-block rounded-full px-2 py-0.5 text-[10px] font-bold bg-rose-500/15 text-rose-500 border border-rose-500/30">
+                        {c.status}
+                      </span>
+                      {c.resolutionRemarks && (
+                        <span className="text-[11px] text-text-muted block mt-0.5 max-w-xs truncate">
+                          {c.resolutionRemarks}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

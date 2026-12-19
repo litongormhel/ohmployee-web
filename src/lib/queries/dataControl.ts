@@ -1517,6 +1517,74 @@ export async function submitGhostVerificationNote(params: {
   }
 }
 
+export async function bulkSubmitGhostVerificationNote(params: {
+  caseIds: string[];
+  note: string;
+  authorName: string;
+  authorRole: string;
+  onProgress?: (completed: number, total: number) => void;
+}): Promise<{ updatedCount: number }> {
+  const uniqueIds = Array.from(new Set(params.caseIds)).filter(Boolean);
+  if (uniqueIds.length === 0) {
+    return { updatedCount: 0 };
+  }
+
+  const supabase = createClient();
+  const timestamp = new Date().toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  const formattedEntry = `[${timestamp}] ${params.authorName} (${params.authorRole}): ${params.note}`;
+  const nowIso = new Date().toISOString();
+
+  const CHUNK_SIZE = 50;
+  let updatedCount = 0;
+
+  for (let i = 0; i < uniqueIds.length; i += CHUNK_SIZE) {
+    const chunk = uniqueIds.slice(i, i + CHUNK_SIZE);
+    const { data: existingRows, error: fetchError } = await supabase
+      .from("possible_ghost_employees")
+      .select("id, resolution_notes")
+      .in("id", chunk);
+
+    if (fetchError) {
+      console.error("[PostgREST Schema Error] bulkSubmitGhostVerificationNote fetch failed:", fetchError);
+      throw fetchError;
+    }
+
+    for (const row of existingRows ?? []) {
+      const combinedNotes = row.resolution_notes
+        ? `${row.resolution_notes}\n\n${formattedEntry}`
+        : formattedEntry;
+
+      const { error: updateError } = await supabase
+        .from("possible_ghost_employees")
+        .update({
+          resolution_notes: combinedNotes,
+          updated_at: nowIso,
+        })
+        .eq("id", row.id);
+
+      if (updateError) {
+        console.error("[PostgREST Schema Error] bulkSubmitGhostVerificationNote update failed:", updateError);
+        throw new Error(
+          updatedCount > 0
+            ? `Updated ${updatedCount} of ${uniqueIds.length} cases before failing: ${updateError.message}`
+            : updateError.message
+        );
+      }
+
+      updatedCount += 1;
+      params.onProgress?.(updatedCount, uniqueIds.length);
+    }
+  }
+
+  return { updatedCount };
+}
+
 export async function updateGhostCaseStatus(params: {
   caseId: string;
   status:

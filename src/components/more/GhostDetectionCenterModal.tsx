@@ -28,6 +28,7 @@ import {
 import { Modal } from "@/components/shared/Modal";
 import { TablePagination } from "@/components/shared/TablePagination";
 import {
+  bulkSubmitGhostVerificationNote,
   bulkUpdateGhostCaseStatus,
   GhostEmployeeCase,
   revertGhostCaseToOpen,
@@ -82,6 +83,13 @@ export function GhostDetectionCenterModal({
   const [assignedEncoderName, setAssignedEncoderName] = useState("");
   const [isSubmittingAction, setIsSubmittingAction] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  // Bulk Verification Note Modal State (Field Ops)
+  const [isBulkNoteModalOpen, setIsBulkNoteModalOpen] = useState(false);
+  const [bulkNoteText, setBulkNoteText] = useState("");
+  const [isSubmittingBulkNote, setIsSubmittingBulkNote] = useState(false);
+  const [bulkNoteProgress, setBulkNoteProgress] = useState<{ done: number; total: number } | null>(null);
+  const [bulkNoteError, setBulkNoteError] = useState<string | null>(null);
 
   // Revert / Restore Modal State (SA/HA only)
   const [revertTargetCase, setRevertTargetCase] = useState<GhostEmployeeCase | null>(null);
@@ -236,8 +244,8 @@ export function GhostDetectionCenterModal({
     return filteredCases.slice(startIndex, startIndex + PAGE_SIZE);
   }, [filteredCases, safePage]);
 
-  // Bulk Selection Derived State (Open tabs only, Data Team only)
-  const showBulkControls = canMutateStatus && activeTab !== "resolved" && activeTab !== "archived";
+  // Bulk Selection Derived State (Open tabs only — Data Team for status mutations, Field Ops for bulk notes)
+  const showBulkControls = activeTab !== "resolved" && activeTab !== "archived";
   const showActionsColumn =
     activeTab !== "resolved" && activeTab !== "archived" ? true : canRevertOrRestore;
 
@@ -363,6 +371,39 @@ export function GhostDetectionCenterModal({
     } finally {
       setIsSubmittingBulk(false);
       setBulkProgress(null);
+    }
+  };
+
+  const handleExecuteBulkNote = async () => {
+    if (effectiveSelectedCount === 0) return;
+    if (!bulkNoteText.trim()) {
+      setBulkNoteError("Operational verification note is required.");
+      return;
+    }
+
+    setIsSubmittingBulkNote(true);
+    setBulkNoteError(null);
+    setBulkNoteProgress({ done: 0, total: effectiveSelectedCount });
+
+    try {
+      const authorName = currentUser?.displayName || currentUser?.email || "Operations Actor";
+      await bulkSubmitGhostVerificationNote({
+        caseIds: effectiveSelectedCases.map((c) => c.id),
+        note: bulkNoteText.trim(),
+        authorName,
+        authorRole: roleName,
+        onProgress: (done, total) => setBulkNoteProgress({ done, total }),
+      });
+
+      await queryClient.invalidateQueries({ queryKey: ["ghost-employees"] });
+      handleClearSelection();
+      setIsBulkNoteModalOpen(false);
+      setBulkNoteText("");
+    } catch (err) {
+      setBulkNoteError(err instanceof Error ? err.message : "Failed to submit bulk verification note.");
+    } finally {
+      setIsSubmittingBulkNote(false);
+      setBulkNoteProgress(null);
     }
   };
 
@@ -637,41 +678,58 @@ export function GhostDetectionCenterModal({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => handleOpenBulkModal("Cleared")}
-                className="rounded-xl bg-emerald-600 text-white px-3 py-1.5 text-xs font-semibold hover:bg-emerald-700 transition cursor-pointer shadow-2xs"
-              >
-                Mark Cleared
-              </button>
-              <button
-                type="button"
-                onClick={() => handleOpenBulkModal("Confirmed Ghost")}
-                className="rounded-xl bg-rose-600 text-white px-3 py-1.5 text-xs font-semibold hover:bg-rose-700 transition cursor-pointer shadow-2xs"
-              >
-                Confirm Ghost
-              </button>
-              <button
-                type="button"
-                onClick={() => handleOpenBulkModal("For Termination")}
-                className="rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-500 px-3 py-1.5 text-xs font-semibold hover:bg-rose-500/20 transition cursor-pointer"
-              >
-                For Termination
-              </button>
-              <button
-                type="button"
-                onClick={() => handleOpenBulkModal("For Encoding")}
-                className="rounded-xl border border-blue-500/40 bg-blue-500/10 text-blue-500 px-3 py-1.5 text-xs font-semibold hover:bg-blue-500/20 transition cursor-pointer"
-              >
-                For Encoding
-              </button>
-              <button
-                type="button"
-                onClick={() => handleOpenBulkModal("Archived")}
-                className="rounded-xl border border-border-default bg-surface-primary text-text-secondary px-3 py-1.5 text-xs font-semibold hover:text-text-primary hover:bg-surface-hover transition cursor-pointer inline-flex items-center gap-1"
-              >
-                <Archive className="h-3.5 w-3.5" /> Archive
-              </button>
+              {canMutateStatus ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenBulkModal("Cleared")}
+                    className="rounded-xl bg-emerald-600 text-white px-3 py-1.5 text-xs font-semibold hover:bg-emerald-700 transition cursor-pointer shadow-2xs"
+                  >
+                    Mark Cleared
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenBulkModal("Confirmed Ghost")}
+                    className="rounded-xl bg-rose-600 text-white px-3 py-1.5 text-xs font-semibold hover:bg-rose-700 transition cursor-pointer shadow-2xs"
+                  >
+                    Confirm Ghost
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenBulkModal("For Termination")}
+                    className="rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-500 px-3 py-1.5 text-xs font-semibold hover:bg-rose-500/20 transition cursor-pointer"
+                  >
+                    For Termination
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenBulkModal("For Encoding")}
+                    className="rounded-xl border border-blue-500/40 bg-blue-500/10 text-blue-500 px-3 py-1.5 text-xs font-semibold hover:bg-blue-500/20 transition cursor-pointer"
+                  >
+                    For Encoding
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenBulkModal("Archived")}
+                    className="rounded-xl border border-border-default bg-surface-primary text-text-secondary px-3 py-1.5 text-xs font-semibold hover:text-text-primary hover:bg-surface-hover transition cursor-pointer inline-flex items-center gap-1"
+                  >
+                    <Archive className="h-3.5 w-3.5" /> Archive
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBulkNoteText("");
+                    setBulkNoteError(null);
+                    setBulkNoteProgress(null);
+                    setIsBulkNoteModalOpen(true);
+                  }}
+                  className="rounded-xl bg-brand-primary text-brand-button-text px-3.5 py-1.5 text-xs font-semibold hover:bg-brand-primary/90 transition cursor-pointer shadow-2xs inline-flex items-center gap-1.5"
+                >
+                  <FileText className="h-3.5 w-3.5" /> Add Verification Note
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -1231,6 +1289,69 @@ export function GhostDetectionCenterModal({
               <div className="rounded-xl bg-danger-surface p-3 text-xs text-danger-text border border-danger-border flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
                 <span>{revertError}</span>
+              </div>
+            )}
+          </div>
+        </Modal>
+      )}
+
+      {/* Bulk Field Ops Verification Note Modal */}
+      {isBulkNoteModalOpen && !canMutateStatus && (
+        <Modal
+          isOpen={isBulkNoteModalOpen}
+          onClose={() => {
+            if (!isSubmittingBulkNote) setIsBulkNoteModalOpen(false);
+          }}
+          title={
+            <div className="flex items-center gap-2">
+              <FileText className="h-5 w-5 text-brand-primary" />
+              <span>Add Bulk Verification Note ({effectiveSelectedCount} Cases)</span>
+            </div>
+          }
+          subtitle="Appends a timestamped operational verification note to all selected cases."
+          maxWidthClass="max-w-lg"
+          footer={
+            <div className="flex items-center justify-between w-full">
+              <button
+                type="button"
+                onClick={() => setIsBulkNoteModalOpen(false)}
+                disabled={isSubmittingBulkNote}
+                className="rounded-xl border border-border-default bg-surface-primary px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover transition cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleExecuteBulkNote}
+                disabled={isSubmittingBulkNote || effectiveSelectedCount === 0}
+                className="rounded-xl bg-brand-primary text-brand-button-text px-5 py-2 text-xs font-semibold shadow-xs hover:bg-brand-primary/90 transition cursor-pointer disabled:opacity-50 inline-flex items-center gap-2"
+              >
+                {isSubmittingBulkNote && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {isSubmittingBulkNote && bulkNoteProgress
+                  ? `Saving ${bulkNoteProgress.done} / ${bulkNoteProgress.total}...`
+                  : `Submit Note to ${effectiveSelectedCount} Cases`}
+              </button>
+            </div>
+          }
+        >
+          <div className="space-y-4">
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-text-secondary block">
+                Operational Verification Note (Required)
+              </label>
+              <textarea
+                rows={4}
+                value={bulkNoteText}
+                onChange={(e) => setBulkNoteText(e.target.value)}
+                disabled={isSubmittingBulkNote}
+                placeholder="e.g. Confirmed all selected personnel are resigned/separated at branch; biometric revocation needed."
+                className="w-full rounded-xl border border-border-default bg-surface-primary p-3 text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-1 focus:ring-brand-primary"
+              />
+            </div>
+            {bulkNoteError && (
+              <div className="rounded-xl bg-danger-surface p-3 text-xs text-danger-text border border-danger-border flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <span>{bulkNoteError}</span>
               </div>
             )}
           </div>
