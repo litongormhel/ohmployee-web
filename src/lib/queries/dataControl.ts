@@ -1550,6 +1550,75 @@ export async function updateGhostCaseStatus(params: {
   }
 }
 
+export async function bulkUpdateGhostCaseStatus(params: {
+  caseIds: string[];
+  status: "Cleared" | "For Encoding" | "Confirmed Ghost" | "For Termination" | "Under Investigation";
+  actorName: string;
+  actorRole: string;
+  remarks: string;
+  assignedEncoder?: string;
+  onProgress?: (completed: number, total: number) => void;
+}): Promise<{ updatedCount: number }> {
+  const uniqueIds = Array.from(new Set(params.caseIds)).filter(Boolean);
+  if (uniqueIds.length === 0) {
+    return { updatedCount: 0 };
+  }
+
+  const supabase = createClient();
+  const nowIso = new Date().toISOString();
+  const updates: Record<string, unknown> = {
+    status: params.status,
+    resolved_by: params.actorName,
+    resolved_by_role: params.actorRole,
+    resolution_remarks: params.remarks,
+    updated_at: nowIso,
+  };
+
+  if (params.status === "Cleared" || params.status === "Confirmed Ghost" || params.status === "For Termination") {
+    updates.resolved_at = nowIso;
+    updates.auto_resolved = false;
+  }
+
+  if (params.status === "For Encoding") {
+    if (params.assignedEncoder) {
+      updates.assigned_encoder = params.assignedEncoder;
+    }
+    const deadline = new Date();
+    deadline.setHours(deadline.getHours() + 72);
+    updates.encoding_deadline = deadline.toISOString();
+  }
+
+  const CHUNK_SIZE = 50;
+  let updatedCount = 0;
+
+  for (let i = 0; i < uniqueIds.length; i += CHUNK_SIZE) {
+    const chunk = uniqueIds.slice(i, i + CHUNK_SIZE);
+    const { error } = await supabase
+      .from("possible_ghost_employees")
+      .update(updates)
+      .in("id", chunk);
+
+    if (error) {
+      console.error("[PostgREST Schema Error] bulkUpdateGhostCaseStatus failed:", {
+        error,
+        chunkStart: i,
+        chunkSize: chunk.length,
+        updatedSoFar: updatedCount,
+      });
+      throw new Error(
+        updatedCount > 0
+          ? `Updated ${updatedCount} of ${uniqueIds.length} cases before failing: ${error.message}`
+          : error.message
+      );
+    }
+
+    updatedCount += chunk.length;
+    params.onProgress?.(updatedCount, uniqueIds.length);
+  }
+
+  return { updatedCount };
+}
+
 // ============================================================================
 // 4. Payroll Check & Reconciliation Queries
 // ============================================================================

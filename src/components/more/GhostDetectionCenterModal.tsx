@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  CheckSquare,
   Clock,
   FileText,
   Filter,
@@ -12,6 +13,7 @@ import {
   Search,
   ShieldAlert,
   Users2,
+  X,
 } from "lucide-react";
 import { useCurrentUser } from "@/lib/auth";
 import {
@@ -23,6 +25,7 @@ import {
 import { Modal } from "@/components/shared/Modal";
 import { TablePagination } from "@/components/shared/TablePagination";
 import {
+  bulkUpdateGhostCaseStatus,
   GhostEmployeeCase,
   submitGhostVerificationNote,
   updateGhostCaseStatus,
@@ -74,6 +77,29 @@ export function GhostDetectionCenterModal({
   const [assignedEncoderName, setAssignedEncoderName] = useState("");
   const [isSubmittingAction, setIsSubmittingAction] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  // Bulk Selection & Bulk Action Modal State
+  type BulkTargetStatus = "Cleared" | "For Encoding" | "Confirmed Ghost" | "For Termination";
+  const selectionScopeKey = `${activeTab}|${selectedAccount}|${searchQuery}`;
+  const [selectionState, setSelectionState] = useState<{
+    scopeKey: string;
+    ids: Set<string>;
+    allFiltered: boolean;
+  }>(() => ({ scopeKey: "open|ALL|", ids: new Set(), allFiltered: false }));
+  const selectedIds = useMemo(
+    () => (selectionState.scopeKey === selectionScopeKey ? selectionState.ids : new Set<string>()),
+    [selectionState, selectionScopeKey]
+  );
+  const isAllFilteredSelected =
+    selectionState.scopeKey === selectionScopeKey && selectionState.allFiltered;
+  const [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
+  const [bulkTargetStatus, setBulkTargetStatus] = useState<BulkTargetStatus>("Cleared");
+  const [bulkRemarks, setBulkRemarks] = useState("");
+  const [bulkAssignedEncoder, setBulkAssignedEncoder] = useState("");
+  const [isSubmittingBulk, setIsSubmittingBulk] = useState(false);
+  const [bulkProgress, setBulkProgress] = useState<{ done: number; total: number } | null>(null);
+  const [bulkError, setBulkError] = useState<string | null>(null);
+  const headerCheckboxRef = useRef<HTMLInputElement | null>(null);
 
   // Query Ghost cases
   const statusCategory = activeTab === "resolved" ? "resolved" : "all";
@@ -180,6 +206,134 @@ export function GhostDetectionCenterModal({
     const startIndex = (safePage - 1) * PAGE_SIZE;
     return filteredCases.slice(startIndex, startIndex + PAGE_SIZE);
   }, [filteredCases, safePage]);
+
+  // Bulk Selection Derived State (Open tabs only, Data Team only)
+  const showBulkControls = canMutateStatus && activeTab !== "resolved";
+
+  const effectiveSelectedCases = useMemo(() => {
+    if (!showBulkControls) return [];
+    if (isAllFilteredSelected) return filteredCases;
+    return filteredCases.filter((c) => selectedIds.has(c.id));
+  }, [showBulkControls, isAllFilteredSelected, filteredCases, selectedIds]);
+
+  const effectiveSelectedCount = effectiveSelectedCases.length;
+
+  const isCurrentPageAllSelected = useMemo(() => {
+    if (!showBulkControls || paginatedCases.length === 0) return false;
+    if (isAllFilteredSelected) return true;
+    return paginatedCases.every((c) => selectedIds.has(c.id));
+  }, [showBulkControls, paginatedCases, isAllFilteredSelected, selectedIds]);
+
+  const isCurrentPagePartiallySelected = useMemo(() => {
+    if (!showBulkControls || paginatedCases.length === 0 || isCurrentPageAllSelected) return false;
+    return paginatedCases.some((c) => selectedIds.has(c.id));
+  }, [showBulkControls, paginatedCases, isCurrentPageAllSelected, selectedIds]);
+
+  useEffect(() => {
+    if (headerCheckboxRef.current) {
+      headerCheckboxRef.current.indeterminate = isCurrentPagePartiallySelected;
+    }
+  }, [isCurrentPagePartiallySelected]);
+
+  const handleTogglePageSelection = () => {
+    if (isCurrentPageAllSelected) {
+      if (isAllFilteredSelected) {
+        setSelectionState({ scopeKey: selectionScopeKey, ids: new Set(), allFiltered: false });
+      } else {
+        setSelectionState((prev) => {
+          const base = prev.scopeKey === selectionScopeKey ? prev.ids : new Set<string>();
+          const next = new Set(base);
+          paginatedCases.forEach((c) => next.delete(c.id));
+          return { scopeKey: selectionScopeKey, ids: next, allFiltered: false };
+        });
+      }
+    } else {
+      setSelectionState((prev) => {
+        const base = prev.scopeKey === selectionScopeKey ? prev.ids : new Set<string>();
+        const next = new Set(base);
+        paginatedCases.forEach((c) => next.add(c.id));
+        return { scopeKey: selectionScopeKey, ids: next, allFiltered: false };
+      });
+    }
+  };
+
+  const handleToggleRowSelection = (caseId: string) => {
+    if (isAllFilteredSelected) {
+      const next = new Set(filteredCases.map((c) => c.id));
+      next.delete(caseId);
+      setSelectionState({ scopeKey: selectionScopeKey, ids: next, allFiltered: false });
+      return;
+    }
+    setSelectionState((prev) => {
+      const base = prev.scopeKey === selectionScopeKey ? prev.ids : new Set<string>();
+      const next = new Set(base);
+      if (next.has(caseId)) {
+        next.delete(caseId);
+      } else {
+        next.add(caseId);
+      }
+      return { scopeKey: selectionScopeKey, ids: next, allFiltered: false };
+    });
+  };
+
+  const handleClearSelection = () => {
+    setSelectionState({ scopeKey: selectionScopeKey, ids: new Set(), allFiltered: false });
+  };
+
+  const handleOpenBulkModal = (presetStatus: BulkTargetStatus) => {
+    setBulkTargetStatus(presetStatus);
+    setBulkRemarks("");
+    setBulkAssignedEncoder("");
+    setBulkError(null);
+    setBulkProgress(null);
+    setIsBulkModalOpen(true);
+  };
+
+  const bulkBreakdown = useMemo(() => {
+    let typeA = 0;
+    let typeB = 0;
+    effectiveSelectedCases.forEach((c) => {
+      if (c.ghostType === "Type B") typeB++;
+      else typeA++;
+    });
+    return { typeA, typeB };
+  }, [effectiveSelectedCases]);
+
+  const handleExecuteBulkAction = async () => {
+    if (effectiveSelectedCount === 0) return;
+    if (!bulkRemarks.trim()) {
+      setBulkError("Shared operational remarks are required for bulk status updates.");
+      return;
+    }
+
+    setIsSubmittingBulk(true);
+    setBulkError(null);
+    setBulkProgress({ done: 0, total: effectiveSelectedCount });
+
+    try {
+      const actorName = currentUser?.displayName || currentUser?.email || "Operations Actor";
+      const actorRole = roleName;
+
+      await bulkUpdateGhostCaseStatus({
+        caseIds: effectiveSelectedCases.map((c) => c.id),
+        status: bulkTargetStatus,
+        actorName,
+        actorRole,
+        remarks: bulkRemarks.trim(),
+        assignedEncoder: bulkTargetStatus === "For Encoding" ? bulkAssignedEncoder.trim() || undefined : undefined,
+        onProgress: (done, total) => setBulkProgress({ done, total }),
+      });
+
+      await queryClient.invalidateQueries({ queryKey: ["ghost-employees"] });
+      handleClearSelection();
+      setIsBulkModalOpen(false);
+    } catch (err) {
+      setBulkError(err instanceof Error ? err.message : "Failed to execute bulk triage action.");
+    } finally {
+      setIsSubmittingBulk(false);
+      setBulkProgress(null);
+    }
+  };
 
   // Handle Action Trigger
   const handleOpenActionModal = (c: GhostEmployeeCase) => {
@@ -365,6 +519,75 @@ export function GhostDetectionCenterModal({
           </div>
         </div>
 
+        {/* Bulk Selection & Action Bar (Hybrid Gmail-style, Open Tabs & Data Team only) */}
+        {showBulkControls && effectiveSelectedCount > 0 && (
+          <div className="rounded-2xl border border-brand-primary/30 bg-brand-primary/5 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <CheckSquare className="h-4 w-4 text-brand-primary shrink-0" />
+              <span className="font-semibold text-text-primary">
+                {isAllFilteredSelected
+                  ? `All ${effectiveSelectedCount} matching records selected`
+                  : `${effectiveSelectedCount} selected`}
+              </span>
+              {!isAllFilteredSelected &&
+                isCurrentPageAllSelected &&
+                filteredCases.length > paginatedCases.length && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectionState({
+                        scopeKey: selectionScopeKey,
+                        ids: new Set(),
+                        allFiltered: true,
+                      })
+                    }
+                    className="font-semibold text-brand-primary hover:underline cursor-pointer"
+                  >
+                    Select all {filteredCases.length} matching records
+                  </button>
+                )}
+              <button
+                type="button"
+                onClick={handleClearSelection}
+                className="inline-flex items-center gap-1 text-text-muted hover:text-text-primary transition cursor-pointer ml-1"
+              >
+                <X className="h-3.5 w-3.5" /> Clear
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleOpenBulkModal("Cleared")}
+                className="rounded-xl bg-emerald-600 text-white px-3 py-1.5 text-xs font-semibold hover:bg-emerald-700 transition cursor-pointer shadow-2xs"
+              >
+                Mark Cleared
+              </button>
+              <button
+                type="button"
+                onClick={() => handleOpenBulkModal("Confirmed Ghost")}
+                className="rounded-xl bg-rose-600 text-white px-3 py-1.5 text-xs font-semibold hover:bg-rose-700 transition cursor-pointer shadow-2xs"
+              >
+                Confirm Ghost
+              </button>
+              <button
+                type="button"
+                onClick={() => handleOpenBulkModal("For Termination")}
+                className="rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-500 px-3 py-1.5 text-xs font-semibold hover:bg-rose-500/20 transition cursor-pointer"
+              >
+                For Termination
+              </button>
+              <button
+                type="button"
+                onClick={() => handleOpenBulkModal("For Encoding")}
+                className="rounded-xl border border-blue-500/40 bg-blue-500/10 text-blue-500 px-3 py-1.5 text-xs font-semibold hover:bg-blue-500/20 transition cursor-pointer"
+              >
+                For Encoding
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Cases Table */}
         {isLoading ? (
           <div className="flex justify-center items-center py-20 text-xs text-text-muted">
@@ -385,6 +608,18 @@ export function GhostDetectionCenterModal({
               <table className="w-full text-left text-sm">
                 <thead className="bg-surface-subtle border-b border-border-default sticky top-0 text-xs text-text-muted font-bold z-10">
                   <tr>
+                    {showBulkControls && (
+                      <th className="py-2.5 pl-4 pr-2 w-10">
+                        <input
+                          ref={headerCheckboxRef}
+                          type="checkbox"
+                          aria-label="Select all records on this page"
+                          checked={isCurrentPageAllSelected}
+                          onChange={handleTogglePageSelection}
+                          className="h-4 w-4 rounded border-border-default text-brand-primary focus:ring-brand-primary cursor-pointer align-middle"
+                        />
+                      </th>
+                    )}
                     <th className="py-2.5 px-4">Account & Store</th>
                     <th className="py-2.5 px-4">Employee</th>
                     <th className="py-2.5 px-4">Anomaly Type</th>
@@ -399,8 +634,26 @@ export function GhostDetectionCenterModal({
                     const ageHours = Math.round(getAgeHours(c.createdAt));
                     const ageDays = Math.floor(ageHours / 24);
 
+                    const isRowSelected = isAllFilteredSelected || selectedIds.has(c.id);
+
                     return (
-                      <tr key={c.id} className="hover:bg-surface-hover/60 transition-colors">
+                      <tr
+                        key={c.id}
+                        className={`hover:bg-surface-hover/60 transition-colors ${
+                          showBulkControls && isRowSelected ? "bg-brand-primary/5" : ""
+                        }`}
+                      >
+                        {showBulkControls && (
+                          <td className="py-3 pl-4 pr-2 w-10">
+                            <input
+                              type="checkbox"
+                              aria-label={`Select ${c.employeeNo} ${c.fullName}`}
+                              checked={isRowSelected}
+                              onChange={() => handleToggleRowSelection(c.id)}
+                              className="h-4 w-4 rounded border-border-default text-brand-primary focus:ring-brand-primary cursor-pointer align-middle"
+                            />
+                          </td>
+                        )}
                         <td className="py-3 px-4">
                           <span className="font-semibold text-text-primary block">
                             {c.account || "—"}
@@ -661,6 +914,118 @@ export function GhostDetectionCenterModal({
               <div className="rounded-xl bg-danger-surface p-3 text-xs text-danger-text border border-danger-border flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
                 <span>{actionError}</span>
+              </div>
+            )}
+          </div>
+        </Modal>
+      )}
+
+      {/* Bulk Triage / Resolve Confirmation Modal */}
+      {isBulkModalOpen && showBulkControls && (
+        <Modal
+          isOpen={isBulkModalOpen}
+          onClose={() => {
+            if (!isSubmittingBulk) setIsBulkModalOpen(false);
+          }}
+          title={
+            <div className="flex items-center gap-2">
+              <CheckSquare className="h-5 w-5 text-brand-primary" />
+              <span>Bulk Triage / Resolve ({effectiveSelectedCount} Cases)</span>
+            </div>
+          }
+          subtitle={`${bulkBreakdown.typeA} Type A (Unregistered) • ${bulkBreakdown.typeB} Type B (Inactive)${
+            selectedAccount !== "ALL" ? ` • Account: ${selectedAccount}` : ""
+          }`}
+          maxWidthClass="max-w-xl"
+          footer={
+            <div className="flex items-center justify-between w-full">
+              <button
+                type="button"
+                onClick={() => setIsBulkModalOpen(false)}
+                disabled={isSubmittingBulk}
+                className="rounded-xl border border-border-default bg-surface-primary px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover transition cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleExecuteBulkAction}
+                disabled={isSubmittingBulk || effectiveSelectedCount === 0}
+                className="rounded-xl bg-brand-primary text-brand-button-text px-5 py-2 text-xs font-semibold shadow-xs hover:bg-brand-primary/90 transition cursor-pointer disabled:opacity-50 inline-flex items-center gap-2"
+              >
+                {isSubmittingBulk && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {isSubmittingBulk && bulkProgress
+                  ? `Updating ${bulkProgress.done} / ${bulkProgress.total}...`
+                  : `Apply to ${effectiveSelectedCount} Cases`}
+              </button>
+            </div>
+          }
+        >
+          <div className="space-y-4">
+            <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-text-primary space-y-1">
+              <p className="font-semibold">
+                You are about to update {effectiveSelectedCount} ghost anomaly case
+                {effectiveSelectedCount === 1 ? "" : "s"} in bulk.
+              </p>
+              <p className="text-text-secondary">
+                All selected records will be attributed to your actor profile and stamped with the shared operational remarks below.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-text-secondary block">
+                  Target Status
+                </label>
+                <select
+                  aria-label="Bulk target ghost case status"
+                  value={bulkTargetStatus}
+                  onChange={(e) => setBulkTargetStatus(e.target.value as BulkTargetStatus)}
+                  disabled={isSubmittingBulk}
+                  className="w-full rounded-xl border border-border-default bg-surface-primary py-2 px-3 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-brand-primary"
+                >
+                  <option value="Cleared">Cleared (False Positive / Resolved)</option>
+                  <option value="Confirmed Ghost">Confirmed Ghost (Fraud / Block Payroll)</option>
+                  <option value="For Termination">For Termination</option>
+                  <option value="For Encoding">For Encoding (Assigns 72h Deadline)</option>
+                </select>
+              </div>
+
+              {bulkTargetStatus === "For Encoding" && (
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-text-secondary block">
+                    Assigned Encoder (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={bulkAssignedEncoder}
+                    onChange={(e) => setBulkAssignedEncoder(e.target.value)}
+                    disabled={isSubmittingBulk}
+                    placeholder="Enter Encoder username or name..."
+                    className="w-full rounded-xl border border-border-default bg-surface-primary py-2 px-3 text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-1 focus:ring-brand-primary"
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-text-secondary block">
+                Shared Operational Remarks / Audit Explanation (Required)
+              </label>
+              <textarea
+                rows={3}
+                value={bulkRemarks}
+                onChange={(e) => setBulkRemarks(e.target.value)}
+                disabled={isSubmittingBulk}
+                placeholder="e.g. Verified separated personnel in ZEBRA account — biometric revocation requested in batch."
+                className="w-full rounded-xl border border-border-default bg-surface-primary p-3 text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-1 focus:ring-brand-primary"
+              />
+            </div>
+
+            {bulkError && (
+              <div className="rounded-xl bg-danger-surface p-3 text-xs text-danger-text border border-danger-border flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <span>{bulkError}</span>
               </div>
             )}
           </div>
