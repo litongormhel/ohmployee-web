@@ -6,9 +6,7 @@ import {
   User,
   Sliders,
   Shield,
-  Settings as SettingsIcon,
 } from "lucide-react";
-import { AdminPageHeader } from "@/components/shared/AdminPageHeader";
 import { ProfileTab } from "@/components/settings/ProfileTab";
 import { PreferencesTab } from "@/components/settings/PreferencesTab";
 import { SecurityTab } from "@/components/settings/SecurityTab";
@@ -54,14 +52,6 @@ function SettingsPageContent() {
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader
-        categoryTag="Admin panel"
-        moduleName="Settings"
-        title="Settings & System Governance"
-        subtitle="Manage your profile security, application preferences, and device sessions."
-        icon={SettingsIcon}
-      />
-
       {/* Settings Navigation Tabs */}
       <div className="border-b border-border-subtle pb-3">
         <nav
