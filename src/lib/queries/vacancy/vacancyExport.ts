@@ -110,7 +110,7 @@ function buildVacancyExportCsv(
   return "\uFEFF" + [headerLine, ...dataLines].join("\r\n");
 }
 
-export function getVacancyExportTimestamp(date = new Date()): string {
+function getVacancyExportTimestamp(date = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   const yyyy = date.getFullYear();
   const mm = pad(date.getMonth() + 1);
@@ -120,7 +120,7 @@ export function getVacancyExportTimestamp(date = new Date()): string {
   return `${yyyy}${mm}${dd}_${hh}${min}`;
 }
 
-export function getVacancyExportScopeTitle(
+function getVacancyExportScopeTitle(
   scope: "current_tab" | "all_statuses",
   currentTab: string,
 ): string {

@@ -3670,7 +3670,7 @@ export async function fetchOccupiedStoreIdentifiers(
  * Resolves by either vacancyId (UUID) or vcode.
  * Joins positions table for human-readable position_name and computes pipeline counts.
  */
-export async function fetchVacancyRequirements(
+async function fetchVacancyRequirements(
   vacancyIdOrVcode: string,
 ): Promise<VacancyRequirementItem[]> {
   if (!vacancyIdOrVcode || !vacancyIdOrVcode.trim()) return [];

@@ -50,6 +50,7 @@ import {
   useRollbackApprovalCounts,
   type RequestCategoryCounts,
   type RequestCategoryKey,
+  type ApprovalDateRange,
 } from "@/lib/queries/requests";
 import {
   useAccountApprovalQueue,
@@ -86,6 +87,8 @@ interface QueueToolbarProps<T extends string = ApprovalStatusTab> {
   onRefresh: () => void;
   isRefreshing: boolean;
   isLoading: boolean;
+  dateRange?: ApprovalDateRange;
+  onDateRangeChange?: (range: ApprovalDateRange) => void;
 }
 
 function QueueToolbar<T extends string = ApprovalStatusTab>({
@@ -101,6 +104,8 @@ function QueueToolbar<T extends string = ApprovalStatusTab>({
   onRefresh,
   isRefreshing,
   isLoading,
+  dateRange,
+  onDateRangeChange,
 }: QueueToolbarProps<T>) {
   const renderBadge = (count: number | undefined, tabName: T) => {
     if (isCountsLoading) {
@@ -199,20 +204,35 @@ function QueueToolbar<T extends string = ApprovalStatusTab>({
           </div>
         </div>
 
-        {/* Right cluster: Refresh button */}
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={isRefreshing || isLoading}
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[9px] border border-[var(--line)] bg-transparent px-3 text-xs font-normal text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--text)] disabled:opacity-50 transition cursor-pointer"
-        >
-          <RefreshCw
-            className={`h-3 w-3 ${
-              isRefreshing ? "animate-spin text-[var(--text)]" : ""
-            }`}
-          />
-          <span>Refresh</span>
-        </button>
+        {/* Right cluster: Optional Date Range filter (closed tabs only) + Refresh button */}
+        <div className="flex items-center gap-2">
+          {currentTab !== "pending" && dateRange && onDateRangeChange && (
+            <select
+              aria-label="Filter by date range"
+              value={dateRange}
+              onChange={(e) => onDateRangeChange(e.target.value as ApprovalDateRange)}
+              className="h-8 rounded-[9px] border border-[var(--line)] bg-[var(--bg)] px-2.5 text-xs font-medium text-[var(--text)] focus:border-[var(--text)] focus:outline-hidden cursor-pointer"
+            >
+              <option value="30d">Last 30 Days</option>
+              <option value="month">This Month</option>
+              <option value="90d">Last 90 Days</option>
+              <option value="all">All Time</option>
+            </select>
+          )}
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={isRefreshing || isLoading}
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[9px] border border-[var(--line)] bg-transparent px-3 text-xs font-normal text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--text)] disabled:opacity-50 transition cursor-pointer"
+          >
+            <RefreshCw
+              className={`h-3 w-3 ${
+                isRefreshing ? "animate-spin text-[var(--text)]" : ""
+              }`}
+            />
+            <span>Refresh</span>
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -251,9 +271,12 @@ export function ActiveQueueReviewPane({
   const [rollbackSearchQuery, setRollbackSearchQuery] = useState("");
   const [positionSearchQuery, setPositionSearchQuery] = useState("");
 
-  // ── Unified Pagination State (Vacancy Parity) ───────────────────────────
+  // ── Unified Pagination & Date Window State ──────────────────────────────
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [newStoreDateRange, setNewStoreDateRange] = useState<ApprovalDateRange>("30d");
+  const [headcountDateRange, setHeadcountDateRange] = useState<ApprovalDateRange>("30d");
+  const [sharedDateRange, setSharedDateRange] = useState<ApprovalDateRange>("30d");
 
   // ── Queries & Live Counts (Strictly scoped to active selectedCategory) ───
   // 1. Headcount
@@ -265,6 +288,7 @@ export function ActiveQueueReviewPane({
     isRefetching,
   } = useHeadcountRequests(headcountTab, undefined, {
     enabled: selectedCategory === "headcount",
+    dateRange: headcountDateRange,
   });
 
   const {
@@ -305,6 +329,7 @@ export function ActiveQueueReviewPane({
     isRefetching: isNewStoreRefetching,
   } = useNewStoreRequests(newStoreTab, undefined, {
     enabled: selectedCategory === "new_stores",
+    dateRange: newStoreDateRange,
   });
 
   const {
@@ -755,6 +780,11 @@ export function ActiveQueueReviewPane({
           onRefresh={handleRefresh}
           isRefreshing={isArchiveRefetching}
           isLoading={isArchiveLoading}
+          dateRange={sharedDateRange}
+          onDateRangeChange={(range) => {
+            setSharedDateRange(range);
+            setPage(1);
+          }}
         />
 
         <div className="mt-4 flex-1 min-h-0 flex flex-col">
@@ -839,6 +869,11 @@ export function ActiveQueueReviewPane({
           onRefresh={handleRefresh}
           isRefreshing={isRollbackRefetching}
           isLoading={isRollbackLoading}
+          dateRange={sharedDateRange}
+          onDateRangeChange={(range) => {
+            setSharedDateRange(range);
+            setPage(1);
+          }}
         />
 
         <div className="mt-4 flex-1 min-h-0 flex flex-col">
@@ -923,6 +958,11 @@ export function ActiveQueueReviewPane({
           onRefresh={handleRefresh}
           isRefreshing={isNewStoreRefetching}
           isLoading={isNewStoreLoading}
+          dateRange={newStoreDateRange}
+          onDateRangeChange={(range) => {
+            setNewStoreDateRange(range);
+            setPage(1);
+          }}
         />
 
         {/* Requests List Area */}
@@ -1008,6 +1048,11 @@ export function ActiveQueueReviewPane({
           onRefresh={handleRefresh}
           isRefreshing={isClosureRefetching}
           isLoading={isClosureLoading}
+          dateRange={sharedDateRange}
+          onDateRangeChange={(range) => {
+            setSharedDateRange(range);
+            setPage(1);
+          }}
         />
 
         {/* Requests List Area */}
@@ -1093,6 +1138,11 @@ export function ActiveQueueReviewPane({
           onRefresh={handleRefresh}
           isRefreshing={isDeletionRefetching}
           isLoading={isDeletionLoading}
+          dateRange={sharedDateRange}
+          onDateRangeChange={(range) => {
+            setSharedDateRange(range);
+            setPage(1);
+          }}
         />
 
         {/* Requests List Area */}
@@ -1178,6 +1228,11 @@ export function ActiveQueueReviewPane({
           onRefresh={handleRefresh}
           isRefreshing={isRefetching}
           isLoading={isLoading}
+          dateRange={headcountDateRange}
+          onDateRangeChange={(range) => {
+            setHeadcountDateRange(range);
+            setPage(1);
+          }}
         />
 
         {/* Requests List Area */}
@@ -1263,6 +1318,11 @@ export function ActiveQueueReviewPane({
           onRefresh={handleRefresh}
           isRefreshing={isAccountRefetching}
           isLoading={isAccountLoading}
+          dateRange={sharedDateRange}
+          onDateRangeChange={(range) => {
+            setSharedDateRange(range);
+            setPage(1);
+          }}
         />
 
         {/* Requests List Area */}
@@ -1348,6 +1408,11 @@ export function ActiveQueueReviewPane({
           onRefresh={handleRefresh}
           isRefreshing={isMovementRefetching}
           isLoading={isMovementLoading}
+          dateRange={sharedDateRange}
+          onDateRangeChange={(range) => {
+            setSharedDateRange(range);
+            setPage(1);
+          }}
         />
 
         {/* Requests List Area */}
@@ -1434,6 +1499,11 @@ export function ActiveQueueReviewPane({
           onRefresh={handleRefreshDeactivations}
           isRefreshing={isDeactRefetching}
           isLoading={isDeactLoading}
+          dateRange={sharedDateRange}
+          onDateRangeChange={(range) => {
+            setSharedDateRange(range);
+            setPage(1);
+          }}
         />
 
         {/* Requests List Area */}
@@ -1519,6 +1589,11 @@ export function ActiveQueueReviewPane({
           onRefresh={handleRefresh}
           isRefreshing={isRovingRefetching}
           isLoading={isRovingLoading}
+          dateRange={sharedDateRange}
+          onDateRangeChange={(range) => {
+            setSharedDateRange(range);
+            setPage(1);
+          }}
         />
 
         {/* Requests List Area */}
@@ -1604,6 +1679,11 @@ export function ActiveQueueReviewPane({
           onRefresh={handleRefresh}
           isRefreshing={isRelieverRefetching}
           isLoading={isRelieverLoading}
+          dateRange={sharedDateRange}
+          onDateRangeChange={(range) => {
+            setSharedDateRange(range);
+            setPage(1);
+          }}
         />
 
         {/* Requests List Area */}
@@ -1689,6 +1769,11 @@ export function ActiveQueueReviewPane({
           onRefresh={handleRefresh}
           isRefreshing={isPositionRefetching}
           isLoading={isPositionLoading}
+          dateRange={sharedDateRange}
+          onDateRangeChange={(range) => {
+            setSharedDateRange(range);
+            setPage(1);
+          }}
         />
 
         <div className="mt-4 flex-1 min-h-0 flex flex-col">

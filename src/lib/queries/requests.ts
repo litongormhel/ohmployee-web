@@ -355,7 +355,8 @@ export async function fetchRequestCategoryCounts(): Promise<RequestCategoryCount
  */
 export async function fetchHeadcountRequests(
   tab: ApprovalStatusTab = "pending",
-  pagination?: RequestPaginationParams
+  pagination?: RequestPaginationParams,
+  dateRange?: ApprovalDateRange
 ): Promise<HeadcountRequestItem[]> {
   const supabase = createClient();
 
@@ -406,6 +407,10 @@ export async function fetchHeadcountRequests(
     query = query.or("status.ilike.approved,status.ilike.completed,status.ilike.approved_pending_vcode");
   } else if (tab === "rejected") {
     query = query.or("status.ilike.rejected,status.ilike.cancelled");
+  }
+  const sinceIso = tab === "pending" ? null : resolveApprovalDateRangeStart(dateRange);
+  if (sinceIso) {
+    query = query.gte("created_at", sinceIso);
   }
 
   const { data, error } = await query
@@ -721,11 +726,12 @@ export function useRequestCategoryCounts(options?: { enabled?: boolean }) {
 export function useHeadcountRequests(
   tab: ApprovalStatusTab = "pending",
   pagination?: RequestPaginationParams,
-  options?: { enabled?: boolean }
+  options?: { enabled?: boolean; dateRange?: ApprovalDateRange }
 ) {
+  const effectiveDateRange = tab === "pending" ? "all" : (options?.dateRange ?? "all");
   return useQuery({
-    queryKey: ["headcount-requests", tab, pagination],
-    queryFn: () => fetchHeadcountRequests(tab, pagination),
+    queryKey: ["headcount-requests", tab, pagination, effectiveDateRange],
+    queryFn: () => fetchHeadcountRequests(tab, pagination, effectiveDateRange),
     enabled: options?.enabled ?? true,
   });
 }
@@ -1380,6 +1386,8 @@ export type NewStoreRequestItem = {
   storeId?: string | null;
   createdStoreId?: string | null;
   existingVcode?: string | null;
+  createdVcode?: string | null;
+  createdVcodes?: string[] | null;
   isHeadcountRovingCluster?: boolean;
   rovingStores?: Array<{
     store_name: string;
@@ -1497,9 +1505,22 @@ interface NewStoreDbRow {
   } | null;
 }
 
+export type ApprovalDateRange = "30d" | "month" | "90d" | "all";
+
+export function resolveApprovalDateRangeStart(range?: ApprovalDateRange): string | null {
+  if (!range || range === "all") return null;
+  const now = new Date();
+  if (range === "month") {
+    return new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+  }
+  const days = range === "90d" ? 90 : 30;
+  return new Date(now.getTime() - days * 24 * 60 * 60 * 1000).toISOString();
+}
+
 export async function fetchNewStoreRequests(
   tab: ApprovalStatusTab = "pending",
-  pagination?: RequestPaginationParams
+  pagination?: RequestPaginationParams,
+  dateRange?: ApprovalDateRange
 ): Promise<NewStoreRequestItem[]> {
   const supabase = createClient();
 
@@ -1560,6 +1581,10 @@ export async function fetchNewStoreRequests(
   } else if (tab === "rejected") {
     query = query.or("status.ilike.rejected,status.ilike.cancelled");
   }
+  const sinceIso = tab === "pending" ? null : resolveApprovalDateRangeStart(dateRange);
+  if (sinceIso) {
+    query = query.gte("created_at", sinceIso);
+  }
 
   // Also query headcount_requests that contain newly proposed doors in hc_request_stores
   let hcQuery = supabase
@@ -1606,6 +1631,9 @@ export async function fetchNewStoreRequests(
     hcQuery = hcQuery.or("status.ilike.approved,status.ilike.completed,status.ilike.approved_pending_vcode");
   } else if (tab === "rejected") {
     hcQuery = hcQuery.or("status.ilike.rejected,status.ilike.cancelled");
+  }
+  if (sinceIso) {
+    hcQuery = hcQuery.gte("created_at", sinceIso);
   }
 
   const [
@@ -1713,6 +1741,8 @@ export async function fetchNewStoreRequests(
       reviewedAt: row.reviewed_at ?? null,
       reviewReason: row.reviewer_remarks ?? null,
       createdAt: row.created_at,
+      createdVcode: row.created_vcode ?? null,
+      createdVcodes: Array.isArray(row.created_vcodes) ? row.created_vcodes : null,
       isHeadcountRovingCluster: true,
       rovingStores: newStores.map((s) => ({
         store_name: s.store_name || s.store_name_snapshot || "New Store",
@@ -1721,6 +1751,46 @@ export async function fetchNewStoreRequests(
         island_group: s.island_group || undefined,
       })),
     });
+  }
+
+  // Resolve minted VCodes from public.vacancies for approved NSR rows lacking existing_vcode
+  const nsrStoreIds = Array.from(
+    new Set(
+      nsrItems
+        .filter((item) => !item.existingVcode && (item.createdStoreId || item.storeId))
+        .map((item) => (item.createdStoreId || item.storeId) as string)
+    )
+  );
+  if (nsrStoreIds.length > 0 && tab === "approved") {
+    const { data: vacData, error: vacError } = await supabase
+      .from("vacancies")
+      .select("store_id, vcode")
+      .in("store_id", nsrStoreIds)
+      .not("vcode", "is", null);
+
+    if (vacError) {
+      console.error("[PostgREST Schema Error] fetchNewStoreRequests vacancies vcode lookup:", vacError);
+    } else if (vacData) {
+      const storeVcodeMap = new Map<string, string[]>();
+      for (const row of vacData as Array<{ store_id: string | null; vcode: string | null }>) {
+        if (!row.store_id || !row.vcode) continue;
+        const existing = storeVcodeMap.get(row.store_id) ?? [];
+        if (!existing.includes(row.vcode)) {
+          existing.push(row.vcode);
+        }
+        storeVcodeMap.set(row.store_id, existing);
+      }
+      for (const item of nsrItems) {
+        if (item.existingVcode) continue;
+        const sid = item.createdStoreId || item.storeId;
+        if (!sid) continue;
+        const vcodes = storeVcodeMap.get(sid);
+        if (vcodes && vcodes.length > 0) {
+          item.createdVcode = vcodes[0];
+          item.createdVcodes = vcodes;
+        }
+      }
+    }
   }
 
   const allItems = [...nsrItems, ...hcItems].sort((a, b) => {
@@ -1891,11 +1961,12 @@ export async function rejectNewStoreRequest({ requestId, reason }: RejectNewStor
 export function useNewStoreRequests(
   tab: ApprovalStatusTab = "pending",
   pagination?: RequestPaginationParams,
-  options?: { enabled?: boolean }
+  options?: { enabled?: boolean; dateRange?: ApprovalDateRange }
 ) {
+  const effectiveDateRange = tab === "pending" ? "all" : (options?.dateRange ?? "all");
   return useQuery({
-    queryKey: ["new-store-requests", tab, pagination],
-    queryFn: () => fetchNewStoreRequests(tab, pagination),
+    queryKey: ["new-store-requests", tab, pagination, effectiveDateRange],
+    queryFn: () => fetchNewStoreRequests(tab, pagination, effectiveDateRange),
     enabled: options?.enabled ?? true,
   });
 }

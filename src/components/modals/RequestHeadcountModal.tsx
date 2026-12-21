@@ -259,7 +259,10 @@ function RequestHeadcountModalDialog({
 
   const canAddExtraPositions =
     workforceType === "stationary" && requestType !== "HC Reduction";
-  const activeExtraRows = canAddExtraPositions ? extraPositionRows : [];
+  const activeExtraRows = useMemo(
+    () => (canAddExtraPositions ? extraPositionRows : []),
+    [canAddExtraPositions, extraPositionRows]
+  );
   const totalHeadcountNeeded =
     headcountNeeded + activeExtraRows.reduce((sum, r) => sum + r.headcount, 0);
   const usedPositionIds = useMemo(() => {

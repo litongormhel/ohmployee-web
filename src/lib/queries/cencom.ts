@@ -65,7 +65,7 @@ export type NormalizedSlotAuthority = {
  *   - Group 2 (THREE): Authorized capacity is fully filled (4/4). Legacy unclosed ghost
  *     vacancies must not report false openings or depress MFR.
  */
-export function normalizeSlotAuthorityMetrics(
+function normalizeSlotAuthorityMetrics(
   rawRequired: number,
   rawActual: number,
   rawVacant: number
@@ -773,7 +773,7 @@ export interface CencomTargetDeploymentData {
   allVacancies: CencomOperationalVacancy[];
 }
 
-export function computeAgingBucket(vacantDate: string | null): {
+function computeAgingBucket(vacantDate: string | null): {
   days: number | null;
   bucket: CencomAgingBucket;
 } {

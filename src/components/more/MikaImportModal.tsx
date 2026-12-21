@@ -49,6 +49,7 @@ export function MikaImportModal({ isOpen = true, onClose }: MikaImportModalProps
   const [file, setFile] = useState<File | null>(null);
   const [stagedRows, setStagedRows] = useState<MikaEmployeeRow[]>([]);
   const previewScrollRef = useRef<HTMLDivElement>(null);
+  // eslint-disable-next-line react-hooks/incompatible-library
   const previewVirtualizer = useVirtualizer({
     count: stagedRows.length,
     getScrollElement: () => previewScrollRef.current,
