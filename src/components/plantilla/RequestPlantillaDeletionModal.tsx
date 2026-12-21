@@ -92,7 +92,7 @@ export function RequestPlantillaDeletionModal({
             </div>
             <div className="flex justify-between items-center">
               <span className="text-text-muted">VCode:</span>
-              <span className="font-mono text-text-primary">{vcode || "—"}</span>
+              <span className="text-text-primary">{vcode || "—"}</span>
             </div>
           </div>
 

@@ -428,7 +428,7 @@ export function HeadcountDataTable({
                   scope="col"
                   className={`px-4 py-2.5 font-semibold whitespace-nowrap ${tab === "rejected" ? "text-left" : "text-right"}`}
                 >
-                  {tab === "rejected" ? "Rejected reason" : tab === "approved" ? "Status" : "Action"}
+                  {tab === "rejected" ? "Rejected reason" : tab === "approved" ? "Approved" : "Action"}
                 </th>
               </tr>
             </thead>
@@ -562,9 +562,11 @@ export function HeadcountDataTable({
                           <span className="text-xs font-normal text-text-danger border border-border-danger bg-danger-subtle rounded-md px-2.5 py-1">
                             {request.reviewerRemarks || "No rejection remarks recorded"}
                           </span>
-                          {request.reviewedAt && (
-                            <span className="text-xs text-text-muted mt-1">
-                              {formatDate(request.reviewedAt)}
+                          {(request.reviewedByName || request.reviewedAt) && (
+                            <span className="text-xs text-text-muted mt-1 tabular-nums">
+                              {request.reviewedByName ? `by ${request.reviewedByName}` : ""}
+                              {request.reviewedByName && request.reviewedAt ? " • " : ""}
+                              {request.reviewedAt ? formatDate(request.reviewedAt) : ""}
                             </span>
                           )}
                         </div>
@@ -588,22 +590,16 @@ export function HeadcountDataTable({
                           </button>
                         </div>
                       ) : isApproved ? (
-                        (() => {
-
-                          return (
-                            <div className="inline-flex flex-col items-end gap-0.5">
-                              <span className="inline-flex items-center gap-1.5 text-xs text-text-primary font-medium">
-                                <span className="w-1.5 h-1.5 rounded-full bg-brand-500" />
-                                Approved
-                              </span>
-                              {request.reviewedAt && (
-                                <span className="text-xs text-text-muted">
-                                  {formatDate(request.reviewedAt)}
-                                </span>
-                              )}
-                            </div>
-                          );
-                        })()
+                        <div className="inline-flex flex-col items-end">
+                          {request.reviewedByName && (
+                            <span className="text-sm text-text-primary">
+                              {request.reviewedByName}
+                            </span>
+                          )}
+                          <span className="text-xs text-text-secondary tabular-nums">
+                            {request.reviewedAt ? formatDate(request.reviewedAt) : "—"}
+                          </span>
+                        </div>
                       ) : (
                         <span className="inline-flex items-center gap-1 rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-text-primary border border-border-default">
                           {request.status}

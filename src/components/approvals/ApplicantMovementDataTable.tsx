@@ -388,7 +388,7 @@ export function ApplicantMovementDataTable({
                   scope="col"
                   className={`px-4 py-2.5 font-semibold whitespace-nowrap ${tab === "rejected" ? "text-left" : "text-right"}`}
                 >
-                  {tab === "rejected" ? "Rejected reason" : tab === "approved" ? "Status" : "Action"}
+                  {tab === "rejected" ? "Rejected reason" : tab === "approved" ? "Approved" : "Action"}
                 </th>
               </tr>
             </thead>
@@ -522,16 +522,12 @@ export function ApplicantMovementDataTable({
                           </button>
                         </div>
                       ) : isApproved ? (
-                        <div className="inline-flex flex-col items-end gap-0.5">
-                          <span className="inline-flex items-center gap-1.5 text-xs text-text-primary font-medium">
-                            <CheckCircle2 className="h-3.5 w-3.5 text-text-muted" />
-                            Executed
+                        <div className="inline-flex flex-col items-end">
+                          <span className="text-xs text-text-secondary font-sans tabular-nums">
+                            {(request.effectiveDate || request.createdAt)
+                              ? formatDate(request.effectiveDate || request.createdAt)
+                              : "—"}
                           </span>
-                          {(request.effectiveDate || request.createdAt) && (
-                            <span className="text-xs text-text-muted">
-                              {formatDate(request.effectiveDate || request.createdAt)}
-                            </span>
-                          )}
                         </div>
                       ) : (
                         <span className="inline-flex items-center gap-1 rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-text-secondary border border-border-default">

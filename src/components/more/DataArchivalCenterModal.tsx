@@ -654,7 +654,7 @@ export function DataArchivalCenterModal({
                             <tr key={batch.id} className="hover:bg-[var(--surface-muted)]/50">
                               <td className="px-4 py-3">
                                 <div className="font-bold text-[var(--foreground)]">{batch.actionType.toUpperCase()}</div>
-                                <div className="text-xs text-[var(--text-subtle)] font-mono">{batch.archiveBatchId}</div>
+                                <div className="text-xs text-[var(--text-subtle)]">{batch.archiveBatchId}</div>
                               </td>
                               <td className="px-4 py-3">
                                 <span className="px-2 py-0.5 rounded text-xs font-bold bg-[var(--surface-sunken)] text-[var(--text-muted)] border border-[var(--border-subtle)]">
@@ -903,7 +903,7 @@ export function DataArchivalCenterModal({
                       <tr key={row.id} className="hover:bg-[var(--surface-hover)]">
                         <td className="px-4 py-3 font-medium text-[var(--foreground)]">{row.employeeName}</td>
                         <td className="px-4 py-3">
-                          <div className="font-mono text-xs text-[var(--foreground)]">{row.vcode}</div>
+                          <div className="text-xs text-[var(--foreground)]">{row.vcode}</div>
                           <div className="text-xs text-[var(--text-muted)]">{row.account} • {row.storeName}</div>
                         </td>
                         <td className="px-4 py-3 text-[var(--text-secondary)]">{row.position}</td>
@@ -979,7 +979,7 @@ export function DataArchivalCenterModal({
                           <td className="px-4 py-3 font-semibold text-[var(--foreground)] text-xs">
                             [{log.module}] {log.actionType}
                           </td>
-                          <td className="px-4 py-3 text-xs text-[var(--text-muted)] font-mono">
+                          <td className="px-4 py-3 text-xs text-[var(--text-muted)]">
                             {log.recordId}
                           </td>
                           <td className="px-4 py-3 text-sm text-[var(--text-muted)] italic">

@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import {
   AlertTriangle,
-  CheckCircle2,
   Mail,
   Phone,
   RefreshCw,
@@ -207,7 +206,7 @@ export function AccountRequestDataTable({
                     tab === "rejected" ? "text-left" : "text-right"
                   }`}
                 >
-                  {tab === "rejected" ? "Rejection reason" : tab === "approved" ? "Status" : "Action"}
+                  {tab === "rejected" ? "Rejection reason" : tab === "approved" ? "Approved" : "Action"}
                 </th>
               </tr>
             </thead>
@@ -286,14 +285,15 @@ export function AccountRequestDataTable({
                           </button>
                         </div>
                       ) : isApproved ? (
-                        <div className="inline-flex items-center gap-1 text-xs font-medium text-text-primary">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-text-muted" />
-                          <span>Assigned: {request.assignedRoleName || "User"}</span>
+                        <div className="inline-flex flex-col items-end">
                           {request.reviewerDisplayName && (
-                            <span className="text-xs text-text-muted ml-1">
-                              by {request.reviewerDisplayName}
+                            <span className="text-sm text-text-primary">
+                              {request.reviewerDisplayName}
                             </span>
                           )}
+                          <span className="text-xs text-text-secondary tabular-nums">
+                            {request.assignedRoleName || "—"}
+                          </span>
                         </div>
                       ) : (
                         <div className="text-xs text-text-danger max-w-xs truncate">

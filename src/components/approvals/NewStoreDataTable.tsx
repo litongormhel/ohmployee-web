@@ -22,6 +22,7 @@ import {
   type ApprovalStatusTab,
 } from "@/lib/queries/requests";
 import { useCurrentUser } from "@/lib/auth";
+import { formatLocationCase } from "@/lib/utils/inputValidation";
 import { formatPosition } from "@/lib/utils/displayText";
 
 interface NewStoreDataTableProps {
@@ -416,6 +417,11 @@ export function NewStoreDataTable({
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
                   Account
                 </th>
+                {tab === "approved" && (
+                  <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
+                    VCode
+                  </th>
+                )}
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
                   Store Name
                 </th>
@@ -428,14 +434,11 @@ export function NewStoreDataTable({
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
                   Requested by
                 </th>
-                <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
-                  Date and Time
-                </th>
                 <th
                   scope="col"
                   className={`px-4 py-2.5 font-semibold whitespace-nowrap ${tab === "rejected" ? "text-left" : "text-right"}`}
                 >
-                  {tab === "rejected" ? "Rejected reason" : tab === "approved" ? "Status" : "Action"}
+                  {tab === "rejected" ? "Rejected reason" : tab === "approved" ? "Approved" : "Action"}
                 </th>
               </tr>
             </thead>
@@ -488,30 +491,65 @@ export function NewStoreDataTable({
                       </span>
                     </td>
 
+                    {/* VCODE (Approved tab, before Store Name) */}
+                    {tab === "approved" && (
+                      <td className="px-4 py-2.5 whitespace-nowrap align-middle">
+                        {(() => {
+                          const vcodes =
+                            request.createdVcodes && request.createdVcodes.length > 0
+                              ? request.createdVcodes
+                              : request.createdVcode
+                                ? [request.createdVcode]
+                                : request.existingVcode
+                                  ? [request.existingVcode]
+                                  : [];
+                          if (vcodes.length === 0) {
+                            return <span className="text-xs text-text-muted">—</span>;
+                          }
+                          return (
+                            <div className="flex flex-wrap gap-1">
+                              {vcodes.map((vc) => (
+                                <span
+                                  key={vc}
+                                  className="inline-flex items-center rounded-md border border-border-default bg-surface-subtle px-2 py-0.5 text-xs font-medium text-text-primary"
+                                >
+                                  {vc}
+                                </span>
+                              ))}
+                            </div>
+                          );
+                        })()}
+                      </td>
+                    )}
+
                     {/* STORE NAME */}
                     <td className="px-4 py-2.5 font-medium text-text-primary text-sm whitespace-nowrap align-middle">
                       <div className="flex flex-col">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span>{request.storeName}</span>
-                          {request.requestType === "reactivation" && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 text-[10px] font-semibold dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800">
-                              Reactivation
-                            </span>
-                          )}
-                          {request.existingVcode && (
-                            <span
-                              className="inline-flex items-center rounded border border-blue-200 bg-blue-50 px-1.5 py-0.2 text-[10px] font-semibold text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
-                              title="Original VCode (Anti-Recycle Invariant)"
-                            >
-                              Old: {request.existingVcode}
-                            </span>
-                          )}
                           {request.isHeadcountRovingCluster && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold">
                               ✨ New Roving Doors ({request.rovingStores?.length ?? 1})
                             </span>
                           )}
                         </div>
+                        {(request.requestType === "reactivation" || request.existingVcode) && (
+                          <div className="mt-1 flex items-center gap-1.5 flex-wrap">
+                            {request.requestType === "reactivation" && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 text-[10px] font-semibold dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800">
+                                Reactivation
+                              </span>
+                            )}
+                            {request.existingVcode && (
+                              <span
+                                className="inline-flex items-center rounded border border-blue-200 bg-blue-50 px-1.5 py-0.2 text-[10px] font-semibold text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
+                                title="Original VCode (Anti-Recycle Invariant)"
+                              >
+                                Old: {request.existingVcode}
+                              </span>
+                            )}
+                          </div>
+                        )}
                         {request.isHeadcountRovingCluster && (
                           <span className="text-[11px] text-text-secondary mt-0.5">
                             Position: <strong className="text-text-primary">{formatPosition(request.position) || "Staff"}</strong>
@@ -530,7 +568,7 @@ export function NewStoreDataTable({
                     <td className="px-4 py-2.5 text-sm text-text-secondary whitespace-nowrap align-middle">
                       <span className="inline-flex items-center gap-1">
                         <MapPin className="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />
-                        {request.city || "—"}, {request.province || "—"}
+                        {formatLocationCase(request.city) || "—"}, {formatLocationCase(request.province) || "—"}
                       </span>
                     </td>
 
@@ -541,16 +579,14 @@ export function NewStoreDataTable({
 
                     {/* REQUESTED BY */}
                     <td className="px-4 py-2.5 whitespace-nowrap align-middle">
-                      <span className="text-sm text-text-primary">
-                        {request.requestedByName || "Unknown"}
-                      </span>
-                    </td>
-
-                    {/* DATE AND TIME */}
-                    <td className="px-4 py-2.5 whitespace-nowrap align-middle">
-                      <span className="text-xs text-text-muted">
-                        {formatDate(request.createdAt)}
-                      </span>
+                      <div className="flex flex-col">
+                        <span className="text-sm text-text-primary">
+                          {request.requestedByName || "Unknown"}
+                        </span>
+                        <span className="text-xs text-text-secondary tabular-nums">
+                          {formatDate(request.createdAt)}
+                        </span>
+                      </div>
                     </td>
 
                     {/* ACTION / REJECTED REASON */}
@@ -560,9 +596,11 @@ export function NewStoreDataTable({
                           <span className="text-xs font-normal text-text-danger border border-border-danger bg-danger-subtle rounded-lg px-2.5 py-1">
                             {request.reviewReason || "No rejection reason provided"}
                           </span>
-                          {request.reviewedAt && (
-                            <span className="text-xs text-text-muted mt-1">
-                              {formatDate(request.reviewedAt)}
+                          {(request.reviewedByName || request.reviewedAt) && (
+                            <span className="text-xs text-text-muted mt-1 tabular-nums">
+                              {request.reviewedByName ? `by ${request.reviewedByName}` : ""}
+                              {request.reviewedByName && request.reviewedAt ? " • " : ""}
+                              {request.reviewedAt ? formatDate(request.reviewedAt) : ""}
                             </span>
                           )}
                         </div>
@@ -634,16 +672,15 @@ export function NewStoreDataTable({
                           )}
                         </div>
                       ) : isApproved ? (
-                        <div className="inline-flex flex-col items-end gap-1">
-                          <span className="inline-flex items-center gap-1.5 text-xs text-text-primary font-medium">
-                            <CheckCircle2 className="h-3.5 w-3.5 text-text-muted" />
-                            Approved
-                          </span>
-                          {request.reviewedAt && (
-                            <span className="text-xs text-text-muted font-sans tabular-nums">
-                              {formatDate(request.reviewedAt)}
+                        <div className="inline-flex flex-col items-end">
+                          {request.reviewedByName && (
+                            <span className="text-sm text-text-primary">
+                              {request.reviewedByName}
                             </span>
                           )}
+                          <span className="text-xs text-text-secondary tabular-nums">
+                            {request.reviewedAt ? formatDate(request.reviewedAt) : "—"}
+                          </span>
                         </div>
                       ) : (
                         <span className="inline-flex items-center gap-1 rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-text-secondary border border-border-default">

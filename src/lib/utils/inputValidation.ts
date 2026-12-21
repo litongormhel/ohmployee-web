@@ -173,6 +173,12 @@ export function normalizeCodeCase(value: string): string {
   return stripInvisibleAndEmoji(value).trim().toUpperCase();
 }
 
+/** Global Location Display Rule: Proper/Title Case for city, province, and area names. */
+export function formatLocationCase(value: string | null | undefined): string {
+  if (!value) return "";
+  return normalizePersonNameCase(value);
+}
+
 export function isValidPersonName(
   value: string,
   options: NameValidationOptions = {}

@@ -394,7 +394,7 @@ export function HrEmplocDeletionDataTable({
                   scope="col"
                   className={`px-4 py-2.5 font-semibold whitespace-nowrap ${tab === "rejected" ? "text-left" : "text-right"}`}
                 >
-                  {tab === "rejected" ? "Rejected reason" : tab === "approved" ? "Status" : "Action"}
+                  {tab === "rejected" ? "Rejected reason" : tab === "approved" ? "Approved" : "Action"}
                 </th>
               </tr>
             </thead>
@@ -506,9 +506,11 @@ export function HrEmplocDeletionDataTable({
                           <span className="text-xs font-normal text-text-danger border border-border-danger bg-danger-subtle rounded-md px-2.5 py-1">
                             {request.reviewerRemarks || "No rejection reason provided"}
                           </span>
-                          {request.reviewedAt && (
-                            <span className="text-xs text-text-muted mt-1">
-                              {formatDate(request.reviewedAt)}
+                          {(request.reviewedBy || request.reviewedAt) && (
+                            <span className="text-xs text-text-muted mt-1 tabular-nums">
+                              {request.reviewedBy ? `by ${request.reviewedBy}` : ""}
+                              {request.reviewedBy && request.reviewedAt ? " • " : ""}
+                              {request.reviewedAt ? formatDate(request.reviewedAt) : ""}
                             </span>
                           )}
                         </div>
@@ -532,16 +534,15 @@ export function HrEmplocDeletionDataTable({
                           </button>
                         </div>
                       ) : isApproved ? (
-                        <div className="inline-flex flex-col items-end gap-0.5">
-                          <span className="inline-flex items-center gap-1.5 text-xs text-text-primary font-medium">
-                            <span className="w-1.5 h-1.5 rounded-full bg-brand-500" />
-                            Deleted
-                          </span>
-                          {request.reviewedAt && (
-                            <span className="text-xs text-text-muted">
-                              {formatDate(request.reviewedAt)}
+                        <div className="inline-flex flex-col items-end">
+                          {request.reviewedBy && (
+                            <span className="text-sm text-text-primary">
+                              {request.reviewedBy}
                             </span>
                           )}
+                          <span className="text-xs text-text-secondary tabular-nums">
+                            {request.reviewedAt ? formatDate(request.reviewedAt) : "—"}
+                          </span>
                         </div>
                       ) : (
                         <span className="inline-flex items-center gap-1 rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-text-primary border border-border-default">
