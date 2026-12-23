@@ -88,11 +88,13 @@ export default function ResetPasswordPage() {
     try {
       await updateUserPassword(password);
       setIsSuccess(true);
-      // Clean sign out so they can log in cleanly with their new password
+      // Revoke refresh tokens across every device.
+      // Note: already-issued stateless JWTs remain valid until Supabase jwt_expiry (default 3600s).
       const supabase = createClient();
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: "global" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update password.");
+      console.error("[reset-password] Failed to update password:", err);
+      setError("Unable to update password. Please request a new reset link and try again.");
     } finally {
       setIsSubmitting(false);
     }

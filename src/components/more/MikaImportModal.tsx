@@ -17,7 +17,9 @@ import {
 import { useCurrentUser } from "@/lib/auth";
 import {
   downloadMikaImportTemplate,
+  MAX_SPREADSHEET_FILE_BYTES,
   parseSpreadsheetToRows,
+  validateSpreadsheetFile,
 } from "@/lib/utils/data_control_xlsx";
 import {
   approveMikaImport,
@@ -151,12 +153,24 @@ export function MikaImportModal({ isOpen = true, onClose }: MikaImportModalProps
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const picked = e.target.files?.[0];
     if (!picked) return;
-    setFile(picked);
     setParseError(null);
     setSubmitSuccess(null);
+
+    // Pre-read file size and magic-byte validation before allocating full workbook buffer
+    if (picked.size > MAX_SPREADSHEET_FILE_BYTES) {
+      setFile(null);
+      setStagedRows([]);
+      setParseError(
+        `File exceeds the maximum allowed size of ${Math.round(MAX_SPREADSHEET_FILE_BYTES / (1024 * 1024))} MB.`
+      );
+      return;
+    }
+
+    setFile(picked);
     setIsParsing(true);
 
     try {
+      await validateSpreadsheetFile(picked, MAX_SPREADSHEET_FILE_BYTES);
       const { headers, rows } = await parseSpreadsheetToRows(picked);
       const upperHeaders = new Set(headers.map((h) => h.toUpperCase()));
 

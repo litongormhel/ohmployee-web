@@ -1,7 +1,36 @@
 import { NextResponse } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
 import { createScopedServerClient } from "@/lib/supabase/server";
 import { isValidSupabaseUrl } from "@/lib/supabase/config";
+
+const CreateUserRequestSchema = z
+  .object({
+    fullName: z
+      .string()
+      .trim()
+      .min(2, "Full name must be at least 2 characters.")
+      .max(120, "Full name is too long."),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .email("A valid email address is required.")
+      .max(254, "Email address is too long."),
+    password: z
+      .string()
+      .min(8, "Password must be at least 8 characters and include a letter and a number.")
+      .max(128, "Password is too long.")
+      .refine(
+        (pw) => /[a-zA-Z]/.test(pw) && /[0-9]/.test(pw),
+        "Password must be at least 8 characters and include a letter and a number."
+      ),
+    requirePasswordChange: z.boolean().optional().default(true),
+    roleId: z.string().trim().uuid("A valid role ID is required."),
+    groupIds: z.array(z.string().trim().uuid()).max(200).optional().default([]),
+    accountIds: z.array(z.string().trim().uuid()).max(500).optional().default([]),
+  })
+  .strict();
 
 export async function POST(request: Request) {
   try {
@@ -17,8 +46,9 @@ export async function POST(request: Request) {
       "get_web_current_user_context"
     );
     if (ctxErr) {
+      console.error("[api/users/create] get_web_current_user_context failed:", ctxErr);
       return NextResponse.json(
-        { error: ctxErr.message || "Failed to verify permissions." },
+        { error: "Failed to verify permissions." },
         { status: 403 }
       );
     }
@@ -40,35 +70,39 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json();
-    const fullName = String(body.fullName || "").trim();
-    const email = String(body.email || "").trim().toLowerCase();
-    const password = String(body.password || "");
-    const requirePasswordChange = body.requirePasswordChange !== false;
-    const roleId = String(body.roleId || "").trim();
-    const groupIds = Array.isArray(body.groupIds) ? body.groupIds : [];
-    const accountIds = Array.isArray(body.accountIds) ? body.accountIds : [];
-
-    if (!fullName || !email || !email.includes("@") || !roleId) {
+    let rawBody: unknown;
+    try {
+      rawBody = await request.json();
+    } catch {
       return NextResponse.json(
-        { error: "Full name, valid email, and role are required." },
+        { error: "Invalid JSON request body." },
         { status: 400 }
       );
     }
 
-    if (password.length < 8 || !/[a-zA-Z]/.test(password) || !/[0-9]/.test(password)) {
-      return NextResponse.json(
-        { error: "Password must be at least 8 characters and include a letter and a number." },
-        { status: 400 }
-      );
+    const parsed = CreateUserRequestSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      const firstIssue = parsed.error.issues[0]?.message || "Invalid user payload.";
+      return NextResponse.json({ error: firstIssue }, { status: 400 });
     }
+
+    const {
+      fullName,
+      email,
+      password,
+      requirePasswordChange,
+      roleId,
+      groupIds,
+      accountIds,
+    } = parsed.data;
 
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || "";
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
 
     if (!url || !isValidSupabaseUrl(url) || !serviceRoleKey) {
+      console.error("[api/users/create] Missing or invalid Supabase URL or service role key.");
       return NextResponse.json(
-        { error: "Server configuration error: missing or invalid Supabase URL or service role key." },
+        { error: "User creation service is temporarily unavailable." },
         { status: 500 }
       );
     }
@@ -86,9 +120,17 @@ export async function POST(request: Request) {
     });
 
     if (authErr || !authData?.user) {
+      console.error("[api/users/create] auth.admin.createUser failed:", authErr);
+      const isDuplicate =
+        typeof authErr?.message === "string" &&
+        /already\s+(been\s+)?registered|already\s+exists/i.test(authErr.message);
       return NextResponse.json(
-        { error: authErr?.message || "Failed to create auth account." },
-        { status: 400 }
+        {
+          error: isDuplicate
+            ? "An account with this email address already exists."
+            : "Unable to create authentication account.",
+        },
+        { status: isDuplicate ? 409 : 400 }
       );
     }
 
@@ -108,11 +150,20 @@ export async function POST(request: Request) {
     );
 
     if (rpcErr || !profileId) {
+      console.error("[api/users/create] upsert_user_profile_and_scopes failed:", rpcErr);
       // Rollback auth user so no orphan auth.users row remains
-      await supabaseAdmin.auth.admin.deleteUser(createdAuthUserId);
+      const { error: rollbackErr } = await supabaseAdmin.auth.admin.deleteUser(createdAuthUserId);
+      if (rollbackErr) {
+        console.error("[api/users/create] Failed to rollback auth user:", rollbackErr);
+      }
+      const isForbidden = rpcErr?.code === "42501";
       return NextResponse.json(
-        { error: rpcErr?.message || "Failed to create user profile and scopes." },
-        { status: rpcErr?.code === "42501" ? 403 : 400 }
+        {
+          error: isForbidden
+            ? "You do not have permission to assign the selected role or scopes."
+            : "Unable to create user profile and scopes.",
+        },
+        { status: isForbidden ? 403 : 400 }
       );
     }
 

@@ -68,8 +68,12 @@ export default function LoginPage() {
       const supabase = createClient()
       const { error: signInError, data: authData } = await supabase.auth.signInWithPassword({ email, password })
       if (signInError) {
+        console.warn('[login] Sign in rejected:', signInError.status ?? 'auth_error')
         setIsSubmitting(false)
-        return setError(signInError.message)
+        if (signInError.status === 429) {
+          return setError('Too many sign-in attempts. Please wait a moment and try again.')
+        }
+        return setError('Invalid email or password. Please check your credentials and try again.')
       }
 
       // Update last_login in users_profile after successful auth sign in
@@ -93,10 +97,8 @@ export default function LoginPage() {
       router.refresh()
     } catch (err) {
       setIsSubmitting(false)
-      const message =
-        err instanceof Error ? err.message : 'An unexpected error occurred during sign in.'
       console.error('[login] Sign in failure:', err)
-      setError(message)
+      setError('Unable to sign in right now. Please try again.')
     }
   }
 

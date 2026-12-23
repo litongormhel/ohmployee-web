@@ -21,6 +21,7 @@ import {
 import {
   submitAccountRequest,
   useSignupOptions,
+  validatePasswordStrength,
 } from "@/lib/queries/signup";
 
 export default function SignUpPage() {
@@ -138,8 +139,9 @@ export default function SignUpPage() {
       return;
     }
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters long.");
+    const pwError = validatePasswordStrength(password);
+    if (pwError) {
+      setError(pwError);
       return;
     }
 
@@ -427,7 +429,7 @@ export default function SignUpPage() {
                         <input
                           required
                           type={showPassword ? "text" : "password"}
-                          placeholder="At least 6 chars"
+                          placeholder="Min. 8 chars (letter + number)"
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           className="h-10 w-full rounded-lg border border-border-default bg-surface-muted pl-9 pr-9 text-sm text-text-primary outline-none transition-colors focus:border-brand-500"

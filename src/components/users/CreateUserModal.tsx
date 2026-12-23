@@ -119,12 +119,40 @@ export function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUserModalP
   };
 
   const handleGeneratePassword = () => {
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
-    let generated = "";
-    for (let i = 0; i < 10; i++) {
-      generated += chars.charAt(Math.floor(Math.random() * chars.length));
+    const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+    const lower = "abcdefghijkmnopqrstuvwxyz";
+    const digits = "23456789";
+    const all = upper + lower + digits;
+
+    const pickCryptoChar = (charset: string): string => {
+      const len = charset.length;
+      const limit = Math.floor(256 / len) * len;
+      const buf = new Uint8Array(1);
+      let byte = 0;
+      do {
+        window.crypto.getRandomValues(buf);
+        byte = buf[0];
+      } while (byte >= limit);
+      return charset.charAt(byte % len);
+    };
+
+    const chars: string[] = [
+      pickCryptoChar(upper),
+      pickCryptoChar(lower),
+      pickCryptoChar(digits),
+    ];
+    for (let i = 0; i < 9; i++) {
+      chars.push(pickCryptoChar(all));
     }
-    setPassword(generated + "1a");
+    // Cryptographically unbiased Fisher-Yates shuffle
+    for (let i = chars.length - 1; i > 0; i--) {
+      const buf = new Uint32Array(1);
+      window.crypto.getRandomValues(buf);
+      const j = buf[0] % (i + 1);
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+
+    setPassword(chars.join(""));
     setShowPassword(true);
   };
 

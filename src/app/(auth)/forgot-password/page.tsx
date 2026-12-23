@@ -26,7 +26,15 @@ export default function ForgotPasswordPage() {
       await sendPasswordResetEmail(email.trim());
       setIsSuccess(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to send password reset email.");
+      console.warn("[forgot-password] Reset request failed:", err);
+      const isRateLimited =
+        err instanceof Error && /too many|rate limit|wait/i.test(err.message);
+      if (isRateLimited) {
+        setError("Too many password reset requests. Please wait a moment and try again.");
+      } else {
+        // Mask account existence on non-throttle auth failures
+        setIsSuccess(true);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -70,9 +78,9 @@ export default function ForgotPasswordPage() {
                 Check Your Email
               </h2>
               <p className="text-xs text-text-secondary leading-relaxed">
-                We have sent a password reset link to{" "}
-                <strong className="text-text-primary font-semibold">{email}</strong>.
-                Click the link in the email to set a new password.
+                If an account is associated with{" "}
+                <strong className="text-text-primary font-semibold">{email}</strong>,
+                a password reset link has been sent. Click the link in the email to set a new password.
               </p>
               <div className="pt-2">
                 <Link

@@ -442,10 +442,99 @@ export const VACANCY_SAMPLE_ROW = [
   "Imported from legacy tracker",
 ];
 
+export const MAX_SPREADSHEET_FILE_BYTES = 15 * 1024 * 1024; // 15 MB pre-read safety cap
+
+const FORMULA_EXPORT_TRIGGER = /^[\s]*[=+\-@\t\r]/;
+const PURE_SIGNED_NUMBER = /^[\s]*[+-]?\d+(?:\.\d+)?$/;
+// On import, strip formula payloads (=CMD|..., @SUM(...), +CMD|..., -CMD|...)
+// while preserving valid negative numbers (-50) and international phone numbers (+639...).
+const FORMULA_IMPORT_TRIGGER = /^[\s]*(?:[=@]|[\t\r]|[+-](?=[A-Za-z=(@]))/;
+
+/**
+ * Neutralizes CSV/XLSX formula injection when writing exported cells.
+ */
+export function escapeSpreadsheetExportCell(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  if (!value || PURE_SIGNED_NUMBER.test(value)) return value;
+  if (FORMULA_EXPORT_TRIGGER.test(value)) {
+    return `'${value}`;
+  }
+  return value;
+}
+
+/**
+ * Neutralizes leading spreadsheet formula payloads on imported string values.
+ */
+export function neutralizeImportedFormulaCell(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  if (FORMULA_IMPORT_TRIGGER.test(trimmed)) {
+    return trimmed.replace(/^[\s=+\-@\t\r]+/, "").trim();
+  }
+  return trimmed;
+}
+
+/**
+ * Validates spreadsheet extension, pre-read size cap, and magic-byte signature
+ * BEFORE loading the entire file into memory.
+ */
+export async function validateSpreadsheetFile(
+  file: File,
+  maxBytes: number = MAX_SPREADSHEET_FILE_BYTES
+): Promise<"xlsx" | "csv"> {
+  const lowerName = (file.name || "").toLowerCase();
+  const isCsv = lowerName.endsWith(".csv");
+  const isXlsx = lowerName.endsWith(".xlsx");
+
+  if (!isCsv && !isXlsx) {
+    throw new Error("Unsupported file format. Only .xlsx and .csv files are accepted.");
+  }
+
+  if (file.size <= 0) {
+    throw new Error("Uploaded spreadsheet file is empty.");
+  }
+
+  if (file.size > maxBytes) {
+    const maxMb = Math.round((maxBytes / (1024 * 1024)) * 10) / 10;
+    throw new Error(`File exceeds the maximum allowed size of ${maxMb} MB.`);
+  }
+
+  const headSize = Math.min(file.size, 512);
+  const headBytes = new Uint8Array(await file.slice(0, headSize).arrayBuffer());
+
+  const hasZipMagic =
+    headBytes.length >= 4 &&
+    headBytes[0] === 0x50 &&
+    headBytes[1] === 0x4b &&
+    (headBytes[2] === 0x03 || headBytes[2] === 0x05 || headBytes[2] === 0x07) &&
+    (headBytes[3] === 0x04 || headBytes[3] === 0x06 || headBytes[3] === 0x08);
+
+  if (isXlsx) {
+    if (!hasZipMagic) {
+      throw new Error("Invalid .xlsx file signature. Please upload a genuine Excel (.xlsx) workbook.");
+    }
+    return "xlsx";
+  }
+
+  // CSV must not match common binary signatures (ZIP/XLSX, PDF, PE/EXE, ELF, PNG, JPEG, GIF) or contain NUL bytes
+  const isPdf = headBytes.length >= 4 && headBytes[0] === 0x25 && headBytes[1] === 0x50 && headBytes[2] === 0x44 && headBytes[3] === 0x46;
+  const isPe = headBytes.length >= 2 && headBytes[0] === 0x4d && headBytes[1] === 0x5a;
+  const isElf = headBytes.length >= 4 && headBytes[0] === 0x7f && headBytes[1] === 0x45 && headBytes[2] === 0x4c && headBytes[3] === 0x46;
+  const isPng = headBytes.length >= 4 && headBytes[0] === 0x89 && headBytes[1] === 0x50 && headBytes[2] === 0x4e && headBytes[3] === 0x47;
+  const isJpeg = headBytes.length >= 3 && headBytes[0] === 0xff && headBytes[1] === 0xd8 && headBytes[2] === 0xff;
+  const hasNul = headBytes.includes(0x00);
+
+  if (hasZipMagic || isPdf || isPe || isElf || isPng || isJpeg || hasNul) {
+    throw new Error("Invalid .csv file content. Binary files cannot be imported as CSV.");
+  }
+
+  return "csv";
+}
+
 function appendAoaSheet(wb: ExcelJS.Workbook, name: string, aoa: unknown[][]): void {
   const ws = wb.addWorksheet(name);
   for (const row of aoa) {
-    ws.addRow(row);
+    ws.addRow(row.map((cell) => escapeSpreadsheetExportCell(cell)));
   }
 }
 
@@ -665,9 +754,10 @@ export async function downloadPayrollCheckTemplate(): Promise<void> {
 export async function parseSpreadsheetToRows(
   file: File,
 ): Promise<{ headers: string[]; rows: Record<string, string>[] }> {
+  const format = await validateSpreadsheetFile(file);
   let rawMatrix: string[][];
 
-  if (file.name.toLowerCase().endsWith(".csv")) {
+  if (format === "csv") {
     const text = await file.text();
     rawMatrix = parseCsvMatrix(text);
   } else {
@@ -703,7 +793,7 @@ export async function parseSpreadsheetToRows(
     throw new Error("Spreadsheet sheet is empty.");
   }
 
-  const rawHeaders = rawMatrix[0].map((c) => String(c ?? "").trim());
+  const rawHeaders = rawMatrix[0].map((c) => neutralizeImportedFormulaCell(String(c ?? "")));
 
   const rows: Record<string, string>[] = [];
   for (let r = 1; r < rawMatrix.length; r++) {
@@ -718,7 +808,7 @@ export async function parseSpreadsheetToRows(
     for (let c = 0; c < rawHeaders.length; c++) {
       const headerKey = rawHeaders[c];
       if (headerKey) {
-        rowObj[headerKey] = String(rawRow[c] ?? "").trim();
+        rowObj[headerKey] = neutralizeImportedFormulaCell(String(rawRow[c] ?? ""));
       }
     }
     rows.push(rowObj);

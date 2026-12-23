@@ -185,7 +185,13 @@ export async function submitAccountRequest(payload: SignupPayload): Promise<void
   });
 
   if (error) {
-    throw new Error(error.message);
+    console.warn("[signup] signUp rejected:", error.status ?? "auth_error");
+    if (error.status === 429) {
+      throw new Error("Too many account requests. Please wait a moment and try again.");
+    }
+    throw new Error(
+      "Unable to complete account request. Please check your details or contact your administrator if you already have an account."
+    );
   }
 
   // If a session was automatically issued (e.g. email confirmation off),
@@ -227,7 +233,12 @@ export async function sendPasswordResetEmail(email: string): Promise<void> {
   });
 
   if (error) {
-    throw new Error(error.message);
+    console.warn("[signup] resetPasswordForEmail error:", error.status ?? "auth_error");
+    if (error.status === 429) {
+      throw new Error("Too many password reset requests. Please wait a moment and try again.");
+    }
+    // Suppress account-existence errors so callers cannot enumerate registered emails
+    return;
   }
 }
 

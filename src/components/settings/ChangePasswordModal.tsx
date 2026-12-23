@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Lock, CheckCircle2, AlertCircle } from "lucide-react";
 import { Modal } from "@/components/shared/Modal";
 import { createClient } from "@/lib/supabase/client";
@@ -16,6 +18,8 @@ export function ChangePasswordModal({
   onClose,
   onSuccess,
 }: ChangePasswordModalProps) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -87,13 +91,27 @@ export function ChangePasswordModal({
       });
 
       if (updateError) {
-        throw updateError;
+        console.error("[ChangePasswordModal] updateUser failed:", updateError);
+        throw new Error("Unable to update password. Please verify your new password and try again.");
       }
+
+      // 3. Revoke sessions across every device (refresh tokens invalidated immediately;
+      // already-issued stateless JWTs expire at Supabase jwt_expiry, default 3600s).
+      await queryClient.cancelQueries();
+      queryClient.clear();
+      await supabase.auth.signOut({ scope: "global" });
 
       onSuccess();
       handleModalClose();
+      router.replace("/login");
     } catch (err: unknown) {
-      const msg = (err as { message?: string })?.message ?? "Failed to update password.";
+      const msg =
+        err instanceof Error &&
+        (err.message.startsWith("Incorrect current password") ||
+          err.message.startsWith("No active user session") ||
+          err.message.startsWith("Unable to update password"))
+          ? err.message
+          : "Failed to update password. Please try again.";
       setErrorMsg(msg);
     } finally {
       setIsSubmitting(false);
