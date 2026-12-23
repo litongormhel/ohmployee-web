@@ -61,6 +61,12 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
+  turbopack: {
+    resolveAlias: {
+      // unzipper@0.12.5 includes an optional s3_v3 require('@aws-sdk/client-s3') unused by browser-memory ExcelJS
+      "@aws-sdk/client-s3": "./src/lib/utils/empty_module.ts",
+    },
+  },
   async headers() {
     return [
       {

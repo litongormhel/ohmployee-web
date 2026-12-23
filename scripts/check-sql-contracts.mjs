@@ -2365,6 +2365,68 @@ function main() {
     }
   }
 
+  // Anti-regression (Wave 8A): get_effective_role must verify is_active = true AND archived_at IS NULL
+  // BEFORE honoring get_active_acting_session(), and never fail-open via coalesce(up.is_active, true).
+  {
+    const latestEffRole = [...migrationEntries].reverse().find((e) =>
+      /CREATE\s+OR\s+REPLACE\s+FUNCTION\s+(?:public\.)?get_effective_role\s*\(\s*\)/i.test(e.content)
+    );
+    if (latestEffRole) {
+      const clean = stripSqlComments(latestEffRole.content);
+      const fnMatch = clean.match(
+        /CREATE\s+OR\s+REPLACE\s+FUNCTION\s+(?:public\.)?get_effective_role\s*\(\s*\)[\s\S]*?\$[a-zA-Z0-9_]*\$([\s\S]*?)\$[a-zA-Z0-9_]*\$/i
+      );
+      const body = fnMatch ? fnMatch[1] : clean;
+      if (/coalesce\s*\(\s*up\.is_active\s*,\s*true\s*\)/i.test(body)) {
+        violations.push(
+          `[Wave 8A Role Guard] ${latestEffRole.file} (get_effective_role) must not use fail-open coalesce(up.is_active, true).`
+        );
+      }
+      const activeIdx = body.search(/up\.is_active\s*=\s*true/i);
+      const archivedIdx = body.search(/up\.archived_at\s+IS\s+NULL/i);
+      const actingIdx = body.search(/get_active_acting_session\s*\(/i);
+      if (activeIdx === -1 || archivedIdx === -1) {
+        violations.push(
+          `[Wave 8A Role Guard] ${latestEffRole.file} (get_effective_role) must enforce both up.is_active = true and up.archived_at IS NULL.`
+        );
+      } else if (actingIdx !== -1 && (activeIdx > actingIdx || archivedIdx > actingIdx)) {
+        violations.push(
+          `[Wave 8A Role Guard] ${latestEffRole.file} (get_effective_role) must check up.is_active = true and up.archived_at IS NULL BEFORE get_active_acting_session().`
+        );
+      }
+    }
+  }
+
+  // Anti-regression (Wave 8A): check_and_consume_ohmni_daily_quota must derive cap strictly from
+  // get_my_role_level() in SQL (ignoring caller-supplied p_daily_cap) and enforce a global daily cap.
+  {
+    const latestQuotaFn = [...migrationEntries].reverse().find((e) =>
+      /CREATE\s+OR\s+REPLACE\s+FUNCTION\s+(?:public\.)?check_and_consume_ohmni_daily_quota\b/i.test(e.content)
+    );
+    if (latestQuotaFn) {
+      const clean = stripSqlComments(latestQuotaFn.content);
+      const fnMatch = clean.match(
+        /CREATE\s+OR\s+REPLACE\s+FUNCTION\s+(?:public\.)?check_and_consume_ohmni_daily_quota[\s\S]*?\$[a-zA-Z0-9_]*\$([\s\S]*?)\$[a-zA-Z0-9_]*\$/i
+      );
+      const body = fnMatch ? fnMatch[1] : clean;
+      if (/coalesce\s*\(\s*p_daily_cap/i.test(body)) {
+        violations.push(
+          `[Wave 8A OHMni Quota Guard] ${latestQuotaFn.file} (check_and_consume_ohmni_daily_quota) must ignore caller-passed p_daily_cap and derive cap from get_my_role_level().`
+        );
+      }
+      if (!/get_my_role_level\s*\(\s*\)/i.test(body)) {
+        violations.push(
+          `[Wave 8A OHMni Quota Guard] ${latestQuotaFn.file} (check_and_consume_ohmni_daily_quota) must derive per-user daily cap from public.get_my_role_level().`
+        );
+      }
+      if (!/v_global_cap/i.test(body) || !/v_global_used/i.test(body)) {
+        violations.push(
+          `[Wave 8A OHMni Quota Guard] ${latestQuotaFn.file} (check_and_consume_ohmni_daily_quota) must enforce an atomic global daily cap (v_global_cap / v_global_used).`
+        );
+      }
+    }
+  }
+
   if (violations.length > 0) {
     console.error("\n======================================================================");
     console.error("  [SQL CONTRACT & ANTI-REGRESSION GATE FAILED]");

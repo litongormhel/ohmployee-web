@@ -47,6 +47,7 @@ const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000; // 5-minute rolling window
 const MAX_REQUESTS_PER_WINDOW = 15; // 15 requests per 5 minutes per user
 const MAX_PROMPT_CHARS = 1000; // Maximum characters allowed per prompt
 const MAX_HISTORY_MESSAGES = 10; // Retain at most last 10 messages (5 turns)
+const MAX_OUTPUT_TOKENS = 2048; // Generous ceiling for Taglish bulleted summaries without mid-bullet clipping
 
 interface RateLimitRecord {
   timestamps: number[];
@@ -2669,23 +2670,12 @@ export async function POST(req: Request) {
       );
     }
 
-    // 3b. Atomic Role-Based Daily Usage Cap (enforced after input validation; fail-closed)
+    // 3b. Atomic Role-Based + Global Daily Usage Cap (derived strictly in SQL via get_my_role_level; fail-closed)
     const canonicalRole = normalizeRole(callerRole);
     const callerLevel = getRoleLevel(callerRole);
-    const dailyCap =
-      canonicalRole === AppRole.SUPER_ADMIN ||
-      canonicalRole === AppRole.HEAD_ADMIN ||
-      canonicalRole === AppRole.ENCODER ||
-      callerLevel >= 90 ||
-      callerLevel === 30
-        ? 100
-        : canonicalRole === AppRole.HRCO
-        ? 50
-        : 20;
 
     const { data: dailyData, error: dailyError } = await supabase.rpc(
-      "check_and_consume_ohmni_daily_quota",
-      { p_daily_cap: dailyCap }
+      "check_and_consume_ohmni_daily_quota"
     );
 
     if (dailyError || !dailyData || typeof dailyData !== "object") {
@@ -2706,13 +2696,20 @@ export async function POST(req: Request) {
 
     const dailyRes = dailyData as {
       allowed?: boolean;
+      limit_scope?: "global" | "user" | null;
+      cap?: number;
       retry_after_seconds?: number;
     };
     if (!dailyRes.allowed) {
       const retryAfter = Number(dailyRes.retry_after_seconds ?? 3600);
+      const isGlobalLimit = dailyRes.limit_scope === "global";
+      const enforcedCap = Number(dailyRes.cap ?? 20);
       return new Response(
         JSON.stringify({
-          error: `You have reached your daily OHMni limit (${dailyCap} queries/day for your role). Please try again tomorrow.`,
+          error: isGlobalLimit
+            ? "OHMni has reached today's organization-wide daily AI query budget. Please try again tomorrow."
+            : `You have reached your daily OHMni limit (${enforcedCap} queries/day for your role). Please try again tomorrow.`,
+          limitScope: isGlobalLimit ? "global" : "user",
           retryAfter,
         }),
         {
@@ -3023,6 +3020,7 @@ INSTRUCTIONS FOR ACTIVE SCREEN CONTEXT:
             model,
             system: effectiveSystemPrompt,
             messages: modelMessages,
+            maxOutputTokens: MAX_OUTPUT_TOKENS,
             stopWhen: stepCountIs(5),
             maxRetries: 0,
             abortSignal: AbortSignal.timeout(15000),
@@ -3114,6 +3112,7 @@ INSTRUCTIONS FOR ACTIVE SCREEN CONTEXT:
               model,
               system: effectiveSystemPrompt,
               messages: modelMessages,
+              maxOutputTokens: MAX_OUTPUT_TOKENS,
               stopWhen: stepCountIs(5),
               maxRetries: 0,
               abortSignal: AbortSignal.timeout(15000),
