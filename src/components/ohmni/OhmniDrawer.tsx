@@ -1203,6 +1203,13 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
   const router = useRouter();
   const queryClient = useQueryClient();
   const pathname = usePathname();
+  const prevPathnameRef = useRef(pathname);
+  useEffect(() => {
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      if (isOpen) onClose();
+    }
+  }, [pathname, isOpen, onClose]);
   const searchParams = useSearchParams();
   const [input, setInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
