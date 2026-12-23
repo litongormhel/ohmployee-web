@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/client";
 import { formatPersonName } from "@/lib/utils/formatName";
 import { parseHrEmplocError, type ParsedHrEmplocError } from "@/lib/utils/hr_emploc_errors";
 import { sanitizeOrTerm } from "@/lib/utils/postgrest";
+import { resolveActorDisplayName, resolveProfileNamesByIds } from "@/lib/utils/actorName";
 
 export type HrEmplocQueue =
   | "pending"
@@ -1853,6 +1854,11 @@ export async function fetchEmplocDeletionRequests(
     }
   }
 
+  const deletionActorMap = await resolveProfileNamesByIds(
+    supabase,
+    rawRows.flatMap((row) => [asString(row.requested_by), asString(row.reviewed_by)])
+  );
+
   return rawRows.map((row): EmplocDeletionRequestItem => {
     const emploc = asObject(
       Array.isArray(row.hr_emploc) ? row.hr_emploc[0] : row.hr_emploc
@@ -1898,12 +1904,14 @@ export async function fetchEmplocDeletionRequests(
       positionTitle: asString(emploc.position) ?? asString(row.snapshot_position),
       vcode: asString(emploc.vcode) ?? asString(row.vcode) ?? "Uncoded",
       deletionType: asString(row.deletion_type) ?? "Backout",
-      requestedByName: asString(row.requested_by),
+      requestedByName:
+        resolveActorDisplayName(asString(row.requested_by), deletionActorMap, "") || null,
       requestedAt: asString(row.created_at),
       status: asString(row.status) ?? "Pending",
       reason: asString(row.reason),
       originalEmplocId: asString(row.original_emploc_id),
-      reviewedBy: asString(row.reviewed_by),
+      reviewedBy:
+        resolveActorDisplayName(asString(row.reviewed_by), deletionActorMap, "") || null,
       reviewedAt: asString(row.reviewed_at),
       reviewerRemarks: asString(row.reviewer_remarks),
       accountName: resolvedAccount,

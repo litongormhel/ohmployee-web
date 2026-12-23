@@ -8,7 +8,7 @@
  *   node scripts/new-migration.mjs <migration_name>
  *
  * Scans both the Web repository (`supabase/migrations/`) and the sibling
- * Mobile repository (`D:\Projects\OHMployee\supabase\migrations`) to determine
+ * Mobile repository (`../OHMployee/supabase/migrations` or `OHM_MOBILE_REPO`) to determine
  * the highest numeric migration version prefix, increments it by +1, and creates
  * a guaranteed collision-free `.sql` migration file.
  */

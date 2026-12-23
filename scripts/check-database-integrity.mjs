@@ -13,7 +13,14 @@
 
 import { execSync } from "node:child_process";
 
-const STAGING_REF = "qqiiznmqxfoamqytjica";
+function requireStagingRef() {
+  const ref = process.env.STAGING_PROJECT_REF?.trim();
+  if (!ref) {
+    console.error("[db-integrity] Missing STAGING_PROJECT_REF environment variable.");
+    process.exit(1);
+  }
+  return ref;
+}
 
 async function getAccessToken() {
   if (process.env.SUPABASE_ACCESS_TOKEN) {
@@ -35,8 +42,8 @@ async function getAccessToken() {
   return null;
 }
 
-async function queryDatabase(query, token) {
-  const url = `https://api.supabase.com/v1/projects/${STAGING_REF}/database/query`;
+async function queryDatabase(query, token, stagingRef) {
+  const url = `https://api.supabase.com/v1/projects/${stagingRef}/database/query`;
   const res = await fetch(url, {
     method: "POST",
     headers: {
@@ -61,7 +68,8 @@ async function main() {
     process.exit(0);
   }
 
-  console.log(`[db-integrity] Running database archive & integrity audit on Staging (${STAGING_REF})...`);
+  const stagingRef = requireStagingRef();
+  console.log(`[db-integrity] Running database archive & integrity audit on Staging (${stagingRef})...`);
 
   const checks = [
     {
@@ -90,7 +98,7 @@ async function main() {
 
   for (const check of checks) {
     try {
-      const rows = await queryDatabase(check.sql, token);
+      const rows = await queryDatabase(check.sql, token, stagingRef);
       const count = rows && rows[0] ? Number(rows[0].count) : 0;
       if (count === 0) {
         console.log(`  ✔ [PASS] ${check.name} (0 issues)`);

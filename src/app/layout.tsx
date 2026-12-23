@@ -10,6 +10,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
+import { getSiteUrl } from "@/lib/siteUrl";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -51,7 +52,7 @@ const robotoMono = Roboto_Mono({
 const siteName = "OHMployee";
 const siteDescription =
   "OHMployee workforce operations platform — manage plantilla, vacancies, approvals, and HR operations for your team.";
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ohmployee.vercel.app";
+const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

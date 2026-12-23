@@ -12,7 +12,9 @@ import {
   XCircle,
 } from "lucide-react";
 import { Modal } from "@/components/shared/Modal";
+import { RejectionReasonField } from "@/components/shared/RejectionReasonField";
 import { TablePagination } from "@/components/shared/TablePagination";
+import { APPLICANT_MOVEMENT_REJECTION_REASONS } from "@/lib/utils/rejectionReasons";
 import {
   useApproveApplicantMovement,
   useRejectApplicantMovement,
@@ -382,13 +384,13 @@ export function ApplicantMovementDataTable({
                   Reason
                 </th>
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
-                  Requested by
+                  Requester &amp; Submitted
                 </th>
                 <th
                   scope="col"
                   className={`px-4 py-2.5 font-semibold whitespace-nowrap ${tab === "rejected" ? "text-left" : "text-right"}`}
                 >
-                  {tab === "rejected" ? "Rejected reason" : tab === "approved" ? "Approved" : "Action"}
+                  {tab === "rejected" ? "Rejection Details" : tab === "approved" ? "Approved by" : "Action"}
                 </th>
               </tr>
             </thead>
@@ -496,9 +498,11 @@ export function ApplicantMovementDataTable({
                           <span className="text-xs font-normal text-text-danger border border-border-danger bg-danger-subtle rounded-lg px-2.5 py-1">
                             {request.rejectionReason || "No rejection reason provided"}
                           </span>
-                          {(request.effectiveDate || request.createdAt) && (
-                            <span className="text-xs text-text-muted mt-1 font-sans tabular-nums">
-                              {formatDate(request.effectiveDate || request.createdAt)}
+                          {(request.rejectedByName || request.rejectedAt) && (
+                            <span className="text-xs text-text-muted mt-1 tabular-nums">
+                              {request.rejectedByName ? `by ${request.rejectedByName}` : ""}
+                              {request.rejectedByName && request.rejectedAt ? " • " : ""}
+                              {request.rejectedAt ? formatDate(request.rejectedAt) : ""}
                             </span>
                           )}
                         </div>
@@ -523,9 +527,14 @@ export function ApplicantMovementDataTable({
                         </div>
                       ) : isApproved ? (
                         <div className="inline-flex flex-col items-end">
-                          <span className="text-xs text-text-secondary font-sans tabular-nums">
-                            {(request.effectiveDate || request.createdAt)
-                              ? formatDate(request.effectiveDate || request.createdAt)
+                          {request.approvedByName && (
+                            <span className="text-sm text-text-primary">
+                              {request.approvedByName}
+                            </span>
+                          )}
+                          <span className="text-xs text-text-secondary tabular-nums">
+                            {request.approvedAt || request.effectiveDate || request.createdAt
+                              ? formatDate(request.approvedAt || request.effectiveDate || request.createdAt)
                               : "—"}
                           </span>
                         </div>
@@ -660,19 +669,16 @@ export function ApplicantMovementDataTable({
               <label className="block text-xs font-semibold text-text-primary">
                 Rejection Reason <span className="text-text-danger">*</span>
               </label>
-              <textarea
+              <RejectionReasonField
+                options={APPLICANT_MOVEMENT_REJECTION_REASONS}
                 value={rejectionReason}
-                onChange={(e) => {
-                  setRejectionReason(e.target.value);
-                  if (e.target.value.trim()) setRejectReasonError(false);
+                onChange={(value) => {
+                  setRejectionReason(value);
+                  if (value.trim()) setRejectReasonError(false);
                 }}
-                rows={3}
-                placeholder="Explain why this applicant movement is being rejected..."
-                className={`mt-1 w-full rounded-md border p-2 text-xs text-text-primary bg-surface placeholder:text-text-muted focus:outline-hidden ${
-                  rejectReasonError
-                    ? "border-border-danger focus:border-border-danger"
-                    : "border-border-default focus:border-border-brand"
-                }`}
+                error={rejectReasonError}
+                disabled={rejectMutation.isPending}
+                placeholder="Provide additional details for rejecting this applicant movement..."
               />
               {rejectReasonError && (
                 <p className="mt-1 text-2xs text-text-danger">
@@ -786,19 +792,16 @@ export function ApplicantMovementDataTable({
               <label className="block text-xs font-medium text-text-primary mb-1">
                 Rejection Reason <span className="text-text-danger">*</span>
               </label>
-              <textarea
-                rows={3}
+              <RejectionReasonField
+                options={APPLICANT_MOVEMENT_REJECTION_REASONS}
                 value={bulkRejectionReason}
-                onChange={(e) => {
-                  setBulkRejectionReason(e.target.value);
-                  if (bulkRejectReasonError && e.target.value.trim().length >= 3) setBulkRejectReasonError(false);
+                onChange={(value) => {
+                  setBulkRejectionReason(value);
+                  if (bulkRejectReasonError && value.trim().length >= 3) setBulkRejectReasonError(false);
                 }}
-                placeholder="State the reason for rejecting these applicant movements..."
-                className={`w-full rounded-md border p-2.5 text-xs text-text-primary bg-surface placeholder:text-text-muted focus:outline-hidden ${
-                  bulkRejectReasonError
-                    ? "border-border-danger focus:border-border-danger"
-                    : "border-border-default focus:border-border-brand"
-                }`}
+                error={bulkRejectReasonError}
+                disabled={isBulkProcessing}
+                placeholder="Provide additional details for rejecting these applicant movements..."
               />
               {bulkRejectReasonError && (
                 <p className="mt-1 text-2xs text-text-danger">

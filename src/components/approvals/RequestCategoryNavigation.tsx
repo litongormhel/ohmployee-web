@@ -37,7 +37,6 @@ interface RequestCategoryNavigationProps {
   selectedCategory: RequestCategoryKey;
   onSelectCategory: (key: RequestCategoryKey) => void;
   counts: RequestCategoryCounts;
-  acknowledgedCategories: Set<RequestCategoryKey>;
   isLoadingCounts?: boolean;
   allowedCategories?: RequestCategoryKey[];
 }
@@ -46,7 +45,6 @@ export function RequestCategoryNavigation({
   selectedCategory,
   onSelectCategory,
   counts,
-  acknowledgedCategories,
   isLoadingCounts = false,
   allowedCategories,
 }: RequestCategoryNavigationProps) {
@@ -76,9 +74,7 @@ export function RequestCategoryNavigation({
         const Icon = CATEGORY_ICONS[cat.key];
         const isSelected = selectedCategory === cat.key;
         const rawCount = counts[cat.key] ?? 0;
-        const isAcknowledged = acknowledgedCategories.has(cat.key);
-        // Trailing count badge: only render when count > 0 and not acknowledged in this session
-        const showBadge = !isLoadingCounts && rawCount > 0 && !isAcknowledged;
+        const showBadge = !isLoadingCounts && rawCount > 0;
 
         return (
           <button

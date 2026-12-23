@@ -3,8 +3,8 @@
  * OHMployee Ecosystem — Read-Only Production vs Staging Migration Checker
  * File: scripts/check-migrations.mjs
  *
- * Compares migration metadata between Staging (qqiiznmqxfoamqytjica)
- * and Production (rwxelulyapjgaarlwkus) via read-only Supabase Management API.
+ * Compares migration metadata between Staging and Production via read-only
+ * Supabase Management API. Requires STAGING_PROJECT_REF and PROD_PROJECT_REF.
  */
 
 import fs from "node:fs";
@@ -17,8 +17,21 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, "..");
 const MIGRATIONS_DIR = path.join(ROOT, "supabase", "migrations");
 
-const STAGING_REF = "qqiiznmqxfoamqytjica";
-const PROD_REF = "rwxelulyapjgaarlwkus";
+function requireProjectRef(name) {
+  const value = process.env[name]?.trim();
+  if (!value) {
+    console.error(`[check:migrations] Missing ${name} environment variable.`);
+    process.exit(1);
+  }
+  return value;
+}
+
+const STAGING_REF = requireProjectRef("STAGING_PROJECT_REF");
+const PROD_REF = requireProjectRef("PROD_PROJECT_REF");
+if (STAGING_REF === PROD_REF) {
+  console.error("[check:migrations] STAGING_PROJECT_REF and PROD_PROJECT_REF must be different.");
+  process.exit(1);
+}
 
 async function getAccessToken() {
   if (process.env.SUPABASE_ACCESS_TOKEN) {

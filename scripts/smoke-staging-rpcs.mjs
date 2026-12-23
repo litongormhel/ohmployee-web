@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * OHMployee Web — Live Post-Push Staging RPC Smoke Gate
- * Calls public.fn_vacancy_smoke_test() against Staging (qqiiznmqxfoamqytjica)
+ * Calls public.fn_vacancy_smoke_test() against Staging (STAGING_PROJECT_REF)
  * via the Supabase Management API to catch:
  *   1. Runtime PL/pgSQL column/CTE errors (not caught by CREATE FUNCTION)
  *   2. Vacancy Pipeline badge drift vs active non-hired applicants
@@ -16,7 +16,15 @@ import { fileURLToPath } from "node:url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, "..");
-const STAGING_REF = "qqiiznmqxfoamqytjica";
+
+function requireStagingRef() {
+  const ref = process.env.STAGING_PROJECT_REF?.trim();
+  if (!ref) {
+    console.error("[db:smoke:staging] Missing STAGING_PROJECT_REF environment variable.");
+    process.exit(1);
+  }
+  return ref;
+}
 
 function getAccessToken() {
   if (process.env.SUPABASE_ACCESS_TOKEN) {
@@ -62,7 +70,8 @@ async function main() {
     return;
   }
 
-  const res = await fetch(`https://api.supabase.com/v1/projects/${STAGING_REF}/database/query`, {
+  const stagingRef = requireStagingRef();
+  const res = await fetch(`https://api.supabase.com/v1/projects/${stagingRef}/database/query`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,

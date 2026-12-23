@@ -3,12 +3,14 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Modal } from "@/components/shared/Modal";
+import { RejectionReasonField } from "@/components/shared/RejectionReasonField";
 import { TablePagination } from "@/components/shared/TablePagination";
 import type { ApprovalStatusTab } from "@/lib/queries/requests";
 import {
   processPositionRequest,
   type AccountPositionRequest,
 } from "@/lib/queries/positionRequests";
+import { POSITION_REQUEST_REJECTION_REASONS } from "@/lib/utils/rejectionReasons";
 
 interface PositionRequestsDataTableProps {
   requests: AccountPositionRequest[];
@@ -126,14 +128,16 @@ export function PositionRequestsDataTable({
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-border-default text-text-secondary">
+          <thead className="sticky top-0 z-10 bg-table-header text-xs font-semibold text-text-secondary border-b border-table-rule-section">
             <tr>
-              <th className="px-4 py-2.5 font-medium">Account</th>
-              <th className="px-4 py-2.5 font-medium">Requested Position</th>
-              <th className="px-4 py-2.5 font-medium">Justification</th>
-              <th className="px-4 py-2.5 font-medium">Submitted</th>
-              <th className="px-4 py-2.5 font-medium">Status</th>
-              <th className="px-4 py-2.5 text-right font-medium">Actions</th>
+              <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">Account</th>
+              <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">Requested Position</th>
+              <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">Justification</th>
+              <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">Submitted</th>
+              <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">Status</th>
+              {tab === "pending" && (
+                <th scope="col" className="px-4 py-2.5 font-semibold text-right whitespace-nowrap">Actions</th>
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-border-subtle">
@@ -163,30 +167,32 @@ export function PositionRequestsDataTable({
                     {req.status}
                   </span>
                 </td>
-                <td className="px-4 py-2.5 text-right">
-                  {req.status === "Pending" && tab === "pending" ? (
-                    <div className="inline-flex gap-2">
-                      <button
-                        type="button"
-                        disabled={processMutation.isPending}
-                        onClick={() => handleApprove(req)}
-                        className="rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
-                      >
-                        Create & Link
-                      </button>
-                      <button
-                        type="button"
-                        disabled={processMutation.isPending}
-                        onClick={() => handleOpenReject(req)}
-                        className="rounded-md bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50"
-                      >
-                        Reject
-                      </button>
-                    </div>
-                  ) : (
-                    <span className="text-text-muted">—</span>
-                  )}
-                </td>
+                {tab === "pending" && (
+                  <td className="px-4 py-2.5 text-right">
+                    {req.status === "Pending" ? (
+                      <div className="inline-flex gap-2">
+                        <button
+                          type="button"
+                          disabled={processMutation.isPending}
+                          onClick={() => handleApprove(req)}
+                          className="rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+                        >
+                          Create & Link
+                        </button>
+                        <button
+                          type="button"
+                          disabled={processMutation.isPending}
+                          onClick={() => handleOpenReject(req)}
+                          className="rounded-md bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="text-text-muted">—</span>
+                    )}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -236,15 +242,17 @@ export function PositionRequestsDataTable({
           <label className="block text-xs font-medium text-text-secondary">
             Rejection reason <span className="text-rose-600">*</span>
           </label>
-          <textarea
+          <RejectionReasonField
+            key={selectedRejectRequest?.id ?? "closed"}
+            options={POSITION_REQUEST_REJECTION_REASONS}
             value={rejectionReason}
-            onChange={(e) => {
-              setRejectionReason(e.target.value);
-              if (e.target.value.trim()) setRejectReasonError(false);
+            onChange={(value) => {
+              setRejectionReason(value);
+              if (value.trim()) setRejectReasonError(false);
             }}
-            rows={3}
-            className="w-full rounded-md border border-border-default bg-surface-base px-3 py-2 text-xs text-text-primary focus:border-brand-500 focus:outline-none"
-            placeholder="Explain why this position request is being rejected..."
+            error={rejectReasonError}
+            disabled={processMutation.isPending}
+            placeholder="Provide additional details for rejecting this position request..."
           />
           {rejectReasonError && (
             <p className="text-[11px] font-medium text-rose-600">

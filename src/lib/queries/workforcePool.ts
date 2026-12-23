@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { sanitizeIlikeOrTerm } from "@/lib/utils/postgrest";
+import { resolveActorDisplayName, resolveProfileNamesByIds } from "@/lib/utils/actorName";
 
 // ---------------------------------------------------------------------------
 // TypeScript Interfaces
@@ -543,6 +544,14 @@ export async function fetchPoolEmployeeDetail(employeeId: string): Promise<Workf
     isPrimary: false,
   }));
 
+  const workforceActorMap = await (async () => {
+    const supabase = createClient();
+    return resolveProfileNamesByIds(
+      supabase,
+      (pendingRes.data ?? []).map((row) => (row.requested_by ? String(row.requested_by) : null))
+    );
+  })();
+
   const pendingRequests: WorkforcePendingRequest[] = (pendingRes.data ?? []).map((row) => ({
     id: String(row.request_id ?? row.id ?? ""),
     employeeId: row.employee_id ? String(row.employee_id) : null,
@@ -552,7 +561,9 @@ export async function fetchPoolEmployeeDetail(employeeId: string): Promise<Workf
     accountName: row.requested_account ? String(row.requested_account) : null,
     storeName: row.requested_store ? String(row.requested_store) : null,
     groupName: row.requested_group ? String(row.requested_group) : null,
-    requestedBy: row.requested_by ? String(row.requested_by) : null,
+    requestedBy: row.requested_by
+      ? resolveActorDisplayName(String(row.requested_by), workforceActorMap, "") || null
+      : null,
     status: String(row.status ?? "Pending"),
     priority: String(row.priority ?? "Normal"),
     requestDate: row.created_at ? String(row.created_at) : null,

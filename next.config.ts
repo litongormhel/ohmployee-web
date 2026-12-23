@@ -1,10 +1,9 @@
 import type { NextConfig } from "next";
 
-const STAGING_URL = "https://qqiiznmqxfoamqytjica.supabase.co";
-const STAGING_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFxaWl6bm1xeGZvYW1xeXRqaWNhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxODQ2NjksImV4cCI6MjA5Nzc2MDY2OX0.e4v0-wkAwchas5NMF7QIDvUDW32Y7V7Rl8WF4_BC0OA";
-
 const isProd = process.env.NODE_ENV === "production";
-if (isProd && (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)) {
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+if (isProd && (!supabaseUrl || !supabaseAnonKey)) {
   throw new Error(
     "[next.config] Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY in production."
   );
@@ -12,8 +11,7 @@ if (isProd && (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC
 
 const configuredSupabaseOrigin = (() => {
   try {
-    const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-    return rawUrl ? new URL(rawUrl).origin : "";
+    return supabaseUrl ? new URL(supabaseUrl).origin : "";
   } catch {
     return "";
   }
@@ -62,10 +60,6 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   productionBrowserSourceMaps: false,
-  env: {
-    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL || (isProd ? "" : STAGING_URL),
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || (isProd ? "" : STAGING_ANON_KEY),
-  },
   async headers() {
     return [
       {

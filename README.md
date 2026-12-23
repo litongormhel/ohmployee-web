@@ -18,12 +18,24 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ## Environment
 
-Copy `.env.example` and provide Supabase project values before testing auth-backed flows.
+Copy `.env.example` to `.env.local` and provide Supabase project values before testing auth-backed flows. `NEXT_PUBLIC_SITE_URL` is required in production.
 
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
+
+Operations scripts do not auto-load `.env`; export their project references and tokens in the shell, for example:
+
+```bash
+STAGING_PROJECT_REF=
+PROD_PROJECT_REF=
+SUPABASE_ACCESS_TOKEN=
+QA_SUPER_ADMIN_AUTH_UID=
+```
+
+Optional overrides: `STAGING_URL`, `OHM_WEB_REPO`, `OHM_MOBILE_REPO`, and `OHM_MOBILE_MIGRATIONS_DIR`.
 
 ## Architecture Notes
 

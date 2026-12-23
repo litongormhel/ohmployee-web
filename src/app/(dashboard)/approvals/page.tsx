@@ -64,13 +64,6 @@ function ApprovalsPageContent() {
 
   const selectedCategory = urlCategory ?? activeCategory;
 
-  // Clear-on-Click / Acknowledgment:
-  // When a user selects/clicks a request category, temporarily clear or acknowledge
-  // the count badge for that session until data reloads.
-  const [acknowledgedCategories, setAcknowledgedCategories] = useState<
-    Set<RequestCategoryKey>
-  >(new Set());
-
   const {
     data: counts = {
       new_stores: 0,
@@ -91,12 +84,6 @@ function ApprovalsPageContent() {
 
   const handleSelectCategory = (key: RequestCategoryKey) => {
     setLocalCategory(key);
-    // Mark as acknowledged in current session view state to clear trailing pill badge
-    setAcknowledgedCategories((prev) => {
-      const next = new Set(prev);
-      next.add(key);
-      return next;
-    });
   };
 
   if (!isAdmin && currentUser && (!isAuthorized || allowedCategories.length === 0)) {
@@ -121,7 +108,6 @@ function ApprovalsPageContent() {
           selectedCategory={selectedCategory}
           onSelectCategory={handleSelectCategory}
           counts={counts}
-          acknowledgedCategories={acknowledgedCategories}
           isLoadingCounts={isLoadingCounts}
           allowedCategories={allowedCategories}
         />

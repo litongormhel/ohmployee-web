@@ -13,7 +13,9 @@ import {
   Layers,
 } from "lucide-react";
 import { Modal } from "@/components/shared/Modal";
+import { RejectionReasonField } from "@/components/shared/RejectionReasonField";
 import { TablePagination } from "@/components/shared/TablePagination";
+import { ACCOUNT_ARCHIVE_REJECTION_REASONS } from "@/lib/utils/rejectionReasons";
 import {
   useApproveAccountArchive,
   useRejectAccountArchive,
@@ -103,16 +105,16 @@ export function AccountArchiveDataTable({
     <div className="flex flex-col flex-1 min-h-0 bg-surface-base rounded-xl border border-border-default overflow-hidden">
       <div className="overflow-x-auto flex-1 min-h-0">
         <table className="w-full text-left text-xs border-collapse">
-          <thead className="sticky top-0 bg-surface-muted border-b border-border-subtle z-10">
+          <thead className="sticky top-0 z-10 bg-table-header text-xs font-semibold text-text-secondary border-b border-table-rule-section">
             <tr>
-              <th className="p-3 font-semibold text-text-secondary">Billing Account</th>
-              <th className="p-3 font-semibold text-text-secondary">Assigned Group</th>
-              <th className="p-3 font-semibold text-text-secondary">Headcount Impact</th>
-              <th className="p-3 font-semibold text-text-secondary">Requester & Submitted</th>
-              <th className="p-3 font-semibold text-text-secondary">Justification Remarks</th>
-              <th className="p-3 font-semibold text-text-secondary">Status</th>
+              <th scope="col" className="p-3 font-semibold text-text-secondary">Billing Account</th>
+              <th scope="col" className="p-3 font-semibold text-text-secondary">Assigned Group</th>
+              <th scope="col" className="p-3 font-semibold text-text-secondary">Headcount Impact</th>
+              <th scope="col" className="p-3 font-semibold text-text-secondary">Requester &amp; Submitted</th>
+              <th scope="col" className="p-3 font-semibold text-text-secondary">Justification Remarks</th>
+              <th scope="col" className="p-3 font-semibold text-text-secondary">Status</th>
               {tab === "pending" && (
-                <th className="p-3 font-semibold text-text-secondary text-right">Actions</th>
+                <th scope="col" className="p-3 font-semibold text-text-secondary text-right">Actions</th>
               )}
             </tr>
           </thead>
@@ -367,14 +369,12 @@ export function AccountArchiveDataTable({
               <label className="block text-xs font-semibold text-text-primary mb-1">
                 Rejection Reason <span className="text-danger-text">*</span>
               </label>
-              <textarea
-                required
-                rows={3}
-                placeholder="Provide a reason for rejecting the archive request..."
+              <RejectionReasonField
+                options={ACCOUNT_ARCHIVE_REJECTION_REASONS}
                 value={rejectRemarks}
-                onChange={(e) => setRejectRemarks(e.target.value)}
+                onChange={setRejectRemarks}
                 disabled={rejectMutation.isPending}
-                className="w-full rounded-lg border border-border-default bg-surface-base p-2.5 text-xs text-text-primary placeholder:text-text-muted focus:border-brand-500 focus:outline-none transition-colors"
+                placeholder="Provide additional details for rejecting the archive request..."
               />
             </div>
           </div>

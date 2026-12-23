@@ -12,6 +12,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Modal } from "@/components/shared/Modal";
+import { RejectionReasonField } from "@/components/shared/RejectionReasonField";
 import { TablePagination } from "@/components/shared/TablePagination";
 import {
   useApproveNewStoreRequest,
@@ -24,6 +25,7 @@ import {
 import { useCurrentUser } from "@/lib/auth";
 import { formatLocationCase } from "@/lib/utils/inputValidation";
 import { formatPosition } from "@/lib/utils/displayText";
+import { NEW_STORE_REJECTION_REASONS } from "@/lib/utils/rejectionReasons";
 
 interface NewStoreDataTableProps {
   requests: NewStoreRequestItem[];
@@ -429,16 +431,16 @@ export function NewStoreDataTable({
                   Location
                 </th>
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
-                  HC
+                  HC Slots
                 </th>
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
-                  Requested by
+                  Requester &amp; Submitted
                 </th>
                 <th
                   scope="col"
                   className={`px-4 py-2.5 font-semibold whitespace-nowrap ${tab === "rejected" ? "text-left" : "text-right"}`}
                 >
-                  {tab === "rejected" ? "Rejected reason" : tab === "approved" ? "Approved" : "Action"}
+                  {tab === "rejected" ? "Rejection Details" : tab === "approved" ? "Approved by" : "Action"}
                 </th>
               </tr>
             </thead>
@@ -834,19 +836,16 @@ export function NewStoreDataTable({
               <label className="block text-xs font-medium text-text-primary mb-1">
                 Reason for Rejection <span className="text-text-danger">*</span>
               </label>
-              <textarea
-                rows={3}
+              <RejectionReasonField
+                options={NEW_STORE_REJECTION_REASONS}
                 value={rejectionReason}
-                onChange={(e) => {
-                  setRejectionReason(e.target.value);
-                  if (e.target.value.trim()) setRejectReasonError(false);
+                onChange={(value) => {
+                  setRejectionReason(value);
+                  if (value.trim()) setRejectReasonError(false);
                 }}
-                placeholder="State the reason for rejecting this new store request..."
-                className={`w-full rounded-md border p-2 text-xs text-text-primary bg-surface placeholder:text-text-muted focus:outline-hidden ${
-                  rejectReasonError
-                    ? "border-border-danger focus:border-border-danger"
-                    : "border-border-default focus:border-border-brand"
-                }`}
+                error={rejectReasonError}
+                disabled={rejectMutation.isPending || rejectHcMutation.isPending}
+                placeholder="Provide additional details for rejecting this new store request..."
               />
               {rejectReasonError && (
                 <p className="mt-1 text-2xs text-text-danger">
@@ -963,19 +962,16 @@ export function NewStoreDataTable({
               <label className="block text-xs font-medium text-text-primary mb-1">
                 Rejection Reason <span className="text-text-danger">*</span>
               </label>
-              <textarea
-                rows={3}
+              <RejectionReasonField
+                options={NEW_STORE_REJECTION_REASONS}
                 value={bulkRejectionReason}
-                onChange={(e) => {
-                  setBulkRejectionReason(e.target.value);
-                  if (e.target.value.trim().length >= 3) setBulkRejectReasonError(false);
+                onChange={(value) => {
+                  setBulkRejectionReason(value);
+                  if (value.trim().length >= 3) setBulkRejectReasonError(false);
                 }}
-                placeholder="State the reason for rejecting these store addition requests..."
-                className={`w-full rounded-md border p-2.5 text-xs text-text-primary bg-surface placeholder:text-text-muted focus:outline-hidden ${
-                  bulkRejectReasonError
-                    ? "border-border-danger focus:border-border-danger"
-                    : "border-border-default focus:border-border-brand"
-                }`}
+                error={bulkRejectReasonError}
+                disabled={isBulkProcessing}
+                placeholder="Provide additional details for rejecting these store addition requests..."
               />
               {bulkRejectReasonError && (
                 <p className="mt-1 text-2xs text-text-danger">

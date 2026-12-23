@@ -22,8 +22,10 @@ import { useRolesQuery, useGroupsQuery, useAccountsByGroupsQuery } from "@/lib/q
 import { useCurrentUser } from "@/lib/auth";
 import { getRoleLevel, isOwner } from "@/lib/rbac";
 import { Modal } from "@/components/shared/Modal";
+import { RejectionReasonField } from "@/components/shared/RejectionReasonField";
 import { RequiredAsterisk } from "@/components/shared/RequiredAsterisk";
 import { TablePagination } from "@/components/shared/TablePagination";
+import { ACCOUNT_SIGNUP_REJECTION_REASONS } from "@/lib/utils/rejectionReasons";
 
 export interface AccountRequestsModalProps {
   isOpen?: boolean;
@@ -596,25 +598,15 @@ export function AccountRequestsModal({
               <label className="block text-xs font-bold text-text-primary mb-1">
                 Rejection Reason <RequiredAsterisk />
               </label>
-              <select
-                required
+              <RejectionReasonField
+                key={selectedRequest?.id ?? "closed"}
+                options={ACCOUNT_SIGNUP_REJECTION_REASONS}
                 value={rejectionReason}
-                onChange={(e) => setRejectionReason(e.target.value)}
-                className="w-full p-2.5 text-xs rounded-xl border border-border-default bg-surface-primary text-text-primary focus:outline-hidden focus:border-danger-border"
-              >
-                <option value="">Select Reason...</option>
-                <option value="Duplicate registration attempt">
-                  Duplicate registration attempt
-                </option>
-                <option value="Unverified employee identity">
-                  Unverified employee identity
-                </option>
-                <option value="Invalid phone number format">Invalid phone number format</option>
-                <option value="Unauthorized external registration">
-                  Unauthorized external registration
-                </option>
-                <option value="Other / Role mismatch">Other / Role mismatch</option>
-              </select>
+                onChange={setRejectionReason}
+                required
+                disabled={rejectMutation.isPending}
+                placeholder="Provide additional details for this rejection..."
+              />
             </div>
 
             <div>

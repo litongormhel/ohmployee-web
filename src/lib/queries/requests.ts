@@ -3,6 +3,11 @@ import { createClient } from "@/lib/supabase/client";
 import { formatPersonName } from "@/lib/utils/formatName";
 import { formatPosition } from "@/lib/utils/displayText";
 import {
+  isUuidLike,
+  resolveActorDisplayName,
+  resolveProfileNamesByIds,
+} from "@/lib/utils/actorName";
+import {
   approvePlantillaImportRollback,
   rejectPlantillaImportRollback,
   approveVacancyImportRollback,
@@ -65,7 +70,7 @@ export const REQUEST_CATEGORIES: RequestCategoryConfig[] = [
   {
     key: "headcount",
     label: "Headcount",
-    description: "Quota amendments, replacements, relievers, and capacity expansions",
+    description: "Quota amendments, replacements, and capacity expansions",
     tableName: "headcount_requests",
   },
   {
@@ -385,6 +390,8 @@ export async function fetchHeadcountRequests(
       requested_at,
       reviewed_by_name,
       reviewed_at,
+      head_admin_approved_by_name,
+      head_admin_approved_at,
       reviewer_remarks,
       created_at,
       workforce_type,
@@ -437,6 +444,15 @@ export async function fetchHeadcountRequests(
         ((pagination.page ?? 1) - 1) * (pagination.limit ?? 10) + (pagination.limit ?? 10)
       )
     : filteredRows;
+
+  const headcountActorMap = await resolveProfileNamesByIds(
+    supabase,
+    pagedRows.flatMap((row) => [
+      row.requested_by_name,
+      row.reviewed_by_name,
+      row.head_admin_approved_by_name,
+    ])
+  );
 
   return pagedRows.map((row) => {
     const rawType = (row.request_type ?? "").trim();
@@ -498,11 +514,15 @@ export async function fetchHeadcountRequests(
       accountName: row.account_name_snapshot ?? null,
       positionName: row.position_name_snapshot ?? null,
       groupName: row.group_name_snapshot ?? null,
-      requestedByName: row.requested_by_name ?? null,
+      requestedByName:
+        resolveActorDisplayName(row.requested_by_name, headcountActorMap, "") || null,
       requestedByRole: row.requested_by_role ?? null,
       requestedAt: row.requested_at ?? row.created_at,
-      reviewedByName: row.reviewed_by_name ?? null,
-      reviewedAt: row.reviewed_at ?? null,
+      reviewedByName:
+        resolveActorDisplayName(row.reviewed_by_name, headcountActorMap, "") ||
+        resolveActorDisplayName(row.head_admin_approved_by_name, headcountActorMap, "") ||
+        null,
+      reviewedAt: row.reviewed_at ?? row.head_admin_approved_at ?? null,
       reviewerRemarks: row.reviewer_remarks ?? null,
       createdAt: row.created_at,
       workforceType: row.workforce_type ?? null,
@@ -557,7 +577,7 @@ export type ApproveHeadcountParams = {
 
 export type RejectHeadcountParams = {
   requestId: string;
-  remarks?: string;
+  remarks: string;
 };
 
 /**
@@ -692,7 +712,10 @@ export async function rejectHeadcountRequest({
   remarks,
 }: RejectHeadcountParams) {
   const supabase = createClient();
-  const trimmedRemarks = remarks?.trim() || "";
+  const trimmedRemarks = remarks.trim();
+  if (!trimmedRemarks) {
+    throw new RequestDataError("validation", "A rejection reason is required.");
+  }
 
   const { data, error } = await supabase.rpc("reject_headcount_request", {
     p_request_id: requestId,
@@ -1450,7 +1473,8 @@ export function resolveRequesterDisplayName(
     raw &&
     raw !== "," &&
     raw.replace(/[,\s]/g, "") !== "" &&
-    raw.toLowerCase() !== "unknown"
+    raw.toLowerCase() !== "unknown" &&
+    !isUuidLike(raw)
   ) {
     return raw;
   }
@@ -1793,7 +1817,37 @@ export async function fetchNewStoreRequests(
     }
   }
 
-  const allItems = [...nsrItems, ...hcItems].sort((a, b) => {
+  const allItems = [...nsrItems, ...hcItems];
+  const newStoreActorMap = await resolveProfileNamesByIds(
+    supabase,
+    allItems.flatMap((item) => [
+      item.requestedBy,
+      item.requestedByName,
+      item.reviewedBy,
+      item.reviewedByName,
+    ])
+  );
+  for (const item of allItems) {
+    item.requestedByName =
+      resolveActorDisplayName(item.requestedByName, newStoreActorMap, "") ||
+      resolveActorDisplayName(item.requestedBy, newStoreActorMap, "") ||
+      "Admin / Ops";
+    item.requestedBy =
+      resolveActorDisplayName(item.requestedBy, newStoreActorMap, "") ||
+      item.requestedByName;
+    const reviewedName = resolveActorDisplayName(
+      item.reviewedByName,
+      newStoreActorMap,
+      ""
+    ) || resolveActorDisplayName(item.reviewedBy, newStoreActorMap, "");
+    if (reviewedName) item.reviewedByName = reviewedName;
+    if (item.reviewedBy) {
+      item.reviewedBy =
+        resolveActorDisplayName(item.reviewedBy, newStoreActorMap, "") || null;
+    }
+  }
+
+  allItems.sort((a, b) => {
     const timeA = new Date(a.requestedAt || a.createdAt).getTime();
     const timeB = new Date(b.requestedAt || b.createdAt).getTime();
     return timeB - timeA;
@@ -2390,17 +2444,29 @@ export async function fetchVacancyClosureRequests(
     throw new RequestDataError("generic", error.message);
   }
 
-  return ((data as unknown as VacancyClosureDbRow[]) ?? []).map((row: VacancyClosureDbRow) => {
+  const vacancyClosureRows = (data as unknown as VacancyClosureDbRow[]) ?? [];
+  const vacancyClosureActorMap = await resolveProfileNamesByIds(
+    supabase,
+    vacancyClosureRows.flatMap((row) => [
+      row.requested_by,
+      row.requested_by_user_id ?? null,
+      row.reviewed_by ?? null,
+    ])
+  );
+
+  return vacancyClosureRows.map((row: VacancyClosureDbRow) => {
     const vac = row.vacancies;
     return {
       id: row.id,
       vacancyVcode: row.vacancy_vcode,
       reason: row.reason,
       details: row.details ?? null,
-      requestedBy: row.requested_by,
+      requestedBy:
+        resolveActorDisplayName(row.requested_by, vacancyClosureActorMap, "") || "Unknown",
       requestedByUserId: row.requested_by_user_id ?? null,
       status: row.status,
-      reviewedBy: row.reviewed_by ?? null,
+      reviewedBy:
+        resolveActorDisplayName(row.reviewed_by, vacancyClosureActorMap, "") || null,
       reviewedAt: row.reviewed_at ?? null,
       reviewerRemarks: row.reviewer_remarks ?? null,
       createdAt: row.created_at,
@@ -2550,6 +2616,10 @@ export interface ApplicantMovementRequestItem {
   requestedAt: string;
   createdAt: string;
   effectiveDate: string | null;
+  approvedByName: string | null;
+  approvedAt: string | null;
+  rejectedByName: string | null;
+  rejectedAt: string | null;
   hasActiveReservation: boolean;
   executionError: string | null;
 }
@@ -2587,6 +2657,14 @@ interface AmrDbRow {
   requested_by_name: string;
   requested_by_role: string;
   requested_at: string;
+  encoder_approved_by: string | null;
+  encoder_approved_at: string | null;
+  ha_approved_by: string | null;
+  ha_approved_at: string | null;
+  sa_approved_by: string | null;
+  sa_approved_at: string | null;
+  rejected_by: string | null;
+  rejected_at: string | null;
   created_at: string;
   reservation_reserved_at: string | null;
   has_active_reservation: boolean | null;
@@ -2624,6 +2702,14 @@ export async function fetchApplicantMovementRequests(
       requested_by_name,
       requested_by_role,
       requested_at,
+      encoder_approved_by,
+      encoder_approved_at,
+      ha_approved_by,
+      ha_approved_at,
+      sa_approved_by,
+      sa_approved_at,
+      rejected_by,
+      rejected_at,
       created_at,
       reservation_reserved_at,
       has_active_reservation,
@@ -2689,9 +2775,60 @@ export async function fetchApplicantMovementRequests(
     }
   }
 
+  const actorIds = Array.from(
+    new Set(
+      rows
+        .flatMap((r) => [
+          r.sa_approved_by,
+          r.ha_approved_by,
+          r.encoder_approved_by,
+          r.rejected_by,
+        ])
+        .filter((id): id is string => Boolean(id))
+    )
+  );
+
+  let actorNameMap: Record<string, string> = {};
+  if (actorIds.length > 0) {
+    try {
+      const { data: profileData } = await supabase
+        .from("users_profile")
+        .select("id, full_name, email")
+        .in("id", actorIds);
+
+      if (profileData) {
+        actorNameMap = (profileData as Array<{ id: string; full_name: string | null; email: string | null }>).reduce(
+          (acc, p) => {
+            const name = p.full_name?.trim() || p.email?.trim();
+            if (p.id && name) acc[p.id] = name;
+            return acc;
+          },
+          {} as Record<string, string>
+        );
+      }
+    } catch {
+      // Non-blocking enrichment
+    }
+  }
+
+  const amrRequesterMap = await resolveProfileNamesByIds(
+    supabase,
+    rows.flatMap((r) => [r.requested_by, r.requested_by_name])
+  );
+
   return rows.map((r) => {
     const srcVac = vacancyMap[r.source_vacancy_vcode];
     const tgtVac = vacancyMap[r.target_vacancy_vcode];
+    const finalApproverId =
+      r.sa_approved_by || r.ha_approved_by || r.encoder_approved_by || null;
+    const finalApprovedAt =
+      r.sa_approved_by
+        ? r.sa_approved_at
+        : r.ha_approved_by
+          ? r.ha_approved_at
+          : r.encoder_approved_by
+            ? r.encoder_approved_at
+            : null;
 
     return {
       id: r.id,
@@ -2716,12 +2853,20 @@ export async function fetchApplicantMovementRequests(
       reason: r.reason || "Operational Requirement",
       remarks: r.remarks ?? null,
       rejectionReason: r.rejection_reason ?? null,
-      requestedBy: r.requested_by,
-      requestedByName: r.requested_by_name || "—",
+      requestedBy:
+        resolveActorDisplayName(r.requested_by, amrRequesterMap, "") || r.requested_by,
+      requestedByName:
+        resolveActorDisplayName(r.requested_by_name, amrRequesterMap, "") ||
+        resolveActorDisplayName(r.requested_by, amrRequesterMap, "") ||
+        "—",
       requestedByRole: r.requested_by_role || "Requester",
       requestedAt: r.requested_at || r.created_at,
       createdAt: r.created_at,
       effectiveDate: r.reservation_reserved_at || r.requested_at || r.created_at,
+      approvedByName: finalApproverId ? actorNameMap[finalApproverId] ?? null : null,
+      approvedAt: finalApprovedAt ?? null,
+      rejectedByName: r.rejected_by ? actorNameMap[r.rejected_by] ?? null : null,
+      rejectedAt: r.rejected_at ?? null,
       hasActiveReservation: Boolean(r.has_active_reservation),
       executionError: r.execution_error ?? null,
     };
@@ -3143,6 +3288,16 @@ export async function fetchDeactivationRequests(
     }
   }
 
+  const deactivationActorMap = await resolveProfileNamesByIds(
+    supabase,
+    rows.flatMap((r) => [
+      r.requestor_display_name,
+      r.requestor_profile_id,
+      r.processor_display_name,
+      r.processed_by_profile_id,
+    ])
+  );
+
   return rows.map((r) => {
     const meta = plantillaMap[r.plantilla_id];
     const derivedGroupName = r.group_name || (r.account_id ? accountGroupMap[r.account_id] : null) || null;
@@ -3163,10 +3318,16 @@ export async function fetchDeactivationRequests(
       resubmitCount: r.resubmit_count ?? 0,
       createdAt: r.created_at,
       requestedAt: r.created_at,
-      requestedByName: r.requestor_display_name || "Requester",
+      requestedByName:
+        resolveActorDisplayName(r.requestor_display_name, deactivationActorMap, "") ||
+        resolveActorDisplayName(r.requestor_profile_id, deactivationActorMap, "") ||
+        "Requester",
       requestedByProfileId: r.requestor_profile_id,
       processedAt: r.processed_at ?? null,
-      processedByName: r.processor_display_name ?? null,
+      processedByName:
+        resolveActorDisplayName(r.processor_display_name, deactivationActorMap, "") ||
+        resolveActorDisplayName(r.processed_by_profile_id, deactivationActorMap, "") ||
+        null,
       processedByProfileId: r.processed_by_profile_id ?? null,
       storeName: meta?.storeName ?? null,
       positionTitle: meta?.position ?? null,
@@ -3614,6 +3775,11 @@ export async function fetchRelieverEndorsements(
     throw new RequestDataError("generic", error.message);
   }
 
+  const relieverActorMap = await resolveProfileNamesByIds(
+    supabase,
+    (data ?? []).flatMap((row) => [row.requested_by ?? null, row.reviewed_by ?? null])
+  );
+
   return (data ?? []).map((row) => ({
     requestId: row.request_id,
     employeeId: row.employee_id,
@@ -3628,9 +3794,11 @@ export async function fetchRelieverEndorsements(
     endDate: row.end_date ?? null,
     reason: row.reason ?? null,
     status: row.status ?? "Pending",
-    requestedBy: row.requested_by ?? null,
+    requestedBy:
+      resolveActorDisplayName(row.requested_by, relieverActorMap, "") || null,
     rejectionReason: row.rejection_reason ?? null,
-    reviewedBy: row.reviewed_by ?? null,
+    reviewedBy:
+      resolveActorDisplayName(row.reviewed_by, relieverActorMap, "") || null,
     reviewedAt: row.reviewed_at ?? null,
     convertedAssignmentId: row.converted_assignment_id ?? null,
     createdAt: row.created_at,
@@ -3762,7 +3930,20 @@ export async function fetchCoverageRequests(
     target_coverage_group?: { coverage_code?: string; area_name?: string } | null;
   };
 
-  return ((data as unknown as RawCoverageRow[]) ?? []).map((row) => ({
+  const coverageRows = (data as unknown as RawCoverageRow[]) ?? [];
+  const coverageActorMap = await resolveProfileNamesByIds(
+    supabase,
+    coverageRows.flatMap((row) => [
+      row.requested_by,
+      row.requested_by_name,
+      row.approved_by,
+      row.approved_by_name,
+      row.rejected_by,
+      row.rejected_by_name,
+    ])
+  );
+
+  return coverageRows.map((row) => ({
     id: row.id,
     requestType: row.request_type,
     status: row.status,
@@ -3777,15 +3958,25 @@ export async function fetchCoverageRequests(
     destinationCoverageGroupId: row.destination_coverage_group_id ?? null,
     payload: row.payload ?? {},
     reason: row.reason ?? null,
-    requestedBy: row.requested_by,
-    requestedByName: row.requested_by_name,
+    requestedBy:
+      resolveActorDisplayName(row.requested_by, coverageActorMap, "") || row.requested_by,
+    requestedByName:
+      resolveActorDisplayName(row.requested_by_name, coverageActorMap, "") ||
+      resolveActorDisplayName(row.requested_by, coverageActorMap, "") ||
+      "Admin / Ops",
     requestedByRole: row.requested_by_role ?? null,
     requestedAt: row.requested_at,
     approvedBy: row.approved_by ?? null,
-    approvedByName: row.approved_by_name ?? null,
+    approvedByName:
+      resolveActorDisplayName(row.approved_by_name, coverageActorMap, "") ||
+      resolveActorDisplayName(row.approved_by, coverageActorMap, "") ||
+      null,
     approvedAt: row.approved_at ?? null,
     rejectedBy: row.rejected_by ?? null,
-    rejectedByName: row.rejected_by_name ?? null,
+    rejectedByName:
+      resolveActorDisplayName(row.rejected_by_name, coverageActorMap, "") ||
+      resolveActorDisplayName(row.rejected_by, coverageActorMap, "") ||
+      null,
     rejectedAt: row.rejected_at ?? null,
     rejectionReason: row.rejection_reason ?? null,
     reviewerRemarks: row.reviewer_remarks ?? null,
@@ -4311,6 +4502,15 @@ export async function fetchAccountArchiveRequests(
     };
   });
 
+  const archiveRequesterMap = await resolveProfileNamesByIds(
+    supabase,
+    items.map((item) => item.requestedBy)
+  );
+  for (const item of items) {
+    const resolved = resolveActorDisplayName(item.requestedBy, archiveRequesterMap, "");
+    item.requestedBy = resolved || "Admin";
+  }
+
   return {
     data: items,
     totalCount: count ?? items.length,
@@ -4488,6 +4688,7 @@ export async function fetchRollbackApprovalRequests(
   data: RollbackApprovalItem[];
   totalCount: number;
 }> {
+  const supabase = createClient();
   const [plantillaBatches, vacancyBatches] = await Promise.all([
     fetchPlantillaImportBatches().catch(() => []),
     fetchVacancyImportBatches().catch(() => []),
@@ -4559,6 +4760,48 @@ export async function fetchRollbackApprovalRequests(
       validRows: b.validRows,
       blockedRows: b.blockedRows,
     });
+  }
+
+  // Backfill legacy UID actors with users_profile display names
+  const rollbackActorMap = await resolveProfileNamesByIds(
+    supabase,
+    items.flatMap((item) => [
+      item.rollbackRequestedBy,
+      item.rollbackApprovedBy,
+      item.uploadedBy,
+      item.approvedBy,
+    ])
+  );
+  for (const item of items) {
+    const requestedName =
+      resolveActorDisplayName(item.rollbackRequestedBy, rollbackActorMap, "") ||
+      resolveActorDisplayName(item.rollbackRequestedByName, rollbackActorMap, "");
+    item.rollbackRequestedByName = requestedName || undefined;
+    if (isUuidLike(item.rollbackRequestedBy) || !item.rollbackRequestedBy) {
+      item.rollbackRequestedBy = requestedName || undefined;
+    }
+
+    const approvedName =
+      resolveActorDisplayName(item.rollbackApprovedBy, rollbackActorMap, "") ||
+      resolveActorDisplayName(item.rollbackApprovedByName, rollbackActorMap, "");
+    item.rollbackApprovedByName = approvedName || undefined;
+    if (isUuidLike(item.rollbackApprovedBy) || !item.rollbackApprovedBy) {
+      item.rollbackApprovedBy = approvedName || undefined;
+    }
+
+    const approvedByResolved = resolveActorDisplayName(
+      item.approvedBy,
+      rollbackActorMap,
+      ""
+    );
+    item.approvedBy = approvedByResolved || undefined;
+
+    const uploadedByResolved = resolveActorDisplayName(
+      item.uploadedBy,
+      rollbackActorMap,
+      ""
+    );
+    item.uploadedBy = uploadedByResolved || undefined;
   }
 
   const filtered = items.filter((item) => {

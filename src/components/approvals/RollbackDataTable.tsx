@@ -15,12 +15,14 @@ import {
 } from "lucide-react";
 import { Modal } from "@/components/shared/Modal";
 import { Pagination } from "@/components/shared/Pagination";
+import { RejectionReasonField } from "@/components/shared/RejectionReasonField";
 import {
   useApproveRollbackRequest,
   useRejectRollbackRequest,
   type RollbackApprovalItem,
   type ApprovalStatusTab,
 } from "@/lib/queries/requests";
+import { ROLLBACK_REJECTION_REASONS } from "@/lib/utils/rejectionReasons";
 
 interface RollbackDataTableProps {
   requests: RollbackApprovalItem[];
@@ -120,40 +122,22 @@ export function RollbackDataTable({
     }
   };
 
-  if (requests.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center py-16 text-center border border-dashed border-border-default rounded-xl bg-surface-base">
-        <RotateCcw className="h-10 w-10 text-text-muted/60 mb-3" />
-        <h4 className="text-sm font-semibold text-text-primary">
-          {tab === "pending"
-            ? "No pending rollback requests"
-            : tab === "approved"
-            ? "No executed rollbacks"
-            : "No rejected rollback requests"}
-        </h4>
-        <p className="text-xs text-text-muted mt-1 max-w-sm">
-          {tab === "pending"
-            ? "When a store or vacancy import rollback is requested by an administrator, it will appear here for review."
-            : "No import batch reversals recorded for this status."}
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div className="flex flex-col flex-1 min-h-0 bg-surface-base rounded-xl border border-border-default overflow-hidden">
       <div className="overflow-x-auto flex-1 min-h-0">
         <table className="w-full text-left text-xs border-collapse">
-          <thead className="sticky top-0 bg-surface-muted border-b border-border-subtle z-10">
+          <thead className="sticky top-0 z-10 bg-table-header text-xs font-semibold text-text-secondary border-b border-table-rule-section">
             <tr>
-              <th className="p-3 font-semibold text-text-secondary">Batch #</th>
-              <th className="p-3 font-semibold text-text-secondary">Module</th>
-              <th className="p-3 font-semibold text-text-secondary">File Name</th>
-              <th className="p-3 font-semibold text-text-secondary">Scope</th>
-              <th className="p-3 font-semibold text-text-secondary">Rollback Reason / Note</th>
-              <th className="p-3 font-semibold text-text-secondary">Requester & Submitted</th>
-              <th className="p-3 font-semibold text-text-secondary">Window / Status</th>
-              <th className="p-3 font-semibold text-text-secondary text-right">Actions</th>
+              <th scope="col" className="p-3 font-semibold text-text-secondary">Batch #</th>
+              <th scope="col" className="p-3 font-semibold text-text-secondary">Module</th>
+              <th scope="col" className="p-3 font-semibold text-text-secondary">File Name</th>
+              <th scope="col" className="p-3 font-semibold text-text-secondary">Scope</th>
+              <th scope="col" className="p-3 font-semibold text-text-secondary">Rollback Reason / Note</th>
+              <th scope="col" className="p-3 font-semibold text-text-secondary">Requester &amp; Submitted</th>
+              <th scope="col" className="p-3 font-semibold text-text-secondary">Window / Status</th>
+              {tab === "pending" && (
+                <th scope="col" className="p-3 font-semibold text-text-secondary text-right">Actions</th>
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-border-subtle">
@@ -274,36 +258,38 @@ export function RollbackDataTable({
                   </td>
 
                   {/* Actions */}
-                  <td className="p-3 text-right" onClick={(e) => e.stopPropagation()}>
-                    <div className="flex items-center justify-end gap-1.5">
-                      {isPending && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedRejectItem(item);
-                              setRejectRemarks("");
-                              setErrorMessage(null);
-                            }}
-                            className="rounded-lg border border-danger-border/60 bg-danger-bg/30 px-2.5 py-1 text-xs font-semibold text-danger-text hover:bg-danger-bg transition cursor-pointer"
-                          >
-                            Reject
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedApproveItem(item);
-                              setErrorMessage(null);
-                            }}
-                            className="rounded-lg bg-[var(--danger-button)] hover:bg-[var(--danger-button-hover)] px-2.5 py-1 text-xs font-semibold text-white shadow-2xs transition cursor-pointer flex items-center gap-1"
-                          >
-                            <RotateCcw className="h-3 w-3" />
-                            <span>Approve</span>
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </td>
+                  {tab === "pending" && (
+                    <td className="p-3 text-right" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center justify-end gap-1.5">
+                        {isPending && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedRejectItem(item);
+                                setRejectRemarks("");
+                                setErrorMessage(null);
+                              }}
+                              className="rounded-lg border border-danger-border/60 bg-danger-bg/30 px-2.5 py-1 text-xs font-semibold text-danger-text hover:bg-danger-bg transition cursor-pointer"
+                            >
+                              Reject
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedApproveItem(item);
+                                setErrorMessage(null);
+                              }}
+                              className="rounded-lg bg-[var(--danger-button)] hover:bg-[var(--danger-button-hover)] px-2.5 py-1 text-xs font-semibold text-white shadow-2xs transition cursor-pointer flex items-center gap-1"
+                            >
+                              <RotateCcw className="h-3 w-3" />
+                              <span>Approve</span>
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  )}
                 </tr>
               );
             })}
@@ -574,12 +560,12 @@ export function RollbackDataTable({
               Please specify the administrative justification for rejecting this rollback request:
             </p>
             <div>
-              <textarea
+              <RejectionReasonField
+                options={ROLLBACK_REJECTION_REASONS}
                 value={rejectRemarks}
-                onChange={(e) => setRejectRemarks(e.target.value)}
-                placeholder="Enter rejection reason (required)..."
-                rows={3}
-                className="w-full rounded-lg border border-border-default bg-surface-base px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-border-brand focus:outline-none"
+                onChange={setRejectRemarks}
+                disabled={rejectMutation.isPending}
+                placeholder="Provide additional details for rejecting this rollback request..."
               />
             </div>
           </div>

@@ -10,6 +10,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Modal } from "@/components/shared/Modal";
+import { RejectionReasonField } from "@/components/shared/RejectionReasonField";
 import { TablePagination } from "@/components/shared/TablePagination";
 import {
   useReviewVacancyClosureRequest,
@@ -17,6 +18,7 @@ import {
   type ApprovalStatusTab,
 } from "@/lib/queries/requests";
 import { useCurrentUser } from "@/lib/auth";
+import { VACANCY_CLOSURE_REJECTION_REASONS } from "@/lib/utils/rejectionReasons";
 
 interface VacancyClosureDataTableProps {
   requests: VacancyClosureRequestItem[];
@@ -376,13 +378,13 @@ export function VacancyClosureDataTable({
                   </th>
                 )}
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
-                  VCODE
+                  VCode
                 </th>
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
                   Account
                 </th>
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
-                  Store / branch
+                  Store / Branch
                 </th>
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
                   Position
@@ -391,13 +393,13 @@ export function VacancyClosureDataTable({
                   Reason
                 </th>
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
-                  Requested by
+                  Requester &amp; Submitted
                 </th>
                 <th
                   scope="col"
                   className={`px-4 py-2.5 font-semibold whitespace-nowrap ${tab === "rejected" ? "text-left" : "text-right"}`}
                 >
-                  {tab === "rejected" ? "Rejected reason" : tab === "approved" ? "Approved" : "Action"}
+                  {tab === "rejected" ? "Rejection Details" : tab === "approved" ? "Approved by" : "Action"}
                 </th>
               </tr>
             </thead>
@@ -662,19 +664,16 @@ export function VacancyClosureDataTable({
               <label className="block text-xs font-semibold text-text-primary">
                 Rejection Reason <span className="text-text-danger">*</span>
               </label>
-              <textarea
+              <RejectionReasonField
+                options={VACANCY_CLOSURE_REJECTION_REASONS}
                 value={rejectionRemarks}
-                onChange={(e) => {
-                  setRejectionRemarks(e.target.value);
-                  if (e.target.value.trim()) setRejectReasonError(false);
+                onChange={(value) => {
+                  setRejectionRemarks(value);
+                  if (value.trim()) setRejectReasonError(false);
                 }}
-                rows={3}
-                placeholder="Explain why this closure request is being rejected..."
-                className={`mt-1 w-full rounded-md border p-2 text-xs text-text-primary bg-surface placeholder:text-text-muted focus:outline-hidden ${
-                  rejectReasonError
-                    ? "border-border-danger focus:border-border-danger"
-                    : "border-border-default focus:border-border-brand"
-                }`}
+                error={rejectReasonError}
+                disabled={reviewMutation.isPending}
+                placeholder="Provide additional details for rejecting this closure request..."
               />
               {rejectReasonError && (
                 <p className="mt-1 text-2xs text-text-danger">
@@ -789,19 +788,16 @@ export function VacancyClosureDataTable({
               <label className="block text-xs font-medium text-text-primary">
                 Rejection Reason <span className="text-text-danger">*</span>
               </label>
-              <textarea
-                rows={3}
+              <RejectionReasonField
+                options={VACANCY_CLOSURE_REJECTION_REASONS}
                 value={bulkRejectionReason}
-                onChange={(e) => {
-                  setBulkRejectionReason(e.target.value);
-                  if (e.target.value.trim().length >= 3) setBulkRejectReasonError(false);
+                onChange={(value) => {
+                  setBulkRejectionReason(value);
+                  if (value.trim().length >= 3) setBulkRejectReasonError(false);
                 }}
-                placeholder="State the reason for rejecting these closure requisitions..."
-                className={`mt-1 w-full rounded-md border p-2.5 text-xs text-text-primary bg-surface placeholder:text-text-muted focus:outline-hidden ${
-                  bulkRejectReasonError
-                    ? "border-border-danger focus:border-border-danger"
-                    : "border-border-default focus:border-border-brand"
-                }`}
+                error={bulkRejectReasonError}
+                disabled={isBulkProcessing}
+                placeholder="Provide additional details for rejecting these closure requisitions..."
               />
               {bulkRejectReasonError && (
                 <p className="mt-1 text-2xs text-text-danger">

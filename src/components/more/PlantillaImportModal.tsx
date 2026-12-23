@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Modal } from "@/components/shared/Modal";
+import { RejectionReasonField } from "@/components/shared/RejectionReasonField";
 import { Pagination, usePagination } from "@/components/shared/Pagination";
 import { BatchImportPageShell } from "@/components/more/BatchImportPageShell";
 import { useCurrentUser } from "@/lib/auth";
@@ -33,6 +34,7 @@ import {
   validateSpreadsheetScopeContext,
 } from "@/lib/utils/data_control_xlsx";
 import { coalescePlantillaBatch } from "@/lib/utils/plantilla_normalization";
+import { IMPORT_BATCH_REJECTION_REASONS } from "@/lib/utils/rejectionReasons";
 import {
   approvePlantillaImportBatch,
   approvePlantillaImportRollback,
@@ -2523,16 +2525,16 @@ export function PlantillaImportModal({ isOpen = true, onClose }: PlantillaImport
               <label className="text-sm font-semibold text-[var(--foreground)] block">
                 Rejection Reason / Audit Remarks <span className="text-[var(--danger-text)]">*</span>
               </label>
-              <textarea
+              <RejectionReasonField
+                options={IMPORT_BATCH_REJECTION_REASONS}
                 value={rejectionNote}
-                onChange={(e) => {
-                  setRejectionNote(e.target.value);
+                onChange={(value) => {
+                  setRejectionNote(value);
                   if (rejectionNoteError) setRejectionNoteError(null);
                 }}
+                error={Boolean(rejectionNoteError)}
                 disabled={isActionPending}
-                placeholder="Please provide an audited reason note for rejection..."
-                rows={3}
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] p-3 text-sm text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-hidden focus:ring-2 focus:ring-[var(--danger-button)] resize-none"
+                placeholder="Provide additional details for rejecting this plantilla batch..."
               />
               {rejectionNoteError && (
                 <div className="text-xs text-[var(--danger-text)] font-medium flex items-center gap-1.5 pt-1">

@@ -1236,6 +1236,16 @@ const RPC_INVARIANT_CONTRACTS = [
     ],
   },
   {
+    funcName: "get_web_current_user_context",
+    module: "Security Hardening — Owner Email RBAC Removal",
+    forbiddenPatterns: [
+      {
+        pattern: /ohmpayatt@proton\.me/i,
+        description: "Hardcoded owner email RBAC bypass removed from get_web_current_user_context",
+      },
+    ],
+  },
+  {
     funcName: "trg_enforce_user_hierarchy",
     module: "Security Wave 7 — Role ID Null & Role Text Desync Guard",
     requiredPatterns: [

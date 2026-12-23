@@ -4,8 +4,8 @@
  * File: scripts/sync-migrations.mjs
  *
  * Ensures `supabase/migrations/` in the Web repository contains all `.sql`
- * migration versions from the sibling Mobile repository (`D:\Projects\OHMployee`
- * or `OHM_MOBILE_REPO`) whose numeric version prefix is not already present in Web.
+ * migration versions from the sibling Mobile repository (`../OHMployee` or
+ * `OHM_MOBILE_REPO`) whose numeric version prefix is not already present in Web.
  *
  * Safety invariants:
  * - strictly copy-only (never deletes or overwrites existing files in Web)

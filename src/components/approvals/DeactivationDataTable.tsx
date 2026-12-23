@@ -10,7 +10,9 @@ import {
   XCircle,
 } from "lucide-react";
 import { Modal } from "@/components/shared/Modal";
+import { RejectionReasonField } from "@/components/shared/RejectionReasonField";
 import { TablePagination } from "@/components/shared/TablePagination";
+import { DEACTIVATION_REJECTION_REASONS } from "@/lib/utils/rejectionReasons";
 import {
   useCompleteDeactivation,
   useRejectDeactivation,
@@ -390,22 +392,22 @@ export function DeactivationDataTable({
                   Emploc
                 </th>
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
-                  Full name
+                  Full Name
                 </th>
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
                   Position
                 </th>
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
-                  Separation status
+                  Separation Status
                 </th>
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
-                  Requested by
+                  Requester &amp; Submitted
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-2.5 font-semibold text-right whitespace-nowrap"
                 >
-                  Action
+                  {tab === "rejected" ? "Rejection Details" : tab === "approved" ? "Approved by" : "Action"}
                 </th>
               </tr>
             </thead>
@@ -525,16 +527,15 @@ export function DeactivationDataTable({
                           </button>
                         </div>
                       ) : isApproved ? (
-                        <div className="inline-flex flex-col items-end gap-0.5">
-                          <span className="inline-flex items-center gap-1.5 text-xs text-text-primary font-medium">
-                            <span className="w-1.5 h-1.5 rounded-full bg-brand-500" />
-                            Deactivated
-                          </span>
-                          {request.processedAt && (
-                            <span className="text-xs text-text-muted">
-                              {formatDate(request.processedAt)}
+                        <div className="inline-flex flex-col items-end">
+                          {request.processedByName && (
+                            <span className="text-sm text-text-primary">
+                              {request.processedByName}
                             </span>
                           )}
+                          <span className="text-xs text-text-secondary tabular-nums">
+                            {request.processedAt ? formatDate(request.processedAt) : "—"}
+                          </span>
                         </div>
                       ) : isRejected ? (
                         <div className="inline-flex flex-col items-end gap-0.5">
@@ -542,6 +543,11 @@ export function DeactivationDataTable({
                             <span className="w-1.5 h-1.5 rounded-full bg-text-danger" />
                             Rejected
                           </span>
+                          {request.processedByName && (
+                            <span className="text-xs text-text-secondary">
+                              by {request.processedByName}
+                            </span>
+                          )}
                           {request.processedAt && (
                             <span className="text-xs text-text-muted">
                               {formatDate(request.processedAt)}
@@ -703,19 +709,16 @@ export function DeactivationDataTable({
               <label className="block text-xs font-medium text-text-primary">
                 Reason for Rejection <span className="text-text-danger">*</span>
               </label>
-              <input
-                type="text"
+              <RejectionReasonField
+                options={DEACTIVATION_REJECTION_REASONS}
                 value={rejectionReason}
-                onChange={(e) => {
-                  setRejectionReason(e.target.value);
-                  if (e.target.value.trim()) setRejectReasonError(false);
+                onChange={(value) => {
+                  setRejectionReason(value);
+                  if (value.trim()) setRejectReasonError(false);
                 }}
-                placeholder="e.g., Incomplete clearance, Active store endorsement pending..."
-                className={`mt-1 w-full rounded-md border p-2 text-xs text-text-primary bg-surface placeholder:text-text-muted focus:outline-hidden ${
-                  rejectReasonError
-                    ? "border-border-danger focus:border-border-danger"
-                    : "border-border-default focus:border-border-brand"
-                }`}
+                error={rejectReasonError}
+                disabled={rejectMutation.isPending}
+                placeholder="Provide additional details for rejecting this deactivation request..."
               />
               {rejectReasonError && (
                 <p className="mt-1 text-2xs text-text-danger">
@@ -846,19 +849,16 @@ export function DeactivationDataTable({
               <label className="block text-xs font-medium text-text-primary">
                 Rejection Reason <span className="text-text-danger">*</span>
               </label>
-              <textarea
-                rows={3}
+              <RejectionReasonField
+                options={DEACTIVATION_REJECTION_REASONS}
                 value={bulkRejectionReason}
-                onChange={(e) => {
-                  setBulkRejectionReason(e.target.value);
-                  if (e.target.value.trim().length >= 3) setBulkRejectReasonError(false);
+                onChange={(value) => {
+                  setBulkRejectionReason(value);
+                  if (value.trim().length >= 3) setBulkRejectReasonError(false);
                 }}
-                placeholder="State the reason for rejecting these deactivation requests..."
-                className={`mt-1 w-full rounded-md border p-2.5 text-xs text-text-primary bg-surface placeholder:text-text-muted focus:outline-hidden ${
-                  bulkRejectReasonError
-                    ? "border-border-danger focus:border-border-danger"
-                    : "border-border-default focus:border-border-brand"
-                }`}
+                error={bulkRejectReasonError}
+                disabled={isBulkProcessing}
+                placeholder="Provide additional details for rejecting these deactivation requests..."
               />
               {bulkRejectReasonError && (
                 <p className="mt-1 text-2xs text-text-danger">

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
+import { getSiteUrl } from "@/lib/siteUrl";
 import { useQuery } from "@tanstack/react-query";
 
 export interface SignupRoleOption {
@@ -63,21 +64,11 @@ function resolveTrustedOrigin(): string {
       // fall through
     }
   }
-  const envOrigin = process.env.NEXT_PUBLIC_APP_URL?.trim();
-  if (envOrigin) {
-    try {
-      const parsed = new URL(envOrigin);
-      if (parsed.protocol === "https:") {
-        return parsed.origin;
-      }
-    } catch {
-      // fall through
-    }
+  try {
+    return getSiteUrl();
+  } catch {
+    throw new Error("Unable to verify trusted application origin.");
   }
-  if (process.env.NODE_ENV !== "production") {
-    return "http://localhost:3000";
-  }
-  throw new Error("Unable to verify trusted application origin.");
 }
 
 /**

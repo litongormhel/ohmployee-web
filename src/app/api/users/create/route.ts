@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createScopedServerClient } from "@/lib/supabase/server";
-import { STAGING_URL } from "@/lib/supabase/client";
+import { isValidSupabaseUrl } from "@/lib/supabase/config";
 
 export async function POST(request: Request) {
   try {
@@ -63,13 +63,12 @@ export async function POST(request: Request) {
       );
     }
 
-    const isProd = process.env.NODE_ENV === "production";
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || (isProd ? "" : STAGING_URL);
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || "";
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
 
-    if (!url || !serviceRoleKey) {
+    if (!url || !isValidSupabaseUrl(url) || !serviceRoleKey) {
       return NextResponse.json(
-        { error: "Server configuration error: missing service role key." },
+        { error: "Server configuration error: missing or invalid Supabase URL or service role key." },
         { status: 500 }
       );
     }

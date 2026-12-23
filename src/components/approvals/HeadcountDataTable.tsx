@@ -14,9 +14,11 @@ import {
   XCircle,
 } from "lucide-react";
 import { Modal } from "@/components/shared/Modal";
+import { RejectionReasonField } from "@/components/shared/RejectionReasonField";
 import { TablePagination } from "@/components/shared/TablePagination";
 import { MasterDataResolutionPanel } from "@/components/feature-plan/FeaturePlanComponents";
 import { useCurrentUser } from "@/lib/auth";
+import { HEADCOUNT_REJECTION_REASONS } from "@/lib/utils/rejectionReasons";
 import {
   useActivePositions,
   useApproveHeadcountRequest,
@@ -74,6 +76,7 @@ export function HeadcountDataTable({
   const [selectedRejectRequest, setSelectedRejectRequest] =
     useState<HeadcountRequestItem | null>(null);
   const [remarks, setRemarks] = useState("");
+  const [rejectReasonError, setRejectReasonError] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
   // Multi-selector state
@@ -143,12 +146,14 @@ export function HeadcountDataTable({
   const handleOpenApprove = (req: HeadcountRequestItem) => {
     setActionError(null);
     setRemarks("");
+    setRejectReasonError(false);
     setSelectedApproveRequest(req);
   };
 
   const handleOpenReject = (req: HeadcountRequestItem) => {
     setActionError(null);
     setRemarks("");
+    setRejectReasonError(false);
     setSelectedRejectRequest(req);
   };
 
@@ -179,11 +184,15 @@ export function HeadcountDataTable({
 
   const handleConfirmReject = async () => {
     if (!selectedRejectRequest) return;
+    if (!remarks.trim()) {
+      setRejectReasonError(true);
+      return;
+    }
     setActionError(null);
     try {
       await rejectMutation.mutateAsync({
         requestId: selectedRejectRequest.id,
-        remarks: remarks.trim() || undefined,
+        remarks: remarks.trim(),
       });
       setSelectedRejectRequest(null);
     } catch (err: unknown) {
@@ -416,19 +425,19 @@ export function HeadcountDataTable({
                   Store
                 </th>
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
-                  Position / VCODE
+                  Position / VCode
                 </th>
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
-                  Proposed change
+                  Proposed Change
                 </th>
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
-                  Requested by
+                  Requester &amp; Submitted
                 </th>
                 <th
                   scope="col"
                   className={`px-4 py-2.5 font-semibold whitespace-nowrap ${tab === "rejected" ? "text-left" : "text-right"}`}
                 >
-                  {tab === "rejected" ? "Rejected reason" : tab === "approved" ? "Approved" : "Action"}
+                  {tab === "rejected" ? "Rejection Details" : tab === "approved" ? "Approved by" : "Action"}
                 </th>
               </tr>
             </thead>
@@ -772,15 +781,24 @@ export function HeadcountDataTable({
 
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-text-primary">
-                Rejection Reason
+                Rejection Reason <span className="text-text-danger">*</span>
               </label>
-              <textarea
+              <RejectionReasonField
+                options={HEADCOUNT_REJECTION_REASONS}
                 value={remarks}
-                onChange={(e) => setRemarks(e.target.value)}
-                rows={3}
-                placeholder="Explain why this request is being rejected..."
-                className="w-full rounded-md border border-border-default bg-surface p-2 text-xs text-text-primary placeholder:text-text-muted focus:border-border-brand focus:outline-hidden"
+                onChange={(value) => {
+                  setRemarks(value);
+                  if (value.trim()) setRejectReasonError(false);
+                }}
+                error={rejectReasonError}
+                disabled={rejectMutation.isPending}
+                placeholder="Provide additional details for rejecting this headcount request..."
               />
+              {rejectReasonError && (
+                <p className="text-2xs text-text-danger">
+                  Please provide a rejection reason.
+                </p>
+              )}
             </div>
 
             {actionError && (
@@ -889,19 +907,16 @@ export function HeadcountDataTable({
               <label className="block text-xs font-medium text-text-primary">
                 Rejection Reason <span className="text-text-danger">*</span>
               </label>
-              <textarea
-                rows={3}
+              <RejectionReasonField
+                options={HEADCOUNT_REJECTION_REASONS}
                 value={bulkRejectionReason}
-                onChange={(e) => {
-                  setBulkRejectionReason(e.target.value);
-                  if (e.target.value.trim().length >= 3) setBulkRejectReasonError(false);
+                onChange={(value) => {
+                  setBulkRejectionReason(value);
+                  if (value.trim().length >= 3) setBulkRejectReasonError(false);
                 }}
-                placeholder="State the reason for rejecting these headcount adjustment requests..."
-                className={`mt-1 w-full rounded-md border p-2.5 text-xs text-text-primary bg-surface placeholder:text-text-muted focus:outline-hidden ${
-                  bulkRejectReasonError
-                    ? "border-border-danger focus:border-border-danger"
-                    : "border-border-default focus:border-border-brand"
-                }`}
+                error={bulkRejectReasonError}
+                disabled={isBulkProcessing}
+                placeholder="Provide additional details for rejecting these headcount adjustment requests..."
               />
               {bulkRejectReasonError && (
                 <p className="mt-1 text-2xs text-text-danger">

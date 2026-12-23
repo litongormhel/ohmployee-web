@@ -8,7 +8,9 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { Modal } from "@/components/shared/Modal";
+import { RejectionReasonField } from "@/components/shared/RejectionReasonField";
 import { TablePagination } from "@/components/shared/TablePagination";
+import { ACCOUNT_SIGNUP_REJECTION_REASONS } from "@/lib/utils/rejectionReasons";
 import {
   useApproveAccountRequest,
   useRejectAccountRequest,
@@ -167,7 +169,7 @@ export function AccountRequestDataTable({
       setSelectedRejectRequest(null);
     } catch (err: unknown) {
       setActionError(
-        err instanceof Error ? err.message : "Failed to reject account request."
+        err instanceof Error ? err.message : "Failed to reject account sign-up request."
       );
     }
   };
@@ -183,16 +185,16 @@ export function AccountRequestDataTable({
             <thead className="sticky top-0 z-10 bg-table-header text-sm font-semibold text-text-secondary border-b border-table-rule-section">
               <tr>
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
-                  Applicant name
+                  Applicant Name
                 </th>
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
-                  Email & contact
+                  Email &amp; Contact
                 </th>
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
-                  Requested role
+                  Requested Role
                 </th>
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
-                  Requested scope
+                  Requested Scope
                 </th>
                 <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
                   Notes
@@ -206,7 +208,7 @@ export function AccountRequestDataTable({
                     tab === "rejected" ? "text-left" : "text-right"
                   }`}
                 >
-                  {tab === "rejected" ? "Rejection reason" : tab === "approved" ? "Approved" : "Action"}
+                  {tab === "rejected" ? "Rejection Details" : tab === "approved" ? "Approved by" : "Action"}
                 </th>
               </tr>
             </thead>
@@ -330,7 +332,7 @@ export function AccountRequestDataTable({
         <Modal
           isOpen={Boolean(selectedApproveRequest)}
           onClose={() => setSelectedApproveRequest(null)}
-          title="Approve Account Registration"
+          title="Approve Account Sign-Up Request"
           subtitle={`Assign role and operational scope for ${selectedApproveRequest.fullName} (${selectedApproveRequest.email})`}
           isSubmitting={approveMutation.isPending}
           disableBackdropClick={approveMutation.isPending}
@@ -471,8 +473,8 @@ export function AccountRequestDataTable({
         <Modal
           isOpen={Boolean(selectedRejectRequest)}
           onClose={() => setSelectedRejectRequest(null)}
-          title="Reject Account Request"
-          subtitle={`Decline registration for ${selectedRejectRequest.fullName}.`}
+          title="Reject Account Sign-Up Request"
+          subtitle={`Decline sign-up request for ${selectedRejectRequest.fullName}.`}
           isSubmitting={rejectMutation.isPending}
           disableBackdropClick={rejectMutation.isPending}
           isDirty={Boolean(rejectionReason.trim())}
@@ -491,37 +493,22 @@ export function AccountRequestDataTable({
                 <label className="block text-xs font-bold text-text-primary mb-1">
                   Rejection Reason *
                 </label>
-                <select
-                  required
+                <RejectionReasonField
+                  options={ACCOUNT_SIGNUP_REJECTION_REASONS}
                   value={rejectionReason}
-                  onChange={(e) => {
-                    setRejectionReason(e.target.value);
-                    if (rejectReasonError && e.target.value.trim()) {
+                  onChange={(value) => {
+                    setRejectionReason(value);
+                    if (rejectReasonError && value.trim()) {
                       setRejectReasonError(false);
                     }
                   }}
-                  className={`w-full p-2.5 text-xs rounded-xl border bg-surface text-text-primary focus:outline-hidden ${
-                    rejectReasonError
-                      ? "border-border-danger focus:border-border-danger"
-                      : "border-border-default focus:border-border-brand"
-                  }`}
-                >
-                  <option value="">Select Reason...</option>
-                  <option value="Duplicate registration attempt">
-                    Duplicate registration attempt
-                  </option>
-                  <option value="Unverified employee identity">
-                    Unverified employee identity
-                  </option>
-                  <option value="Invalid phone number format">Invalid phone number format</option>
-                  <option value="Unauthorized external registration">
-                    Unauthorized external registration
-                  </option>
-                  <option value="Other / Role mismatch">Other / Role mismatch</option>
-                </select>
+                  error={rejectReasonError}
+                  disabled={rejectMutation.isPending}
+                  placeholder="Provide additional details for this rejection..."
+                />
                 {rejectReasonError && (
                   <p className="mt-1 text-2xs text-text-danger">
-                    Please select a rejection reason.
+                    Please select or provide a rejection reason.
                   </p>
                 )}
               </div>

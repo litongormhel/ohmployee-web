@@ -4,8 +4,16 @@
 
 $ErrorActionPreference = 'Continue'
 
-$WebRepo = 'D:\Projects\ohmployee-web'
-$MobileRepo = 'D:\Projects\OHMployee'
+$WebRepo = if ($env:OHM_WEB_REPO) {
+    $env:OHM_WEB_REPO
+} else {
+    Split-Path -Parent $PSScriptRoot
+}
+$MobileRepo = if ($env:OHM_MOBILE_REPO) {
+    $env:OHM_MOBILE_REPO
+} else {
+    Join-Path (Split-Path -Parent $WebRepo) 'OHMployee'
+}
 $DateStr = Get-Date -Format 'yyyy-MM-dd'
 $Timestamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz'
 $ReportDir = Join-Path $WebRepo 'docs\security'
@@ -116,7 +124,7 @@ elseif ($DryRun) {
 }
 else {
     $HuntPrompt = @"
-Perform a strictly read-only security hunt scoped to commits from the last 7 days in D:\Projects\ohmployee-web and D:\Projects\OHMployee.
+Perform a strictly read-only security hunt scoped to commits from the last 7 days in $WebRepo and $MobileRepo.
 Use these 5 skills: `$hunt-api-misconfig, `$hunt-idor, `$hunt-llm-ai, `$hunt-auth-bypass, `$hunt-race-condition.
 RULES:
 - Strictly read-only: NEVER modify, create, or delete any files or run any mutating commands.

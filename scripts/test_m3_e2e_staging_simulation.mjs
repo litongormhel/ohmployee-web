@@ -2,7 +2,7 @@
  * Milestone 3: End-to-End Simulation & Zero-Pollution Database Verification Runner
  * 
  * Objectives:
- * 1. Execute public.qa_run_scenario('FULL_E2E_RELAY') and 'VAC_ARCHIVE_001' against the Staging database (qqiiznmqxfoamqytjica).
+ * 1. Execute public.qa_run_scenario('FULL_E2E_RELAY') and 'VAC_ARCHIVE_001' against the configured Staging database.
  * 2. Verify response shape: success === true, sandbox_rolled_back === true, steps.length === 7, and step outcomes.
  * 3. Verify zero-pollution database state across live tables: vacancies, plantilla, applicants, hr_emploc, users_profile.
  * 4. Verify telemetry persistence in qa_agent_runs and qa_agent_findings (run_id, summary, metadata->'steps').
@@ -17,8 +17,16 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 
-const STAGING_PROJECT_REF = "qqiiznmqxfoamqytjica";
-const STAGING_URL = "https://qqiiznmqxfoamqytjica.supabase.co";
+function requireEnv(name) {
+  const value = process.env[name]?.trim();
+  if (!value) {
+    throw new Error(`[test_m3] Missing ${name} environment variable.`);
+  }
+  return value;
+}
+
+const STAGING_PROJECT_REF = requireEnv("STAGING_PROJECT_REF");
+const STAGING_URL = process.env.STAGING_URL?.trim() || `https://${STAGING_PROJECT_REF}.supabase.co`;
 
 function resolveStagingAnonKey() {
   if (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
@@ -38,7 +46,7 @@ function resolveStagingAnonKey() {
 const STAGING_ANON_KEY = resolveStagingAnonKey();
 
 // Super Admin auth_user_id for authorized impersonation inside test execution harness
-const SUPER_ADMIN_AUTH_UID = "71d245b9-10b1-42b9-ad9e-253f999daf6d";
+const SUPER_ADMIN_AUTH_UID = requireEnv("QA_SUPER_ADMIN_AUTH_UID");
 
 console.log("===============================================================================");
 console.log("       MILESTONE 3: E2E STAGING SIMULATION & ZERO-POLLUTION VERIFICATION       ");

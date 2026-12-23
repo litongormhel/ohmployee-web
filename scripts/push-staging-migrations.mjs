@@ -4,12 +4,12 @@
  * File: scripts/push-staging-migrations.mjs
  *
  * Safely synchronizes and pushes pending SQL migrations to the Supabase
- * STAGING database (`qqiiznmqxfoamqytjica`).
+ * STAGING database configured via STAGING_PROJECT_REF.
  *
  * Mandatory Safety Gates:
  *   1. Hard Production Lock: Strictly forbids execution against Production
- *      (`rwxelulyapjgaarlwkus`). Verifies both `.env` and `supabase/.temp/project-ref`
- *      resolve to Staging (`qqiiznmqxfoamqytjica`).
+ *      (PROD_PROJECT_REF). Verifies both `.env` and `supabase/.temp/project-ref`
+ *      resolve to Staging (STAGING_PROJECT_REF).
  *   2. Migration Sync (`scripts/sync-migrations.mjs`): Syncs unique-version
  *      migrations from the sibling Mobile repo before pushing.
  *   3. Unique Version Prefix Gate: Verifies that no two `.sql` files in
@@ -32,8 +32,23 @@ const MIGRATIONS_DIR = path.join(ROOT, "supabase", "migrations");
 const PROJECT_REF_FILE = path.join(ROOT, "supabase", ".temp", "project-ref");
 const ENV_FILE = path.join(ROOT, ".env");
 
-const STAGING_REF = "qqiiznmqxfoamqytjica";
-const PROD_REF = "rwxelulyapjgaarlwkus";
+function requireProjectRef(name) {
+  const value = process.env[name]?.trim();
+  if (!value) {
+    console.error(`[db:push:staging] Missing ${name} environment variable.`);
+    process.exit(1);
+  }
+  return value;
+}
+
+const STAGING_REF = requireProjectRef("STAGING_PROJECT_REF");
+const PROD_REF = requireProjectRef("PROD_PROJECT_REF");
+if (STAGING_REF === PROD_REF) {
+  console.error(
+    "[db:push:staging] STAGING_PROJECT_REF and PROD_PROJECT_REF must be different. Aborting."
+  );
+  process.exit(1);
+}
 
 const isDryRun = process.argv.includes("--dry-run");
 

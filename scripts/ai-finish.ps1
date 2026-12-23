@@ -31,7 +31,11 @@ if ($FinishExit -ne 0) {
 }
 
 # Auto-mirror missing *.sql migrations to sibling OHMployee repo (skip if version prefix already exists)
-$SiblingMigrations = "D:\Projects\OHMployee\supabase\migrations"
+$SiblingMigrations = if ($env:OHM_MOBILE_MIGRATIONS_DIR) {
+    $env:OHM_MOBILE_MIGRATIONS_DIR
+} else {
+    Join-Path (Split-Path $ROOT -Parent) "OHMployee\supabase\migrations"
+}
 $LocalMigrations = Join-Path $ROOT "supabase\migrations"
 if ((Test-Path $SiblingMigrations) -and (Test-Path $LocalMigrations)) {
     $existingPrefixes = @{}

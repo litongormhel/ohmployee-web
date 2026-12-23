@@ -31,9 +31,7 @@ try {
   }
 
   fs.copyFileSync(sourceFile, targetFile);
-  
-  const projectRef = env === 'staging' ? 'qqiiznmqxfoamqytjica' : 'rwxelulyapjgaarlwkus';
-  console.log(`[env] Switched to ${env.toUpperCase()} (${projectRef}.supabase.co)`);
+  console.log(`[env] Switched to ${env.toUpperCase()}.`);
 } catch (error) {
   console.error(`[env] Error switching environment:`, error.message);
   process.exit(1);

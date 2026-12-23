@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { formatPersonName } from "@/lib/utils/formatName";
+import { resolveActorDisplayName, resolveProfileNamesByIds } from "@/lib/utils/actorName";
 
 // ============================================================================
 // Scopes & References (Plantilla, Vacancy, Accounts)
@@ -265,7 +266,7 @@ export async function fetchPlantillaImportBatches(status?: string): Promise<Plan
   if (error) throw error;
   if (!Array.isArray(data)) return [];
 
-  return (data as Record<string, unknown>[]).map((row) => ({
+  const batches: PlantillaImportBatch[] = (data as Record<string, unknown>[]).map((row) => ({
     id: String(row.id ?? row.batch_id ?? ""),
     fileName: String(row.file_name ?? "Plantilla import"),
     status: String(row.status ?? "draft_uploaded"),
@@ -336,6 +337,36 @@ export async function fetchPlantillaImportBatches(status?: string): Promise<Plan
       ? String(row.commit_error_detail)
       : undefined,
   }));
+
+  const actorMap = await resolveProfileNamesByIds(
+    supabase,
+    batches.flatMap((b) => [
+      b.uploadedBy,
+      b.approvedBy,
+      b.approvedByName,
+      b.rejectedBy,
+      b.rejectedByName,
+      b.rollbackRequestedBy,
+      b.rollbackApprovedBy,
+      b.rolledBackBy,
+    ])
+  );
+  for (const b of batches) {
+    b.uploadedBy = resolveActorDisplayName(b.uploadedBy, actorMap, "") || undefined;
+    b.approvedBy = resolveActorDisplayName(b.approvedBy, actorMap, "") || undefined;
+    b.approvedByName =
+      resolveActorDisplayName(b.approvedByName, actorMap, "") || b.approvedBy;
+    b.rejectedBy = resolveActorDisplayName(b.rejectedBy, actorMap, "") || undefined;
+    b.rejectedByName =
+      resolveActorDisplayName(b.rejectedByName, actorMap, "") || b.rejectedBy;
+    b.rollbackRequestedBy =
+      resolveActorDisplayName(b.rollbackRequestedBy, actorMap, "") || undefined;
+    b.rollbackApprovedBy =
+      resolveActorDisplayName(b.rollbackApprovedBy, actorMap, "") || undefined;
+    b.rolledBackBy = resolveActorDisplayName(b.rolledBackBy, actorMap, "") || undefined;
+  }
+
+  return batches;
 }
 
 export async function fetchPlantillaImportRows(batchId: string): Promise<PlantillaImportPreviewRow[]> {
@@ -744,21 +775,51 @@ export async function fetchPlantillaImportRollbackHistory(
   if (error) throw error;
   if (!Array.isArray(data) || data.length === 0) return null;
   const row = data[0] as Record<string, unknown>;
+  const rawRequested = row.rollback_requested_by_name
+    ? String(row.rollback_requested_by_name)
+    : row.rollback_requested_by
+    ? String(row.rollback_requested_by)
+    : undefined;
+  const rawApproved = row.rollback_approved_by_name
+    ? String(row.rollback_approved_by_name)
+    : row.rollback_approved_by
+    ? String(row.rollback_approved_by)
+    : undefined;
+  const rawRolledBack = row.rolled_back_by ? String(row.rolled_back_by) : undefined;
+  const actorMap = await resolveProfileNamesByIds(supabase, [
+    rawRequested,
+    rawApproved,
+    rawRolledBack,
+  ]);
   return {
     batchId: String(row.batch_id ?? batchId),
     rollbackStatus: row.rollback_status ? String(row.rollback_status) : undefined,
     rollbackReason: row.rollback_reason ? String(row.rollback_reason) : undefined,
     rollbackReasonCode: row.rollback_reason_code ? String(row.rollback_reason_code) : undefined,
     rollbackReasonNote: row.rollback_reason_note ? String(row.rollback_reason_note) : undefined,
-    rollbackRequestedBy: row.rollback_requested_by ? String(row.rollback_requested_by) : undefined,
-    rollbackRequestedByName: row.rollback_requested_by_name ? String(row.rollback_requested_by_name) : undefined,
+    rollbackRequestedBy:
+      resolveActorDisplayName(rawRequested, actorMap, "") ||
+      resolveActorDisplayName(
+        row.rollback_requested_by ? String(row.rollback_requested_by) : undefined,
+        actorMap,
+        ""
+      ) ||
+      undefined,
+    rollbackRequestedByName: resolveActorDisplayName(rawRequested, actorMap, "") || undefined,
     rollbackRequestedAt: row.rollback_requested_at ? String(row.rollback_requested_at) : undefined,
-    rollbackApprovedBy: row.rollback_approved_by ? String(row.rollback_approved_by) : undefined,
-    rollbackApprovedByName: row.rollback_approved_by_name ? String(row.rollback_approved_by_name) : undefined,
+    rollbackApprovedBy:
+      resolveActorDisplayName(rawApproved, actorMap, "") ||
+      resolveActorDisplayName(
+        row.rollback_approved_by ? String(row.rollback_approved_by) : undefined,
+        actorMap,
+        ""
+      ) ||
+      undefined,
+    rollbackApprovedByName: resolveActorDisplayName(rawApproved, actorMap, "") || undefined,
     rollbackApprovedAt: row.rollback_approved_at ? String(row.rollback_approved_at) : undefined,
     rollbackCompletedAt: row.rollback_completed_at ? String(row.rollback_completed_at) : undefined,
     rollbackErrorDetail: row.rollback_error_detail ? String(row.rollback_error_detail) : undefined,
-    rolledBackBy: row.rolled_back_by ? String(row.rolled_back_by) : undefined,
+    rolledBackBy: resolveActorDisplayName(rawRolledBack, actorMap, "") || undefined,
     rolledBackAt: row.rolled_back_at ? String(row.rolled_back_at) : undefined,
   };
 }
@@ -865,7 +926,7 @@ export async function fetchVacancyImportBatches(status?: string): Promise<Vacanc
   if (error) throw error;
   if (!Array.isArray(data)) return [];
 
-  return (data as Record<string, unknown>[]).map((row) => ({
+  const batches: VacancyImportBatch[] = (data as Record<string, unknown>[]).map((row) => ({
     id: String(row.id ?? row.batch_id ?? ""),
     fileName: String(row.file_name ?? "Vacancy import"),
     status: String(row.status ?? "pending_approval"),
@@ -914,6 +975,26 @@ export async function fetchVacancyImportBatches(status?: string): Promise<Vacanc
     rollbackBlockReason: row.rollback_block_reason ? String(row.rollback_block_reason) : undefined,
     canEmergencyRollback: row.can_emergency_rollback === true,
   }));
+
+  const actorMap = await resolveProfileNamesByIds(
+    supabase,
+    batches.flatMap((b) => [
+      b.uploadedBy,
+      b.approvedBy,
+      b.rollbackRequestedBy,
+      b.rollbackApprovedBy,
+    ])
+  );
+  for (const b of batches) {
+    b.uploadedBy = resolveActorDisplayName(b.uploadedBy, actorMap, "") || undefined;
+    b.approvedBy = resolveActorDisplayName(b.approvedBy, actorMap, "") || undefined;
+    b.rollbackRequestedBy =
+      resolveActorDisplayName(b.rollbackRequestedBy, actorMap, "") || undefined;
+    b.rollbackApprovedBy =
+      resolveActorDisplayName(b.rollbackApprovedBy, actorMap, "") || undefined;
+  }
+
+  return batches;
 }
 
 export async function fetchVacancyImportRows(batchId: string): Promise<VacancyImportPreviewRow[]> {
@@ -1036,31 +1117,34 @@ export async function fetchVacancyImportRollbackHistory(
   if (error) throw error;
   if (!Array.isArray(data) || data.length === 0) return null;
   const row = data[0] as Record<string, unknown>;
+  const rawRequested = row.rollback_requested_by_name
+    ? String(row.rollback_requested_by_name)
+    : row.rollback_requested_by
+    ? String(row.rollback_requested_by)
+    : row.requested_by
+    ? String(row.requested_by)
+    : undefined;
+  const rawApproved = row.rollback_approved_by_name
+    ? String(row.rollback_approved_by_name)
+    : row.rollback_approved_by
+    ? String(row.rollback_approved_by)
+    : row.approved_by
+    ? String(row.approved_by)
+    : undefined;
+  const actorMap = await resolveProfileNamesByIds(supabase, [rawRequested, rawApproved]);
   return {
     batchId: String(row.batch_id ?? batchId),
     status: row.rollback_status ? String(row.rollback_status) : row.status ? String(row.status) : undefined,
     reason: row.rollback_reason ? String(row.rollback_reason) : row.reason ? String(row.reason) : undefined,
     reasonCode: row.rollback_reason_code ? String(row.rollback_reason_code) : row.reason_code ? String(row.reason_code) : undefined,
     reasonNote: row.rollback_reason_note ? String(row.rollback_reason_note) : row.reason_note ? String(row.reason_note) : undefined,
-    requestedBy: row.rollback_requested_by_name
-      ? String(row.rollback_requested_by_name)
-      : row.rollback_requested_by
-      ? String(row.rollback_requested_by)
-      : row.requested_by
-      ? String(row.requested_by)
-      : undefined,
+    requestedBy: resolveActorDisplayName(rawRequested, actorMap, "") || undefined,
     requestedAt: row.rollback_requested_at
       ? String(row.rollback_requested_at)
       : row.requested_at
       ? String(row.requested_at)
       : undefined,
-    approvedBy: row.rollback_approved_by_name
-      ? String(row.rollback_approved_by_name)
-      : row.rollback_approved_by
-      ? String(row.rollback_approved_by)
-      : row.approved_by
-      ? String(row.approved_by)
-      : undefined,
+    approvedBy: resolveActorDisplayName(rawApproved, actorMap, "") || undefined,
     approvedAt: row.rollback_approved_at
       ? String(row.rollback_approved_at)
       : row.approved_at

@@ -3,7 +3,7 @@
 -- File: scripts/tests/plantilla_import_regression.sql
 --
 -- USAGE:
---   Run in Supabase SQL Editor (or psql) on STAGING (qqiiznmqxfoamqytjica).
+--   Run in Supabase SQL Editor (or psql) on the STAGING project.
 --   Instruction: Run before and after any change touching Import Plantilla.
 --
 -- HOW IT WORKS:

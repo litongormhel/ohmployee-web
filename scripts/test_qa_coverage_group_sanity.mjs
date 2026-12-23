@@ -3,8 +3,6 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 
-const STAGING_PROJECT_REF = "qqiiznmqxfoamqytjica";
-
 function executeRoleBlock(roleName, sql) {
   const tmpFile = path.join(os.tmpdir(), `cg_qa_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.sql`);
   fs.writeFileSync(tmpFile, sql, "utf8");
@@ -60,7 +58,7 @@ function executeRoleBlock(roleName, sql) {
 async function runCoverageGroupSanity() {
   console.log("===============================================================================");
   console.log("     COVERAGE GROUP MODULE: SANITY CHECK AGAINST LIVE STAGING DATABASE         ");
-  console.log(`     Target Database : Staging (${STAGING_PROJECT_REF})`);
+  console.log("     Target Database : Staging (linked project)");
   console.log("===============================================================================\n");
 
   const results = [];

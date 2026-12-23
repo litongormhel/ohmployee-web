@@ -791,13 +791,13 @@ export function ActiveQueueReviewPane({
           {isArchiveLoading ? (
             <ApprovalsDataState
               kind="loading"
-              title="Loading Account Archive Requests"
-              description="Fetching pending account retirement and archive approvals..."
+              title="Loading Account Archives"
+              description="Fetching account retirement and archive approvals..."
             />
           ) : isArchiveError ? (
             <ApprovalsDataState
               kind="error"
-              title="Failed to Load Archive Queue"
+              title="Failed to Load Account Archives"
               description="An error occurred while fetching account archive requests."
               onRetry={handleRefresh}
             />
@@ -880,13 +880,13 @@ export function ActiveQueueReviewPane({
           {isRollbackLoading ? (
             <ApprovalsDataState
               kind="loading"
-              title="Loading Rollback Requests"
+              title="Loading Rollbacks"
               description="Fetching import batch rollback requests and governance status..."
             />
           ) : isRollbackError ? (
             <ApprovalsDataState
               kind="error"
-              title="Failed to Load Rollback Queue"
+              title="Failed to Load Rollbacks"
               description="An error occurred while fetching import batch rollback requests."
               onRetry={handleRefresh}
             />
@@ -970,13 +970,13 @@ export function ActiveQueueReviewPane({
           {isNewStoreLoading ? (
             <ApprovalsDataState
               kind="loading"
-              title="Loading New Store Requests"
+              title="Loading New Stores"
               description="Fetching new store addition requests..."
             />
           ) : isNewStoreError ? (
             <ApprovalsDataState
               kind="error"
-              title="Failed to Load Queue"
+              title="Failed to Load New Stores"
               description="An error occurred while fetching new store requests."
               onRetry={handleRefresh}
             />
@@ -987,10 +987,10 @@ export function ActiveQueueReviewPane({
                 newStoreSearchQuery
                   ? "No Matching Requests"
                   : newStoreTab === "pending"
-                  ? "No Pending Store Requests"
+                  ? "No Pending New Store Requests"
                   : newStoreTab === "approved"
-                  ? "No Approved Store Requests"
-                  : "No Rejected Store Requests"
+                  ? "No Approved New Store Requests"
+                  : "No Rejected New Store Requests"
               }
               description={
                 newStoreSearchQuery
@@ -1066,7 +1066,7 @@ export function ActiveQueueReviewPane({
           ) : isClosureError ? (
             <ApprovalsDataState
               kind="error"
-              title="Failed to Load Queue"
+              title="Failed to Load Vacancy Closures"
               description="An error occurred while fetching vacancy closure requests."
               onRetry={handleRefresh}
             />
@@ -1150,14 +1150,14 @@ export function ActiveQueueReviewPane({
           {isDeletionLoading ? (
             <ApprovalsDataState
               kind="loading"
-              title="Loading Deletion Requests"
+              title="Loading HR Emploc Deletions"
               description="Fetching HR Emploc deletion requests..."
             />
           ) : isDeletionError ? (
             <ApprovalsDataState
               kind="error"
-              title="Failed to Load Queue"
-              description="An error occurred while fetching deletion requests."
+              title="Failed to Load HR Emploc Deletions"
+              description="An error occurred while fetching HR Emploc deletion requests."
               onRetry={handleRefresh}
             />
           ) : filteredDeletionRequests.length === 0 ? (
@@ -1167,10 +1167,10 @@ export function ActiveQueueReviewPane({
                 deletionSearchQuery
                   ? "No Matching Requests"
                   : hrEmplocTab === "pending"
-                  ? "No Pending Deletion Requests"
+                  ? "No Pending HR Emploc Deletions"
                   : hrEmplocTab === "approved"
-                  ? "No Approved Deletions"
-                  : "No Rejected Deletions"
+                  ? "No Approved HR Emploc Deletions"
+                  : "No Rejected HR Emploc Deletions"
               }
               description={
                 deletionSearchQuery
@@ -1240,14 +1240,14 @@ export function ActiveQueueReviewPane({
           {isLoading ? (
             <ApprovalsDataState
               kind="loading"
-              title="Loading Headcount Requests"
+              title="Loading Headcount"
               description="Fetching quota amendments and headcount requests..."
             />
           ) : isError ? (
             <ApprovalsDataState
               kind="error"
-              title="Failed to Load Queue"
-              description="An error occurred while fetching pending headcount requests."
+              title="Failed to Load Headcount"
+              description="An error occurred while fetching headcount requests."
               onRetry={handleRefresh}
             />
           ) : filteredRequests.length === 0 ? (
@@ -1330,13 +1330,13 @@ export function ActiveQueueReviewPane({
           {isAccountLoading ? (
             <ApprovalsDataState
               kind="loading"
-              title="Loading Account Sign-Up Requests"
-              description="Fetching pending user registration and access requests..."
+              title="Loading Account Sign-Ups"
+              description="Fetching account sign-up and access requests..."
             />
           ) : isAccountError ? (
             <ApprovalsDataState
               kind="error"
-              title="Failed to Load Queue"
+              title="Failed to Load Account Sign-Ups"
               description="An error occurred while fetching account sign-up requests."
               onRetry={handleRefresh}
             />
@@ -1356,10 +1356,10 @@ export function ActiveQueueReviewPane({
                 accountSearchQuery
                   ? `No requests match "${accountSearchQuery}". Clear your search query to see all items.`
                   : accountTab === "pending"
-                  ? "All user registration requests have been reviewed and provisioned."
+                  ? "All account sign-up requests have been reviewed and provisioned."
                   : accountTab === "approved"
-                  ? "No approved account requests found in this queue."
-                  : "No rejected account requests found in this queue."
+                  ? "No approved account sign-up requests found in this queue."
+                  : "No rejected account sign-up requests found in this queue."
               }
             />
           ) : (
@@ -1420,14 +1420,14 @@ export function ActiveQueueReviewPane({
           {isMovementLoading ? (
             <ApprovalsDataState
               kind="loading"
-              title="Loading Applicant Movement Requests"
+              title="Loading Applicant Movements"
               description="Fetching candidate transfer and swap requisitions..."
             />
           ) : isMovementError ? (
             <ApprovalsDataState
               kind="error"
-              title="Failed to Load Queue"
-              description="An error occurred while fetching pending applicant movements."
+              title="Failed to Load Applicant Movements"
+              description="An error occurred while fetching applicant movements."
               onRetry={handleRefresh}
             />
           ) : filteredMovementRequests.length === 0 ? (
@@ -1435,12 +1435,12 @@ export function ActiveQueueReviewPane({
               kind="empty"
               title={
                 movementSearchQuery
-                  ? "No Matching Movement Requests"
+                  ? "No Matching Requests"
                   : movementTab === "pending"
-                  ? "No Pending Movement Requests"
+                  ? "No Pending Applicant Movement Requests"
                   : movementTab === "approved"
-                  ? "No Approved Movement Requests"
-                  : "No Rejected Movement Requests"
+                  ? "No Approved Applicant Movement Requests"
+                  : "No Rejected Applicant Movement Requests"
               }
               description={
                 movementSearchQuery
@@ -1511,13 +1511,13 @@ export function ActiveQueueReviewPane({
           {isDeactLoading ? (
             <ApprovalsDataState
               kind="loading"
-              title="Loading Deactivation Requests"
+              title="Loading Deactivations"
               description="Fetching live employee deactivation and separation clearance requests..."
             />
           ) : isDeactError ? (
             <ApprovalsDataState
               kind="error"
-              title="Failed to Load Queue"
+              title="Failed to Load Deactivations"
               description="An error occurred while fetching deactivation requests."
               onRetry={handleRefreshDeactivations}
             />
@@ -1526,7 +1526,7 @@ export function ActiveQueueReviewPane({
               kind="empty"
               title={
                 deactivationSearchQuery
-                  ? "No Matching Deactivation Requests"
+                  ? "No Matching Requests"
                   : deactivationTab === "pending"
                   ? "No Pending Deactivation Requests"
                   : deactivationTab === "approved"
@@ -1601,14 +1601,14 @@ export function ActiveQueueReviewPane({
           {isRovingLoading ? (
             <ApprovalsDataState
               kind="loading"
-              title="Loading Roving Coverage Groups"
+              title="Loading Coverage"
               description="Fetching coverage group structural requests..."
             />
           ) : isRovingError ? (
             <ApprovalsDataState
               kind="error"
-              title="Failed to Load Coverage Requests"
-              description="An error occurred while fetching pending coverage requests."
+              title="Failed to Load Coverage"
+              description="An error occurred while fetching coverage requests."
               onRetry={handleRefresh}
             />
           ) : filteredRovingRequests.length === 0 ? (
@@ -1616,7 +1616,7 @@ export function ActiveQueueReviewPane({
               kind="empty"
               title={
                 rovingSearchQuery
-                  ? "No Matching Coverage Group Requests"
+                  ? "No Matching Requests"
                   : coverageTab === "pending"
                   ? "No Pending Coverage Group Requests"
                   : coverageTab === "approved"
@@ -1691,14 +1691,14 @@ export function ActiveQueueReviewPane({
           {isRelieverLoading ? (
             <ApprovalsDataState
               kind="loading"
-              title="Loading Reliever Deployments"
+              title="Loading Relievers"
               description="Fetching reliever endorsement requests from workforce pool..."
             />
           ) : isRelieverError ? (
             <ApprovalsDataState
               kind="error"
-              title="Failed to Load Reliever Deployments"
-              description="An error occurred while fetching pending reliever endorsement requests."
+              title="Failed to Load Relievers"
+              description="An error occurred while fetching reliever endorsement requests."
               onRetry={handleRefresh}
             />
           ) : filteredRelieverRequests.length === 0 ? (
@@ -1706,12 +1706,12 @@ export function ActiveQueueReviewPane({
               kind="empty"
               title={
                 relieverSearchQuery
-                  ? "No Matching Reliever Endorsements"
+                  ? "No Matching Requests"
                   : relieverTab === "pending"
-                  ? "No Pending Reliever Endorsements"
+                  ? "No Pending Reliever Requests"
                   : relieverTab === "approved"
-                  ? "No Approved Reliever Deployments"
-                  : "No Rejected Reliever Deployments"
+                  ? "No Approved Reliever Requests"
+                  : "No Rejected Reliever Requests"
               }
               description={
                 relieverSearchQuery
@@ -1786,7 +1786,7 @@ export function ActiveQueueReviewPane({
           ) : isPositionError ? (
             <ApprovalsDataState
               kind="error"
-              title="Failed to Load Queue"
+              title="Failed to Load Position Requests"
               description="An error occurred while fetching position requests."
               onRetry={handleRefresh}
             />
