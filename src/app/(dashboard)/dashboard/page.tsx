@@ -46,7 +46,12 @@ import {
 } from "@/components/dashboard/data_team/types";
 
 export default function DashboardPage() {
-  const [selectedGroupScope, setSelectedGroupScope] = useState<string>("all");
+  const [selectedGroupScope, setSelectedGroupScope] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      return window.sessionStorage.getItem("ohm_dashboard_group_scope") || "all";
+    }
+    return "all";
+  });
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const currentUser = useCurrentUser();
@@ -307,6 +312,9 @@ export default function DashboardPage() {
 
   const handleScopeChange = (val: string) => {
     setSelectedGroupScope(val);
+    if (typeof window !== "undefined") {
+      window.sessionStorage.setItem("ohm_dashboard_group_scope", val);
+    }
     setToastMessage(
       `Dashboard scoped to: ${val === "all" ? "All Retail Groups" : val}`
     );

@@ -275,7 +275,7 @@ export function CencomQuickReportsTab({
   };
 
   const filteredReports = reportOptions.filter((r) => {
-    if (activeCategory !== "all" && r.category !== activeCategory) return false;
+    if (!searchQuery.trim() && activeCategory !== "all" && r.category !== activeCategory) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
       return (
