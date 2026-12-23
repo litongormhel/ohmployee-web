@@ -1214,6 +1214,35 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
   const [input, setInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const modalCardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleTabTrap = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || !modalCardRef.current) return;
+      const focusable = Array.from(
+        modalCardRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !modalCardRef.current.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last || !modalCardRef.current.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", handleTabTrap);
+    return () => window.removeEventListener("keydown", handleTabTrap);
+  }, [isOpen]);
 
   const handleNavigate = useCallback(
     (path: string) => {
@@ -1617,6 +1646,10 @@ export function OhmniDrawer({ isOpen, onClose, currentUser }: OhmniDrawerProps) 
     >
       {/* ── Antigravity Centered Floating Card ───────────────────────────────────── */}
       <div
+        ref={modalCardRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="OHMni Chat"
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-[680px] h-[calc(100vh-48px)] max-h-[780px] bg-[var(--surface-card)] rounded-3xl shadow-2xl border border-[var(--border-subtle)] flex flex-col overflow-hidden mx-auto my-auto animate-in fade-in zoom-in-95 duration-200"
       >
