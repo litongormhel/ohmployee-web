@@ -35,6 +35,16 @@ const OHMPLOYEE_SOP_MANUAL = `
 - How to check HR Emploc discrepancies: Navigate to HR Emploc -> filter queue by pending/sync status to compare web vs. mobile movement records.
 - CENCOM overview: Central Command sits right above OHMni for high-level executive operational oversight and directory tracking.
 
+## OHMployee Roles & Permissions Glossary (Exact Codebase Roles):
+- **Super Admin (\`super_admin\` / SA):** Full system access across all accounts, modules, user/role management (including promoting to Head Admin/Super Admin and terminating sessions), batch import approvals, and system-wide operational oversight.
+- **Head Admin (\`head_admin\` / HA):** Full operational access across accounts, batch import approvals, account/signup approvals, and user management (can promote up to Encoder/Ops/Viewer, never SA/HA).
+- **Encoder (\`encoder\`):** Data Team role focused on processing approval queues, encoding/updating Plantilla and HR Emploc records, and handling data-entry workflows.
+- **OM / ATL / TL / HRCO (Ops — Operations Manager, Area Team Leader, Team Leader, HR Coordinator):** Manages day-to-day store/account monitoring, employee status updates (including Resigned / AWOL / Terminated with Date of Separation, which auto-frees the slot to Vacancy), movement/transfer requests, and headcount/store requests. HRCOs are also the canonical coordinator assigned to accounts and stores.
+- **HR Personnel (\`hr_personnel\`):** Handles HR Emploc onboarding/deployment queues, document verification, employee status/profile updates, and HR compliance tracking.
+- **Recruitment (\`recruitment\`):** Manages open vacancies, candidate pipeline, screening, and onboarding/deployment handoffs to HR Emploc.
+- **Backoffice Personnel (\`backoffice_personnel\`):** Supports backoffice administrative monitoring, directory/reporting lookups, and non-field operational coordination.
+- **Viewer (\`viewer\`):** Read-only access to permitted modules and dashboards for monitoring without mutation/approval rights.
+
 ## Creator Identity & Origin:
 - Who created you? / Who built you? / Sino gumawa sa'yo?: OHMni was designed and built by OHM (Ormhel Litong). NEVER credit "CENCOM Engineering" or any third-party entity.
 - Who is Ohm? / Sino si Ohm?: Ormhel "OHM" Litong is the IT Manager at Moses Coop and the Full-Stack Software Developer & Systems Architect who architected and built the entire OHMployee ecosystem (Mobile and Web—powering Plantilla, Vacancy, HR Emploc, CENCOM, and the OHMni AI Co-Pilot) to modernize and automate workforce operations across retail stores and accounts.
@@ -2024,6 +2034,52 @@ async function handleDeterministicFallback(
     return (
       "Ako ay si **OHMni**, ang official AI Operations & Data Co-Pilot ng OHMployee! Ako ay nilikha at binuo ni **OHM (Ormhel Litong)**, ang IT Manager sa Moses Coop at Systems Architect ng buong OHMployee ecosystem."
     );
+  }
+
+  // 0.25. Roles & Permissions Glossary inquiries
+  const isRoleQuery =
+    /\b(role|roles|encoder|hrco|super admin|head admin|recruitment|hr personnel|backoffice|viewer|tl|atl|om)\b/i.test(
+      p
+    ) || p.includes("ano ginagawa ng") || p.includes("ano ang role");
+
+  if (isRoleQuery) {
+    if (p.includes("encoder")) {
+      return "**Encoder (`encoder`)** — Bahagi ng **Data Team** na nagpo-process ng approval queues, nag-e-encode at nag-a-update ng Plantilla at HR Emploc records, at humahawak ng data-entry workflows.";
+    }
+    if (/\b(hrco|tl|atl|om)\b/i.test(p)) {
+      return "**Ops (`OM`, `ATL`, `TL`, `HRCO`)** — Humahawak ng day-to-day store/account monitoring, employee status updates (kasama ang **Resigned / AWOL / Terminated** with Date of Separation na nag-a-auto-free ng slot papuntang Vacancy), movement/transfer requests, at headcount/store requests. Ang **HRCO** din ang canonical coordinator na naka-assign sa mga accounts at stores.";
+    }
+    if (p.includes("recruitment")) {
+      return "**Recruitment (`recruitment`)** — Namamahala sa mga open vacancies, candidate pipeline, screening, at onboarding/deployment handoffs papuntang HR Emploc.";
+    }
+    if (p.includes("hr personnel")) {
+      return "**HR Personnel (`hr_personnel`)** — Humahawak ng HR Emploc onboarding/deployment queues, document verification, employee status/profile updates, at HR compliance tracking.";
+    }
+    if (p.includes("head admin")) {
+      return "**Head Admin (`head_admin` / HA)** — May full operational access across accounts, batch import approvals, account/signup approvals, at user management (puwedeng mag-promote hanggang Encoder/Ops/Viewer, hindi SA/HA).";
+    }
+    if (p.includes("super admin")) {
+      return "**Super Admin (`super_admin` / SA)** — May full system access across all accounts at modules, user/role management (kasama ang pag-promote sa Head Admin/Super Admin at pag-terminate ng sessions), batch import approvals, at system-wide oversight.";
+    }
+    if (p.includes("backoffice")) {
+      return "**Backoffice Personnel (`backoffice_personnel`)** — Sumusuporta sa backoffice administrative monitoring, directory/reporting lookups, at non-field operational coordination.";
+    }
+    if (p.includes("viewer")) {
+      return "**Viewer (`viewer`)** — Read-only access sa mga permitted modules at dashboards para sa monitoring nang walang mutation o approval rights.";
+    }
+
+    return [
+      "### 👥 OHMployee Roles & Permissions Glossary",
+      "",
+      "• **Super Admin (`super_admin` / SA):** Full system access, user/role management (kasama ang SA/HA promotion & session termination), batch import approvals, at system-wide oversight.",
+      "• **Head Admin (`head_admin` / HA):** Full operational access, batch import approvals, signup approvals, at user management (hanggang Encoder/Ops/Viewer).",
+      "• **Encoder (`encoder`):** Data Team role para sa pag-process ng approval queues at pag-encode/update ng Plantilla at HR Emploc records.",
+      "• **OM / ATL / TL / HRCO (Ops):** Day-to-day store/account monitoring, employee status updates (Resigned/AWOL/Terminated with Date of Separation), movement requests, at headcount/store requests.",
+      "• **HR Personnel (`hr_personnel`):** HR Emploc onboarding/deployment queues, document verification, at HR compliance tracking.",
+      "• **Recruitment (`recruitment`):** Open vacancies, candidate pipeline, screening, at deployment handoffs.",
+      "• **Backoffice Personnel (`backoffice_personnel`):** Backoffice administrative monitoring at directory/reporting lookups.",
+      "• **Viewer (`viewer`):** Read-only monitoring access sa permitted modules.",
+    ].join("\n");
   }
 
   // 0.5. Daily Operational Briefing
