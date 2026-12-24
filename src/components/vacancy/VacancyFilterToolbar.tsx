@@ -155,7 +155,7 @@ export function VacancyFilterToolbar({
               }
             }}
             placeholder="Search code, position, outlet, applicant, HRCO..."
-            type="text"
+            type="search"
             value={searchDraft}
           />
           {searchDraft && (

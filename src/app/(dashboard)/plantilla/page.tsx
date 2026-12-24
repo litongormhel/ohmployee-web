@@ -2682,6 +2682,11 @@ function PlantillaPageContent() {
                 setPage(1);
                 setStorePage(1);
               }}
+              storeStatusFilter={storeStatusFilter}
+              onStoreStatusFilterChange={(val) => {
+                setStoreStatusFilter(val);
+                setStorePage(1);
+              }}
               hasActiveFilters={hasActiveFilters}
               onResetFilters={handleResetFilters}
             />
